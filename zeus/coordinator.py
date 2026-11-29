@@ -15,6 +15,7 @@ from typing import Any, Callable
 from uuid import uuid4
 
 from zeus.risk_policy import PROHIBITED, classify_action
+from zeus.verification import verify_acceptance_criteria
 
 
 class TaskStatus(str, Enum):
@@ -126,6 +127,8 @@ class TaskRecord:
     approval_digest: str | None = None
     approval_expires_at: str | None = None
     approved_at: str | None = None
+    verification_status: str = "not_requested"
+    verification_summary: dict[str, int] = field(default_factory=dict)
 
 
 def _now() -> datetime:
@@ -277,7 +280,19 @@ class Coordinator:
                 if current is None or current.status is not TaskStatus.RUNNING:
                     raise RuntimeError("task state changed during specialist execution")
                 current.result = safe_result
-                self._finish(current, TaskStatus.COMPLETED)
+                verification = verify_acceptance_criteria(request.acceptance_criteria, safe_result)
+                current.verification_status = verification.status
+                current.verification_summary = {
+                    "checked": verification.checked,
+                    "passed": verification.passed,
+                    "failed": verification.failed,
+                    "needs_review": verification.needs_review,
+                }
+                if verification.status == "failed":
+                    current.error_code = "acceptance_criteria_failed"
+                    self._finish(current, TaskStatus.FAILED)
+                else:
+                    self._finish(current, TaskStatus.COMPLETED)
                 return self._snapshot(current)
         except LedgerPersistenceUnavailable:
             # The specialist may already have returned. Keep the last confirmed
