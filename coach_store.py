@@ -415,6 +415,18 @@ def set_health_data_consent(profile_id: str, token: str, consent: bool):
             _execute(conn, dialect,
                      "DELETE FROM atena_program_versions WHERE profile_id = %s",
                      (profile_id,))
+            # Keep ordinary learning progress, but redact symptom-derived reasons.
+            profile_data = _profile_json_for_update(conn, dialect, profile_id)
+            learning_progress = profile_data.get("_atena_learning_progress")
+            if isinstance(learning_progress, dict):
+                profile_data["_atena_learning_progress"] = _learning_progress_for_consent(
+                    learning_progress, False
+                )
+                _execute(
+                    conn, dialect,
+                    "UPDATE atena_profiles SET profile_json = %s WHERE profile_id = %s",
+                    (_encode_json(profile_data, dialect), profile_id),
+                )
             rows = _execute(conn, dialect,
                             "SELECT session_id, session_json FROM atena_training_sessions WHERE profile_id = %s",
                             (profile_id,)).fetchall()
@@ -477,20 +489,46 @@ def get_movement_assessment(profile_id: str, token: str):
         conn.close()
 
 
+def _learning_progress_for_consent(progress: dict, health_data_consent: bool) -> dict:
+    """Remove symptom-derived exclusion reasons when optional health consent is absent."""
+    safe_progress = dict(progress)
+    patterns = progress.get("patterns")
+    if not isinstance(patterns, dict):
+        return safe_progress
+    safe_patterns = {}
+    for pattern, item in patterns.items():
+        if not isinstance(item, dict):
+            safe_patterns[pattern] = item
+            continue
+        safe_item = dict(item)
+        if (
+            not health_data_consent
+            and safe_item.get("status") == "excluded"
+            and safe_item.get("exclusion_reason") in {"pain", "limitation"}
+        ):
+            safe_item["exclusion_reason"] = "deferred"
+        safe_patterns[pattern] = safe_item
+    safe_progress["patterns"] = safe_patterns
+    return safe_progress
+
+
 def save_learning_progress(profile_id: str, token: str, progress: dict):
     """Persist minimal guided-learning progress inside the profile JSON, without health-data consent."""
     conn, dialect = _connect()
     try:
         _init(conn, dialect)
-        _authorized_profile(conn, dialect, profile_id, token)
+        profile = _authorized_profile(conn, dialect, profile_id, token)
+        # Learning progress remains available without health-data consent, but
+        # symptom-derived exclusion reasons must never be stored without it.
+        safe_progress = _learning_progress_for_consent(progress, profile["health_data_consent"])
         profile_data = _profile_json_for_update(conn, dialect, profile_id)
-        profile_data["_atena_learning_progress"] = progress
+        profile_data["_atena_learning_progress"] = safe_progress
         now = _now()
         _execute(conn, dialect,
                  "UPDATE atena_profiles SET profile_json = %s, updated_at = %s WHERE profile_id = %s",
                  (_encode_json(profile_data, dialect), now, profile_id))
         conn.commit()
-        return {"learning_progress": progress, "updated_at": now}
+        return {"learning_progress": safe_progress, "updated_at": now}
     finally:
         conn.close()
 
