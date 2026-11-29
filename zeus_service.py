@@ -181,6 +181,7 @@ async function createTask(){
     task_id:data.task.task_id,
     objective:document.getElementById("objective").value,
     domain:domainInput.value,
+    payload:payload,
     risk_class:data.task.risk_class,
     approval_expires_at:data.task.approval_expires_at,
     note:"Preglej nalogo. Potrditev je veljavna samo za to nalogo in 15 minut."
