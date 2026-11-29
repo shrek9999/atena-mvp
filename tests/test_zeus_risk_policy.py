@@ -238,3 +238,30 @@ def test_coordinator_marks_natural_language_criteria_for_human_review():
     assert result.status is TaskStatus.COMPLETED
     assert result.verification_status == "needs_review"
     assert result.verification_summary["needs_review"] == 1
+
+
+def test_authenticated_api_returns_independent_verification_status():
+    from zeus_service import create_app
+
+    token = "z" * 48
+    coordinator = Coordinator(
+        adapters={"ATENA": lambda _task: {"status": "completed", "decision": "maintain"}}
+    )
+    client = create_app(coordinator=coordinator, api_token=token).test_client()
+    headers = {"Authorization": "Bearer " + token}
+    created = client.post("/v1/tasks", headers=headers, json={
+        "objective": "Return a completed result",
+        "domain": "fitness",
+        "acceptance_criteria": ['result.status == "completed"'],
+    })
+    assert created.status_code == 201
+    run = client.post(f"/v1/tasks/{created.get_json()['task']['task_id']}/run", headers=headers)
+    assert run.status_code == 200
+    task = run.get_json()["task"]
+    assert task["verification_status"] == "verified"
+    assert task["verification_summary"] == {
+        "checked": 1,
+        "passed": 1,
+        "failed": 0,
+        "needs_review": 0,
+    }
