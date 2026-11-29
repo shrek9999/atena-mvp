@@ -47,7 +47,12 @@ def classify_action(action: dict[str, Any] | None) -> RiskDecision:
     operation = action.get("operation")
     environment = action.get("environment")
     reversible = action.get("reversible", False)
-    if operation not in _ALLOWED_OPERATIONS or environment not in _ALLOWED_ENVIRONMENTS:
+    if (
+        not isinstance(operation, str)
+        or not isinstance(environment, str)
+        or operation not in _ALLOWED_OPERATIONS
+        or environment not in _ALLOWED_ENVIRONMENTS
+    ):
         return RiskDecision(PROHIBITED, True, False, "unknown operation or environment")
     if not isinstance(reversible, bool):
         return RiskDecision(PROHIBITED, True, False, "reversible must be boolean")
