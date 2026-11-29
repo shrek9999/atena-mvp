@@ -540,7 +540,9 @@ def test_learning_progress_redacts_symptom_exclusion_without_health_consent(monk
         json={"patterns": patterns},
     )
     assert saved.status_code == 200
-    assert saved.get_json()["learning_progress"]["patterns"]["squat"]["exclusion_reason"] == "deferred"
+    saved_patterns = saved.get_json()["learning_progress"]["patterns"]
+    assert saved_patterns["squat"]["exclusion_reason"] == "deferred"
+    assert saved_patterns["lunge"]["exclusion_reason"] == "deferred"
 
 
 def test_guided_learning_progress_rejects_symptom_or_extra_data(monkeypatch, tmp_path):
@@ -618,6 +620,11 @@ def test_withdrawing_health_data_consent_keeps_learning_progress_but_redacts_sym
         "status": "excluded",
         "exclusion_reason": "pain",
         "criteria": {key: False for key in LEARNING_CONTROL_CRITERIA["squat"]},
+    }
+    patterns["lunge"] = {
+        "status": "excluded",
+        "exclusion_reason": "limitation",
+        "criteria": {key: False for key in LEARNING_CONTROL_CRITERIA["lunge"]},
     }
     saved = client.put(
         f"/coach/profile/{profile_id}/learning-progress",
