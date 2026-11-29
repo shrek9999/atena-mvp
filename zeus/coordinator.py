@@ -464,7 +464,8 @@ class Coordinator:
     @staticmethod
     def _snapshot(record: TaskRecord) -> TaskRecord:
         copied_result = json.loads(json.dumps(record.result)) if record.result is not None else None
-        return replace(record, result=copied_result)
+        copied_summary = json.loads(json.dumps(record.verification_summary))
+        return replace(record, result=copied_result, verification_summary=copied_summary)
 
     def _transition(self, record: TaskRecord, status: TaskStatus) -> None:
         if record.status in TERMINAL_STATUSES:
