@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Any
+import re
 
 
 AUTONOMOUS_READ_ONLY = "autonomous_read_only"
@@ -41,7 +42,7 @@ def classify_action(action: dict[str, Any] | None) -> RiskDecision:
         )
     if not isinstance(action, dict):
         return RiskDecision(PROHIBITED, True, False, "action descriptor must be an object")
-    if set(action) - {"operation", "environment", "reversible"}:
+    if set(action) - {"operation", "environment", "reversible", "resource", "diff_sha256"}:
         return RiskDecision(PROHIBITED, True, False, "unknown action descriptor field")
 
     operation = action.get("operation")
@@ -56,6 +57,14 @@ def classify_action(action: dict[str, Any] | None) -> RiskDecision:
         return RiskDecision(PROHIBITED, True, False, "unknown operation or environment")
     if not isinstance(reversible, bool):
         return RiskDecision(PROHIBITED, True, False, "reversible must be boolean")
+
+    if operation in {"write", "deploy"}:
+        resource = action.get("resource")
+        diff_sha256 = action.get("diff_sha256")
+        if not isinstance(resource, str) or not resource.strip() or len(resource) > 300:
+            return RiskDecision(PROHIBITED, True, False, "write/deploy requires a concrete resource")
+        if not isinstance(diff_sha256, str) or not re.fullmatch(r"[a-fA-F0-9]{64}", diff_sha256):
+            return RiskDecision(PROHIBITED, True, False, "write/deploy requires a SHA-256 change fingerprint")
 
     if operation == "read":
         return RiskDecision(
