@@ -183,9 +183,16 @@ async function createTask(){
 async function runTask(id){
  try{
   const data=await api("/v1/tasks/"+encodeURIComponent(id)+"/run",{method:"POST"});
-  const status=(data.task||{}).status||"unknown";
-  resultBox.textContent=JSON.stringify(data.result||{status:status,error_code:(data.task||{}).error_code||null},null,2);
-  if(status==="completed")notify("Naloga je uspešno zaključena.",false);
+  const task=data.task||{};
+  const status=task.status||"unknown";
+  const verification=task.verification_status||"not_requested";
+  resultBox.textContent=JSON.stringify({
+   task:{status:status,verification_status:verification,verification_summary:task.verification_summary||{},error_code:task.error_code||null},
+   result:data.result||null
+  },null,2);
+  if(status==="completed"&&verification==="verified")notify("Naloga je zaključena in preverjena.",false);
+  else if(status==="completed"&&verification==="needs_review")notify("Izvedba zaključena; rezultat potrebuje pregled.",true);
+  else if(status==="completed")notify("Izvedba zaključena; preverjanje ni bilo zahtevano.",true);
   else notify("Naloga se je končala s statusom: "+status,true);
   await loadTasks();
  }catch(error){notify(error.message,true);await loadTasks().catch(()=>{});}
