@@ -245,7 +245,7 @@ class Coordinator:
             if request.requires_approval:
                 expected_digest = _approval_digest(request)
                 expiry = datetime.fromisoformat(record.approval_expires_at) if record.approval_expires_at else None
-                if expiry is None or self._clock() > expiry:
+                if expiry is None or self._clock() >= expiry:
                     record.error_code = "approval_expired"
                     self._finish(record, TaskStatus.BLOCKED)
                     return self._snapshot(record)
