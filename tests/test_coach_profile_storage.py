@@ -515,6 +515,29 @@ def test_guided_learning_progress_is_saved_and_restored_without_health_consent(m
     assert all(item["learning_completed_by_user"] for item in data["patterns"].values())
 
 
+def test_learning_progress_redacts_symptom_exclusion_without_health_consent(monkeypatch, tmp_path):
+    client = _client(monkeypatch, tmp_path)
+    created = _create(client, health_consent=False)
+    profile_id = created["profile"]["profile_id"]
+    token = created["profile_access_token"]
+    patterns = {
+        pattern: {"criteria": {key: True for key in criteria}}
+        for pattern, criteria in LEARNING_CONTROL_CRITERIA.items()
+    }
+    patterns["squat"] = {
+        "status": "excluded",
+        "exclusion_reason": "pain",
+        "criteria": {key: False for key in LEARNING_CONTROL_CRITERIA["squat"]},
+    }
+    saved = client.put(
+        f"/coach/profile/{profile_id}/learning-progress",
+        headers={"X-Profile-Token": token},
+        json={"patterns": patterns},
+    )
+    assert saved.status_code == 200
+    assert saved.get_json()["learning_progress"]["patterns"]["squat"]["exclusion_reason"] == "deferred"
+
+
 def test_guided_learning_progress_rejects_symptom_or_extra_data(monkeypatch, tmp_path):
     client = _client(monkeypatch, tmp_path)
     created = _create(client, health_consent=False)
@@ -577,12 +600,28 @@ def test_legacy_six_pattern_self_assessment_endpoint_is_retired(monkeypatch, tmp
     assert response.get_json()["guided_learning_required"] is True
 
 
-def test_withdrawing_health_data_consent_keeps_separate_learning_progress(monkeypatch, tmp_path):
+def test_withdrawing_health_data_consent_keeps_learning_progress_but_redacts_symptom_reason(monkeypatch, tmp_path):
     client = _client(monkeypatch, tmp_path)
     created = _create(client, health_consent=True)
     profile_id = created["profile"]["profile_id"]
     token = created["profile_access_token"]
-    _save_six_pattern_learning_progress(client, profile_id, token)
+    patterns = {
+        pattern: {"criteria": {key: True for key in criteria}}
+        for pattern, criteria in LEARNING_CONTROL_CRITERIA.items()
+    }
+    patterns["squat"] = {
+        "status": "excluded",
+        "exclusion_reason": "pain",
+        "criteria": {key: False for key in LEARNING_CONTROL_CRITERIA["squat"]},
+    }
+    saved = client.put(
+        f"/coach/profile/{profile_id}/learning-progress",
+        headers={"X-Profile-Token": token},
+        json={"patterns": patterns},
+    )
+    assert saved.status_code == 200
+    assert saved.get_json()["learning_progress"]["patterns"]["squat"]["exclusion_reason"] == "pain"
+
     withdrawn = client.post(
         f"/coach/profile/{profile_id}/consent",
         headers={"X-Profile-Token": token},
@@ -594,7 +633,14 @@ def test_withdrawing_health_data_consent_keeps_separate_learning_progress(monkey
         headers={"X-Profile-Token": token},
     )
     assert restored.status_code == 200
-    assert all(item["learning_completed_by_user"] for item in restored.get_json()["learning_progress"]["patterns"].values())
+    saved_patterns = restored.get_json()["learning_progress"]["patterns"]
+    assert saved_patterns["squat"]["status"] == "excluded"
+    assert saved_patterns["squat"]["exclusion_reason"] == "deferred"
+    assert all(
+        item["learning_completed_by_user"]
+        for pattern, item in saved_patterns.items()
+        if pattern != "squat"
+    )
 
 def test_profile_program_can_start_with_one_completed_pattern_while_others_wait(monkeypatch, tmp_path):
     client = _client(monkeypatch, tmp_path)
