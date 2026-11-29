@@ -22,7 +22,7 @@ When approval is required, ZEUS computes a SHA-256 digest over canonical JSON co
 - payload
 - complete action descriptor
 
-The approval window is 15 minutes. ZEUS recomputes and compares the digest and checks the expiry immediately before specialist dispatch. The approval is not a general permission and cannot be reused for a different task or change.
+The approval window is 15 minutes. ZEUS recomputes and compares the digest and checks the expiry immediately before specialist dispatch. The approval is not a general permission and cannot be reused for a different task or change.\n\nIn this prototype, `diff_sha256` is a caller-supplied declaration. ZEUS does not yet retrieve the underlying resource diff and independently recompute this fingerprint. A future action adapter must compute the fingerprint from the normalized proposed change and compare it before any write.
 
 ## Current limitations
 
