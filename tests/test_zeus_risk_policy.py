@@ -99,3 +99,48 @@ def test_read_only_operation_does_not_require_approval():
     assert decision.risk_class == AUTONOMOUS_READ_ONLY
     assert decision.allowed is True
     assert decision.requires_approval is False
+
+
+def test_authenticated_api_enforces_server_side_production_approval():
+    from zeus_service import create_app
+
+    token = "z" * 48
+    coordinator = Coordinator(adapters={"ATENA": lambda _task: {"ok": True}})
+    client = create_app(coordinator=coordinator, api_token=token).test_client()
+    headers = {"Authorization": "Bearer " + token}
+    created = client.post("/v1/tasks", headers=headers, json={
+        "task_id": "api-production-write",
+        "objective": "Prepare a production write",
+        "domain": "fitness",
+        "action": {
+            "operation": "write",
+            "environment": "production",
+            "reversible": True,
+        },
+        "requires_approval": False,
+    })
+    assert created.status_code == 201
+    assert created.get_json()["task"]["risk_class"] == HUMAN_APPROVAL_REQUIRED
+
+    blocked = client.post("/v1/tasks/api-production-write/run", headers=headers)
+    assert blocked.status_code == 200
+    assert blocked.get_json()["task"]["status"] == "blocked"
+    assert blocked.get_json()["task"]["error_code"] == "approval_required"
+
+
+def test_authenticated_api_rejects_prohibited_action_before_task_creation():
+    from zeus_service import create_app
+
+    token = "z" * 48
+    client = create_app(coordinator=Coordinator(), api_token=token).test_client()
+    response = client.post("/v1/tasks", headers={"Authorization": "Bearer " + token}, json={
+        "objective": "Delete production data",
+        "domain": "markets",
+        "action": {
+            "operation": "delete",
+            "environment": "production",
+            "reversible": False,
+        },
+    })
+    assert response.status_code == 400
+    assert response.get_json()["error"] == "invalid_task"
