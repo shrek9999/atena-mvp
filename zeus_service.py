@@ -209,7 +209,13 @@ try{const saved=sessionStorage.getItem("zeus_api_token");if(saved){tokenInput.va
 
 def _public_record(record) -> dict[str, Any]:
     data = Coordinator.as_dict(record)
-    return {**{key: data.get(key) for key in SAFE_TASK_FIELDS}, "risk_class": data.get("risk_class")}
+    return {
+        **{key: data.get(key) for key in SAFE_TASK_FIELDS},
+        "risk_class": data.get("risk_class"),
+        "approval_expires_at": data.get("approval_expires_at"),
+        "verification_status": data.get("verification_status", "not_requested"),
+        "verification_summary": data.get("verification_summary", {}),
+    }
 
 
 def _public_metadata(data: dict[str, Any]) -> dict[str, Any]:
