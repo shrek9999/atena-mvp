@@ -178,7 +178,6 @@ class Coordinator:
             request,
             requires_approval=request.requires_approval or decision.requires_approval,
         )
-        )
         with self._lock:
             self._purge_expired_locked()
             if request.task_id in self._tasks:
