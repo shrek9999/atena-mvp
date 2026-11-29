@@ -90,7 +90,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080e1a;border:1px so
   </section>
  </div>
  <section class="card"><div class="row"><div><h2>Naloge</h2><p class="sub">D1 hrani samo metapodatke in zgodovino. Rezultat je prikazan ob izvedbi in se ne shranjuje.</p></div><button id="refresh" class="secondary">Osveži</button></div><div id="tasks"><p>Ni naloženih nalog.</p></div></section>
- <section class="card"><h2>Rezultat zadnje izvedbe</h2><pre id="result">Rezultat se bo prikazal tukaj po izvedbi naloge.</pre></section>
+ <section class="card"><h2>Rezultat zadnje izvedbe</h2><pre id="result">Rezultat se bo prikazal tukaj po izvedbi naloge.</pre><button id="approve-current" class="secondary" hidden>Potrdi prikazano nalogo in izvedi</button></section>
  <button id="logout" class="danger">Odjava</button>
 </section>
 </main>
@@ -102,6 +102,8 @@ const login=document.getElementById("login");
 const payloadInput=document.getElementById("payload");
 const domainInput=document.getElementById("domain");
 const resultBox=document.getElementById("result");
+const approvalButton=document.getElementById("approve-current");
+let pendingApprovalTaskId=null;
 const atenaPayload={
  "goal":{"primary":"strength","secondary":"aerobic_fitness"},
  "person":{},
@@ -160,7 +162,6 @@ async function loadTasks(){
   addText(card,"div",(task.specialist||"") +" · "+(task.status||"")+" · poskusov: "+(task.attempt_count||0),"meta");
   if(task.status==="queued"){
    const run=document.createElement("button");run.textContent="Izvedi";run.addEventListener("click",()=>runTask(task.task_id));card.appendChild(run);
-   const approve=document.createElement("button");approve.textContent="Odobri in izvedi";approve.className="secondary";approve.addEventListener("click",()=>approveAndRun(task.task_id));card.appendChild(approve);
   }
   box.appendChild(card);
  }
@@ -175,9 +176,25 @@ async function createTask(){
    payload:payload,
    requires_approval:document.getElementById("approval").checked
   }});
-  notify("Naloga je ustvarjena: "+data.task.task_id,false);
   await loadTasks();
-  if(!document.getElementById("approval").checked)await runTask(data.task.task_id);
+  if(document.getElementById("approval").checked){
+   pendingApprovalTaskId=data.task.task_id;
+   resultBox.textContent=JSON.stringify({
+    approval_required:true,
+    task_id:data.task.task_id,
+    objective:document.getElementById("objective").value,
+    domain:domainInput.value,
+    risk_class:data.task.risk_class,
+    approval_expires_at:data.task.approval_expires_at,
+    note:"Preglej nalogo. Potrditev je veljavna samo za to nalogo in 15 minut."
+   },null,2);
+   approvalButton.hidden=false;
+   notify("Naloga čaka na tvojo izrecno potrditev.",false);
+  }else{
+   approvalButton.hidden=true;pendingApprovalTaskId=null;
+   notify("Naloga je ustvarjena: "+data.task.task_id,false);
+   await runTask(data.task.task_id);
+  }
  }catch(error){notify(error.message,true);}
 }
 async function runTask(id){
@@ -198,12 +215,17 @@ async function runTask(id){
  }catch(error){notify(error.message,true);await loadTasks().catch(()=>{});}
 }
 async function approveAndRun(id){
- try{await api("/v1/tasks/"+encodeURIComponent(id)+"/approve",{method:"POST"});await runTask(id);}
- catch(error){notify(error.message,true);}
+ try{
+  if(!id||id!==pendingApprovalTaskId)throw new Error("Ni aktivne naloge za potrditev.");
+  await api("/v1/tasks/"+encodeURIComponent(id)+"/approve",{method:"POST"});
+  approvalButton.hidden=true;pendingApprovalTaskId=null;
+  await runTask(id);
+ }catch(error){notify(error.message,true);}
 }
 document.getElementById("connect").addEventListener("click",connect);
 document.getElementById("create").addEventListener("click",createTask);
 document.getElementById("refresh").addEventListener("click",()=>refreshAll().catch(e=>notify(e.message,true)));
+approvalButton.addEventListener("click",()=>approveAndRun(pendingApprovalTaskId));
 document.getElementById("logout").addEventListener("click",()=>{sessionStorage.removeItem("zeus_api_token");tokenInput.value="";workspace.hidden=true;login.hidden=false;notify("Odjavljen.",false);});
 domainInput.addEventListener("change",defaultPayload);
 defaultPayload();
