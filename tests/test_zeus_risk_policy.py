@@ -210,3 +210,31 @@ def test_approval_is_bound_to_task_content_and_has_short_expiry():
     result = coordinator.run(expired.task_id)
     assert result.status is TaskStatus.BLOCKED
     assert result.error_code == "approval_expired"
+
+
+def test_coordinator_marks_task_failed_when_acceptance_assertion_fails():
+    coordinator = Coordinator(
+        adapters={"ATENA": lambda _task: {"decision": "maintain"}}
+    )
+    result = coordinator.submit(TaskRequest(
+        objective="Return a completed status",
+        domain="fitness",
+        acceptance_criteria=('result.status == "completed"',),
+    ))
+    assert result.status is TaskStatus.FAILED
+    assert result.verification_status == "failed"
+    assert result.error_code == "acceptance_criteria_failed"
+
+
+def test_coordinator_marks_natural_language_criteria_for_human_review():
+    coordinator = Coordinator(
+        adapters={"ATENA": lambda _task: {"decision": "maintain"}}
+    )
+    result = coordinator.submit(TaskRequest(
+        objective="Prepare a recommendation",
+        domain="fitness",
+        acceptance_criteria=("The recommendation must be appropriate.",),
+    ))
+    assert result.status is TaskStatus.COMPLETED
+    assert result.verification_status == "needs_review"
+    assert result.verification_summary["needs_review"] == 1
