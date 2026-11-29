@@ -158,3 +158,55 @@ def test_malformed_action_values_fail_closed_without_server_error():
     })
     assert decision.risk_class == PROHIBITED
     assert decision.allowed is False
+
+
+def test_approval_is_bound_to_task_content_and_has_short_expiry():
+    from datetime import datetime, timedelta, timezone
+
+    now = [datetime(2026, 11, 29, 12, 0, tzinfo=timezone.utc)]
+    calls = []
+    coordinator = Coordinator(
+        adapters={"ATENA": lambda task: calls.append(task.task_id) or {"ok": True}},
+        clock=lambda: now[0],
+    )
+    queued = coordinator.enqueue(TaskRequest(
+        objective="Deploy exact reviewed change",
+        domain="fitness",
+        action={
+            "operation": "write",
+            "environment": "production",
+            "reversible": True,
+            "resource": "prod/service",
+            "diff_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        },
+        task_id="bound-approval",
+    ))
+    assert queued.approval_digest
+    assert queued.approval_expires_at
+
+    coordinator.approve(queued.task_id)
+    record = coordinator._tasks[queued.task_id]
+    record.approval_digest = "0" * 64
+    result = coordinator.run(queued.task_id)
+    assert result.status is TaskStatus.BLOCKED
+    assert result.error_code == "approval_required"
+    assert calls == []
+
+    expired = coordinator.enqueue(TaskRequest(
+        objective="Another reviewed production change",
+        domain="fitness",
+        action={
+            "operation": "write",
+            "environment": "production",
+            "reversible": True,
+            "resource": "prod/service",
+            "diff_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        },
+        task_id="expired-approval",
+    ))
+    now[0] += timedelta(minutes=16)
+    with pytest.raises(ValueError, match="expired"):
+        coordinator.approve(expired.task_id)
+    result = coordinator.run(expired.task_id)
+    assert result.status is TaskStatus.BLOCKED
+    assert result.error_code == "approval_expired"
