@@ -529,6 +529,11 @@ def test_learning_progress_redacts_symptom_exclusion_without_health_consent(monk
         "exclusion_reason": "pain",
         "criteria": {key: False for key in LEARNING_CONTROL_CRITERIA["squat"]},
     }
+    patterns["lunge"] = {
+        "status": "excluded",
+        "exclusion_reason": "limitation",
+        "criteria": {key: False for key in LEARNING_CONTROL_CRITERIA["lunge"]},
+    }
     saved = client.put(
         f"/coach/profile/{profile_id}/learning-progress",
         headers={"X-Profile-Token": token},
@@ -621,6 +626,7 @@ def test_withdrawing_health_data_consent_keeps_learning_progress_but_redacts_sym
     )
     assert saved.status_code == 200
     assert saved.get_json()["learning_progress"]["patterns"]["squat"]["exclusion_reason"] == "pain"
+    assert saved.get_json()["learning_progress"]["patterns"]["lunge"]["exclusion_reason"] == "limitation"
 
     withdrawn = client.post(
         f"/coach/profile/{profile_id}/consent",
@@ -636,10 +642,11 @@ def test_withdrawing_health_data_consent_keeps_learning_progress_but_redacts_sym
     saved_patterns = restored.get_json()["learning_progress"]["patterns"]
     assert saved_patterns["squat"]["status"] == "excluded"
     assert saved_patterns["squat"]["exclusion_reason"] == "deferred"
+    assert saved_patterns["lunge"]["exclusion_reason"] == "deferred"
     assert all(
         item["learning_completed_by_user"]
         for pattern, item in saved_patterns.items()
-        if pattern != "squat"
+        if pattern not in {"squat", "lunge"}
     )
 
 def test_profile_program_can_start_with_one_completed_pattern_while_others_wait(monkeypatch, tmp_path):
