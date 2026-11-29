@@ -47,9 +47,10 @@ A pain-related regression is accepted only through the existing pattern-specific
 - Cloudflare `PUT /api/profile/{profile_id}/learning-progress` proxies to Render `/coach/profile/{profile_id}/learning-progress`.
 - The save endpoint accepts a sparse subset of patterns and preserves partial `in_progress` progress.
 - The programme endpoint accepts only completed or explicitly excluded patterns; unfinished patterns are not sent as programme inputs.
-- Profile learning progress is distinct from optional health-data storage/consent. Keep existing profile authentication and consent gates.
+- Ordinary guided-learning progress is retained separately from optional health-data consent, so users do not lose completed or partial learning when consent is withdrawn.
+- Exclusion reasons `pain` and `limitation` are symptom-derived. They may be retained only while health-data consent is active; without consent, new or previously saved reasons are stored as the neutral value `deferred`.
 - Learning progress is stored under the reserved internal key `_atena_learning_progress` inside `atena_profiles.profile_json`; profile reads strip this key from the public profile payload.
-- Profile updates preserve the internal learning-progress value. Health-data consent withdrawal does not erase it; profile deletion does.
+- Profile updates preserve the internal learning-progress value. Health-data consent withdrawal redacts symptom-derived exclusion reasons while retaining ordinary learning progress; profile deletion removes it.
 - No separate learning-progress table or production migration is required. PostgreSQL request handlers perform no DDL; hosted schema changes remain migration-managed.
 - English remains the default product language; Slovenian remains the pilot language via `?lang=sl`.
 
