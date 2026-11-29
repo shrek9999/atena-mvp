@@ -5,6 +5,7 @@ It supports explicit enqueue/run/cancel semantics but is not a durable queue.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import threading
 from dataclasses import asdict, dataclass, field, replace
@@ -28,6 +29,7 @@ class TaskStatus(str, Enum):
 
 MAX_REQUEST_BYTES = 64_000
 MAX_RESULT_BYTES = 64_000
+APPROVAL_TTL_SECONDS = 15 * 60
 DEFAULT_RETENTION_SECONDS = 30 * 24 * 60 * 60
 
 TERMINAL_STATUSES = {
@@ -121,6 +123,9 @@ class TaskRecord:
     result: dict[str, Any] | None = None
     error_code: str | None = None
     risk_class: str = "autonomous_read_only"
+    approval_digest: str | None = None
+    approval_expires_at: str | None = None
+    approved_at: str | None = None
 
 
 def _now() -> datetime:
@@ -129,6 +134,19 @@ def _now() -> datetime:
 
 def _iso(value: datetime) -> str:
     return value.astimezone(timezone.utc).isoformat()
+
+
+def _approval_digest(request: TaskRequest) -> str:
+    bound = {
+        "task_id": request.task_id,
+        "objective": request.objective.strip(),
+        "domain": request.domain,
+        "acceptance_criteria": list(request.acceptance_criteria),
+        "payload": request.payload,
+        "action": request.action,
+    }
+    encoded = json.dumps(bound, ensure_ascii=False, sort_keys=True, allow_nan=False, separators=(",", ":"))
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
 
 class Coordinator:
@@ -197,6 +215,11 @@ class Coordinator:
                 domain=request.domain, specialist=None, risk_class=decision.risk_class,
                 status=TaskStatus.QUEUED,
                 created_at=now, updated_at=now,
+                approval_digest=_approval_digest(request) if request.requires_approval else None,
+                approval_expires_at=(
+                    _iso(self._clock() + timedelta(seconds=APPROVAL_TTL_SECONDS))
+                    if request.requires_approval else None
+                ),
             )
             self._tasks[record.task_id] = record
             self._requests[record.task_id] = request
@@ -216,10 +239,21 @@ class Coordinator:
             specialist = SPECIALIST_BY_DOMAIN[request.domain]
             self._transition(record, TaskStatus.ASSIGNED)
             record.specialist = specialist
-            if request.requires_approval and not request.approved:
-                record.error_code = "approval_required"
-                self._finish(record, TaskStatus.BLOCKED)
-                return self._snapshot(record)
+            if request.requires_approval:
+                expected_digest = _approval_digest(request)
+                expiry = datetime.fromisoformat(record.approval_expires_at) if record.approval_expires_at else None
+                if expiry is None or self._clock() > expiry:
+                    record.error_code = "approval_expired"
+                    self._finish(record, TaskStatus.BLOCKED)
+                    return self._snapshot(record)
+                if not request.approved or record.approval_digest != expected_digest:
+                    record.error_code = "approval_required"
+                    self._finish(record, TaskStatus.BLOCKED)
+                    return self._snapshot(record)
+                if record.approved_at is None:
+                    record.error_code = "approval_binding_invalid"
+                    self._finish(record, TaskStatus.BLOCKED)
+                    return self._snapshot(record)
             adapter = self._adapters.get(specialist)
             if adapter is None:
                 record.error_code = "specialist_unavailable"
@@ -280,7 +314,14 @@ class Coordinator:
                 raise ValueError("only queued tasks can be approved")
             if not request.requires_approval:
                 raise ValueError("task does not require approval")
+            expiry = datetime.fromisoformat(record.approval_expires_at) if record.approval_expires_at else None
+            expected_digest = _approval_digest(request)
+            if expiry is None or self._clock() > expiry:
+                raise ValueError("approval window expired")
+            if record.approval_digest != expected_digest:
+                raise ValueError("approval binding no longer matches task")
             self._requests[task_id] = replace(request, approved=True)
+            record.approved_at = _iso(self._clock())
             return self._snapshot(record)
 
     def cancel(self, task_id: str) -> bool:
