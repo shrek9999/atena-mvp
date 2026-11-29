@@ -144,3 +144,13 @@ def test_authenticated_api_rejects_prohibited_action_before_task_creation():
     })
     assert response.status_code == 400
     assert response.get_json()["error"] == "invalid_task"
+
+
+def test_malformed_action_values_fail_closed_without_server_error():
+    decision = classify_action({
+        "operation": ["write"],
+        "environment": "production",
+        "reversible": True,
+    })
+    assert decision.risk_class == PROHIBITED
+    assert decision.allowed is False
