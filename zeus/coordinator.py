@@ -13,6 +13,8 @@ from enum import Enum
 from typing import Any, Callable
 from uuid import uuid4
 
+from zeus.risk_policy import PROHIBITED, classify_action
+
 
 class TaskStatus(str, Enum):
     QUEUED = "queued"
@@ -59,6 +61,7 @@ class TaskRequest:
     domain: str
     acceptance_criteria: tuple[str, ...] = ()
     payload: dict[str, Any] = field(default_factory=dict)
+    action: dict[str, Any] = field(default_factory=dict)
     requires_approval: bool = False
     approved: bool = False
     task_id: str = field(default_factory=lambda: str(uuid4()))
@@ -79,6 +82,11 @@ class TaskRequest:
             raise ValueError("each acceptance criterion must be a non-empty string up to 300 characters")
         if not isinstance(self.payload, dict):
             raise ValueError("payload must be an object")
+        if not isinstance(self.action, dict):
+            raise ValueError("action must be an object")
+        decision = classify_action(self.action)
+        if not decision.allowed or decision.risk_class == PROHIBITED:
+            raise ValueError("action is prohibited: " + decision.reason)
         try:
             encoded = json.dumps(self.payload, ensure_ascii=False, allow_nan=False,
                                  separators=(",", ":")).encode("utf-8")
@@ -103,6 +111,7 @@ class TaskRecord:
     objective: str
     domain: str
     specialist: str | None
+    risk_class: str
     status: TaskStatus
     created_at: str
     updated_at: str
@@ -161,7 +170,14 @@ class Coordinator:
         request = replace(
             request,
             payload=json.loads(json.dumps(request.payload, ensure_ascii=False, allow_nan=False)),
+            action=json.loads(json.dumps(request.action, ensure_ascii=False, allow_nan=False)),
             acceptance_criteria=tuple(request.acceptance_criteria),
+        )
+        decision = classify_action(request.action)
+        request = replace(
+            request,
+            requires_approval=request.requires_approval or decision.requires_approval,
+        )
         )
         with self._lock:
             self._purge_expired_locked()
@@ -179,7 +195,8 @@ class Coordinator:
                     ) from exc
             record = TaskRecord(
                 task_id=request.task_id, objective=request.objective.strip(),
-                domain=request.domain, specialist=None, status=TaskStatus.QUEUED,
+                domain=request.domain, specialist=None, risk_class=decision.risk_class,
+                status=TaskStatus.QUEUED,
                 created_at=now, updated_at=now,
             )
             self._tasks[record.task_id] = record
