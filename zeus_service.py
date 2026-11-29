@@ -26,7 +26,7 @@ from zeus.ledger_worker_client import LedgerWorkerClient
 
 MAX_BODY_BYTES = 64_000
 SAFE_TASK_FIELDS = (
-    "task_id", "domain", "specialist", "status", "created_at", "updated_at",
+    "task_id", "domain", "specialist", "risk_class", "status", "created_at", "updated_at",
     "started_at", "completed_at", "expires_at", "attempt_count", "error_code",
     "recovery_code",
 )
@@ -556,7 +556,7 @@ def create_app(
             return jsonify({"error": "invalid_json_object"}), 400
         allowed = {
             "task_id", "objective", "domain", "acceptance_criteria",
-            "payload", "requires_approval",
+            "payload", "action", "requires_approval",
         }
         if set(body) - allowed:
             return jsonify({"error": "unknown_field"}), 400
@@ -570,6 +570,9 @@ def create_app(
         payload = body.get("payload", {})
         if not isinstance(payload, dict):
             return jsonify({"error": "payload_must_be_an_object"}), 400
+        action = body.get("action", {})
+        if not isinstance(action, dict):
+            return jsonify({"error": "action_must_be_an_object"}), 400
         requires_approval = body.get("requires_approval", False)
         if not isinstance(requires_approval, bool):
             return jsonify({"error": "requires_approval_must_be_boolean"}), 400
@@ -579,6 +582,7 @@ def create_app(
                 domain=body["domain"],
                 acceptance_criteria=tuple(criteria),
                 payload=payload,
+                action=action,
                 requires_approval=requires_approval,
                 approved=False,
                 task_id=body.get("task_id") or __import__("uuid").uuid4().hex,
