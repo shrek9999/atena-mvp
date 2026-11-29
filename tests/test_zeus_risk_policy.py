@@ -22,6 +22,8 @@ def test_reversible_nonproduction_write_is_autonomous():
         "operation": "write",
         "environment": "staging",
         "reversible": True,
+        "resource": "staging/fixture",
+        "diff_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     })
     assert decision.risk_class == AUTONOMOUS_NONPROD_REVERSIBLE
     assert decision.allowed is True
@@ -36,7 +38,7 @@ def test_production_write_requires_approval_even_if_client_does_not_request_it()
     task = coordinator.submit(TaskRequest(
         objective="Prepare a production change",
         domain="fitness",
-        action={"operation": "write", "environment": "production", "reversible": True},
+        action={"operation": "write", "environment": "production", "reversible": True, "resource": "prod/service", "diff_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
         requires_approval=False,
         task_id="production-write",
     ))
@@ -116,6 +118,8 @@ def test_authenticated_api_enforces_server_side_production_approval():
             "operation": "write",
             "environment": "production",
             "reversible": True,
+            "resource": "prod/service",
+            "diff_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         },
         "requires_approval": False,
     })
