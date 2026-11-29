@@ -26,7 +26,7 @@ from zeus.ledger_worker_client import LedgerWorkerClient
 
 MAX_BODY_BYTES = 64_000
 SAFE_TASK_FIELDS = (
-    "task_id", "domain", "specialist", "risk_class", "status", "created_at", "updated_at",
+    "task_id", "domain", "specialist", "status", "created_at", "updated_at",
     "started_at", "completed_at", "expires_at", "attempt_count", "error_code",
     "recovery_code",
 )
@@ -209,7 +209,7 @@ try{const saved=sessionStorage.getItem("zeus_api_token");if(saved){tokenInput.va
 
 def _public_record(record) -> dict[str, Any]:
     data = Coordinator.as_dict(record)
-    return {key: data.get(key) for key in SAFE_TASK_FIELDS}
+    return {**{key: data.get(key) for key in SAFE_TASK_FIELDS}, "risk_class": data.get("risk_class")}
 
 
 def _public_metadata(data: dict[str, Any]) -> dict[str, Any]:
