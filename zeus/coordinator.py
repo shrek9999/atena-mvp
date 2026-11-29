@@ -61,10 +61,10 @@ class TaskRequest:
     domain: str
     acceptance_criteria: tuple[str, ...] = ()
     payload: dict[str, Any] = field(default_factory=dict)
-    action: dict[str, Any] = field(default_factory=dict)
     requires_approval: bool = False
     approved: bool = False
     task_id: str = field(default_factory=lambda: str(uuid4()))
+    action: dict[str, Any] = field(default_factory=dict)
 
     def validate(self) -> None:
         if not isinstance(self.objective, str) or not self.objective.strip():
@@ -111,7 +111,6 @@ class TaskRecord:
     objective: str
     domain: str
     specialist: str | None
-    risk_class: str
     status: TaskStatus
     created_at: str
     updated_at: str
@@ -121,6 +120,7 @@ class TaskRecord:
     attempt_count: int = 0
     result: dict[str, Any] | None = None
     error_code: str | None = None
+    risk_class: str = "autonomous_read_only"
 
 
 def _now() -> datetime:
