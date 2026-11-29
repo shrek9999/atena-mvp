@@ -160,9 +160,6 @@ async function loadTasks(){
   const card=document.createElement("div");card.className="task";
   addText(card,"div",task.task_id,"task-title");
   addText(card,"div",(task.specialist||"") +" · "+(task.status||"")+" · poskusov: "+(task.attempt_count||0),"meta");
-  if(task.status==="queued"){
-   const run=document.createElement("button");run.textContent="Izvedi";run.addEventListener("click",()=>runTask(task.task_id));card.appendChild(run);
-  }
   box.appendChild(card);
  }
 }
