@@ -56,7 +56,7 @@ def test_explicit_approval_allows_queued_production_action_to_dispatch():
     queued = coordinator.enqueue(TaskRequest(
         objective="Prepare a production change",
         domain="fitness",
-        action={"operation": "write", "environment": "production", "reversible": True},
+        action={"operation": "write", "environment": "production", "reversible": True, "resource": "prod/service", "diff_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"},
         task_id="approved-production-write",
     ))
     approved = coordinator.approve(queued.task_id)
