@@ -1975,7 +1975,13 @@ def generate_program(
                     if pattern in {"conditioning", "locomotion"} else
                     "For loaded exercises, use the greatest range of motion you can currently control and tolerate without sacrificing stability or execution quality. Progress towards full range gradually."
                     if planning_goal == "functional" else
-                    candidate.get("range_of_motion_en")
+                    candidate.get("range_of_motion_en") or (
+                        "Explore the greatest range you can currently control and tolerate; do not force the end position."
+                        if candidate.get("training_role") == "mobility" else
+                        "Maintain a repeatable range and rhythm that support good-quality execution; adjust intensity to the goal."
+                        if candidate.get("time_based") else
+                        "Use the greatest range of motion you can currently control and tolerate without sacrificing stability or execution quality. Progress towards full range gradually."
+                    )
                 ),
                 "range_of_motion": (
                     "Ohrani naraven korak in stabilno držo; trajanje ali razdaljo povečuj postopno."
