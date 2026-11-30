@@ -71,7 +71,7 @@ def test_one_ready_pattern_is_not_mislabelled_as_a_full_body_session():
         "squat": "reaching_counterbalance",
         "hinge": "wall_hip_hinge",
         "horizontal_pull": "scapular_coordination",
-        "vertical_push": "unloaded_overhead_reach",
+        "vertical_push": "light_overhead_press",
         "lunge": "supported_split_squat",
     }
     decisions = {
@@ -179,7 +179,7 @@ def test_ready_decision_starts_conservatively_without_automatic_progression():
     )
 
 
-def test_horizontal_pull_and_overhead_learning_stay_unloaded_until_control_is_verified():
+def test_horizontal_pull_stays_unloaded_and_overhead_press_is_the_lightly_loaded_learning_test():
     pull = build_movement_decision(
         "horizontal_pull", "LEARN",
         selected_learning_method="scapular_coordination",
@@ -188,9 +188,9 @@ def test_horizontal_pull_and_overhead_learning_stay_unloaded_until_control_is_ve
     )
     overhead = build_movement_decision(
         "vertical_push", "LEARN",
-        selected_learning_method="unloaded_overhead_reach",
+        selected_learning_method="light_overhead_press",
         user_report={"status": "comfortable"},
-        decision_reason="Najprej vadi pot rok nad glavo brez bremena.",
+        decision_reason="Potisk nad glavo z zelo lahkim bremenom je učna vaja in preizkus gibalnega vzorca.",
     )
     plan = generate_program(BASE, movement_decisions={
         "horizontal_pull": pull, "vertical_push": overhead,
@@ -200,7 +200,7 @@ def test_horizontal_pull_and_overhead_learning_stay_unloaded_until_control_is_ve
     tasks = [task for session in plan["sessions"] for task in session["learning_tasks"]]
     method_ids = {task["method_id"] for task in tasks}
     assert "scapular_coordination" in method_ids
-    assert "unloaded_overhead_reach" in method_ids
+    assert "light_overhead_press" in method_ids
 
 
 def test_unassessable_omits_pattern_until_assessment_is_available():
@@ -381,13 +381,11 @@ def test_needs_support_without_compatible_equipment_omits_only_that_pattern():
     assert not _pattern_exercises(plan, "horizontal_pull")
     assert not _pattern_exercises(plan, "vertical_push")
     tasks = [task for session in plan["sessions"] for task in session["learning_tasks"]]
-    assert {task["method_id"] for task in tasks} >= {
-        "scapular_coordination", "unloaded_overhead_reach"
-    }
+    assert {task["method_id"] for task in tasks} == {"scapular_coordination"}
     assert all(task["exercise_id"] is None for task in tasks)
-    assert not any(
+    assert any(
         event["action"] == "omitted_no_equipment_compatible_learning_variant"
-        and event["pattern"] in {"horizontal_pull", "vertical_push"}
+        and event["pattern"] == "vertical_push"
         for event in plan["movement_adaptation"]["events"]
     )
 
@@ -439,7 +437,7 @@ def test_six_learning_patterns_repeat_in_both_weekly_sessions():
         "hinge": "wall_hip_hinge",
         "horizontal_push": "incline_push_up",
         "horizontal_pull": "scapular_coordination",
-        "vertical_push": "unloaded_overhead_reach",
+        "vertical_push": "light_overhead_press",
         "lunge": "supported_split_squat",
     }
     decisions = {
@@ -537,3 +535,20 @@ def test_partial_structured_assessment_never_prescribes_unassessed_patterns():
     assert not _pattern_exercises(plan, "horizontal_pull")
     assert not _pattern_exercises(plan, "vertical_push")
     assert not _pattern_exercises(plan, "lunge")
+
+
+
+def test_selected_for_learning_is_accepted_as_intent_not_technique_clearance():
+    decision = build_movement_decision(
+        "squat", "LEARN",
+        user_report={"status": "selected_for_learning", "intent": "learn_this_pattern"},
+        decision_reason="The user selected squat for guided learning.",
+    )
+    plan = generate_program(BASE, movement_decisions={"squat": decision})
+    assert not _pattern_exercises(plan, "squat")
+    tasks = [
+        task for session in plan["sessions"] for task in session["learning_tasks"]
+        if task["movement_pattern"] == "squat"
+    ]
+    assert tasks
+    assert all(task["method_id"] == "reaching_counterbalance" for task in tasks)
