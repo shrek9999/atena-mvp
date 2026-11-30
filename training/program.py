@@ -698,6 +698,7 @@ def generate_program(
             if not isinstance(user_report, dict):
                 raise ProgramValidationError(f"Uporabnikovo poročilo za {pattern} mora biti objekt.")
             report_status = user_report.get("status")
+            omission_reason = None
             if (
                 decision in {"LEARN", "REGRESS"}
                 and report_status != "symptoms_reported"
@@ -708,7 +709,11 @@ def generate_program(
                     "hinge": "wall_hip_hinge" if report_status in {"needs_support", "selected_for_learning"} else "dowel_four_point",
                     "horizontal_push": "incline_push_up",
                     "horizontal_pull": "scapular_coordination",
-                    "vertical_push": "light_overhead_press",
+                    "vertical_push": (
+                        "light_overhead_press"
+                        if {"dumbbell", "kettlebell", "weight_plate", "barbell", "resistance_band"} & set(p["equipment"])
+                        else None
+                    ),
                     "lunge": "supported_split_squat",
                 }
                 preferred_id = preferred_learning_methods.get(pattern)
@@ -720,6 +725,17 @@ def generate_program(
                     None,
                 )
                 method_id = method["id"] if method else None
+            if (
+                pattern == "vertical_push"
+                and decision in {"LEARN", "REGRESS"}
+                and report_status != "symptoms_reported"
+                and method is None
+                and method_id is None
+            ):
+                # Without an external implement, the overhead press cannot be learned or tested.
+                # Omit this pattern; an unloaded arm raise belongs to optional camera observation only.
+                decision = "UNASSESSABLE"
+                omission_reason = "no_equipment_compatible_learning_variant"
             if pattern == "vertical_push" and decision in {"LEARN", "REGRESS"} and method is not None:
                 available_press_equipment = {"dumbbell", "kettlebell", "weight_plate", "barbell", "resistance_band"}
                 if method_id == "light_overhead_press" and not (available_press_equipment & set(p["equipment"])):
@@ -784,7 +800,6 @@ def generate_program(
                 raise ProgramValidationError(
                     f"Učna faza vzorca {pattern} zahteva udobno samooceno ali potrebo po opori."
                 )
-            omission_reason = None
             if decision == "REGRESS" and report_status == "symptoms_reported" and not target_id:
                 raise ProgramValidationError(
                     f"Za simptomatsko regresijo vzorca {pattern} mora biti izbrana točno preizkušena vaja."
