@@ -158,28 +158,23 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
     "vertical_push": {
         "label": "Vertikalni potisk – potisk nad glavo",
         "task_id": "overhead_press",
-        "task": "Najprej nadzorovan dvig rok nad glavo brez bremena. Roki ostaneta v širini ramen, komolca iztegnjena, rebra nad medenico brez hiperekstenzije prsno-ledvenega prehoda; lopatici se naravno rotirata navzgor brez pretiranega skomiganja ramen. Zunanji upor se uvede šele po potrjenem nadzoru in tolerirani fleksiji rame.",
+        "task": "Učenje in preizkus izvedi s potiskom nad glavo z zelo lahkim, opremi primernim bremenom. Izvedi nekaj počasnih, nadzorovanih ponovitev; ohrani rebra nad medenico, nadzoruj pot bremena in dovoli naravno rotacijo lopatic navzgor. Dvig rok brez bremena ni nadomestna učna vaja; ostaja ločeno, neobvezno opažanje s kamero.",
         "exercise_ids": [
             "band_overhead_press", "overhead_press", "plate_overhead_press", "barbell_overhead_press", "pike_push_up",
         ],
         "learning_methods": [
             {
-                "id": "unloaded_overhead_reach",
+                "id": "light_overhead_press",
                 "learning_only": True,
-                "label": "Dvig rok nad glavo brez bremena",
-                "description": "Vadi počasen dvig in spust rok brez bremena. Ohrani rebra nad medenico, komolca iztegnjena in roki v širini ramen. Dovoli naravno rotacijo lopatic navzgor, vendar ne kompenziraj s pretiranim skomiganjem ali hiperekstenzijo prsno-ledvenega dela. Uporabi največjo nadzorovano fleksijo rame.",
-                "exercise_id": None,
-            },
-            {
-                "id": "light_implement_press",
-                "label": "Potisk z zelo lahkim pripomočkom",
-                "description": "Uporabi palico, lahko ploščo, ročki ali elastiko. Pripomoček in breme zabeleži; različne izvedbe niso samodejno enakovredne.",
+                "label": "Potisk nad glavo z zelo lahkim bremenom",
+                "description": "Potisk nad glavo je hkrati učna vaja in preizkus gibalnega vzorca. Uporabi zelo lahko ročko, kettlebell, ploščo, palico ali varno pritrjeno elastiko. Izvedi nekaj počasnih, ponovljivih ponovitev skozi nadzorovano in tolerirano amplitudo; ohrani rebra nad medenico in ne kompenziraj s hiperekstenzijo trupa.",
                 "exercise_id": None,
             },
             {
                 "id": "band_overhead_press",
-                "label": "Potisk nad glavo z elastiko",
-                "description": "Za ramo izberi zelo lahek upor in samo tolerirano amplitudo; gib izvedi počasi, elastiko pa varno pritrdi in preveri.",
+                "learning_only": True,
+                "label": "Potisk nad glavo z zelo lahko elastiko",
+                "description": "Potisk nad glavo izvedi z zelo lahko elastiko, varno pritrjeno pred začetkom. Nadzoruj pot rok, položaj trupa in tolerirano amplitudo; elastika ne sme povzročati sunkov ali izgube nadzora.",
                 "exercise_id": "band_overhead_press",
             },
         ],
