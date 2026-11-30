@@ -213,7 +213,7 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
 # Keep the original Slovenian coaching copy intact; English fields are explicit
 # and must preserve the same prerequisites, movement constraints and cautions.
 PATTERN_EN = {
-    "squat": {"label": "Squat", "task": "Perform a controlled squat through an individually appropriate range. Maintain control of the pelvis and lumbopelvic position; avoid an uncontrolled posterior pelvic tuck (butt wink). Do not require a resting-position squat."},
+    "squat": {"label": "Squat", "task": "Perform five bodyweight squats at tempo 3–1–1. Keep your torso as upright as your proportions and balance allow, without forcing it vertical. Flex your knees and hips simultaneously. Keep the whole foot supported and your knees tracking in the direction of your feet. If your heels lift, reduce depth and check ankle dorsiflexion; stable heel support is a temporary option only if it preserves full-foot contact."},
     "hinge": {"label": "Hip hinge", "task": "Practise the hip hinge with a light dowel. End the range before you lose control of your natural spinal position."},
     "horizontal_push": {"label": "Horizontal push — push-up", "task": "Use a push-up variation that allows you to control your trunk, shoulder blades, elbows and range of motion."},
     "horizontal_pull": {"label": "Horizontal pull — row", "task": "First learn to control shoulder-blade and arm movement during an unloaded horizontal pull. Add a loaded bent-over row only after you can reliably control the hip hinge and pulling coordination."},
@@ -222,9 +222,9 @@ PATTERN_EN = {
 }
 
 METHOD_EN = {
-    "supported_squat_assistance": ("Supported squat", "Use a suspension trainer, securely anchored resistance band, fixed rack bar around chest height or another stable, immovable support to reduce balance demands. Use your arms only as much as needed while your legs continue to control the movement."),
-    "reaching_counterbalance": ("Counterbalance squat", "Reach your arms forward or hold a light plate in front of your body. The counterbalance can make it easier to learn squat balance and coordination."),
-    "target_squat": ("Squat to a stable target", "Adjust the target height so you can repeat a controlled descent and stand back up without losing control."),
+    "supported_squat_assistance": ("Supported squat", "Use stable hand support for balance. Keep your torso as upright as your proportions and balance allow; flex your knees and hips simultaneously and maintain full-foot contact. If your heels lift, reduce depth and check ankle dorsiflexion. Temporary heel support is an option only if it preserves full-foot contact."),
+    "reaching_counterbalance": ("Counterbalance squat", "Reach your arms forward or hold a light plate in front of your body to assist balance. Keep your torso as upright as your proportions and balance allow; flex your knees and hips simultaneously and maintain full-foot contact. If your heels lift, reduce depth and check ankle dorsiflexion; use stable heel support temporarily only if it preserves full-foot contact."),
+    "target_squat": ("Squat to a stable target", "Adjust the target height to a range you can control. Keep your torso as upright as your proportions and balance allow; flex your knees and hips simultaneously and maintain full-foot contact."),
     "dowel_four_point": ("Four-point dowel hip hinge", "Keep the dowel in contact with the sacrum, upper back and back of the head. Use one hand to monitor the natural curve of your lower back. The hand position and lumbar curve should remain consistent as you hinge. Preserve your own neutral spinal curve; do not force your back flat."),
     "wall_hip_hinge": ("Wall-supported hip hinge", "Practise moving your hips backwards while keeping a natural, controlled spinal position. If your back feels uncomfortable, reduce the range and load. Start close to the wall, control your trunk and do not force depth."),
     "incline_push_up": ("Incline push-up", "Choose a stable support height that lets you control the entire repetition."),
