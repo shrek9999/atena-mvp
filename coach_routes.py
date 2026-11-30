@@ -48,7 +48,7 @@ from training.camera_observations import CameraObservationError, validate_camera
 from training.goals import normalize_goal, public_goal_options
 from training.localization import (
     resolve_response_language, language_instruction, localize_guardrail_reply,
-    localize_program_api_message, normalize_language,
+    localize_program_api_message, localize_chat_api_error, normalize_language,
 )
 from training.movement_coaching import (
     ASSESSMENT_VERSION as SIX_PATTERN_ASSESSMENT_VERSION,
@@ -2559,6 +2559,22 @@ def _request_gemini_content(api_key, model, fallback_model, payload):
 def coach_chat():
     if request.method == "OPTIONS":
         return ("", 204)
+    payload = request.get_json(silent=True)
+    requested_messages = payload.get("messages") if isinstance(payload, dict) else []
+    response_language = resolve_response_language(
+        requested_messages if isinstance(requested_messages, list) else [],
+        payload.get("language") or payload.get("locale") if isinstance(payload, dict) else None,
+    )
+
+    @after_this_request
+    def _localize_chat_response(response):
+        if response.is_json:
+            body = response.get_json(silent=True)
+            if isinstance(body, dict) and isinstance(body.get("error"), str):
+                body["error"] = localize_chat_api_error(body["error"], response_language)
+                response.set_data(json.dumps(body, ensure_ascii=False))
+        return response
+
     expected_token = os.getenv("AI_COACH_TEST_TOKEN", "").strip()
     supplied_token = request.headers.get("X-Pilot-Token", "").strip()
     if not expected_token:
@@ -2568,7 +2584,6 @@ def coach_chat():
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
         return jsonify({"error": "Pilot še ni aktiviran: skrbnik mora na strežniku nastaviti GEMINI_API_KEY."}), 503
-    payload = request.get_json(silent=True)
     if not isinstance(payload, dict):
         return jsonify({"error": "Pričakovan je JSON objekt."}), 400
     messages = payload.get("messages")
@@ -2583,7 +2598,6 @@ def coach_chat():
         if not isinstance(content, str) or not content.strip() or len(content) > max_chars:
             return jsonify({"error": f"Sporočilo je prazno ali predolgo (največ {max_chars} znakov)."}), 400
         contents.append({"role": item["role"], "parts": [{"text": content.strip()}]})
-    response_language = resolve_response_language(messages, payload.get("language") or payload.get("locale"))
     system_prompt = SYSTEM_PROMPT + "\n\n" + language_instruction(response_language)
     profile_id = request.headers.get("X-Profile-Id", "").strip()
     profile_token = request.headers.get("X-Profile-Token", "").strip()
