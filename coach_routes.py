@@ -27,7 +27,7 @@ from coach_store import (
     get_program_version as store_get_program_version,
 )
 from training.catalogue import get_exercise, load_catalogue
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, after_this_request, jsonify, request
 from training.program import ProgramSafetyBlock, ProgramValidationError, generate_program
 from training.progress import summarize_progress
 from training.adaptation import assess_next_step
@@ -46,7 +46,10 @@ from training.movement_assessment import (
 )
 from training.camera_observations import CameraObservationError, validate_camera_observations
 from training.goals import normalize_goal, public_goal_options
-from training.localization import resolve_response_language, language_instruction, localize_guardrail_reply
+from training.localization import (
+    resolve_response_language, language_instruction, localize_guardrail_reply,
+    localize_program_api_message, normalize_language,
+)
 from training.movement_coaching import (
     ASSESSMENT_VERSION as SIX_PATTERN_ASSESSMENT_VERSION,
     ACUTE_WARNING_SIGNS, PATTERN_DEFINITIONS, MovementCoachingError, build_movement_decision,
@@ -2764,13 +2767,29 @@ def coach_program():
     """Return a deterministic programme generated only from the curated catalogue."""
     if request.method == "OPTIONS":
         return ("", 204)
+    payload = request.get_json(silent=True)
+    response_language = (
+        normalize_language(payload.get("language") or payload.get("locale"))
+        if isinstance(payload, dict) else None
+    ) or "sl"
+
+    @after_this_request
+    def _localize_program_response(response):
+        if response.is_json:
+            body = response.get_json(silent=True)
+            if isinstance(body, dict):
+                for field in ("error", "message"):
+                    if isinstance(body.get(field), str):
+                        body[field] = localize_program_api_message(body[field], response_language)
+                response.set_data(json.dumps(body, ensure_ascii=False))
+        return response
+
     expected_token = os.getenv("AI_COACH_TEST_TOKEN", "").strip()
     supplied_token = request.headers.get("X-Pilot-Token", "").strip()
     if not expected_token:
         return jsonify({"error": "Testni dostop še ni nastavljen na strežniku."}), 503
     if not supplied_token or not hmac.compare_digest(supplied_token, expected_token):
         return jsonify({"error": "Testni dostopni ključ ni pravilen."}), 403
-    payload = request.get_json(silent=True)
     if not isinstance(payload, dict):
         return jsonify({"error": "Pričakovan je JSON objekt s profilom vadečega."}), 400
     profile = payload.get("profile", payload)
