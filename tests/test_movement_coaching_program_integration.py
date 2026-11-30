@@ -621,6 +621,7 @@ def test_program_exposes_english_goal_session_exercise_and_methodology_fields():
     assert all(item["name_en"] for item in exercises)
     assert all(item["pattern_label_en"] for item in exercises)
     assert all(isinstance(item["cues_en"], list) for item in exercises)
+    assert all(item["range_of_motion_en"] for item in exercises)
     assert plan["methodology_en"]["range_of_motion"]
     assert plan["methodology_en"]["progression"]
     assert plan["limitations_en"]
