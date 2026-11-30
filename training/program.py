@@ -708,7 +708,7 @@ def generate_program(
                     "hinge": "wall_hip_hinge" if report_status in {"needs_support", "selected_for_learning"} else "dowel_four_point",
                     "horizontal_push": "incline_push_up",
                     "horizontal_pull": "scapular_coordination",
-                    "vertical_push": "unloaded_overhead_reach",
+                    "vertical_push": "light_overhead_press",
                     "lunge": "supported_split_squat",
                 }
                 preferred_id = preferred_learning_methods.get(pattern)
