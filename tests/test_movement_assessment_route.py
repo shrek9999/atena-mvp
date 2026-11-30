@@ -503,7 +503,7 @@ def test_program_route_accepts_selected_for_learning_as_learning_only(monkeypatc
         "hinge": "wall_hip_hinge",
         "horizontal_push": "incline_push_up",
         "horizontal_pull": "scapular_coordination",
-        "vertical_push": "unloaded_overhead_reach",
+        "vertical_push": "light_overhead_press",
         "lunge": "supported_split_squat",
     }
     captured = {}
@@ -558,7 +558,7 @@ def test_program_route_rejects_ready_when_pattern_was_only_selected_for_learning
         "hinge": "wall_hip_hinge",
         "horizontal_push": "incline_push_up",
         "horizontal_pull": "scapular_coordination",
-        "vertical_push": "unloaded_overhead_reach",
+        "vertical_push": "light_overhead_press",
         "lunge": "supported_split_squat",
     }
     decisions = {
