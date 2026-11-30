@@ -1408,9 +1408,9 @@ def generate_program(
                         movement_adaptation_events.append({
                             "pattern": pattern,
                             "tasks": affected_tasks,
-                            "action": "unloaded_learning_task_only",
+                            "action": "learning_task_only",
                             "message": (
-                                f"Vzorec {PATTERN_LABELS.get(pattern, pattern)} ostane brez zunanje obremenitve; "
+                                f"Vzorec {PATTERN_LABELS.get(pattern, pattern)} ostane v učni fazi brez delovnih serij; "
                                 "najprej ponovi kratko učno nalogo in preveri kriterije nadzora."
                             ),
                         })
