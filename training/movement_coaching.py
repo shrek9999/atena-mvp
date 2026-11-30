@@ -21,7 +21,7 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
     "squat": {
         "label": "Počep",
         "task_id": "controlled_squat",
-        "task": "Kontroliran počep v osebno ustrezni amplitudi; ohrani nadzor medenice in ledveno-medeničnega položaja brez nenadzorovanega podvijanja medenice (butt-wink); ne zahtevaj položaja počitka.",
+        "task": "Počep z lastno težo v tempu 3–1–1. Trup ohranjaj čim bolj pokončen glede na telesne proporce in ravnotežje. Sočasno upogni kolena in kolke ter ohrani stabilen stik celotnega stopala s podlago. Če se pete dvigujejo, zmanjša globino in preveri dorzalno fleksijo; začasna podpora pod petami je možnost, če ohrani stik celotnega stopala.",
         "exercise_ids": [
             "supported_squat", "chair_sit_to_stand", "reaching_squat", "air_squat", "squat_goblet", "loaded_deep_squat",
             "two_dumbbell_squat", "dumbbell_squat_side",
@@ -33,7 +33,7 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
                 "learning_only": True,
                 "label": "Počep z oporo rok",
                 "demo_url": "https://youtu.be/vGu9T3FFjmc",
-                "description": "Za razbremenitev in ravnotežje uporabi TRX, varno pritrjeno elastiko, fiksiran drog v racku približno v višini prsnega koša ali stabilno nepremično oporo. Z rokami si pomagaj toliko, da lahko noge še vedno nadzorovano izvajajo gib.",
+                "description": "Uporabi stabilno oporo za ravnotežje. Trup ohranjaj čim bolj pokončen; sočasno upogni kolena in kolke ter ohrani stik celotnega stopala s podlago.",
                 "exercise_id": "supported_squat",
             },
             {
@@ -41,7 +41,7 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
                 "learning_only": True,
                 "demo_url": "https://youtu.be/f6LSIpaDdSA",
                 "label": "Reaching squat s protiutežjo",
-                "description": "Izteg rok oziroma lahek kolut pred telesom uporabi kot protiutež za lažje učenje ravnotežja in organizacije počepa.",
+                "description": "Roke ali lahek kolut pred telesom uporabi kot protiutež. Trup ohranjaj čim bolj pokončen; sočasno upogni kolena in kolke. Ob dvigu pet zmanjša globino, preveri dorzalno fleksijo in po potrebi začasno uporabi podporo pod petami.",
                 "exercise_id": "reaching_squat",
             },
             {
@@ -49,7 +49,7 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
                 "learning_only": True,
                 "demo_url": "https://youtu.be/vGu9T3FFjmc",
                 "label": "Počep do stabilne tarče",
-                "description": "Višino tarče prilagodi tako, da posameznik lahko ponovi nadzorovan spust in vstajanje.",
+                "description": "Višino tarče prilagodi nadzorovanemu obsegu. Trup ohranjaj čim bolj pokončen; sočasno upogni kolena in kolke ter ohrani stik celotnega stopala.",
                 "exercise_id": "chair_sit_to_stand",
             },
         ],
