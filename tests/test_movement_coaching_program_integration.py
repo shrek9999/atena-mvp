@@ -377,9 +377,12 @@ def test_needs_support_without_compatible_equipment_omits_only_that_pattern():
     assert not _pattern_exercises(plan, "horizontal_pull")
     assert not _pattern_exercises(plan, "vertical_push")
     tasks = [task for session in plan["sessions"] for task in session["learning_tasks"]]
-    assert {task["method_id"] for task in tasks} >= {
-        "scapular_coordination", "light_overhead_press"
-    }
+    assert {task["method_id"] for task in tasks} == {"scapular_coordination"}
+    assert any(
+        event["action"] == "omitted_no_equipment_compatible_learning_variant"
+        and event["pattern"] == "vertical_push"
+        for event in plan["movement_adaptation"]["events"]
+    )
     assert all(task["exercise_id"] is None for task in tasks)
     assert not any(
         event["action"] == "omitted_no_equipment_compatible_learning_variant"
@@ -566,7 +569,7 @@ def test_all_selected_for_learning_patterns_get_safe_learning_methods_without_lo
         **BASE,
         "goal": "functional",
         "experience": "beginner",
-        "equipment": ["bodyweight", "household_support", "wall"],
+        "equipment": ["bodyweight", "dumbbell", "household_support", "wall"],
         "session_minutes": 45,
     }
     plan = generate_program(profile, movement_decisions=decisions)
