@@ -17,6 +17,12 @@ A profile-based individual programme must not be generated from training goals, 
 
 A pull-up / zgib is a **vertical pull**, not a horizontal row. Vertical pull remains a supplementary programming pattern and is not one of these six assessment checks.
 
+### Vertical push — overhead press
+
+- The learning task and movement test is the **actual overhead press with a very light, equipment-appropriate implement**. It is not a maximal-strength test.
+- An unloaded overhead arm raise is only an optional camera observation. It never replaces the press or establishes readiness.
+- If no suitable external implement or resistance band is available, the vertical-push pattern remains unassessed and is omitted; do not substitute an unloaded arm raise.
+
 ## Consent and persistence
 
 The movement assessment is health-related information. It is persisted only when the profile has separate `health_data_consent=true`. With consent withdrawn, the storage layer erases the movement assessment and programme decision history. The six-item learning checklist is non-health skill progress and is stored separately under ordinary profile storage consent; it remains available if health-data consent is withdrawn.
