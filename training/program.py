@@ -798,7 +798,7 @@ def generate_program(
                 )
             if decision == "LEARN" and report_status not in {"selected_for_learning", "comfortable", "needs_support", None}:
                 raise ProgramValidationError(
-                    f"Učna faza vzorca {pattern} zahteva udobno samooceno ali potrebo po opori."
+                    f"Učna faza vzorca {pattern} zahteva izbiro za učenje, udobno samooceno ali potrebo po opori."
                 )
             if decision == "REGRESS" and report_status == "symptoms_reported" and not target_id:
                 raise ProgramValidationError(
