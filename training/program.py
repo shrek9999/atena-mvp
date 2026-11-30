@@ -720,6 +720,16 @@ def generate_program(
                     None,
                 )
                 method_id = method["id"] if method else None
+            if pattern == "vertical_push" and decision in {"LEARN", "REGRESS"} and method is not None:
+                available_press_equipment = {"dumbbell", "kettlebell", "weight_plate", "barbell", "resistance_band"}
+                if method_id == "light_overhead_press" and not (available_press_equipment & set(p["equipment"])):
+                    raise ProgramValidationError(
+                        "Za učenje in preizkus potiska nad glavo potrebuješ primerno zunanje breme ali elastiko."
+                    )
+                if method_id == "band_overhead_press" and "resistance_band" not in p["equipment"]:
+                    raise ProgramValidationError(
+                        "Za izbrani potisk nad glavo z elastiko mora biti elastika navedena v opremi."
+                    )
             if method_id is not None and method is None:
                 raise ProgramValidationError(f"Učna metoda {method_id} ne pripada vzorcu {pattern}.")
             if pattern == "horizontal_pull" and method_id in {
@@ -750,7 +760,7 @@ def generate_program(
             if learning_phase:
                 if method is None or method.get("learning_only") is not True:
                     raise ProgramValidationError(
-                        f"Za vzorec {pattern} mora biti izbrana izrecna neobremenjena učna metoda."
+                        f"Za vzorec {pattern} mora biti izbrana ustrezna učna metoda."
                     )
                 if selected_id is not None and selected_id != method.get("exercise_id"):
                     raise ProgramValidationError(
@@ -781,7 +791,7 @@ def generate_program(
                 )
             if decision in {"LEARN", "REGRESS"} and not target_id and report_status != "symptoms_reported":
                 if method is not None and method.get("learning_only") is True:
-                    # A no-load coordination task is intentionally not replaced by a loaded catalogue exercise.
+                    # A learning task is not automatically converted into a working set; the selected method may use a very light implement.
                     pass
                 elif decision == "LEARN":
                     raise ProgramValidationError(
