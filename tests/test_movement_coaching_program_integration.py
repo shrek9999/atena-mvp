@@ -1,3 +1,4 @@
+import pytest
 """Programme integration for structured six-pattern movement decisions."""
 from training.movement_coaching import build_movement_decision
 from training.program import PATTERN_LABELS, ProgramValidationError, _estimated_minutes, generate_program
@@ -574,3 +575,19 @@ def test_all_selected_for_learning_patterns_get_safe_learning_methods_without_lo
     assert not any(exercise["pattern"] in methods for exercise in exercises)
     by_pattern = {task["movement_pattern"]: task["method_id"] for task in tasks}
     assert {pattern: by_pattern[pattern] for pattern in methods} == methods
+
+
+
+def test_vertical_push_learning_requires_a_suitable_external_implement():
+    decision = build_movement_decision(
+        "vertical_push", "LEARN",
+        selected_learning_method="light_overhead_press",
+        user_report={"status": "selected_for_learning", "intent": "learn_this_pattern"},
+        decision_reason="The overhead press is the learning task and movement test.",
+    )
+    profile = {
+        **BASE,
+        "equipment": ["bodyweight", "chair", "wall", "household_support"],
+    }
+    with pytest.raises(ProgramValidationError, match="zunanje breme ali elastiko"):
+        generate_program(profile, movement_decisions={"vertical_push": decision})
