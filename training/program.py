@@ -55,6 +55,11 @@ _EVENT_MESSAGE_EN = {
     "ready_for_light_loaded_start": "The movement pattern has been demonstrated with repeatable control. Begin with a light to moderate load (RIR 3–4). Increase the load only after two well-tolerated exposures.",
     "learning_tasks_deferred_to_later_sessions": "Learning tasks have been scheduled for later training sessions. They remain separate from loaded exercise in this session.",
     "learning_or_regression_variant_selected": "A learning or regression variation has been selected for this movement pattern. Follow the listed setup and control requirements before adding load.",
+    "learning_task_only": "This movement pattern remains in the learning phase without working sets. Repeat the short learning task and check the movement-control criteria.",
+    "omitted_no_equipment_compatible_learning_variant": "This movement pattern is omitted because the available equipment does not support a safe, verified learning variation. It can be reassessed when suitable equipment or another safe option is available.",
+    "omitted_unassessable_pending_reassessment": "This movement pattern is omitted because there is not yet enough reliable information about its execution. Reassess it or choose an appropriate easier learning variation.",
+    "omitted_pending_symptom_review": "This movement pattern is omitted because pain or discomfort was reported during the related task. ATENA has not automatically replaced it. Clarify the symptoms before including it.",
+    "omitted_no_verified_supported_variant": "No verified easier variation is available with the selected equipment, so this movement pattern has been omitted rather than guessed.",
 }
 
 
