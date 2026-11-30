@@ -747,3 +747,30 @@ def test_program_api_message_localization_has_safe_english_fallback():
     assert localize_program_api_message("Testni dostopni ključ ni pravilen.", "en") == "The pilot access token is invalid."
     assert localize_program_api_message("Testni dostopni ključ ni pravilen.", "sl") == "Testni dostopni ključ ni pravilen."
     assert localize_program_api_message("Neznano sporočilo", "en").startswith("The programme request")
+
+
+def test_program_endpoint_localizes_consent_and_safety_confirmation_errors(monkeypatch):
+    client = _client(monkeypatch)
+    consent = client.post(
+        "/coach/program",
+        headers={"X-Pilot-Token": "test-only-secret"},
+        json={"language": "en"},
+    )
+    assert consent.status_code == 403
+    assert consent.get_json()["message"] == (
+        "You must explicitly confirm separate consent before your movement responses can be used to create a programme."
+    )
+
+    safety = client.post(
+        "/coach/program",
+        headers={"X-Pilot-Token": "test-only-secret"},
+        json={
+            "language": "en",
+            "movement_assessment_consent": True,
+            "training_restrictions_reported": True,
+        },
+    )
+    assert safety.status_code == 409
+    assert safety.get_json()["message"].startswith(
+        "Before the programme is created, confirm that you have no new, severe, worsening or unexplained symptoms"
+    )
