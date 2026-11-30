@@ -331,7 +331,7 @@ class Coordinator:
                 raise ValueError("task does not require approval")
             expiry = datetime.fromisoformat(record.approval_expires_at) if record.approval_expires_at else None
             expected_digest = _approval_digest(request)
-            if expiry is None or self._clock() > expiry:
+            if expiry is None or self._clock() >= expiry:
                 raise ValueError("approval window expired")
             if record.approval_digest != expected_digest:
                 raise ValueError("approval binding no longer matches task")
