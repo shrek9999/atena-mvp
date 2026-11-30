@@ -671,7 +671,7 @@ def test_all_unmastered_patterns_can_form_a_learning_only_program(monkeypatch):
         "hinge": "dowel_four_point",
         "horizontal_push": "incline_push_up",
         "horizontal_pull": "scapular_coordination",
-        "vertical_push": "unloaded_overhead_reach",
+        "vertical_push": "light_overhead_press",
         "lunge": "supported_split_squat",
     }
     decisions = {
@@ -691,7 +691,7 @@ def test_all_unmastered_patterns_can_form_a_learning_only_program(monkeypatch):
         {
             "goal": "strength_hypertrophy",
             "experience": "beginner",
-            "equipment": ["bodyweight", "household_support", "chair", "wall"],
+            "equipment": ["bodyweight", "dumbbell", "household_support", "chair", "wall"],
             "sessions_per_week": 2,
             "session_minutes": 30,
         },
