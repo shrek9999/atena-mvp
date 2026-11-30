@@ -717,3 +717,33 @@ def test_all_unmastered_patterns_can_form_a_learning_only_program(monkeypatch):
         if event["action"] == "learning_tasks_deferred_to_later_sessions"
     ]
     assert not deferred
+
+
+def test_program_endpoint_localizes_pilot_access_errors_by_requested_language(monkeypatch):
+    client = _client(monkeypatch)
+    monkeypatch.setenv("AI_COACH_TEST_TOKEN", "")
+    english = client.post("/coach/program", json={"language": "en"})
+    slovenian = client.post("/coach/program", json={"language": "sl"})
+    assert english.status_code == 503
+    assert english.get_json()["error"] == "Pilot access has not been configured on the server yet."
+    assert slovenian.status_code == 503
+    assert slovenian.get_json()["error"] == "Testni dostop še ni nastavljen na strežniku."
+
+
+def test_chat_endpoint_localizes_pilot_access_errors_by_requested_language(monkeypatch):
+    client = _client(monkeypatch)
+    monkeypatch.setenv("AI_COACH_TEST_TOKEN", "")
+    english = client.post("/coach/chat", json={"language": "en", "messages": []})
+    slovenian = client.post("/coach/chat", json={"language": "sl", "messages": []})
+    assert english.status_code == 503
+    assert english.get_json()["error"] == "Pilot access has not been configured on the server yet."
+    assert slovenian.status_code == 503
+    assert slovenian.get_json()["error"] == "Testni dostop še ni nastavljen na strežniku."
+
+
+def test_program_api_message_localization_has_safe_english_fallback():
+    from training.localization import localize_program_api_message
+
+    assert localize_program_api_message("Testni dostopni ključ ni pravilen.", "en") == "The pilot access token is invalid."
+    assert localize_program_api_message("Testni dostopni ključ ni pravilen.", "sl") == "Testni dostopni ključ ni pravilen."
+    assert localize_program_api_message("Neznano sporočilo", "en").startswith("The programme request")
