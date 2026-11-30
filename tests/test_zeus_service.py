@@ -55,6 +55,10 @@ def test_dashboard_is_public_but_contains_no_secret():
     assert "ZEUS API žeton" in html
     assert "sessionStorage" in html
     assert "noindex,nofollow" in html
+    assert "approve-current" in html
+    assert "Potrdi prikazano nalogo in izvedi" in html
+    assert "Naloga je zaključena in preverjena." in html
+    assert "Odobri in izvedi" not in html
 
 
 def test_agents_endpoint_requires_auth_and_lists_both_specialists():

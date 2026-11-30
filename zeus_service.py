@@ -90,7 +90,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080e1a;border:1px so
   </section>
  </div>
  <section class="card"><div class="row"><div><h2>Naloge</h2><p class="sub">D1 hrani samo metapodatke in zgodovino. Rezultat je prikazan ob izvedbi in se ne shranjuje.</p></div><button id="refresh" class="secondary">Osveži</button></div><div id="tasks"><p>Ni naloženih nalog.</p></div></section>
- <section class="card"><h2>Rezultat zadnje izvedbe</h2><pre id="result">Rezultat se bo prikazal tukaj po izvedbi naloge.</pre></section>
+ <section class="card"><h2>Rezultat zadnje izvedbe</h2><pre id="result">Rezultat se bo prikazal tukaj po izvedbi naloge.</pre><button id="approve-current" class="secondary" hidden>Potrdi prikazano nalogo in izvedi</button></section>
  <button id="logout" class="danger">Odjava</button>
 </section>
 </main>
@@ -102,6 +102,8 @@ const login=document.getElementById("login");
 const payloadInput=document.getElementById("payload");
 const domainInput=document.getElementById("domain");
 const resultBox=document.getElementById("result");
+const approvalButton=document.getElementById("approve-current");
+let pendingApprovalTaskId=null;
 const atenaPayload={
  "goal":{"primary":"strength","secondary":"aerobic_fitness"},
  "person":{},
@@ -158,10 +160,6 @@ async function loadTasks(){
   const card=document.createElement("div");card.className="task";
   addText(card,"div",task.task_id,"task-title");
   addText(card,"div",(task.specialist||"") +" · "+(task.status||"")+" · poskusov: "+(task.attempt_count||0),"meta");
-  if(task.status==="queued"){
-   const run=document.createElement("button");run.textContent="Izvedi";run.addEventListener("click",()=>runTask(task.task_id));card.appendChild(run);
-   const approve=document.createElement("button");approve.textContent="Odobri in izvedi";approve.className="secondary";approve.addEventListener("click",()=>approveAndRun(task.task_id));card.appendChild(approve);
-  }
   box.appendChild(card);
  }
 }
@@ -175,28 +173,57 @@ async function createTask(){
    payload:payload,
    requires_approval:document.getElementById("approval").checked
   }});
-  notify("Naloga je ustvarjena: "+data.task.task_id,false);
   await loadTasks();
-  if(!document.getElementById("approval").checked)await runTask(data.task.task_id);
+  if(document.getElementById("approval").checked){
+   pendingApprovalTaskId=data.task.task_id;
+   resultBox.textContent=JSON.stringify({
+    approval_required:true,
+    task_id:data.task.task_id,
+    objective:document.getElementById("objective").value,
+    domain:domainInput.value,
+    payload:payload,
+    risk_class:data.task.risk_class,
+    approval_expires_at:data.task.approval_expires_at,
+    note:"Preglej nalogo. Potrditev je veljavna samo za to nalogo in 15 minut."
+   },null,2);
+   approvalButton.hidden=false;
+   notify("Naloga čaka na tvojo izrecno potrditev.",false);
+  }else{
+   approvalButton.hidden=true;pendingApprovalTaskId=null;
+   notify("Naloga je ustvarjena: "+data.task.task_id,false);
+   await runTask(data.task.task_id);
+  }
  }catch(error){notify(error.message,true);}
 }
 async function runTask(id){
  try{
   const data=await api("/v1/tasks/"+encodeURIComponent(id)+"/run",{method:"POST"});
-  const status=(data.task||{}).status||"unknown";
-  resultBox.textContent=JSON.stringify(data.result||{status:status,error_code:(data.task||{}).error_code||null},null,2);
-  if(status==="completed")notify("Naloga je uspešno zaključena.",false);
+  const task=data.task||{};
+  const status=task.status||"unknown";
+  const verification=task.verification_status||"not_requested";
+  resultBox.textContent=JSON.stringify({
+   task:{status:status,verification_status:verification,verification_summary:task.verification_summary||{},error_code:task.error_code||null},
+   result:data.result||null
+  },null,2);
+  if(status==="completed"&&verification==="verified")notify("Naloga je zaključena in preverjena.",false);
+  else if(status==="completed"&&verification==="needs_review")notify("Izvedba zaključena; rezultat potrebuje pregled.",true);
+  else if(status==="completed")notify("Izvedba zaključena; preverjanje ni bilo zahtevano.",true);
   else notify("Naloga se je končala s statusom: "+status,true);
   await loadTasks();
  }catch(error){notify(error.message,true);await loadTasks().catch(()=>{});}
 }
 async function approveAndRun(id){
- try{await api("/v1/tasks/"+encodeURIComponent(id)+"/approve",{method:"POST"});await runTask(id);}
- catch(error){notify(error.message,true);}
+ try{
+  if(!id||id!==pendingApprovalTaskId)throw new Error("Ni aktivne naloge za potrditev.");
+  await api("/v1/tasks/"+encodeURIComponent(id)+"/approve",{method:"POST"});
+  approvalButton.hidden=true;pendingApprovalTaskId=null;
+  await runTask(id);
+ }catch(error){notify(error.message,true);}
 }
 document.getElementById("connect").addEventListener("click",connect);
 document.getElementById("create").addEventListener("click",createTask);
 document.getElementById("refresh").addEventListener("click",()=>refreshAll().catch(e=>notify(e.message,true)));
+approvalButton.addEventListener("click",()=>approveAndRun(pendingApprovalTaskId));
 document.getElementById("logout").addEventListener("click",()=>{sessionStorage.removeItem("zeus_api_token");tokenInput.value="";workspace.hidden=true;login.hidden=false;notify("Odjavljen.",false);});
 domainInput.addEventListener("change",defaultPayload);
 defaultPayload();
@@ -209,7 +236,13 @@ try{const saved=sessionStorage.getItem("zeus_api_token");if(saved){tokenInput.va
 
 def _public_record(record) -> dict[str, Any]:
     data = Coordinator.as_dict(record)
-    return {key: data.get(key) for key in SAFE_TASK_FIELDS}
+    return {
+        **{key: data.get(key) for key in SAFE_TASK_FIELDS},
+        "risk_class": data.get("risk_class"),
+        "approval_expires_at": data.get("approval_expires_at"),
+        "verification_status": data.get("verification_status", "not_requested"),
+        "verification_summary": data.get("verification_summary", {}),
+    }
 
 
 def _public_metadata(data: dict[str, Any]) -> dict[str, Any]:
@@ -556,7 +589,7 @@ def create_app(
             return jsonify({"error": "invalid_json_object"}), 400
         allowed = {
             "task_id", "objective", "domain", "acceptance_criteria",
-            "payload", "requires_approval",
+            "payload", "action", "requires_approval",
         }
         if set(body) - allowed:
             return jsonify({"error": "unknown_field"}), 400
@@ -570,6 +603,9 @@ def create_app(
         payload = body.get("payload", {})
         if not isinstance(payload, dict):
             return jsonify({"error": "payload_must_be_an_object"}), 400
+        action = body.get("action", {})
+        if not isinstance(action, dict):
+            return jsonify({"error": "action_must_be_an_object"}), 400
         requires_approval = body.get("requires_approval", False)
         if not isinstance(requires_approval, bool):
             return jsonify({"error": "requires_approval_must_be_boolean"}), 400
@@ -579,6 +615,7 @@ def create_app(
                 domain=body["domain"],
                 acceptance_criteria=tuple(criteria),
                 payload=payload,
+                action=action,
                 requires_approval=requires_approval,
                 approved=False,
                 task_id=body.get("task_id") or __import__("uuid").uuid4().hex,

@@ -48,18 +48,23 @@ def test_approval_gate_prevents_adapter_execution():
     assert task.error_code == "approval_required"
 
 
-def test_approved_task_can_run():
-    coordinator = Coordinator(adapters={"ATENA": lambda task: {"ok": True}})
+def test_preapproved_flag_cannot_bypass_explicit_approval():
+    calls = []
+    coordinator = Coordinator(
+        adapters={"ATENA": lambda task: calls.append(task.task_id) or {"ok": True}}
+    )
     task = coordinator.submit(
         TaskRequest(
-            objective="Run an approved action",
+            objective="Run an approval-gated action",
             domain="fitness",
             requires_approval=True,
             approved=True,
-            task_id="approved-1",
+            task_id="preapproved-flag-1",
         )
     )
-    assert task.status is TaskStatus.COMPLETED
+    assert task.status is TaskStatus.BLOCKED
+    assert task.error_code == "approval_required"
+    assert calls == []
 
 
 def test_rejects_unknown_domains_and_duplicate_ids():

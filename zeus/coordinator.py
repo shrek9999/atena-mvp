@@ -5,6 +5,7 @@ It supports explicit enqueue/run/cancel semantics but is not a durable queue.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import threading
 from dataclasses import asdict, dataclass, field, replace
@@ -12,6 +13,9 @@ from datetime import datetime, timedelta, timezone
 from enum import Enum
 from typing import Any, Callable
 from uuid import uuid4
+
+from zeus.risk_policy import PROHIBITED, classify_action
+from zeus.verification import verify_acceptance_criteria
 
 
 class TaskStatus(str, Enum):
@@ -26,6 +30,7 @@ class TaskStatus(str, Enum):
 
 MAX_REQUEST_BYTES = 64_000
 MAX_RESULT_BYTES = 64_000
+APPROVAL_TTL_SECONDS = 15 * 60
 DEFAULT_RETENTION_SECONDS = 30 * 24 * 60 * 60
 
 TERMINAL_STATUSES = {
@@ -62,6 +67,7 @@ class TaskRequest:
     requires_approval: bool = False
     approved: bool = False
     task_id: str = field(default_factory=lambda: str(uuid4()))
+    action: dict[str, Any] = field(default_factory=dict)
 
     def validate(self) -> None:
         if not isinstance(self.objective, str) or not self.objective.strip():
@@ -79,6 +85,11 @@ class TaskRequest:
             raise ValueError("each acceptance criterion must be a non-empty string up to 300 characters")
         if not isinstance(self.payload, dict):
             raise ValueError("payload must be an object")
+        if not isinstance(self.action, dict):
+            raise ValueError("action must be an object")
+        decision = classify_action(self.action)
+        if not decision.allowed or decision.risk_class == PROHIBITED:
+            raise ValueError("action is prohibited: " + decision.reason)
         try:
             encoded = json.dumps(self.payload, ensure_ascii=False, allow_nan=False,
                                  separators=(",", ":")).encode("utf-8")
@@ -112,6 +123,12 @@ class TaskRecord:
     attempt_count: int = 0
     result: dict[str, Any] | None = None
     error_code: str | None = None
+    risk_class: str = "autonomous_read_only"
+    approval_digest: str | None = None
+    approval_expires_at: str | None = None
+    approved_at: str | None = None
+    verification_status: str = "not_requested"
+    verification_summary: dict[str, int] = field(default_factory=dict)
 
 
 def _now() -> datetime:
@@ -120,6 +137,19 @@ def _now() -> datetime:
 
 def _iso(value: datetime) -> str:
     return value.astimezone(timezone.utc).isoformat()
+
+
+def _approval_digest(request: TaskRequest) -> str:
+    bound = {
+        "task_id": request.task_id,
+        "objective": request.objective.strip(),
+        "domain": request.domain,
+        "acceptance_criteria": list(request.acceptance_criteria),
+        "payload": request.payload,
+        "action": request.action,
+    }
+    encoded = json.dumps(bound, ensure_ascii=False, sort_keys=True, allow_nan=False, separators=(",", ":"))
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
 
 class Coordinator:
@@ -161,7 +191,13 @@ class Coordinator:
         request = replace(
             request,
             payload=json.loads(json.dumps(request.payload, ensure_ascii=False, allow_nan=False)),
+            action=json.loads(json.dumps(request.action, ensure_ascii=False, allow_nan=False)),
             acceptance_criteria=tuple(request.acceptance_criteria),
+        )
+        decision = classify_action(request.action)
+        request = replace(
+            request,
+            requires_approval=request.requires_approval or decision.requires_approval,
         )
         with self._lock:
             self._purge_expired_locked()
@@ -179,8 +215,14 @@ class Coordinator:
                     ) from exc
             record = TaskRecord(
                 task_id=request.task_id, objective=request.objective.strip(),
-                domain=request.domain, specialist=None, status=TaskStatus.QUEUED,
+                domain=request.domain, specialist=None, risk_class=decision.risk_class,
+                status=TaskStatus.QUEUED,
                 created_at=now, updated_at=now,
+                approval_digest=_approval_digest(request) if request.requires_approval else None,
+                approval_expires_at=(
+                    _iso(self._clock() + timedelta(seconds=APPROVAL_TTL_SECONDS))
+                    if request.requires_approval else None
+                ),
             )
             self._tasks[record.task_id] = record
             self._requests[record.task_id] = request
@@ -200,10 +242,21 @@ class Coordinator:
             specialist = SPECIALIST_BY_DOMAIN[request.domain]
             self._transition(record, TaskStatus.ASSIGNED)
             record.specialist = specialist
-            if request.requires_approval and not request.approved:
-                record.error_code = "approval_required"
-                self._finish(record, TaskStatus.BLOCKED)
-                return self._snapshot(record)
+            if request.requires_approval:
+                expected_digest = _approval_digest(request)
+                expiry = datetime.fromisoformat(record.approval_expires_at) if record.approval_expires_at else None
+                if expiry is None or self._clock() >= expiry:
+                    record.error_code = "approval_expired"
+                    self._finish(record, TaskStatus.BLOCKED)
+                    return self._snapshot(record)
+                if not request.approved or record.approval_digest != expected_digest:
+                    record.error_code = "approval_required"
+                    self._finish(record, TaskStatus.BLOCKED)
+                    return self._snapshot(record)
+                if record.approved_at is None:
+                    record.error_code = "approval_binding_invalid"
+                    self._finish(record, TaskStatus.BLOCKED)
+                    return self._snapshot(record)
             adapter = self._adapters.get(specialist)
             if adapter is None:
                 record.error_code = "specialist_unavailable"
@@ -227,7 +280,19 @@ class Coordinator:
                 if current is None or current.status is not TaskStatus.RUNNING:
                     raise RuntimeError("task state changed during specialist execution")
                 current.result = safe_result
-                self._finish(current, TaskStatus.COMPLETED)
+                verification = verify_acceptance_criteria(request.acceptance_criteria, safe_result)
+                current.verification_status = verification.status
+                current.verification_summary = {
+                    "checked": verification.checked,
+                    "passed": verification.passed,
+                    "failed": verification.failed,
+                    "needs_review": verification.needs_review,
+                }
+                if verification.status == "failed":
+                    current.error_code = "acceptance_criteria_failed"
+                    self._finish(current, TaskStatus.FAILED)
+                else:
+                    self._finish(current, TaskStatus.COMPLETED)
                 return self._snapshot(current)
         except LedgerPersistenceUnavailable:
             # The specialist may already have returned. Keep the last confirmed
@@ -264,7 +329,14 @@ class Coordinator:
                 raise ValueError("only queued tasks can be approved")
             if not request.requires_approval:
                 raise ValueError("task does not require approval")
+            expiry = datetime.fromisoformat(record.approval_expires_at) if record.approval_expires_at else None
+            expected_digest = _approval_digest(request)
+            if expiry is None or self._clock() >= expiry:
+                raise ValueError("approval window expired")
+            if record.approval_digest != expected_digest:
+                raise ValueError("approval binding no longer matches task")
             self._requests[task_id] = replace(request, approved=True)
+            record.approved_at = _iso(self._clock())
             return self._snapshot(record)
 
     def cancel(self, task_id: str) -> bool:
@@ -392,7 +464,8 @@ class Coordinator:
     @staticmethod
     def _snapshot(record: TaskRecord) -> TaskRecord:
         copied_result = json.loads(json.dumps(record.result)) if record.result is not None else None
-        return replace(record, result=copied_result)
+        copied_summary = json.loads(json.dumps(record.verification_summary))
+        return replace(record, result=copied_result, verification_summary=copied_summary)
 
     def _transition(self, record: TaskRecord, status: TaskStatus) -> None:
         if record.status in TERMINAL_STATUSES:
