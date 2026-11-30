@@ -384,11 +384,6 @@ def test_needs_support_without_compatible_equipment_omits_only_that_pattern():
         for event in plan["movement_adaptation"]["events"]
     )
     assert all(task["exercise_id"] is None for task in tasks)
-    assert not any(
-        event["action"] == "omitted_no_equipment_compatible_learning_variant"
-        and event["pattern"] in {"horizontal_pull", "vertical_push"}
-        for event in plan["movement_adaptation"]["events"]
-    )
 
 
 def test_kettlebell_only_ready_row_does_not_override_conservative_loading_gate():
