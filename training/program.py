@@ -60,6 +60,8 @@ _EVENT_MESSAGE_EN = {
     "omitted_unassessable_pending_reassessment": "This movement pattern is omitted because there is not yet enough reliable information about its execution. Reassess it or choose an appropriate easier learning variation.",
     "omitted_pending_symptom_review": "This movement pattern is omitted because pain or discomfort was reported during the related task. ATENA has not automatically replaced it. Clarify the symptoms before including it.",
     "omitted_no_verified_supported_variant": "No verified easier variation is available with the selected equipment, so this movement pattern has been omitted rather than guessed.",
+    "fallback_loaded_patterns_added": "Fewer than three foundational movement patterns have confirmed readiness, so ATENA temporarily uses other suitable loaded exercises and conditioning. Unconfirmed patterns are not loaded; they can be added gradually after reassessment.",
+    "omitted_no_conservative_starting_variant": "The basic movement pattern felt comfortable in the self-report, but the catalogue does not offer a verified conservative starting variation with the available equipment. ATENA will not guess tolerance to a heavy load.",
 }
 
 
