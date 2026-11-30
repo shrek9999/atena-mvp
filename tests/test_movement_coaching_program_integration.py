@@ -1,4 +1,6 @@
 """Programme integration for structured six-pattern movement decisions."""
+
+import pytest
 from training.movement_coaching import build_movement_decision
 from training.program import PATTERN_LABELS, ProgramValidationError, _estimated_minutes, generate_program
 
@@ -538,17 +540,30 @@ def test_partial_structured_assessment_never_prescribes_unassessed_patterns():
 
 
 
-def test_selected_for_learning_is_accepted_as_intent_not_technique_clearance():
+def test_selected_for_learning_uses_the_light_overhead_press_as_learning_and_test():
     decision = build_movement_decision(
-        "squat", "LEARN",
+        "vertical_push", "LEARN",
+        selected_learning_method="light_overhead_press",
         user_report={"status": "selected_for_learning", "intent": "learn_this_pattern"},
-        decision_reason="The user selected squat for guided learning.",
+        decision_reason="The user selected the overhead press for guided learning.",
     )
-    plan = generate_program(BASE, movement_decisions={"squat": decision})
-    assert not _pattern_exercises(plan, "squat")
+    plan = generate_program(BASE, movement_decisions={"vertical_push": decision})
+    assert not _pattern_exercises(plan, "vertical_push")
     tasks = [
         task for session in plan["sessions"] for task in session["learning_tasks"]
-        if task["movement_pattern"] == "squat"
+        if task["movement_pattern"] == "vertical_push"
     ]
     assert tasks
-    assert all(task["method_id"] == "reaching_counterbalance" for task in tasks)
+    assert all(task["method_id"] == "light_overhead_press" for task in tasks)
+
+
+def test_explicit_overhead_press_learning_requires_an_external_implement():
+    decision = build_movement_decision(
+        "vertical_push", "LEARN",
+        selected_learning_method="light_overhead_press",
+        user_report={"status": "selected_for_learning", "intent": "learn_this_pattern"},
+        decision_reason="The overhead press requires an appropriate implement.",
+    )
+    profile = {**BASE, "equipment": ["bodyweight", "chair", "wall"]}
+    with pytest.raises(ProgramValidationError, match="primerno zunanje breme ali elastiko"):
+        generate_program(profile, movement_decisions={"vertical_push": decision})
