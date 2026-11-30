@@ -810,7 +810,7 @@ def generate_program(
                     pass
                 elif decision == "LEARN":
                     raise ProgramValidationError(
-                        f"Vzorec {pattern} mora ostati v neobremenjeni učni fazi do potrditve vseh kriterijev."
+                        f"Vzorec {pattern} mora ostati v učni fazi do potrditve vseh kriterijev."
                     )
                 elif not available_options:
                     # Omit only this pattern when no verified learning variation is available.
