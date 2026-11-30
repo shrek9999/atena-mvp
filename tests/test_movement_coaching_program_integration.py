@@ -1,7 +1,10 @@
 """Programme integration for structured six-pattern movement decisions."""
 
 import pytest
-from training.movement_coaching import build_movement_decision
+from training.catalogue import get_exercise, load_catalogue
+from training.movement_coaching import (
+    PATTERN_DEFINITIONS, build_movement_decision, get_method_english, get_pattern_english,
+)
 from training.program import PATTERN_LABELS, ProgramValidationError, _estimated_minutes, generate_program
 
 
@@ -567,3 +570,105 @@ def test_explicit_overhead_press_learning_requires_an_external_implement():
     profile = {**BASE, "equipment": ["bodyweight", "chair", "wall"]}
     with pytest.raises(ProgramValidationError, match="primerno zunanje breme ali elastiko"):
         generate_program(profile, movement_decisions={"vertical_push": decision})
+
+
+def test_every_foundational_pattern_and_learning_method_has_reviewed_english_copy():
+    assert set(PATTERN_DEFINITIONS) == {
+        "squat", "hinge", "horizontal_push", "horizontal_pull", "vertical_push", "lunge",
+    }
+    for pattern, definition in PATTERN_DEFINITIONS.items():
+        english_pattern = get_pattern_english(pattern)
+        assert english_pattern and english_pattern["label"] and english_pattern["task"]
+        for method in definition["learning_methods"]:
+            english_method = get_method_english(method["id"])
+            assert english_method, f"Missing English learning method: {method['id']}"
+            assert english_method[0].strip() and english_method[1].strip()
+    overhead = get_method_english("light_overhead_press")[1]
+    assert "learning exercise and movement-pattern test" in overhead
+    assert "not a maximal-strength test" in overhead
+    assert get_method_english("unloaded_overhead_reach") is None
+
+
+def test_entire_exercise_catalogue_has_complete_english_coaching_arrays():
+    source_fields = {
+        "cues_en": "cues",
+        "warnings_en": "warnings",
+        "common_errors_en": "common_errors",
+        "regressions_en": "regressions",
+        "progressions_en": "progressions",
+        "alternatives_en": "alternatives",
+    }
+    exercises = load_catalogue()
+    assert len(exercises) == 128
+    for exercise in exercises:
+        assert exercise["name_en"].strip()
+        for english_field, source_field in source_fields.items():
+            translated = exercise[english_field]
+            source = exercise[source_field]
+            assert isinstance(translated, list)
+            assert len(translated) == len(source)
+            assert all(isinstance(item, str) and item.strip() for item in translated)
+
+
+def test_program_exposes_english_goal_session_exercise_and_methodology_fields():
+    plan = generate_program(BASE)
+    assert plan["goal_framework_en"]["label"] == "Strength + Muscle Mass"
+    assert "compound exercises" in plan["goal_framework_en"]["description"]
+    assert all(session["title"].startswith("Trening ") for session in plan["sessions"])
+    assert all(session["title_en"].startswith("Session ") for session in plan["sessions"])
+    exercises = [item for session in plan["sessions"] for item in session["exercises"]]
+    assert exercises
+    assert all(item["name_en"] for item in exercises)
+    assert all(item["pattern_label_en"] for item in exercises)
+    assert all(isinstance(item["cues_en"], list) for item in exercises)
+    assert plan["methodology_en"]["range_of_motion"]
+    assert plan["methodology_en"]["progression"]
+    assert plan["limitations_en"]
+
+
+def test_fat_loss_and_functional_programmes_expose_english_guidance():
+    fat_loss = generate_program({**BASE, "goal": "fat_loss"})
+    assert fat_loss["goal_framework_en"]["label"] == "Fat Loss"
+    assert len(fat_loss["nutrition_guidance_en"]) == 5
+    assert any("energy deficit" in item for item in fat_loss["nutrition_guidance_en"])
+    functional = generate_program({**BASE, "goal": "functional"})
+    assert functional["goal_framework_en"]["label"] == "Functional Fitness"
+    assert "controlled range of motion" in functional["goal_framework_en"]["description"]
+    exercises = [item for session in functional["sessions"] for item in session["exercises"]]
+    assert any("greatest range of motion" in (item.get("range_of_motion_en") or "") for item in exercises)
+
+
+def test_vertical_push_learning_task_has_english_copy_and_remains_the_actual_press():
+    decision = build_movement_decision(
+        "vertical_push", "LEARN",
+        selected_learning_method="light_overhead_press",
+        user_report={"status": "selected_for_learning", "intent": "learn_this_pattern"},
+        decision_reason="The overhead press is the learning task and movement-pattern test.",
+    )
+    plan = generate_program(BASE, movement_decisions={"vertical_push": decision})
+    tasks = [
+        task for session in plan["sessions"] for task in session["learning_tasks"]
+        if task["movement_pattern"] == "vertical_push"
+    ]
+    assert tasks
+    assert all(task["method_id"] == "light_overhead_press" for task in tasks)
+    assert all("overhead press" in task["method_en"].lower() for task in tasks)
+    assert all("movement-pattern test" in task["description_en"] for task in tasks)
+
+
+def test_dynamic_tempo_and_adaptation_events_expose_reviewed_english_fields():
+    plan = generate_program(BASE)
+    prescriptions = [
+        item["prescription"]
+        for session in plan["sessions"]
+        for item in session["exercises"]
+    ]
+    assert any(item.get("tempo_description_en") for item in prescriptions)
+    learning = build_movement_decision(
+        "squat", "LEARN",
+        selected_learning_method="reaching_counterbalance",
+        decision_reason="Learn the squat pattern first.",
+    )
+    learning_plan = generate_program(BASE, movement_decisions={"squat": learning})
+    events = learning_plan["movement_adaptation"]["events"]
+    assert any(event.get("action") == "learning_task_only" and event.get("message_en") for event in events)
