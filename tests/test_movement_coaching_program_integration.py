@@ -586,6 +586,11 @@ def test_every_foundational_pattern_and_learning_method_has_reviewed_english_cop
     overhead = get_method_english("light_overhead_press")[1]
     assert "learning exercise and movement-pattern test" in overhead
     assert "not a maximal-strength test" in overhead
+    squat_task = get_pattern_english("squat")["task"]
+    assert "as upright" in squat_task
+    assert "Flex your knees and hips simultaneously" in squat_task
+    assert "ankle dorsiflexion" in squat_task
+    assert "full-foot contact" in get_method_english("reaching_counterbalance")[1]
     assert get_method_english("unloaded_overhead_reach") is None
 
 
