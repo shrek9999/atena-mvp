@@ -196,7 +196,14 @@ def test_symptomatic_pattern_is_omitted_after_failed_retest():
         user_report=_report(status="not_tolerated", pain=5),
         decision_reason="Synthetic failed retest",
     )
-    plan = generate_program(PROFILE, movement_decisions={"squat": decision})
+    lunge = build_movement_decision(
+        "lunge", "LEARN",
+        equipment=["household_support", "bodyweight"],
+        selected_learning_method="supported_split_squat",
+        selected_exercise_id="supported_split_squat",
+        decision_reason="The lunge pattern is explicitly selected as the unaffected comparison.",
+    )
+    plan = generate_program(PROFILE, movement_decisions={"squat": decision, "lunge": lunge})
     squats = [
         exercise
         for session in plan["sessions"]
@@ -204,6 +211,11 @@ def test_symptomatic_pattern_is_omitted_after_failed_retest():
         if exercise["pattern"] == "squat"
     ]
     assert not squats
+    assert any(
+        exercise["pattern"] == "lunge"
+        for session in plan["sessions"]
+        for exercise in session["exercises"]
+    )
 
 
 def test_overhead_arm_raise_symptoms_do_not_trigger_a_loaded_regression():
