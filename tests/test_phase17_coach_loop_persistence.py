@@ -209,7 +209,8 @@ def test_saved_profile_programme_can_exclude_one_pattern_and_continue(monkeypatc
     )
     assert response.status_code == 200, response.get_json()
     assert called["movement_decisions"]["hinge"]["decision"] == "UNASSESSABLE"
-    assert called["movement_decisions"]["hinge"]["user_report"]["status"] == "symptoms_reported"
+    # Symptom-derived details are intentionally sanitized without health-data consent.
+    assert called["movement_decisions"]["hinge"]["user_report"]["status"] == "not_assessed"
     assert all(
         record["decision"] == "LEARN"
         for pattern, record in called["movement_decisions"].items()
@@ -236,7 +237,7 @@ def test_saved_profile_programme_blocks_when_all_patterns_are_excluded(monkeypat
     )
     assert response.status_code == 409
     assert response.get_json()["blocked"] is True
-    assert "vsi začasno izločeni" in response.get_json()["message"]
+    assert "zaključi vsaj en izbran gibalni vzorec" in response.get_json()["message"].lower()
 
 
 def test_saved_profile_programme_blocks_when_one_learning_module_is_incomplete(monkeypatch, tmp_path):
@@ -249,11 +250,16 @@ def test_saved_profile_programme_blocks_when_one_learning_module_is_incomplete(m
         headers={"X-Profile-Token": token},
         json={"no_current_pain_or_restrictions": True},
     )
-    assert response.status_code == 409
+    assert response.status_code == 200, response.get_json()
     body = response.get_json()
-    assert body["blocked"] is True
-    assert body["learning_required"] is True
-    assert body["missing_patterns"] == ["hinge"]
+    assert body["program"]["sessions"]
+    decisions = body["program"]["movement_adaptation"]["structured_decisions"]
+    assert decisions["hinge"]["decision"] == "UNASSESSABLE"
+    assert all(
+        exercise["pattern"] != "hinge"
+        for session in body["program"]["sessions"]
+        for exercise in session["exercises"]
+    )
 
 
 def test_programme_versions_and_guided_learning_are_included_in_export(monkeypatch, tmp_path):
