@@ -188,7 +188,13 @@ def test_unassessable_omits_pattern_until_assessment_is_available():
         limitations=["Stopala niso bila vidna v celotnem posnetku."],
         decision_reason="Ni dovolj dokazov za sklep.",
     )
-    assessed = generate_program(BASE, movement_decisions={"squat": unassessable})
+    hinge = build_movement_decision(
+        "hinge", "LEARN",
+        selected_learning_method="dowel_four_point",
+        user_report={"status": "comfortable"},
+        decision_reason="The hinge pattern was explicitly selected for this programme.",
+    )
+    assessed = generate_program(BASE, movement_decisions={"squat": unassessable, "hinge": hinge})
     assert not _pattern_exercises(assessed, "squat")
     assert any(
         event["action"] == "omitted_unassessable_pending_reassessment"
@@ -216,7 +222,13 @@ def test_structured_symptom_report_omits_only_affected_pattern_pending_review():
         user_report={"status": "symptoms_reported", "region": "knee"},
         decision_reason="Uporabnik je navedel nelagodje; potrebna je dodatna razjasnitev.",
     )
-    plan = generate_program(BASE, movement_decisions={"squat": decision})
+    hinge = build_movement_decision(
+        "hinge", "LEARN",
+        selected_learning_method="dowel_four_point",
+        user_report={"status": "comfortable"},
+        decision_reason="The hinge pattern was explicitly selected for this programme.",
+    )
+    plan = generate_program(BASE, movement_decisions={"squat": decision, "hinge": hinge})
     assert not _pattern_exercises(plan, "squat")
     assert _pattern_exercises(plan, "hinge")
     event = next(event for event in plan["movement_adaptation"]["events"] if event["pattern"] == "squat")
@@ -337,10 +349,20 @@ def test_needs_support_without_compatible_equipment_omits_only_that_pattern():
         user_report={"status": "needs_support"},
         decision_reason="Uporabnik potrebuje lažjo različico vertikalnega potiska.",
     )
+    squat = build_movement_decision(
+        "squat", "LEARN",
+        selected_learning_method="bodyweight_squat",
+        decision_reason="A compatible foundational pattern is explicitly selected.",
+    )
     plan = generate_program(
         profile,
-        movement_decisions={"horizontal_pull": row, "vertical_push": vertical_push},
+        movement_decisions={
+            "squat": squat,
+            "horizontal_pull": row,
+            "vertical_push": vertical_push,
+        },
     )
+    assert _pattern_exercises(plan, "squat")
     assert not _pattern_exercises(plan, "horizontal_pull")
     assert not _pattern_exercises(plan, "vertical_push")
     assert row["decision"] == "LEARN"
