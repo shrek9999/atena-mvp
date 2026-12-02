@@ -260,6 +260,12 @@ def test_saved_profile_programme_blocks_when_one_learning_module_is_incomplete(m
         for session in body["program"]["sessions"]
         for exercise in session["exercises"]
     )
+    restored = client.get(
+        "/coach/profile/{}/learning-progress".format(profile_id),
+        headers={"X-Profile-Token": token},
+    )
+    assert restored.status_code == 200
+    assert restored.get_json()["learning_progress"]["patterns"]["hinge"]["status"] == "in_progress"
 
 
 def test_programme_versions_and_guided_learning_are_included_in_export(monkeypatch, tmp_path):
