@@ -1594,7 +1594,9 @@ def generate_program(
                 "exercise_category": exercise_category,
                 # Canonical product copy is English; Slovenian is a pilot-only
                 # localization. Keep explicit locale fields in the API contract.
-                "name": candidate["name_en"],
+                # Keep the legacy `name` alias Slovenian for existing callers;
+                # new clients must select the explicit locale field.
+                "name": candidate["name"],
                 "name_en": candidate["name_en"],
                 "name_sl": candidate["name"],
                 "pattern": effective_pattern,
@@ -1614,16 +1616,21 @@ def generate_program(
                 "reps_per_side": bool(candidate.get("unilateral") or candidate.get("reps_per_side")),
                 "primary_muscles": candidate["primary_muscles"],
                 "equipment": selected_equipment,
-                "cues": candidate.get("cues_en", []),
+                # Legacy unqualified fields remain Slovenian for compatibility.
+                # New frontend code must use explicit *_en or *_sl fields.
+                "cues": candidate["cues"],
                 "cues_en": candidate.get("cues_en", []),
                 "cues_sl": candidate["cues"],
-                "range_of_motion": candidate.get("range_of_motion_en") or "",
+                "range_of_motion": candidate.get("range_of_motion") or (
+                    "Uporabi največjo nebolečo amplitudo, ki jo dopuščata tvoja gibljivost in nadzor. "
+                    "Ne krajšaj giba po nepotrebnem; amplitudo povečuj postopno, brez izgube položaja."
+                ),
                 "range_of_motion_en": candidate.get("range_of_motion_en") or "",
                 "range_of_motion_sl": candidate.get("range_of_motion") or (
                     "Uporabi največjo nebolečo amplitudo, ki jo dopuščata tvoja gibljivost in nadzor. "
                     "Ne krajšaj giba po nepotrebnem; amplitudo povečuj postopno, brez izgube položaja."
                 ),
-                "warnings": candidate.get("warnings_en", []),
+                "warnings": candidate["warnings"],
                 "warnings_en": candidate.get("warnings_en", []),
                 "warnings_sl": candidate["warnings"],
                 "regressions": regressions,
