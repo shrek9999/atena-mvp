@@ -1769,8 +1769,8 @@ def generate_program(
             )
         if movement_decisions is not None:
             eligible_records = [
-                record for record in movement_decisions_by_pattern.values()
-                if record.get("decision") in {"READY", "LEARN", "REGRESS"}
+                record for pattern_key, record in movement_decisions_by_pattern.items()
+                if pattern_key in patterns and record.get("decision") in {"READY", "LEARN", "REGRESS"}
             ]
             work_pattern_count = sum(not record.get("learning_task_only", False) for record in eligible_records)
             learning_task_count = sum(record.get("learning_task_only", False) for record in eligible_records)
