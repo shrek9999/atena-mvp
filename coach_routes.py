@@ -3001,18 +3001,32 @@ def coach_program():
             "missing_patterns": sorted(LEARNING_CONTROL_CRITERIA),
             "message": "Pred individualnim programom zaključi učenje ali začasno izloči vsak vzorec z razlogom.",
         }), 409
+    # A full individual programme is gated on completion of all six foundational
+    # learning patterns and every internal control criterion. Partial progress and
+    # temporary exclusions remain resumable, but neither can unlock programme generation.
     learning_patterns, incomplete_learning = _validate_learning_progress_patterns(
-        learning_progress.get("patterns"), allow_partial=True
+        learning_progress.get("patterns"), allow_partial=False
     )
-    if incomplete_learning:
+    if incomplete_learning or learning_patterns is None:
         return jsonify({
             "blocked": True,
             "learning_required": True,
-            "missing_patterns": incomplete_learning,
-            "message": "Pri vsakem vzorcu zaključi učenje ali ga začasno izloči z navedbo razloga.",
+            "missing_patterns": sorted(set(incomplete_learning)),
+            "message": "Complete all six guided movement patterns and every control checkpoint before creating an individual programme.",
+        }), 409
+    not_completed_patterns = sorted(
+        pattern for pattern, item in learning_patterns.items()
+        if item.get("status") != "completed"
+    )
+    if not_completed_patterns:
+        return jsonify({
+            "blocked": True,
+            "learning_required": True,
+            "missing_patterns": not_completed_patterns,
+            "message": "Complete all six guided movement patterns and every control checkpoint before creating an individual programme. Temporary exclusions do not unlock programme generation.",
         }), 409
     learning_progress = {**learning_progress, "patterns": learning_patterns}
-    expected_patterns = set(learning_patterns)
+    expected_patterns = set(LEARNING_CONTROL_CRITERIA)
     movement_decisions = payload.get("movement_decisions")
     if not isinstance(movement_decisions, dict) or set(movement_decisions) != expected_patterns:
         supplied_patterns = set(movement_decisions) if isinstance(movement_decisions, dict) else set()
