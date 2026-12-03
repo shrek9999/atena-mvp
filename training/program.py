@@ -26,6 +26,17 @@ def _learning_task_videos(pattern: str, method_id: str | None, exercise_id: str 
     if not exact and exercise_id:
         exact = get_video_demonstrations(exercise_id=exercise_id)
         exact = [video for video in exact if video.get("movement_pattern") == pattern]
+    # The registry is also an audit inventory: pending records must never be
+    # exposed as user-facing demonstrations. Require explicit content approval
+    # and confirmed embed permission before attaching a video to a programme.
+    publishable = lambda video: (
+        video.get("active") is True
+        and video.get("review_status") == "owner_approved"
+        and video.get("embed_allowed") is True
+        and isinstance(video.get("embed_url"), str)
+        and video.get("embed_url").startswith("https://")
+    )
+    exact = [video for video in exact if publishable(video)]
     if exact:
         return exact
     if pattern == "squat":
@@ -34,6 +45,7 @@ def _learning_task_videos(pattern: str, method_id: str | None, exercise_id: str 
             if video.get("exercise_id") is None
             and video.get("learning_method_id") is None
             and video.get("content_scope") == "general_squat_demonstration"
+            and publishable(video)
         ]
     return []
 
