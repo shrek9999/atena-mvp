@@ -1184,7 +1184,7 @@ def test_sixty_minute_two_day_strength_plans_distribute_lunge_and_hip_extension(
     assert all(session["estimated_minutes"] <= 60 for session in plan["sessions"])
 
 
-def test_short_two_day_strength_plan_does_not_add_hip_extension_volume():
+def test_short_two_day_strength_plan_places_hip_extension_only_in_session_b():
     profile = {
         **BASE,
         "goal": "strength",
@@ -1197,7 +1197,8 @@ def test_short_two_day_strength_plan_does_not_add_hip_extension_volume():
         for session in plan["sessions"]
     ]
 
-    assert all("hip_extension" not in patterns for patterns in patterns_by_session)
+    assert "hip_extension" not in patterns_by_session[0]
+    assert "hip_extension" in patterns_by_session[1]
     assert "lunge" not in patterns_by_session[0]
     assert "lunge" in patterns_by_session[1]
 
