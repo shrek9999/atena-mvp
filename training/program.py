@@ -51,17 +51,7 @@ def _learning_task_videos(pattern: str, method_id: str | None, exercise_id: str 
         and video.get("content_scope") == generic_scope
         and publishable(video)
     ]
-    if generic:
-        return generic
-    if pattern == "hinge":
-        return [
-            video for video in get_video_demonstrations(movement_pattern=pattern)
-            if video.get("exercise_id") is None
-            and video.get("learning_method_id") is None
-            and video.get("content_scope") == "general_hinge_demonstration"
-            and publishable(video)
-        ]
-    return []
+    return generic
 
 SUPPORTED_GOALS = {"hypertrophy", "strength", "strength_hypertrophy", "fat_loss", "general_fitness", "functional", "power", "endurance", "mobility"}
 SUPPORTED_LEVELS = {"beginner", "intermediate", "advanced"}
