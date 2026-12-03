@@ -1219,7 +1219,7 @@ def generate_program(
                      if item["id"] == structured_decision.get("selected_learning_method")),
                     None,
                 )
-                if target_id is None and method is not None and method.get("learning_only") is True:
+                if method is not None and method.get("learning_only") is True:
                     movement_adaptation_events.append({
                         "pattern": pattern,
                         "tasks": affected_tasks,
@@ -1760,15 +1760,19 @@ def generate_program(
             raise ProgramValidationError(
                 f"Z razpoložljivim časom {p['session_minutes']} min ni mogoče sestaviti uravnoteženega treninga. Povečaj čas ali zmanjša zahtevnost cilja."
             )
-        selected_pattern_count = sum(
-            record.get("decision") in {"READY", "LEARN", "REGRESS"}
-            for record in movement_decisions_by_pattern.values()
-        ) if movement_decisions is not None else 3
-        # Selective learning can deliberately create a focused session from one
-        # pattern. Require at least one compatible exercise per eligible pattern
-        # (capped at three); never add unassessed patterns merely to fill a quota.
-        minimum_selected_exercises = min(3, max(1, selected_pattern_count))
-        if len(selected) < minimum_selected_exercises:
+        if movement_decisions is not None:
+            eligible_records = [
+                record for record in movement_decisions_by_pattern.values()
+                if record.get("decision") in {"READY", "LEARN", "REGRESS"}
+            ]
+            work_pattern_count = sum(not record.get("learning_only", False) for record in eligible_records)
+            learning_task_count = sum(record.get("learning_only", False) for record in eligible_records)
+        else:
+            work_pattern_count, learning_task_count = 3, 0
+        # A session containing only explicit learning tasks is valid; it must not
+        # invent a work-set exercise merely to satisfy the exercise-count floor.
+        minimum_selected_exercises = min(3, max(1, work_pattern_count)) if work_pattern_count else 0
+        if len(selected) < minimum_selected_exercises or (not selected and not learning_task_count):
             raise ProgramValidationError(
                 "Za izbrane gibalne vzorce in razpoložljivo opremo ni dovolj preverjenih vaj."
             )
@@ -1815,7 +1819,6 @@ def generate_program(
                 for pattern_key, record in movement_decisions_by_pattern.items()
                 if pattern_key in patterns
                 and record["decision"] in {"LEARN", "REGRESS"}
-                and not record.get("learning_only", False)
             ],
             "exercises": selected,
         })
