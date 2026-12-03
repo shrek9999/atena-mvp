@@ -180,48 +180,57 @@ def test_poor_recovery_reduces_compound_volume_without_rewriting_the_whole_progr
     )
 
 
-def _c4_ready_decisions():
-    squat = build_movement_decision(
-        "squat", "READY",
-        user_report={
-            "status": "movement_controlled",
-            "movement_control": {
-                "confirmed_by_user": True,
-                "repeatable": True,
-                "criteria": {
-                    "tempo": True,
-                    "balance": True,
-                    "knee_hip_foot_control": True,
-                    "lumbopelvic_control": True,
-                    "tolerated_rom": True,
+def _c4_movement_decisions(profile):
+    equipment = set(profile["equipment"])
+    has_kettlebell = "kettlebell" in equipment
+    criteria_by_pattern = {
+        "squat": {"tempo", "balance", "knee_hip_foot_control", "lumbopelvic_control", "tolerated_rom"},
+        "hinge": {"tempo", "hip_hinge_coordination", "spine_control", "balance", "tolerated_rom"},
+        "horizontal_push": {"tempo", "shoulder_elbow_wrist_control", "trunk_control", "stable_support", "tolerated_rom"},
+        "horizontal_pull": {"tempo", "scapular_arm_control", "trunk_control", "stable_base", "tolerated_rom"},
+        "vertical_push": {"tempo", "overhead_control", "trunk_control", "balance", "tolerated_rom"},
+        "lunge": {"tempo", "balance", "pelvis_hip_knee_foot_control", "trunk_control", "tolerated_rom"},
+    }
+    decisions = {}
+    ready_patterns = ["squat", "horizontal_push", "lunge"]
+    if has_kettlebell:
+        ready_patterns.extend(["hinge", "horizontal_pull", "vertical_push"])
+    for pattern in ready_patterns:
+        criteria = criteria_by_pattern[pattern]
+        decision = build_movement_decision(
+            pattern, "READY",
+            user_report={
+                "status": "movement_controlled",
+                "movement_control": {
+                    "confirmed_by_user": True,
+                    "repeatable": True,
+                    "criteria": {key: True for key in criteria},
                 },
             },
-        },
-        decision_reason="Ponovljiv nadzor počepa je potrjen.",
-    )
-    hinge = build_movement_decision(
-        "hinge", "READY",
-        user_report={
-            "status": "movement_controlled",
-            "movement_control": {
-                "confirmed_by_user": True,
-                "repeatable": True,
-                "criteria": {
-                    "tempo": True,
-                    "hip_movement": True,
-                    "knee_control": True,
-                    "spine_control": True,
-                    "balance": True,
-                    "tolerated_rom": True,
-                },
-            },
-        },
-        decision_reason="Ponovljiv nadzor predklona je potrjen.",
-    )
-    squat["training_phase"] = "capacity_development"
-    hinge["training_phase"] = "capacity_development"
-    return {"squat": squat, "hinge": hinge}
+            decision_reason=f"Ponovljiv nadzor vzorca {pattern} je potrjen.",
+        )
+        decision["training_phase"] = "capacity_development"
+        decisions[pattern] = decision
 
+    if not has_kettlebell:
+        decisions["hinge"] = build_movement_decision(
+            "hinge", "LEARN",
+            user_report={"status": "needs_support"},
+            selected_learning_method="wall_hip_hinge",
+            decision_reason="Najprej utrdi koordinacijo predklona; brez zunanjega bremena ne predpisuj delovne serije predklona.",
+        )
+        decisions["horizontal_pull"] = build_movement_decision(
+            "horizontal_pull", "UNASSESSABLE",
+            user_report={"status": "not_assessed"},
+            selected_learning_method="scapular_coordination",
+            decision_reason="Brez potrjene varne opore ali pripomočka ne izmišljaj možnosti za veslanje.",
+        )
+        decisions["vertical_push"] = build_movement_decision(
+            "vertical_push", "UNASSESSABLE",
+            user_report={"status": "not_assessed"},
+            decision_reason="Za potisk nad glavo trenutno ni potrjenega zunanjega bremena.",
+        )
+    return decisions
 
 C4_PROFILES = {
     "bodyweight_beginner": {
@@ -229,7 +238,7 @@ C4_PROFILES = {
         "experience": "beginner",
         "sessions_per_week": 2,
         "session_minutes": 45,
-        "equipment": ["bodyweight"],
+        "equipment": ["bodyweight", "wall", "chair", "household_support"],
     },
     "bodyweight_regular_with_household_support": {
         "goal": "strength_hypertrophy",
@@ -256,9 +265,8 @@ C4_PROFILES = {
 
 
 def test_c4_actual_programmes_cover_bodyweight_and_kettlebell_profiles(capsys):
-    ready = _c4_ready_decisions()
     for persona, profile in C4_PROFILES.items():
-        decisions = ready if "kettlebell" in profile["equipment"] else {"squat": ready["squat"]}
+        decisions = _c4_movement_decisions(profile)
         plan = generate_program(profile, movement_decisions=decisions)
         assert plan["goal"] == "strength_hypertrophy", persona
         assert plan["experience"] == profile["experience"], persona
