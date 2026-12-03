@@ -77,7 +77,10 @@ def test_explicit_progression_ids_resolve_to_valid_same_pattern_work_exercises()
         for target_id in item["progression_ids"]:
             target = by_id[target_id]
             assert target["pattern"] == item["pattern"]
-            assert target["training_role"] != "skill"
+            allowed_roles = {item["training_role"]}
+            if item["training_role"] == "mobility":
+                allowed_roles.add("main")
+            assert target["training_role"] in allowed_roles
 
 
 def test_progression_ids_reject_unknown_and_cross_pattern_targets():
@@ -91,6 +94,14 @@ def test_progression_ids_reject_unknown_and_cross_pattern_targets():
     air_squat = next(item for item in records if item["id"] == "air_squat")
     air_squat["progression_ids"] = ["reverse_lunge"]
     with pytest.raises(CatalogueValidationError, match="istega delovnega gibalnega vzorca"):
+        validate_catalogue(records)
+
+
+def test_progression_ids_reject_main_to_mobility_role_transition():
+    records = load_catalogue()
+    chair_sit = next(item for item in records if item["id"] == "chair_sit_to_stand")
+    chair_sit["progression_ids"] = ["reaching_squat"]
+    with pytest.raises(CatalogueValidationError, match="združljiva z gibalnim vzorcem in vlogo"):
         validate_catalogue(records)
 
 
