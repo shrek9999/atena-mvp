@@ -22,7 +22,7 @@ def record(day, exercises, *, difficulty="moderate", recovery="good", completed=
 
 def exercise(exercise_id, *, reps=(10, 10, 10), load=20, rir=(4, 4, 3),
              quality="controlled", tempo="followed", tempo_target="3–1–1–0",
-             target=(8, 12), sets=3):
+             range_control="maintained", target=(8, 12), sets=3):
     return {
         "exercise_id": exercise_id,
         "planned_sets": sets,
@@ -30,6 +30,7 @@ def exercise(exercise_id, *, reps=(10, 10, 10), load=20, rir=(4, 4, 3),
         "target_reps_max": target[1],
         "execution_quality": quality,
         "tempo_control": tempo,
+        "range_control": range_control,
         **({"tempo_target": tempo_target} if tempo_target is not None else {}),
         "set_results": [
             {"reps": rep, "load_kg": load, "rir": reserve}
@@ -173,6 +174,36 @@ def test_duplicate_exercise_entries_in_one_session_count_as_one_exposure():
     ])
     assert decision(result, "squat_goblet")["decision"] == "collect_data"
     assert decision(result, "squat_goblet")["exposures_recorded"] == 1
+
+
+def test_compensated_range_triggers_technique_review_for_that_exercise():
+    sessions = [
+        record("2026-11-03", [exercise("squat_goblet", range_control="compensated")]),
+        record("2026-10-30", [exercise("squat_goblet")]),
+    ]
+    result = decision(recommend_exercise_progression(sessions), "squat_goblet")
+    assert result["decision"] == "technique_review"
+    assert "kompenzacijo" in result["reason"].lower()
+
+
+def test_reduced_range_holds_progression_until_planned_range_is_repeated():
+    sessions = [
+        record("2026-11-03", [exercise("squat_goblet", range_control="reduced")]),
+        record("2026-10-30", [exercise("squat_goblet")]),
+    ]
+    result = decision(recommend_exercise_progression(sessions), "squat_goblet")
+    assert result["decision"] == "hold"
+    assert "manjšo amplitudo" in result["reason"].lower()
+
+
+def test_unknown_range_control_never_counts_as_progression_readiness():
+    sessions = [
+        record("2026-11-03", [exercise("squat_goblet", range_control="unknown")]),
+        record("2026-10-30", [exercise("squat_goblet")]),
+    ]
+    result = decision(recommend_exercise_progression(sessions), "squat_goblet")
+    assert result["decision"] == "collect_data"
+    assert "amplitude" in result["reason"].lower()
 
 
 def test_missing_rir_never_counts_as_readiness_to_progress():
