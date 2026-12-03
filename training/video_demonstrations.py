@@ -14,6 +14,53 @@ VIDEO_REGISTRY_VERSION = "video-demonstrations-v2"
 # The user supplied and approved this short FZS squat demonstration.
 # Do not infer its precise squat variation until the actual frames are reviewed.
 VIDEO_DEMONSTRATIONS: dict[str, dict[str, Any]] = {
+    # User-provided demonstrations from ATENA's own YouTube channel.
+    # Keep pending until the actual frames and embed setting are checked.
+    "atena_overhead_press_tniog70ldxi": {
+        "video_id": "TNiOG70LdxI",
+        "provider": "youtube",
+        "channel_name": "ATENA",
+        "title": "Potisk nad glavo – ATENA",
+        "source_title": "Potisk nad glavo",
+        "source_title_verified": False,
+        "source_url": "https://www.youtube.com/watch?v=TNiOG70LdxI",
+        "embed_url": "https://www.youtube-nocookie.com/embed/TNiOG70LdxI",
+        "movement_pattern": "vertical_push",
+        "exercise_id": None,
+        "exercise_variant_id": None,
+        "learning_method_id": None,
+        "content_scope": "general_vertical_push_demonstration",
+        "duration_seconds": None,
+        "language": None,
+        "rights_status": "owner_confirmation_required",
+        "embed_allowed": None,
+        "review_status": "pending",
+        "review_notes": "Uporabnik je potrdil, da gre za ATENA demonstracijo. Dejanske izvedbe, kadra, naslova, preslikave na vajo in nastavitve dovoljenja za vdelavo še nismo pregledali.",
+        "active": True,
+    },
+    "atena_squat_vgu9t3ffjmc": {
+        "video_id": "vGu9T3FFjmc",
+        "provider": "youtube",
+        "channel_name": "ATENA",
+        "title": "Počep – ATENA",
+        "source_title": "Počep",
+        "source_title_verified": False,
+        "source_url": "https://www.youtube.com/watch?v=vGu9T3FFjmc",
+        "embed_url": "https://www.youtube-nocookie.com/embed/vGu9T3FFjmc",
+        "movement_pattern": "squat",
+        "exercise_id": None,
+        "exercise_variant_id": None,
+        "learning_method_id": None,
+        "content_scope": "general_squat_demonstration",
+        "duration_seconds": None,
+        "language": None,
+        "rights_status": "owner_confirmation_required",
+        "embed_allowed": None,
+        "review_status": "pending",
+        "review_notes": "Uporabnik je potrdil, da gre za ATENA demonstracijo. Dejanske izvedbe, kadra, naslova, preslikave na učno metodo in nastavitve dovoljenja za vdelavo še nismo pregledali.",
+        "active": True,
+    },
+
 
     "pull_up_lkqw5ysf3za": {
         "video_id": "lkqw5Ysf3zA",
