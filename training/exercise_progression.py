@@ -491,14 +491,21 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
                 current_id = exercise.get("exercise_id")
                 pattern = exercise.get("pattern")
                 ready_patterns = set(capacity_ready_patterns or [])
-                next_variant = (
-                    _next_progression_variant(current_id, profile)
-                    if isinstance(profile, dict) and pattern in ready_patterns
-                    else None
-                )
+                ready_to_apply = isinstance(profile, dict) and pattern in ready_patterns
+                next_variant = _next_progression_variant(current_id, profile) if ready_to_apply else None
                 selected_variant_id = None
                 automatic_tempo_change = False
-                if next_variant is not None:
+                if not ready_to_apply:
+                    next_step = next(
+                        (value for value in exercise.get("progressions", []) if isinstance(value, str) and value.strip()),
+                        None,
+                    )
+                    prescription["variation_progression_guidance"] = (
+                        "Dve kakovostni izpostavitvi sta pokazali možnost napredovanja. "
+                        + (f"Možen naslednji korak iz kataloga: {next_step}. " if next_step else "Možen je majhen, preverjen korak iz kataloga. ")
+                        + "Samodejna sprememba počaka, dokler profil in kriteriji pripravljenosti niso potrjeni."
+                    )
+                elif next_variant is not None:
                     selected_variant_id = next_variant["id"]
                     exercise["exercise_id"] = next_variant["id"]
                     exercise["name_sl"] = next_variant["name"]
