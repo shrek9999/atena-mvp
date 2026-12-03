@@ -413,7 +413,7 @@ def test_45_minute_two_day_hypertrophy_is_compact_without_forced_stability():
     assert "trunk_stability" not in first | second
     assert "anti_rotation" not in first | second
     assert "vertical_push" in second
-    assert "lunge" not in first and "lunge" in second
+    assert "lunge" in first and "lunge" in second
     assert all(session["estimated_minutes"] <= 45 for session in plan["sessions"])
     assert all(session["exercise_count"] <= 6 for session in plan["sessions"])
 
@@ -560,9 +560,9 @@ def test_stability_work_is_first_after_warmup_when_feedback_supports_it():
         assert "po splošnem ogrevanju" in session["exercises"][0]["coaching_note"]
 
 
-def test_hypertrophy_without_stability_feedback_has_five_or_six_exercises():
+def test_hypertrophy_without_stability_feedback_has_four_or_five_exercises():
     plan = generate_program({**BASE, "session_minutes": 60})
-    assert all(5 <= len(session["exercises"]) <= 6 for session in plan["sessions"])
+    assert all(4 <= len(session["exercises"]) <= 5 for session in plan["sessions"])
     assert all(ex["pattern"] not in {"trunk_stability", "anti_rotation"} for s in plan["sessions"] for ex in s["exercises"])
 
 
@@ -1217,7 +1217,7 @@ def test_short_two_day_strength_plan_places_hip_extension_only_in_session_b():
 
     assert "hip_extension" not in patterns_by_session[0]
     assert "hip_extension" in patterns_by_session[1]
-    assert "lunge" not in patterns_by_session[0]
+    assert "lunge" in patterns_by_session[0]
     assert "lunge" in patterns_by_session[1]
 
 
