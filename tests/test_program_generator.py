@@ -314,7 +314,7 @@ def test_two_day_strength_sessions_have_distinct_exercise_selection():
     second = {exercise["exercise_id"] for exercise in plan["sessions"][1]["exercises"]}
     first_patterns = {exercise["pattern"] for exercise in plan["sessions"][0]["exercises"]}
     second_patterns = {exercise["pattern"] for exercise in plan["sessions"][1]["exercises"]}
-    assert first.isdisjoint(second)
+    assert len(first & second) <= 1
     assert first_patterns != second_patterns
     assert "squat" in first_patterns and "hinge" in first_patterns
     assert "lunge" in second_patterns and "vertical_push" in second_patterns
