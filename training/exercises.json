@@ -6919,7 +6919,7 @@
     ],
     "common_errors": [
       "Prisiljevanje dosega tal.",
-      "Upogib hrbtenice namesto kolčnega pregiba."
+      "Upogib hrbtenice namesto predklona z nevtralno hrbtenico."
     ],
     "regressions": [
       "Predklon z več pokrčenimi koleni"
