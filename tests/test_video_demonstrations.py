@@ -81,7 +81,7 @@ def test_all_pending_catalogue_mapping_scopes_have_been_resolved():
 def test_generic_hinge_demo_is_not_mapped_to_a_work_exercise():
     from training.video_demonstrations import VIDEO_DEMONSTRATIONS
 
-    record = VIDEO_DEMONSTRATIONS["fzs_hip_hinge_he_fE0HwGNw"]
+    record = VIDEO_DEMONSTRATIONS["fzs_hip_hinge_he_fe0hwgnw"]
     assert record["exercise_id"] is None
     assert record["content_scope"] == "general_hinge_demonstration"
 
