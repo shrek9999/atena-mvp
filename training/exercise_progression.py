@@ -26,7 +26,8 @@ def _next_progression_variant(exercise_id, profile):
     current = get_exercise(exercise_id)
     if not isinstance(current, dict) or not isinstance(profile, dict):
         return None
-    available = set(profile.get("equipment") or [])
+    equipment_value = profile.get("equipment")
+    available = set(equipment_value) if isinstance(equipment_value, (list, tuple, set)) else set()
     available.add("bodyweight")
     experience = profile.get("experience", "beginner")
     level_rank = LEVEL_RANK.get(experience, 0)
@@ -364,6 +365,7 @@ def recommend_exercise_progression(sessions):
             "recent_rir_min": min(latest["rirs"]) if latest["rirs"] else None,
             "recent_load_kg": round(sum(latest["loads"]) / len(latest["loads"]), 2) if latest["loads"] else None,
             "recent_reps": latest["reps"],
+            "recent_range_control": latest.get("range_control"),
             "reason": reason,
         })
     for item in recommendations:
@@ -513,10 +515,12 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
                     ):
                         if field in next_variant:
                             exercise[field] = next_variant[field]
-                    available = set(profile.get("equipment") or []) | {"bodyweight"}
+                    equipment_value = profile.get("equipment")
+                    available = set(equipment_value) if isinstance(equipment_value, (list, tuple, set)) else set()
+                    available.add("bodyweight")
                     if not next_variant.get("equipment"):
                         matched = sorted(set(next_variant.get("equipment_any", [])) & available)
-                        exercise["equipment"] = matched[:1]
+                        exercise["equipment"] = matched
                     unilateral = bool(next_variant.get("unilateral") or next_variant.get("reps_per_side"))
                     exercise["reps_per_side"] = unilateral
                     prescription["reps"] = "8–12" if unilateral or next_variant.get("loading_mode") == "external_load" else "10–15"
@@ -564,6 +568,7 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
                 "decision": decision,
                 "reason": note,
                 "recent_load_kg": recommendation.get("recent_load_kg"),
+                "recent_range_control": recommendation.get("recent_range_control"),
                 "selected_variant_id": selected_variant_id if decision == "progress_variation" else None,
                 "automatic_variant_change": bool(selected_variant_id) if decision == "progress_variation" else False,
                 "automatic_tempo_change": automatic_tempo_change if decision == "progress_variation" else False,
