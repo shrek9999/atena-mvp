@@ -503,7 +503,7 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
                     prescription["variation_progression_guidance"] = (
                         "Dve kakovostni izpostavitvi sta pokazali možnost napredovanja. "
                         + (f"Možen naslednji korak iz kataloga: {next_step}. " if next_step else "Možen je majhen, preverjen korak iz kataloga. ")
-                        + "Samodejna sprememba počaka, dokler profil in kriteriji pripravljenosti niso potrjeni."
+                        + "Spremeni samo eno glavno spremenljivko. Samodejna sprememba počaka, dokler profil in kriteriji pripravljenosti niso potrjeni."
                     )
                 elif next_variant is not None:
                     selected_variant_id = next_variant["id"]
