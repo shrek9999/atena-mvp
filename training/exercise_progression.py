@@ -498,15 +498,18 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
                 automatic_tempo_change = False
                 if next_variant is not None:
                     selected_variant_id = next_variant["id"]
+                    exercise["exercise_id"] = next_variant["id"]
+                    exercise["name_sl"] = next_variant["name"]
+                    exercise["name_en"] = next_variant.get("name_en", next_variant["name"])
                     # Copy only catalogue-owned exercise identity and coaching fields.
                     for field in (
-                        "exercise_id", "name", "name_en", "name_sl", "pattern",
-                        "movement_pattern", "training_purposes", "stability_role",
-                        "stability_focus", "joint_type", "loading_potential",
-                        "training_role", "primary_muscles", "equipment", "cues",
-                        "cues_en", "cues_sl", "range_of_motion", "range_of_motion_en",
-                        "range_of_motion_sl", "warnings", "warnings_en", "warnings_sl",
-                        "regressions", "progressions", "alternatives",
+                        "name", "pattern", "movement_pattern", "training_purposes",
+                        "stability_role", "stability_focus", "joint_type", "loading_potential",
+                        "loading_mode", "training_role", "primary_muscles", "secondary_muscles",
+                        "equipment", "cues", "cues_en", "cues_sl", "range_of_motion",
+                        "range_of_motion_en", "range_of_motion_sl", "warnings", "warnings_en",
+                        "warnings_sl", "regressions", "progressions", "alternatives",
+                        "time_based", "mobility_strength", "single_joint",
                     ):
                         if field in next_variant:
                             exercise[field] = next_variant[field]
