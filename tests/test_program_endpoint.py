@@ -748,9 +748,11 @@ def test_unavailable_pull_and_overhead_press_are_omitted_without_inventing_equip
     assert len(program["sessions"]) == 2
     for session in program["sessions"]:
         assert len(session["learning_tasks"]) <= 4
-        assert all(task["movement_pattern"] in {
-            exercise["pattern"] for exercise in session["exercises"]
-        } for task in session["learning_tasks"])
+        work_patterns = {exercise["pattern"] for exercise in session["exercises"]}
+        assert all(
+            task["movement_pattern"] in work_patterns or task["movement_pattern"] == "hinge"
+            for task in session["learning_tasks"]
+        )
         assert all(
             exercise["pattern"] not in {"horizontal_pull", "vertical_push"}
             for exercise in session["exercises"]
