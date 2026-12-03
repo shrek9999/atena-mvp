@@ -87,32 +87,8 @@ def test_dowel_hinge_learning_task_uses_a_catalogue_supported_low_skill_variant(
     assert any(task["method_id"] == "dowel_four_point" for task in tasks)
 
 
-def test_ready_kettlebell_profile_can_select_a_loadable_squat_and_hinge():
-    squat_ready = build_movement_decision(
-        "squat", "READY",
-        user_report={"status": "movement_controlled", "movement_control": {
-            "confirmed_by_user": True, "repeatable": True,
-            "criteria": {
-                "tempo": True, "balance": True, "knee_hip_foot_control": True,
-                "lumbopelvic_control": True, "tolerated_rom": True,
-            },
-        }},
-        decision_reason="Ponovljiv nadzor počepa.",
-    )
-    hinge_ready = build_movement_decision(
-        "hinge", "READY",
-        user_report={"status": "movement_controlled", "movement_control": {
-            "confirmed_by_user": True, "repeatable": True,
-            "criteria": {
-                "tempo": True, "hip_movement": True, "knee_control": True,
-                "spine_control": True, "balance": True, "tolerated_rom": True,
-            },
-        }},
-        decision_reason="Ponovljiv nadzor predklona.",
-    )
-    squat_ready["training_phase"] = "capacity_development"
-    hinge_ready["training_phase"] = "capacity_development"
-    plan = generate_program(BASE, movement_decisions={"squat": squat_ready, "hinge": hinge_ready})
+def test_kettlebell_profile_can_select_a_loadable_squat_and_hinge():
+    plan = generate_program(BASE)
     squat_ids = {item["exercise_id"] for item in _pattern_exercises(plan, "squat")}
     hinge_ids = {item["exercise_id"] for item in _pattern_exercises(plan, "hinge")}
     assert squat_ids & {"squat_goblet", "dumbbell_squat_front_rack"}
