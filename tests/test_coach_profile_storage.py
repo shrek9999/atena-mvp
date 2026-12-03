@@ -457,7 +457,10 @@ def test_coach_status_is_protected_and_reports_only_safe_readiness(monkeypatch, 
 
 
 def test_profile_program_rejects_legacy_safety_confirmation_field(monkeypatch, tmp_path):
-    client, profile_id, token = _profile_client(monkeypatch, tmp_path)
+    client = _client(monkeypatch, tmp_path)
+    created = _create(client)
+    profile_id = created["profile"]["profile_id"]
+    token = created["profile_access_token"]
     response = client.post(
         f"/coach/profile/{profile_id}/program",
         headers={"X-Profile-Token": token},
