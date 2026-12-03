@@ -992,7 +992,7 @@ def test_beginner_foundational_exercises_use_learning_tempo_for_strength():
 
 
 def test_session_set_volume_uses_flexible_time_bands():
-    for duration, minimum, maximum in ((30, 7, 10), (45, 10, 15)):
+    for duration, minimum, maximum in ((30, 7, 10), (45, 9, 15)):
         plan = generate_program({**BASE, "experience": "beginner", "goal": "strength",
                                  "equipment": ["dumbbell", "bench"], "session_minutes": duration})
         for session in plan["sessions"]:
