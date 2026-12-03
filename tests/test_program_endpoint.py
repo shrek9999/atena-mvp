@@ -769,22 +769,12 @@ def test_unavailable_pull_and_overhead_press_are_omitted_without_inventing_equip
 
 
 
-def test_program_endpoint_allows_one_temporarily_excluded_pattern(monkeypatch):
+def test_program_endpoint_blocks_a_temporarily_excluded_pattern(monkeypatch):
     client = _client(monkeypatch)
     learning = _complete_learning_progress()
     learning["patterns"]["hinge"] = {
         "status": "excluded",
         "exclusion_reason": "pain",
-    }
-    decisions = _six_pattern_decisions()
-    from training.movement_coaching import build_movement_decision
-    decisions["hinge"] = {
-        **build_movement_decision(
-            "hinge", "UNASSESSABLE",
-            user_report={"status": "symptoms_reported"},
-            decision_reason="The user temporarily excluded this pattern because of symptoms.",
-        ),
-        "training_phase": "excluded",
     }
     response = client.post(
         "/coach/program",
@@ -792,7 +782,7 @@ def test_program_endpoint_allows_one_temporarily_excluded_pattern(monkeypatch):
         json={
             "movement_assessment_consent": True,
             "learning_progress": learning,
-            "movement_decisions": decisions,
+            "movement_decisions": _six_pattern_decisions(),
             "profile": {
                 "goal": "hypertrophy", "experience": "intermediate",
                 "equipment": ["dumbbell", "bench"], "sessions_per_week": 2,
@@ -800,17 +790,13 @@ def test_program_endpoint_allows_one_temporarily_excluded_pattern(monkeypatch):
             },
         },
     )
-    assert response.status_code == 200, response.get_json()
-    program = response.get_json()["program"]
-    assert all(
-        exercise.get("pattern") != "hinge"
-        for session in program["sessions"]
-        for exercise in session["exercises"]
-    )
-    assert program["movement_adaptation"]["structured_decisions"]["hinge"]["decision"] == "UNASSESSABLE"
+    assert response.status_code == 409
+    body = response.get_json()
+    assert body["learning_required"] is True
+    assert body["missing_patterns"] == ["hinge"]
 
 
-def test_program_endpoint_allows_a_pain_excluded_pattern_after_a_safe_regression(monkeypatch):
+def test_program_endpoint_regression_does_not_replace_a_completed_learning_checklist(monkeypatch):
     client = _client(monkeypatch)
     learning = _complete_learning_progress()
     learning["patterns"]["squat"] = {"status": "excluded", "exclusion_reason": "pain"}
@@ -854,9 +840,10 @@ def test_program_endpoint_allows_a_pain_excluded_pattern_after_a_safe_regression
             },
         },
     )
-    assert response.status_code == 200, response.get_json()
-    assert response.get_json()["program"]["movement_adaptation"]["structured_decisions"]["squat"]["decision"] == "REGRESS"
-
+    assert response.status_code == 409
+    body = response.get_json()
+    assert body["learning_required"] is True
+    assert body["missing_patterns"] == ["squat"]
 
 
 def test_initial_guided_learning_payload_uses_bodyweight_squat_and_exposes_coaching_protocol():
