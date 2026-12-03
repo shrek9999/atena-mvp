@@ -817,6 +817,13 @@ def generate_program(
                 "selected_learning_method": method_id,
                 "resolved_exercise_id": target_id,
                 "learning_only": bool(method and method.get("learning_only") is True),
+                "learning_task_only": bool(
+                    (method and method.get("learning_only") is True and target_id is None)
+                    or (
+                        target_id is not None
+                        and next((item for item in reference_catalogue if item["id"] == target_id), {}).get("training_role") == "skill"
+                    )
+                ),
                 **({"omission_reason": omission_reason} if omission_reason else {}),
             }
     if movement_decisions is not None:
@@ -1765,8 +1772,8 @@ def generate_program(
                 record for record in movement_decisions_by_pattern.values()
                 if record.get("decision") in {"READY", "LEARN", "REGRESS"}
             ]
-            work_pattern_count = sum(not record.get("learning_only", False) for record in eligible_records)
-            learning_task_count = sum(record.get("learning_only", False) for record in eligible_records)
+            work_pattern_count = sum(not record.get("learning_task_only", False) for record in eligible_records)
+            learning_task_count = sum(record.get("learning_task_only", False) for record in eligible_records)
         else:
             work_pattern_count, learning_task_count = 3, 0
         # A session containing only explicit learning tasks is valid; it must not
@@ -1819,6 +1826,7 @@ def generate_program(
                 for pattern_key, record in movement_decisions_by_pattern.items()
                 if pattern_key in patterns
                 and record["decision"] in {"LEARN", "REGRESS"}
+                and record.get("learning_task_only", False)
             ],
             "exercises": selected,
         })
