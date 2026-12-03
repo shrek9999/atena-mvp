@@ -245,10 +245,10 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
             patterns = ["trunk_stability"] + patterns[:-1]
         return patterns
     if sessions == 2 and goal in {"strength", "hypertrophy", "strength_hypertrophy"}:
-        # Distinct A/B full-body emphasis: do not repeat the same four base
-        # patterns in both sessions. Each day still pairs lower- and upper-body
-        # work, while the week covers squat, hinge, lunge, horizontal push/pull
-        # and vertical push/pull where the user's equipment supports them.
+        # Distinct A/B full-body emphasis: retain only two shared patterns
+        # (lunge and horizontal push), with different preferred variants.
+        # Day A prioritizes squat/hinge and horizontal pulling; day B prioritizes
+        # hip extension and vertical pushing/pulling where equipment allows.
         if session_index == 0:
             patterns = ["squat", "hinge", "horizontal_push", "horizontal_pull", "lunge"]
         else:
