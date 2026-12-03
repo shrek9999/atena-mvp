@@ -402,3 +402,26 @@ def test_knee_flexion_alternative_is_not_mislabeled_as_hip_extension_progression
     exercise = get_exercise("elevated_heel_hip_lift")
     assert exercise["progressions"] == ["Enonožna izvedba"]
     assert exercise["alternatives"] == ["Drsni upogib kolen"]
+
+
+
+def test_foundational_exercises_have_structured_slovenian_range_of_motion_guidance():
+    required = {
+        "air_squat", "squat_goblet", "supported_squat",
+        "wall_hip_hinge", "bodyweight_hip_hinge", "romanian_deadlift",
+        "kettlebell_lateral_deadlift", "push_up", "dumbbell_bench_press",
+        "band_row", "one_arm_row", "trx_row", "overhead_press",
+        "split_squat", "reverse_lunge",
+    }
+    records = {item["id"]: item for item in load_catalogue()}
+    assert required <= records.keys()
+    for exercise_id in required:
+        guidance = records[exercise_id].get("range_of_motion_guidance_sl")
+        assert isinstance(guidance, dict), exercise_id
+        assert set(guidance) == {
+            "start_position", "target_range", "control_criteria", "adjustment"
+        }, exercise_id
+        assert all(
+            isinstance(value, str) and value.strip()
+            for value in guidance.values()
+        ), exercise_id
