@@ -6899,7 +6899,14 @@
     "stability_role": "incidental",
     "stability_focus": [
       "trunk_control"
-    ]
+    ],
+    "range_of_motion_guidance_sl": {
+      "start_position": "Začni z nogami na stabilni, nepremični in nedrseči povišani opori, dlani na tleh in telo v enotni liniji.",
+      "target_range": "Spusti prsni koš proti tlom do globine, pri kateri ohraniš stabilen trup in nadzor ramen.",
+      "control_criteria": "Boki ne padejo, glava ne sega naprej in ramena ostanejo nadzorovana; višja opora za noge poveča zahtevnost, ne sme pa porušiti položaja.",
+      "adjustment": "Znižaj višino opore za noge ali se vrni na običajno skleco, če izgubiš nadzor; višino povečuj samo ob stabilni izvedbi."
+    },
+    "range_of_motion": "Spusti prsni koš proti tlom do globine, pri kateri ohraniš stabilen trup in nadzor ramen. Boki ne padejo, glava ne sega naprej in ramena ostanejo nadzorovana; višja opora za noge poveča zahtevnost, ne sme pa porušiti položaja."
   },
   {
     "id": "dead_hang",
