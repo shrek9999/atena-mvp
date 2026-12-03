@@ -374,3 +374,21 @@ def test_everyday_movement_regressions_are_catalogued_with_required_supports():
     assert wall_hinge["pattern"] == "hinge"
     assert wall_hinge["level"] == "beginner"
     assert "wall" in wall_hinge["equipment_any"]
+
+
+def test_verified_progression_paths_are_machine_readable_and_same_pattern():
+    catalogue = load_catalogue()
+    by_id = {item["id"]: item for item in catalogue}
+    expected = {
+        "pull_up": ["chin_up"],
+        "inverted_row_table": ["trx_row"],
+        "single_leg_rdl": ["romanian_deadlift", "dumbbell_deadlift"],
+        "band_assisted_parallel_bar_dip": ["parallel_bar_dip"],
+    }
+    for exercise_id, target_ids in expected.items():
+        assert by_id[exercise_id]["progression_ids"] == target_ids
+        assert all(by_id[target]["pattern"] == by_id[exercise_id]["pattern"] for target in target_ids)
+
+    # A parallel-bar dip is a vertical push, including its assisted regression.
+    assert by_id["band_assisted_parallel_bar_dip"]["pattern"] == "vertical_push"
+    assert by_id["parallel_bar_dip"]["pattern"] == "vertical_push"
