@@ -21,7 +21,7 @@ GOAL_COMPATIBILITY = {
 }
 
 
-def _next_progression_variant(exercise_id, profile):
+def _next_progression_variant(exercise_id, profile, ready_patterns=None):
     """Choose one explicitly linked next variant that fits this user's actual equipment and level."""
     current = get_exercise(exercise_id)
     if not isinstance(current, dict) or not isinstance(profile, dict):
@@ -33,6 +33,7 @@ def _next_progression_variant(exercise_id, profile):
     level_rank = LEVEL_RANK.get(experience, 0)
     goal = profile.get("goal")
     compatible_goals = GOAL_COMPATIBILITY.get(goal, {goal} if isinstance(goal, str) else set())
+    ready_patterns = set(ready_patterns or [])
 
     for target_id in current.get("progression_ids", []):
         target = get_exercise(target_id)
@@ -43,6 +44,10 @@ def _next_progression_variant(exercise_id, profile):
         if compatible_goals and not (compatible_goals & set(target.get("goals", []))):
             continue
         if LEVEL_RANK.get(target.get("level"), 99) > level_rank:
+            continue
+        # A unilateral progression adds a meaningful balance demand. Require
+        # separately demonstrated lunge-pattern capacity before selecting it.
+        if target.get("unilateral") and "lunge" not in ready_patterns:
             continue
         required = set(target.get("equipment", []))
         optional = set(target.get("equipment_any", []))
@@ -492,7 +497,10 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
                 pattern = exercise.get("pattern")
                 ready_patterns = set(capacity_ready_patterns or [])
                 ready_to_apply = isinstance(profile, dict) and pattern in ready_patterns
-                next_variant = _next_progression_variant(current_id, profile) if ready_to_apply else None
+                next_variant = (
+                    _next_progression_variant(current_id, profile, ready_patterns)
+                    if ready_to_apply else None
+                )
                 selected_variant_id = None
                 automatic_tempo_change = False
                 if not ready_to_apply:
