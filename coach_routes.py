@@ -4198,55 +4198,50 @@ def coach_profile_program(profile_id):
         learning_record = store_get_learning_progress(profile_id, token)
         learning_progress = learning_record.get("learning_progress") if learning_record else None
         learning_patterns = learning_progress.get("patterns") if isinstance(learning_progress, dict) else None
-        known_patterns = set(PATTERN_DEFINITIONS)
+        known_patterns = set(LEARNING_CONTROL_CRITERIA)
         if learning_record is None or not isinstance(learning_patterns, dict):
             return jsonify({
                 "blocked": True, "learning_required": True, "assessment_required": True,
                 "missing_patterns": sorted(known_patterns),
-                "message": "Izberi in zaključi vsaj en gibalni vzorec. Ostali lahko počakajo.",
+                "message": "Pred individualnim programom zaključi vseh šest osnovnih gibalnih vzorcev in vse kontrolne točke. Začasno izločen vzorec ne šteje kot zaključen.",
                 "learning_tasks": _build_guided_learning_tasks(),
             }), 409
-        unknown_patterns = sorted(set(learning_patterns) - known_patterns)
-        if unknown_patterns:
-            return jsonify({
-                "blocked": True, "learning_required": True,
-                "missing_patterns": unknown_patterns,
-                "message": "Shranjeni učni napredek vsebuje neznan gibalni vzorec.",
-            }), 409
 
+        supplied_patterns = set(learning_patterns)
+        unknown_patterns = supplied_patterns - known_patterns
+        missing_patterns = known_patterns - supplied_patterns
+        incomplete_patterns = set()
         completed_patterns = {}
-        excluded_patterns = {}
-        in_progress_patterns = []
-        invalid_patterns = []
-        for pattern, item in learning_patterns.items():
+        for pattern in known_patterns.intersection(supplied_patterns):
+            item = learning_patterns.get(pattern)
             if not isinstance(item, dict):
-                invalid_patterns.append(pattern)
-            elif item.get("status") == "completed" and item.get("learning_completed_by_user") is True:
-                completed_patterns[pattern] = item
-            elif item.get("status") == "excluded" and item.get("exclusion_reason") in LEARNING_EXCLUSION_REASONS:
-                excluded_patterns[pattern] = item
-            elif item.get("status") == "in_progress":
-                in_progress_patterns.append(pattern)
-            else:
-                invalid_patterns.append(pattern)
-        if invalid_patterns:
-            return jsonify({
-                "blocked": True, "learning_required": True,
-                "missing_patterns": sorted(invalid_patterns),
-                "message": "Preveri shranjeni napredek izbranih gibalnih vzorcev.",
-            }), 409
-        if not completed_patterns:
-            pending = sorted(in_progress_patterns)
+                incomplete_patterns.add(pattern)
+                continue
+            criteria = item.get("criteria_acknowledged")
+            if (
+                item.get("status") != "completed"
+                or item.get("learning_completed_by_user") is not True
+                or not isinstance(criteria, dict)
+                or set(criteria) != LEARNING_CONTROL_CRITERIA[pattern]
+                or any(value is not True for value in criteria.values())
+            ):
+                incomplete_patterns.add(pattern)
+                continue
+            completed_patterns[pattern] = item
+
+        blocked_patterns = sorted(missing_patterns | unknown_patterns | incomplete_patterns)
+        if blocked_patterns or set(completed_patterns) != known_patterns:
             return jsonify({
                 "blocked": True, "learning_required": True, "assessment_required": True,
-                "missing_patterns": pending,
-                "message": "Za program zaključi vsaj en izbran gibalni vzorec. Nedokončani in neizbrani vzorci lahko počakajo.",
-                "learning_tasks": _build_guided_learning_tasks(pending) if pending else [],
+                "missing_patterns": blocked_patterns or sorted(known_patterns - set(completed_patterns)),
+                "message": "Pred individualnim programom zaključi vseh šest osnovnih gibalnih vzorcev in vse kontrolne točke. Nedokončani in začasno izločeni vzorci ne odklenejo programa.",
+                "learning_tasks": _build_guided_learning_tasks(blocked_patterns) if blocked_patterns else [],
             }), 409
 
-        # Only completed and explicitly excluded patterns enter this programme.
-        # Untouched and in-progress patterns remain saved but are not forced into
-        # the current plan or converted into synthetic not_started records.
+        # The saved-profile route enforces the same all-six gate as the stateless
+        # route. No excluded or untouched pattern can be omitted from a programme.
+        excluded_patterns = {}
+        in_progress_patterns = []
         capacity_ready_patterns = capacity_ready_patterns.intersection(completed_patterns)
         movement_decisions = {}
         preferred_methods = DEFAULT_LEARNING_METHODS
