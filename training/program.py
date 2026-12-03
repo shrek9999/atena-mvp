@@ -1712,6 +1712,7 @@ def generate_program(
                 "range_of_motion": candidate.get("range_of_motion") or "",
                 "range_of_motion_en": candidate.get("range_of_motion_en") or "",
                 "range_of_motion_sl": candidate.get("range_of_motion") or "",
+                "range_of_motion_guidance_sl": candidate.get("range_of_motion_guidance_sl") or {},
                 "warnings": candidate["warnings"],
                 "warnings_en": candidate.get("warnings_en", []),
                 "warnings_sl": candidate["warnings"],
