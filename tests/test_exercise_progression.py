@@ -236,6 +236,31 @@ def test_progress_variation_selects_kettlebell_goblet_squat_when_available():
     assert "lahkim razpoložljivim bremenom" in exercise_result["prescription"]["load_guidance"]
 
 
+def test_reduced_or_compensated_range_changes_the_next_range_guidance():
+    for control, decision_name, expected in [
+        ("reduced", "hold", "manjšo amplitudo"),
+        ("compensated", "technique_review", "zmanjšaj amplitudo"),
+    ]:
+        program = {"sessions": [{"exercises": [{
+            "exercise_id": "squat_goblet",
+            "name": "Goblet počep",
+            "pattern": "squat",
+            "prescription": {"sets": 3, "reps": "8–12", "tempo": "3–1–1–0", "rir": 3},
+        }]}]}
+        result = apply_exercise_progression(
+            program,
+            [{
+                "exercise_id": "squat_goblet",
+                "pattern": "squat",
+                "decision": decision_name,
+                "reason": "Odziv amplitude.",
+                "recent_range_control": control,
+            }],
+        )
+        guidance = result["sessions"][0]["exercises"][0]["prescription"]["range_of_motion_guidance"]
+        assert expected in guidance.lower()
+
+
 def test_unilateral_variant_requires_separate_lunge_capacity():
     def plan():
         return {"sessions": [{"exercises": [{
