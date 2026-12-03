@@ -1429,6 +1429,8 @@ def generate_program(
                     completed_learning = (
                         "Učenje koordinacije lopatic je zaključeno. "
                         if method_id == "scapular_coordination"
+                        else "Učni korak za vzorec potisk nad glavo. "
+                        if pattern == "vertical_push"
                         else "Učenje neobremenjenega dviga rok nad glavo je zaključeno. "
                     )
                     movement_note = (
