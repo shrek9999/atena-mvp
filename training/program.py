@@ -1592,8 +1592,11 @@ def generate_program(
             selected.append({
                 "exercise_id": candidate["id"],
                 "exercise_category": exercise_category,
-                "name": candidate["name"],
+                # Canonical product copy is English; Slovenian is a pilot-only
+                # localization. Keep explicit locale fields in the API contract.
+                "name": candidate["name_en"],
                 "name_en": candidate["name_en"],
+                "name_sl": candidate["name"],
                 "pattern": effective_pattern,
                 "movement_pattern": candidate["movement_pattern"],
                 "training_purposes": candidate["training_purposes"],
@@ -1611,12 +1614,18 @@ def generate_program(
                 "reps_per_side": bool(candidate.get("unilateral") or candidate.get("reps_per_side")),
                 "primary_muscles": candidate["primary_muscles"],
                 "equipment": selected_equipment,
-                "cues": candidate["cues"],
-                "range_of_motion": candidate.get("range_of_motion") or (
+                "cues": candidate.get("cues_en", []),
+                "cues_en": candidate.get("cues_en", []),
+                "cues_sl": candidate["cues"],
+                "range_of_motion": candidate.get("range_of_motion_en") or "",
+                "range_of_motion_en": candidate.get("range_of_motion_en") or "",
+                "range_of_motion_sl": candidate.get("range_of_motion") or (
                     "Uporabi največjo nebolečo amplitudo, ki jo dopuščata tvoja gibljivost in nadzor. "
                     "Ne krajšaj giba po nepotrebnem; amplitudo povečuj postopno, brez izgube položaja."
                 ),
-                "warnings": candidate["warnings"],
+                "warnings": candidate.get("warnings_en", []),
+                "warnings_en": candidate.get("warnings_en", []),
+                "warnings_sl": candidate["warnings"],
                 "regressions": regressions,
                 "progressions": progressions,
                 "alternatives": alternatives,
