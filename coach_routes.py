@@ -3430,7 +3430,8 @@ def _normalize_logged_exercise(item):
     if not isinstance(item, dict) or set(item) - allowed:
         return None, "Zapis vaje vsebuje neveljavna polja."
     exercise_id = item.get("exercise_id")
-    if not isinstance(exercise_id, str) or get_exercise(exercise_id) is None:
+    catalogue_exercise = get_exercise(exercise_id) if isinstance(exercise_id, str) else None
+    if catalogue_exercise is None:
         return None, "Vaja ni v preverjenem katalogu ATENA."
 
     planned_sets = item.get("planned_sets")
@@ -3463,6 +3464,8 @@ def _normalize_logged_exercise(item):
         "unknown", "maintained", "reduced", "compensated", "not_applicable"
     }:
         return None, "Ocena nadzora amplitude ni veljavna."
+    if range_control == "not_applicable" and catalogue_exercise.get("pattern") not in {"conditioning", "carry"}:
+        return None, "Amplituda ni relevantna samo za časovne oziroma nošene naloge.";
     tempo_control = item.get("tempo_control", "unknown")
     if not isinstance(tempo_control, str) or tempo_control not in {
         "unknown", "followed", "inconsistent", "not_followed", "not_applicable"
