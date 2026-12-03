@@ -12,6 +12,16 @@ from training.catalogue import (
 )
 
 
+def test_slovenian_catalogue_uses_agreed_predklon_terminology():
+    catalogue = load_catalogue()
+    assert all(
+        "kolčni pregib" not in json.dumps(item, ensure_ascii=False).lower()
+        for item in catalogue
+    )
+    pigeon = get_exercise("elevated_pigeon_hinge")
+    assert "Predklon izvedi počasi" in pigeon["cues"][-1]
+
+
 def test_catalogue_loads_and_has_unique_ids():
     records = load_catalogue()
     assert len(records) >= 20
