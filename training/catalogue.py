@@ -15,7 +15,7 @@ REQUIRED_FIELDS = {
 VALID_JOINT_TYPES = {"multi_joint", "single_joint"}
 VALID_LEVELS = {"beginner", "intermediate", "advanced"}
 VALID_LOADING_POTENTIALS = {"low", "moderate", "high"}
-VALID_TRAINING_ROLES = {"main", "accessory", "mobility", "conditioning", "stability", "power"}
+VALID_TRAINING_ROLES = {"main", "accessory", "mobility", "conditioning", "stability", "power", "skill"}
 VALID_ENDURANCE_TYPES = {"aerobic", "anaerobic", "muscular"}
 VALID_MOVEMENT_PATTERNS = {
     "squat", "lunge", "hinge", "hip_extension", "push", "pull", "carry", "trunk_control",
@@ -115,6 +115,7 @@ def get_exercises(
     level: str | None = None,
     path: Path | str = CATALOGUE_PATH,
     purposes: Iterable[str] | None = None,
+    include_learning: bool = False,
 ) -> list[dict]:
     """Return deterministic matches; accessory work is opt-in by design.
 
@@ -127,6 +128,8 @@ def get_exercises(
     wanted_purposes = set(purposes or [])
     result = []
     for exercise in records:
+        if exercise.get("training_role") == "skill" and not include_learning:
+            continue
         if goal and goal not in exercise["goals"]:
             continue
         if wanted_patterns and exercise["pattern"] not in wanted_patterns:
