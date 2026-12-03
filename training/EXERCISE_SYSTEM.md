@@ -4,7 +4,7 @@
 
 The catalogue is the source of truth for exercise selection. The generator must select an exercise because its movement pattern, training role, loading potential, available equipment and intended stimulus match the user's goal—not merely because the exercise name contains a familiar movement.
 
-The catalogue currently contains 121 curated entries. It is a controlled pilot library, not an exhaustive encyclopaedia. New exercises should be added only with a defined purpose, equipment contract, coaching cues, common errors, regression, progression and safety notes.
+The catalogue currently contains 128 curated entries. It is a controlled pilot library, not an exhaustive encyclopaedia. New exercises should be added only with a defined purpose, equipment contract, coaching cues, common errors, regression, progression and safety notes.
 
 
 ## Exercise naming policy
@@ -19,7 +19,7 @@ The structured semantic fields `movement_pattern`, `training_purposes`, `stabili
 |---|---|
 | Squat | Reaching squat, air squat, goblet squat, back squat, front squat, dumbbell squat, single-leg box squat |
 | Lunge | Split squat, forward/reverse lunge, walking lunge, Bulgarian split squat, ATG split squat, lateral lunge, step-up |
-| Hinge | Deadlift, Romanian deadlift, dumbbell deadlift, single-leg RDL; unloaded hip hinge is a skill drill |
+| Hinge | Deadlift, Romanian deadlift, dumbbell deadlift, single-leg RDL; unloaded predklon and wall-supported predklon are learning tasks, not work-set exercises |
 | Hip extension | Glute bridge, long-lever bridge, elevated heel hip lift, hip thrust |
 | Knee flexion | Sliding leg curl, Nordic curl |
 | Horizontal push | Wall/incline/standard/decline push-up ladder, dumbbell press, parallel-bar dips and band-assisted dips |
