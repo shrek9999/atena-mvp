@@ -96,7 +96,7 @@ def test_saved_guided_learning_progress_is_used_when_generating_next_programme(m
     response = client.post(
         "/coach/profile/{}/program".format(profile_id),
         headers={"X-Profile-Token": token},
-        json={"no_current_pain_or_restrictions": True},
+        json={"current_safety_confirmation": True},
     )
     assert response.status_code == 200, response.get_json()
     assert called["movement_assessment"] is None
@@ -131,7 +131,7 @@ def test_saved_profile_programme_advances_only_patterns_with_two_quality_exposur
     response = client.post(
         "/coach/profile/{}/program".format(profile_id),
         headers={"X-Profile-Token": token},
-        json={"no_current_pain_or_restrictions": True},
+        json={"current_safety_confirmation": True},
     )
     assert response.status_code == 200, response.get_json()
     decisions = called["movement_decisions"]
@@ -172,7 +172,7 @@ def test_one_positive_exposure_does_not_advance_a_pattern_to_capacity(monkeypatc
     response = client.post(
         "/coach/profile/{}/program".format(profile_id),
         headers={"X-Profile-Token": token},
-        json={"no_current_pain_or_restrictions": True},
+        json={"current_safety_confirmation": True},
     )
     assert response.status_code == 200, response.get_json()
     assert called["movement_decisions"]["squat"]["decision"] == "LEARN"
@@ -205,7 +205,7 @@ def test_saved_profile_programme_can_exclude_one_pattern_and_continue(monkeypatc
     response = client.post(
         "/coach/profile/{}/program".format(profile_id),
         headers={"X-Profile-Token": token},
-        json={"no_current_pain_or_restrictions": True},
+        json={"current_safety_confirmation": True},
     )
     assert response.status_code == 200, response.get_json()
     assert called["movement_decisions"]["hinge"]["decision"] == "UNASSESSABLE"
@@ -233,7 +233,7 @@ def test_saved_profile_programme_blocks_when_all_patterns_are_excluded(monkeypat
     response = client.post(
         "/coach/profile/{}/program".format(profile_id),
         headers={"X-Profile-Token": token},
-        json={"no_current_pain_or_restrictions": True},
+        json={"current_safety_confirmation": True},
     )
     assert response.status_code == 409
     assert response.get_json()["blocked"] is True
@@ -248,7 +248,7 @@ def test_saved_profile_programme_blocks_when_one_learning_module_is_incomplete(m
     response = client.post(
         "/coach/profile/{}/program".format(profile_id),
         headers={"X-Profile-Token": token},
-        json={"no_current_pain_or_restrictions": True},
+        json={"current_safety_confirmation": True},
     )
     assert response.status_code == 200, response.get_json()
     body = response.get_json()
@@ -282,7 +282,7 @@ def test_programme_versions_and_guided_learning_are_included_in_export(monkeypat
     generated = client.post(
         "/coach/profile/{}/program".format(profile_id),
         headers={"X-Profile-Token": token},
-        json={"no_current_pain_or_restrictions": True},
+        json={"current_safety_confirmation": True},
     )
     assert generated.status_code == 200, generated.get_json()
     version_id = generated.get_json()["program_version_id"]
@@ -464,7 +464,7 @@ def test_five_persona_saved_profile_training_feedback_cycle(monkeypatch, tmp_pat
         first_response = client.post(
             f"/coach/profile/{profile_id}/program",
             headers=headers,
-            json={"no_current_pain_or_restrictions": True},
+            json={"current_safety_confirmation": True},
         )
         assert first_response.status_code == 200, (persona_name, first_response.get_json())
         first = first_response.get_json()
@@ -520,7 +520,7 @@ def test_five_persona_saved_profile_training_feedback_cycle(monkeypatch, tmp_pat
         next_response = client.post(
             f"/coach/profile/{profile_id}/program",
             headers=headers,
-            json={"no_current_pain_or_restrictions": True},
+            json={"current_safety_confirmation": True},
         )
         assert next_response.status_code == 200, (persona_name, next_response.get_json())
         second = next_response.get_json()
