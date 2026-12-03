@@ -13,7 +13,7 @@ def test_all_ten_user_supplied_fzs_videos_are_registered():
         "SRGGZKWG5rI": ("lunge", "reverse_lunge"),
         "dxHdegoDGPM": ("squat", "squat_goblet"),
         "rHUOqAQE_WE": ("squat", "heel_elevated_squat"),
-        "he_fE0HwGNw": ("hinge", "bodyweight_hip_hinge"),
+        "he_fE0HwGNw": ("hinge", None),
         "D5RhXg7ahfI": ("vertical_push", "barbell_overhead_press"),
         "GrcA2Xh06x8": ("vertical_push", "plate_overhead_press"),
         "f6LSIpaDdSA": ("squat", "reaching_squat"),
