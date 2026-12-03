@@ -103,6 +103,38 @@ def test_program_endpoint_rejects_a_programme_after_only_one_pattern_is_complete
     assert set(body["missing_patterns"]) == set(LEARNING_CONTROL_CRITERIA) - {pattern}
 
 
+def test_program_endpoint_regression_decision_does_not_bypass_the_six_pattern_gate(monkeypatch):
+    client = _client(monkeypatch)
+    pattern = "squat"
+    learning = {"patterns": {
+        pattern: {"criteria": {key: True for key in LEARNING_CONTROL_CRITERIA[pattern]}}
+    }}
+    response = client.post(
+        "/coach/program",
+        headers={"X-Pilot-Token": "test-only-secret"},
+        json={
+            "movement_assessment_consent": True,
+            "learning_progress": learning,
+            "movement_decisions": {
+                pattern: {
+                    "movement_pattern": pattern,
+                    "decision": "REGRESS",
+                    "selected_learning_method": "bodyweight_squat",
+                    "selected_exercise_id": "supported_squat",
+                    "user_report": {"status": "symptoms_reported"},
+                }
+            },
+            "goal": "hypertrophy", "experience": "intermediate",
+            "equipment": ["dumbbell", "bench"], "sessions_per_week": 2,
+            "session_minutes": 60,
+        },
+    )
+    assert response.status_code == 409
+    body = response.get_json()
+    assert body["learning_required"] is True
+    assert set(body["missing_patterns"]) == set(LEARNING_CONTROL_CRITERIA) - {pattern}
+
+
 def test_program_endpoint_does_not_treat_an_excluded_pattern_as_completed(monkeypatch):
     client = _client(monkeypatch)
     learning = _complete_learning_progress()
