@@ -983,7 +983,10 @@
       "strength"
     ],
     "stability_role": "none",
-    "stability_focus": []
+    "stability_focus": [],
+    "progression_ids": [
+      "barbell_bench_press"
+    ]
   },
   {
     "id": "barbell_bench_press",
@@ -2225,6 +2228,9 @@
     "stability_role": "incidental",
     "stability_focus": [
       "trunk_control"
+    ],
+    "progression_ids": [
+      "romanian_deadlift"
     ]
   },
   {
@@ -3073,6 +3079,9 @@
     "stability_role": "incidental",
     "stability_focus": [
       "trunk_control"
+    ],
+    "progression_ids": [
+      "one_arm_row"
     ]
   },
   {
@@ -5135,6 +5144,9 @@
     "stability_role": "incidental",
     "stability_focus": [
       "trunk_control"
+    ],
+    "progression_ids": [
+      "squat_goblet"
     ]
   },
   {
