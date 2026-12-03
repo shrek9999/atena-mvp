@@ -250,7 +250,7 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
         # Day A prioritizes squat/hinge and horizontal pulling; day B prioritizes
         # hip extension and vertical pushing/pulling where equipment allows.
         if session_index == 0:
-            patterns = ["squat", "hinge", "horizontal_push", "horizontal_pull"]
+            patterns = ["squat", "hinge", "horizontal_push", "horizontal_pull", "lunge"]
         else:
             patterns = ["lunge", "hip_extension", "vertical_push", "horizontal_push"]
             if session_minutes >= 45:
@@ -1841,6 +1841,15 @@ def generate_program(
         # A session containing only explicit learning tasks is valid; it must not
         # invent a work-set exercise merely to satisfy the exercise-count floor.
         minimum_selected_exercises = min(3, max(1, work_pattern_count)) if work_pattern_count else 0
+        safely_omitted_patterns = {
+            event.get("pattern")
+            for event in movement_adaptation_events
+            if event.get("pattern") in patterns and str(event.get("action", "")).startswith("omitted_")
+        }
+        if minimum_selected_exercises:
+            minimum_selected_exercises = max(
+                1, minimum_selected_exercises - min(2, len(safely_omitted_patterns))
+            )
         if len(selected) < minimum_selected_exercises or (not selected and not learning_task_count):
             raise ProgramValidationError(
                 "Za izbrane gibalne vzorce in razpoložljivo opremo ni dovolj preverjenih vaj."
