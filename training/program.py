@@ -942,6 +942,8 @@ def generate_program(
                 if value not in resolved:
                     resolved.append(value)
                 continue
+            if reference.get("training_role") == "skill":
+                continue
             if reference["id"] == current_id or reference["pattern"] not in compatible_patterns:
                 continue
             if not set(reference["equipment"]).issubset(available):
@@ -1215,6 +1217,14 @@ def generate_program(
                     })
                     continue
                 target = next((item for item in reference_catalogue if item["id"] == target_id), None)
+                if target is not None and target.get("training_role") == "skill":
+                    movement_adaptation_events.append({
+                        "pattern": pattern,
+                        "tasks": affected_tasks,
+                        "action": "unloaded_learning_task_only",
+                        "message": "Predklon z nevtralno hrbtenico najprej utrdi kot učno nalogo. Predklon ob steni je namenjen učenju koordinacije, ne delovni seriji.",
+                    })
+                    continue
                 if target is None or target["pattern"] != pattern:
                     raise ProgramValidationError(f"Izbrana učna različica {target_id} za {pattern} ni v potrjenem katalogu.")
                 candidates = [target]
@@ -1795,7 +1805,6 @@ def generate_program(
                 if pattern_key in patterns
                 and record["decision"] in {"LEARN", "REGRESS"}
                 and not record.get("learning_only", False)
-                and any(item["pattern"] == pattern_key for item in selected)
             ],
             "exercises": selected,
         })
