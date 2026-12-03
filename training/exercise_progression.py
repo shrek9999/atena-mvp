@@ -579,6 +579,16 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
             else:
                 selected_variant_id = None
                 automatic_tempo_change = False
+            if recommendation.get("recent_range_control") == "reduced":
+                prescription["range_of_motion_guidance"] = (
+                    "Začasno ohrani manjšo amplitudo, v kateri lahko izvedeš gib brez kompenzacij. "
+                    "Ne povečuj hkrati obsega in bremena; amplitudo razširi postopno šele po ponovljivem nadzoru."
+                )
+            elif recommendation.get("recent_range_control") == "compensated":
+                prescription["range_of_motion_guidance"] = (
+                    "Zmanjšaj amplitudo do točke, kjer lahko ohraniš položaj in nadzor. "
+                    "Ne stopnjuj bremena; če kompenzacije vztrajajo, izberi lažjo različico in ponovno preveri tehniko."
+                )
             prescription["exercise_progression"] = {
                 "decision": decision,
                 "reason": note,
