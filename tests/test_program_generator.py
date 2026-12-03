@@ -150,6 +150,26 @@ def test_single_joint_accessories_are_restricted_to_advanced_level():
         validate_profile({**BASE, "include_accessories": True})
 
 
+def test_low_load_bodyweight_squat_uses_a_suitable_higher_rep_range():
+    from training.catalogue import get_exercise
+    from training.program import _prescription
+
+    squat = get_exercise("air_squat")
+    prescription = _prescription("hypertrophy", "beginner", "squat", squat, 60)
+    assert prescription["reps"] == "12–20"
+    assert prescription["rir"] >= 3
+
+
+def test_no_equipment_profile_can_generate_a_bodyweight_strength_session():
+    profile = {**BASE, "experience": "beginner", "equipment": ["bodyweight"]}
+    plan = generate_program(profile)
+    ids = {item["exercise_id"] for session in plan["sessions"] for item in session["exercises"]}
+    assert "air_squat" in ids
+    assert all(item["prescription"]["reps"] == "12–20"
+               for session in plan["sessions"] for item in session["exercises"]
+               if item["exercise_id"] == "air_squat")
+
+
 def test_unloaded_hinge_learning_tasks_are_not_programme_work_exercises():
     from training.catalogue import get_exercises
 
