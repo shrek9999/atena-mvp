@@ -4271,7 +4271,12 @@ def coach_profile_program(profile_id):
             profile["profile"],
             movement_decisions=movement_decisions,
         )
-        result = apply_exercise_progression(result, exercise_progressions)
+        result = apply_exercise_progression(
+            result,
+            exercise_progressions,
+            profile=profile["profile"],
+            capacity_ready_patterns=capacity_ready_patterns,
+        )
         program_version_id = str(uuid.uuid4())
         decision_record = {
             "adaptive_decision": adaptive_decision,
