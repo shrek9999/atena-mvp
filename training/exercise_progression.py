@@ -11,6 +11,48 @@ from datetime import date
 from training.catalogue import get_exercise
 
 
+LEVEL_RANK = {"beginner": 0, "intermediate": 1, "advanced": 2}
+GOAL_COMPATIBILITY = {
+    "strength_hypertrophy": {"strength", "hypertrophy", "general_fitness"},
+    "fat_loss": {"strength", "hypertrophy", "general_fitness", "functional"},
+    "functional": {"functional", "general_fitness", "strength", "hypertrophy"},
+    "strength": {"strength", "general_fitness"},
+    "hypertrophy": {"hypertrophy", "general_fitness"},
+}
+
+
+def _next_progression_variant(exercise_id, profile):
+    """Choose one explicitly linked next variant that fits this user's actual equipment and level."""
+    current = get_exercise(exercise_id)
+    if not isinstance(current, dict) or not isinstance(profile, dict):
+        return None
+    available = set(profile.get("equipment") or [])
+    available.add("bodyweight")
+    experience = profile.get("experience", "beginner")
+    level_rank = LEVEL_RANK.get(experience, 0)
+    goal = profile.get("goal")
+    compatible_goals = GOAL_COMPATIBILITY.get(goal, {goal} if isinstance(goal, str) else set())
+
+    for target_id in current.get("progression_ids", []):
+        target = get_exercise(target_id)
+        if not isinstance(target, dict):
+            continue
+        if target.get("training_role") == "skill" or target.get("pattern") != current.get("pattern"):
+            continue
+        if compatible_goals and not (compatible_goals & set(target.get("goals", []))):
+            continue
+        if LEVEL_RANK.get(target.get("level"), 99) > level_rank:
+            continue
+        required = set(target.get("equipment", []))
+        optional = set(target.get("equipment_any", []))
+        if not required.issubset(available):
+            continue
+        if optional and not (optional & available):
+            continue
+        return target
+    return None
+
+
 def _ordered_sessions(sessions):
     valid = []
     for item in sessions if isinstance(sessions, list) else []:
@@ -351,8 +393,12 @@ def recommend_exercise_progression(sessions):
     return recommendations
 
 
-def apply_exercise_progression(program, recommendations):
-    """Apply exercise-specific progression, modification, or omission guidance."""
+def apply_exercise_progression(program, recommendations, *, profile=None, capacity_ready_patterns=None):
+    """Apply exercise-specific progression, modification, or omission guidance.
+
+    A variant is changed only when the profile, explicit catalogue link, equipment,
+    experience level and two-exposure capacity gate all agree.
+    """
     if not isinstance(program, dict) or not isinstance(program.get("sessions"), list):
         return program
     by_id = {
@@ -440,22 +486,84 @@ def apply_exercise_progression(program, recommendations):
                     (prescription.get("adjustment_note", "") + " ") + prescription["load_guidance"]
                 ).strip()
             elif decision == "progress_variation":
-                next_step = next(
-                    (value for value in exercise.get("progressions", []) if isinstance(value, str) and value.strip()),
-                    None,
+                current_id = exercise.get("exercise_id")
+                pattern = exercise.get("pattern")
+                ready_patterns = set(capacity_ready_patterns or [])
+                next_variant = (
+                    _next_progression_variant(current_id, profile)
+                    if isinstance(profile, dict) and pattern in ready_patterns
+                    else None
                 )
-                prescription["variation_progression_guidance"] = (
-                    "Dve zaporedni kakovostni izpostavitvi potrjujeta zgornjo mejo ponovitev. "
-                    + (f"Naslednji majhen korak je lahko: {next_step}. " if next_step else "Izberi majhen, preverjen korak zahtevnosti iz kataloga. ")
-                    + "Spremeni samo eno glavno spremenljivko in ohrani nadzor, tempo ter vsaj 3 RIR. ATENA različice ne zamenja samodejno."
-                )
+                selected_variant_id = None
+                automatic_tempo_change = False
+                if next_variant is not None:
+                    selected_variant_id = next_variant["id"]
+                    # Copy only catalogue-owned exercise identity and coaching fields.
+                    for field in (
+                        "exercise_id", "name", "name_en", "name_sl", "pattern",
+                        "movement_pattern", "training_purposes", "stability_role",
+                        "stability_focus", "joint_type", "loading_potential",
+                        "training_role", "primary_muscles", "equipment", "cues",
+                        "cues_en", "cues_sl", "range_of_motion", "range_of_motion_en",
+                        "range_of_motion_sl", "warnings", "warnings_en", "warnings_sl",
+                        "regressions", "progressions", "alternatives",
+                    ):
+                        if field in next_variant:
+                            exercise[field] = next_variant[field]
+                    available = set(profile.get("equipment") or []) | {"bodyweight"}
+                    if not next_variant.get("equipment"):
+                        matched = sorted(set(next_variant.get("equipment_any", [])) & available)
+                        exercise["equipment"] = matched[:1]
+                    unilateral = bool(next_variant.get("unilateral") or next_variant.get("reps_per_side"))
+                    exercise["reps_per_side"] = unilateral
+                    prescription["reps"] = "8–12" if unilateral or next_variant.get("loading_mode") == "external_load" else "10–15"
+                    prescription["rir"] = max(3, prescription.get("rir", 3) if isinstance(prescription.get("rir", 3), int) else 3)
+                    if next_variant.get("loading_mode") == "external_load":
+                        prescription["load_guidance"] = (
+                            "Začni z lahkim razpoložljivim bremenom, pri katerem lahko izvedeš 8–12 ponovitev "
+                            "z najmanj 3 ponovitvami v rezervi. Zabeleži dejansko uporabljeno težo; ATENA je ne določa vnaprej."
+                        )
+                    prescription["variation_progression_guidance"] = (
+                        "Po dveh primerljivih, kakovostnih izpostavitvah je ATENA izbrala naslednjo preverjeno različico: "
+                        + next_variant["name"]
+                        + ". Izbira ustreza tvoji opremi, cilju in ravni izkušenj. Ohranjen je nadzor, predpisani tempo in najmanj 3 RIR."
+                    )
+                else:
+                    # No equipment-compatible catalogue variant is available.
+                    # Progress one controllable variable (tempo), not repetitions forever.
+                    tempo_steps = {
+                        "3–1–1–0": "4–1–1–0",
+                        "4–1–1–0": "4–2–1–0",
+                    }
+                    current_tempo = prescription.get("tempo")
+                    next_tempo = tempo_steps.get(current_tempo, "4–1–1–0")
+                    if next_tempo != current_tempo:
+                        prescription["tempo"] = next_tempo
+                        prescription["tempo_description"] = (
+                            "Poudari nadzorovano spuščanje in premor v spodnjem položaju; brez odboja ali izgube položaja."
+                        )
+                        automatic_tempo_change = True
+                    reps = str(prescription.get("reps", ""))
+                    if reps in {"12–20", "10–20", "15–20"}:
+                        prescription["reps"] = "8–12"
+                    prescription["variation_progression_guidance"] = (
+                        "V katalogu ni naslednje različice, ki bi ustrezala tvoji trenutno navedeni opremi in ravni. "
+                        + (f"ATENA je zato spremenila tempo na {next_tempo}; " if automatic_tempo_change else "Tempo je že na naslednji nadzorovani stopnji; ")
+                        + "ne dodajaj ponovitev v nedogled. Za nadaljnji napredek bo potrebna preverjena različica ali dodatna oprema."
+                    )
                 prescription["adjustment_note"] = (
                     (prescription.get("adjustment_note", "") + " ") + prescription["variation_progression_guidance"]
                 ).strip()
+            else:
+                selected_variant_id = None
+                automatic_tempo_change = False
             prescription["exercise_progression"] = {
                 "decision": decision,
                 "reason": note,
                 "recent_load_kg": recommendation.get("recent_load_kg"),
+                "selected_variant_id": selected_variant_id if decision == "progress_variation" else None,
+                "automatic_variant_change": bool(selected_variant_id) if decision == "progress_variation" else False,
+                "automatic_tempo_change": automatic_tempo_change if decision == "progress_variation" else False,
                 "automatic_load_change": False,
             }
             if note:
