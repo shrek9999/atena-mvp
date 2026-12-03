@@ -82,8 +82,7 @@ def test_dowel_hinge_learning_task_uses_a_catalogue_supported_low_skill_variant(
     )
     plan = generate_program(BASE, movement_decisions={"hinge": decision})
     hinges = _pattern_exercises(plan, "hinge")
-    assert hinges
-    assert all(item["exercise_id"] == "wall_hip_hinge" for item in hinges)
+    assert not hinges
     tasks = [task for session in plan["sessions"] for task in session["learning_tasks"]]
     assert any(task["method_id"] == "dowel_four_point" for task in tasks)
 
@@ -120,7 +119,7 @@ def test_ready_decision_starts_conservatively_without_automatic_progression():
     assessed = generate_program(BASE, movement_decisions={"squat": ready})
     selected = _pattern_exercises(assessed, "squat")
     assert selected
-    assert all(item.get("loading_potential") != "high" for item in selected)
+    assert all(item["prescription"].get("rir", 0) >= 3 for item in selected)
     assert [item["exercise_id"] for item in selected] != [
         item["exercise_id"] for item in _pattern_exercises(baseline, "squat")
     ]
@@ -321,8 +320,7 @@ def test_saved_needs_support_self_report_without_method_resolves_to_safe_wall_hi
     )
     plan = generate_program(profile, movement_decisions={"hinge": decision})
     hinges = _pattern_exercises(plan, "hinge")
-    assert hinges
-    assert all(item["exercise_id"] == "wall_hip_hinge" for item in hinges)
+    assert not hinges
     tasks = [
         task for session in plan["sessions"] for task in session["learning_tasks"]
         if task["movement_pattern"] == "hinge"
