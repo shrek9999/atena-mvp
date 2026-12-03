@@ -216,6 +216,7 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
         "learning_methods": [
             {
                 "id": "light_overhead_press",
+                "learning_only": True,
                 "label": "Zelo lahek potisk nad glavo",
                 "description": "Izberi zelo lahko breme, ki ustreza razpoložljivi opremi. Iz stoječega položaja potisni breme nad glavo po udobni poti; zapestja naj bodo približno nad komolci. Lopatice se med dvigom naravno rotirajo navzgor. Ohrani nadzor reber in medenice; ne kompenziraj z usločenjem križa. Uporabi ponovljivo amplitudo. To ni test maksimalne moči. Ob bolečini, nestabilnosti ali izgubi nadzora prekini.",
                 "exercise_id": None,
