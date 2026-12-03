@@ -38,8 +38,20 @@ def test_exact_exercise_videos_are_returned_for_their_exercise():
 
 
 def test_reaching_squat_video_is_linked_to_exact_learning_method():
-    videos = get_video_demonstrations(learning_method_id="reaching_counterbalance")
+    videos = get_video_demonstrations(learning_method_id="air_squat_counterweight")
     assert any(v["video_id"] == "f6LSIpaDdSA" for v in videos)
+
+
+def test_every_learning_method_video_maps_to_a_real_method_for_its_pattern():
+    from training.movement_coaching import PATTERN_DEFINITIONS
+
+    for record in VIDEO_DEMONSTRATIONS.values():
+        method_id = record.get("learning_method_id")
+        if method_id is None:
+            continue
+        pattern = record["movement_pattern"]
+        methods = PATTERN_DEFINITIONS[pattern]["learning_methods"]
+        assert any(method["id"] == method_id for method in methods), (pattern, method_id)
 
 
 def test_lookup_filters_by_movement_pattern():
