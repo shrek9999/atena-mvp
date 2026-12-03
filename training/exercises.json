@@ -3298,7 +3298,14 @@
     ],
     "progression_ids": [
       "trx_row"
-    ]
+    ],
+    "range_of_motion_guidance_sl": {
+      "start_position": "Začni pod preverjeno stabilno mizo, z rokami na robu in telesom v ravni liniji.",
+      "target_range": "Potegni prsni koš proti robu mize do točke, ko lopatici nadzorovano potegneta nazaj.",
+      "control_criteria": "Ne dovoli povešanja bokov, sunkovitega potega ali pomika ramen naprej v spodnjem položaju.",
+      "adjustment": "Spremeni položaj stopal za lažji naklon; če stabilnosti mize ni mogoče zanesljivo potrditi, vaje ne izvajaj."
+    },
+    "range_of_motion": "Potegni prsni koš proti robu mize do točke, ko lopatici nadzorovano potegneta nazaj. Ne dovoli povešanja bokov, sunkovitega potega ali pomika ramen naprej v spodnjem položaju."
   },
   {
     "id": "kettlebell_one_arm_row",
@@ -3363,7 +3370,14 @@
     "stability_focus": [
       "trunk_control",
       "balance"
-    ]
+    ],
+    "range_of_motion_guidance_sl": {
+      "start_position": "Začni v stabilnem predklonu z eno roko podprto na varni opori, kettlebell visi pod ramo.",
+      "target_range": "Potegni komolec proti kolku do točke, ko lopatica potuje nazaj brez rotacije trupa.",
+      "control_criteria": "Spusti kettlebell do nadzorovanega iztega roke; trup in rama ostaneta stabilna.",
+      "adjustment": "Zmanjšaj breme ali skrajšaj končni položaj, če se trup obrača ali rama izgubi nadzor."
+    },
+    "range_of_motion": "Potegni komolec proti kolku do točke, ko lopatica potuje nazaj brez rotacije trupa. Spusti kettlebell do nadzorovanega iztega roke; trup in rama ostaneta stabilna."
   },
   {
     "id": "chin_up",
@@ -5626,7 +5640,14 @@
     "stability_role": "incidental",
     "stability_focus": [
       "trunk_control"
-    ]
+    ],
+    "range_of_motion_guidance_sl": {
+      "start_position": "Začni v položaju obrnjene črke V, dlani na tleh, boki dvignjeni in glava med rokami.",
+      "target_range": "Upogni komolce in spuščaj glavo proti tlom med dlanmi do globine, pri kateri ohraniš nadzor ramen in trupa.",
+      "control_criteria": "Ohrani aktivno potiskanje podlage, komolci naj se upogibajo nadzorovano; ne sesedaj v ramenskem obroču.",
+      "adjustment": "Če izgubiš nadzor ali je položaj pretežak, skrajšaj globino oziroma uporabi višjo oporo za roke; napreduj postopno."
+    },
+    "range_of_motion": "Upogni komolce in spuščaj glavo proti tlom med dlanmi do globine, pri kateri ohraniš nadzor ramen in trupa. Ohrani aktivno potiskanje podlage, komolci naj se upogibajo nadzorovano; ne sesedaj v ramenskem obroču."
   },
   {
     "id": "band_assisted_pull_up",
