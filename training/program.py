@@ -482,6 +482,17 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         "tempo_description": tempo_description,
         "tempo_seconds_per_rep": tempo_seconds,
     }
+    # A low-load bodyweight squat can require a higher repetition range to
+    # reach the intended effort reserve without adding equipment. This is a
+    # dosing adjustment, not an automatic progression to a harder variation.
+    if (
+        goal in {"hypertrophy", "strength_hypertrophy"}
+        and pattern == "squat"
+        and exercise.get("loading_potential") == "low"
+        and exercise.get("loading_mode") == "bodyweight_or_fixed_environment"
+    ):
+        prescription["reps"] = "12–20"
+
     if session_minutes <= 30 and pattern in {
         "squat", "hinge", "lunge", "horizontal_push", "horizontal_pull",
         "vertical_push", "vertical_pull", "hip_extension",
