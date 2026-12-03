@@ -59,9 +59,9 @@ Each programme exercise exposes explicit locale fields:
 - `range_of_motion` / `range_of_motion_en` and `range_of_motion_sl`: locale-specific range guidance.
 - `warnings` / `warnings_en` and `warnings_sl`: locale-specific safety notes.
 
-The frontend must select fields by the active locale; it must never display a missing-English placeholder in the Slovenian pilot or silently show Slovenian cues in the English product. Missing canonical English coaching copy is a catalogue quality gap and must be fixed in the catalogue rather than hidden with a misleading fallback.
+The frontend must select fields by the active locale; it must never display a missing-English placeholder in the Slovenian pilot or silently show Slovenian cues in the English product. Missing canonical English coaching copy is a catalogue quality gap and must be fixed in the catalogue rather than hidden with a misleading fallback. Until reviewed English cues and range guidance are populated, the English UI fails closed and does not publish a programme containing exercises without those instructions. The Slovenian pilot uses the explicit `*_sl` fields.
 
-## 4. API and persistence boundaries
+## 5. API and persistence boundaries
 
 - Cloudflare `POST /api/plan` proxies to Render `/coach/program`.
 - Cloudflare `PUT /api/profile/{profile_id}/learning-progress` proxies to Render `/coach/profile/{profile_id}/learning-progress`.
