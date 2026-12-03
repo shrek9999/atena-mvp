@@ -719,7 +719,7 @@ def test_withdrawing_health_data_consent_keeps_learning_progress_but_redacts_sym
         if pattern not in {"squat", "lunge"}
     )
 
-def test_profile_program_can_start_with_one_completed_pattern_while_others_wait(monkeypatch, tmp_path):
+def test_profile_program_rejects_one_completed_pattern_when_others_wait(monkeypatch, tmp_path):
     client = _client(monkeypatch, tmp_path)
     created = _create(client, health_consent=False)
     profile_id = created["profile"]["profile_id"]
@@ -740,19 +740,11 @@ def test_profile_program_can_start_with_one_completed_pattern_while_others_wait(
         headers={"X-Profile-Token": token},
         json={"current_safety_confirmation": True},
     )
-    assert response.status_code == 200, response.get_json()
+    assert response.status_code == 409
     data = response.get_json()
-    assert data["guided_learning_applied"] is True
-    assert data["movement_training_phases"] == {"squat": "movement_learning"}
-    unselected_patterns = {"hinge", "horizontal_push", "horizontal_pull", "vertical_push", "lunge"}
-    exercises = [
-        exercise
-        for session in data["program"]["sessions"]
-        for exercise in session["exercises"]
-    ]
-    assert exercises
-    assert all(exercise["pattern"] not in unselected_patterns for exercise in exercises)
-
+    assert data["blocked"] is True
+    assert set(data["missing_patterns"]) == set(LEARNING_CONTROL_CRITERIA) - {"squat"}
+    assert "vseh šest" in data["message"].lower()
     restored = client.get(
         f"/coach/profile/{profile_id}/learning-progress",
         headers={"X-Profile-Token": token},
