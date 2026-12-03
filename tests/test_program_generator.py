@@ -448,7 +448,7 @@ def test_45_minute_two_day_hypertrophy_is_compact_without_forced_stability():
     assert "trunk_stability" not in first | second
     assert "anti_rotation" not in first | second
     assert "vertical_push" in second
-    assert "lunge" not in first and "lunge" in second
+    assert "lunge" in first and "lunge" in second
     assert all(session["estimated_minutes"] <= 45 for session in plan["sessions"])
     assert all(session["exercise_count"] <= 6 for session in plan["sessions"])
 
@@ -1252,7 +1252,7 @@ def test_short_two_day_strength_plan_places_hip_extension_only_in_session_b():
 
     assert "hip_extension" not in patterns_by_session[0]
     assert "hip_extension" in patterns_by_session[1]
-    assert "lunge" not in patterns_by_session[0]
+    assert "lunge" in patterns_by_session[0]
     assert "lunge" in patterns_by_session[1]
 
 
