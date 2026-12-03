@@ -40,12 +40,18 @@ def _next_progression_variant(exercise_id, profile, ready_patterns=None):
     goal = profile.get("goal")
     compatible_goals = GOAL_COMPATIBILITY.get(goal, {goal} if isinstance(goal, str) else set())
     ready_patterns = set(ready_patterns or [])
+    current_role = current.get("training_role")
+    if current_role == "skill":
+        return None
+    allowed_target_roles = {current_role}
+    if current_role == "mobility":
+        allowed_target_roles.add("main")
 
     for target_id in current.get("progression_ids", []):
         target = get_exercise(target_id)
         if not isinstance(target, dict):
             continue
-        if target.get("training_role") == "skill" or target.get("pattern") != current.get("pattern"):
+        if target.get("training_role") not in allowed_target_roles or target.get("pattern") != current.get("pattern"):
             continue
         if compatible_goals and not (compatible_goals & set(target.get("goals", []))):
             continue
@@ -508,25 +514,27 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
                 pattern = exercise.get("pattern")
                 ready_patterns = set(capacity_ready_patterns or [])
                 ready_to_apply = isinstance(profile, dict) and pattern in ready_patterns
-                next_variant = (
+                compatible_variant = (
                     _next_progression_variant(current_id, profile, ready_patterns)
-                    if ready_to_apply else None
+                    if isinstance(profile, dict) else None
                 )
+                next_variant = compatible_variant if ready_to_apply else None
                 selected_variant_id = None
                 automatic_tempo_change = False
                 if not ready_to_apply:
-                    next_step = next(
-                        (value for value in exercise.get("progressions", []) if isinstance(value, str) and value.strip()),
-                        None,
+                    next_step_sl = compatible_variant.get("name") if compatible_variant else None
+                    next_step_en = (
+                        compatible_variant.get("name_en") or compatible_variant.get("name")
+                        if compatible_variant else None
                     )
                     _set_localized_field(
                         prescription, "variation_progression_guidance",
                         "Dve kakovostni izpostavitvi sta pokazali možnost napredovanja. "
-                        + (f"Možen naslednji korak iz kataloga: {next_step}. " if next_step else "Možen je majhen, preverjen korak iz kataloga. ")
-                        + "Spremeni samo eno glavno spremenljivko. Samodejna sprememba počaka, dokler profil in kriteriji pripravljenosti niso potrjeni.",
+                        + (f"Možna naslednja različica, ki ustreza tvoji opremi: {next_step_sl}. " if next_step_sl else "Naslednja različica še ni potrjena za tvojo opremo in pripravljenost. ")
+                        + "Spremeni samo eno glavno spremenljivko. Samodejna sprememba počaka, dokler niso potrjeni vsi kriteriji.",
                         "Two quality exposures suggest that progression may be appropriate. "
-                        + (f"A possible next step from the catalogue is: {next_step}. " if next_step else "A small, verified catalogue step may be appropriate. ")
-                        + "Change only one main variable. Automatic changes wait until the profile and readiness criteria are confirmed.",
+                        + (f"A possible next variation matching your equipment is: {next_step_en}. " if next_step_en else "A suitable next variation is not yet confirmed for your equipment and readiness. ")
+                        + "Change only one main variable. Automatic changes wait until all criteria are confirmed.",
                     )
                 elif next_variant is not None:
                     selected_variant_id = next_variant["id"]
