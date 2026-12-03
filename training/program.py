@@ -869,7 +869,7 @@ def generate_program(
         if item["id"] not in p["excluded_exercise_ids"]
         and item["pattern"] not in p["excluded_patterns"]
     ]
-    reference_catalogue = get_exercises(include_accessories=True)
+    reference_catalogue = get_exercises(include_accessories=True, include_learning=True)
     catalogue_names = {item["id"]: item["name"] for item in reference_catalogue}
     reference_by_name = {item["name"]: item for item in reference_catalogue}
     # Camera may add only this low-demand, beginner-level warm-up skill drill.
@@ -1237,23 +1237,9 @@ def generate_program(
                     return "moderate"
                 return potential
 
-            # A comfortable bodyweight/pattern self-check is not evidence of
-            # tolerance for a high-load variation. Start with a verified
-            # low/moderate-loading option; load progression is earned from
-            # exercise-specific training history, not inferred from READY.
-            if structured_decision and structured_decision["decision"] == "READY":
-                conservative_candidates = [
-                    item for item in candidates if effective_loading(item) != "high"
-                ]
-                if not conservative_candidates:
-                    missing_patterns.add(pattern)
-                    movement_adaptation_events.append({
-                        "pattern": pattern,
-                        "action": "omitted_no_conservative_starting_variant",
-                        "message": "Osnovni vzorec je bil v samooceni udoben, vendar katalog z razpoložljivo opremo ne ponuja preverjene konservativne začetne različice. ATENA ne bo ugibala o toleranci na veliko breme.",
-                    })
-                    continue
-                candidates = conservative_candidates
+            # READY confirms a controlled starting pattern, not tolerance of maximal load.
+            # High loading potential describes future scalability; it must not exclude
+            # an exercise that can be started with a light, individually selected load.
 
             def selection_priority(item: dict) -> int:
                 if movement_status == "needs_support":
@@ -1621,15 +1607,9 @@ def generate_program(
                 "cues": candidate["cues"],
                 "cues_en": candidate.get("cues_en", []),
                 "cues_sl": candidate["cues"],
-                "range_of_motion": candidate.get("range_of_motion") or (
-                    "Uporabi največjo nebolečo amplitudo, ki jo dopuščata tvoja gibljivost in nadzor. "
-                    "Ne krajšaj giba po nepotrebnem; amplitudo povečuj postopno, brez izgube položaja."
-                ),
+                "range_of_motion": candidate.get("range_of_motion") or "",
                 "range_of_motion_en": candidate.get("range_of_motion_en") or "",
-                "range_of_motion_sl": candidate.get("range_of_motion") or (
-                    "Uporabi največjo nebolečo amplitudo, ki jo dopuščata tvoja gibljivost in nadzor. "
-                    "Ne krajšaj giba po nepotrebnem; amplitudo povečuj postopno, brez izgube položaja."
-                ),
+                "range_of_motion_sl": candidate.get("range_of_motion") or "",
                 "warnings": candidate["warnings"],
                 "warnings_en": candidate.get("warnings_en", []),
                 "warnings_sl": candidate["warnings"],
