@@ -118,8 +118,20 @@ def validate_catalogue(exercises: object) -> None:
             target = by_id.get(target_id)
             if target is None:
                 raise CatalogueValidationError(f"{exercise['id']}: progression_ids vsebuje neznan ID {target_id}.")
-            if target["pattern"] != exercise["pattern"] or target.get("training_role") == "skill":
-                raise CatalogueValidationError(f"{exercise['id']}: progresija {target_id} ni del istega delovnega gibalnega vzorca.")
+            source_role = exercise.get("training_role")
+            target_role = target.get("training_role")
+            allowed_target_roles = {source_role}
+            if source_role == "mobility":
+                allowed_target_roles.add("main")
+            if (
+                target["pattern"] != exercise["pattern"]
+                or source_role == "skill"
+                or target_role == "skill"
+                or target_role not in allowed_target_roles
+            ):
+                raise CatalogueValidationError(
+                    f"{exercise['id']}: progresija {target_id} ni združljiva z gibalnim vzorcem in vlogo vaje."
+                )
 
 
 def get_exercises(
