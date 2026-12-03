@@ -410,7 +410,7 @@ def test_foundational_exercises_have_structured_slovenian_range_of_motion_guidan
         "air_squat", "squat_goblet", "supported_squat",
         "wall_hip_hinge", "bodyweight_hip_hinge", "romanian_deadlift",
         "kettlebell_lateral_deadlift", "push_up", "dumbbell_bench_press",
-        "band_row", "one_arm_row", "trx_row", "overhead_press",
+        "band_row", "one_arm_row", "trx_row", "inverted_row_table", "kettlebell_one_arm_row", "overhead_press", "pike_push_up",
         "split_squat", "reverse_lunge",
     }
     records = {item["id"]: item for item in load_catalogue()}
