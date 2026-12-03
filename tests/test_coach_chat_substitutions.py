@@ -555,7 +555,7 @@ def test_deadlift_to_rdl_substitution_prompt_explains_non_equivalence(monkeypatc
     )
     assert response.status_code == 200
     prompt = captured["body"]["systemInstruction"]["parts"][0]["text"]
-    assert "sorodno možnost za vzorec kolčnega pregiba" in prompt
+    assert "sorodno možnost za vzorec predklona z nevtralno hrbtenico" in prompt
     assert "ne pa kot biomehansko enako zamenjavo" in prompt
     assert "not a mechanically identical replacement" not in prompt
 
