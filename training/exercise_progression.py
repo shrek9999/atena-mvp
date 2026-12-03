@@ -90,6 +90,7 @@ def _exercise_observation(exercise, session, day):
         "target_work_seconds": exercise.get("target_work_seconds"),
         "execution_quality": exercise.get("execution_quality", "unknown"),
         "tempo_control": exercise.get("tempo_control", "unknown"),
+        "range_control": exercise.get("range_control", "unknown"),
         "tempo_target": exercise.get("tempo_target"),
         "difficulty": effective_difficulty,
         "recovery": session.get("recovery", "unknown"),
@@ -117,6 +118,12 @@ def _classify(history):
         return "technique_review", "Tehnika oziroma nadzor izvedbe potrebuje pozornost. Za zdaj ne povečuj obremenitve; najprej utrdi kakovost izvedbe."
     if latest["execution_quality"] != "controlled":
         return "collect_data", "Kakovost izvedbe še ni bila potrjena kot nadzorovana. Pred progresijo zberi zanesljivo oceno izvedbe."
+    if latest["range_control"] == "compensated":
+        return "technique_review", "Pri zadnji izvedbi si izgubil nadzor amplitude ali uporabil kompenzacijo. Ne stopnjuj; najprej utrdi nadzorovan obseg."
+    if latest["range_control"] == "reduced":
+        return "hold", "Uporabil si manjšo amplitudo od načrtovane. Ohrani trenutno različico in najprej potrdi stabilen, načrtovan obseg."
+    if latest["range_control"] not in {"maintained", "not_applicable"}:
+        return "collect_data", "Nadzor amplitude še ni ocenjen. Pred progresijo zabeleži, ali si ohranil načrtovan obseg brez kompenzacij."
     if latest["difficulty"] == "hard" or latest["recovery"] == "poor":
         if latest_rir is not None and latest_rir <= 1:
             return "reduce_dose", "Zadnja izvedba je bila zelo zahtevna. Naslednjič ohrani vajo, vendar zmanjšaj obremenitev ali ciljne ponovitve za majhen korak."
@@ -138,6 +145,14 @@ def _classify(history):
         return "technique_review", "Prejšnja izvedba je zahtevala več nadzora. Najprej potrdi kakovostno izvedbo, nato ponovno oceni progresijo."
     if previous["execution_quality"] != "controlled":
         return "collect_data", "V prejšnjem treningu kakovost izvedbe ni bila potrjena. Potrebna je še ena zanesljivo ocenjena izpostavitev."
+    if previous["range_control"] == "compensated":
+        return "technique_review", "Tudi prejšnja izvedba je vsebovala kompenzacijo amplitude. Pred progresijo ponovno utrdi nadzor."
+    if previous["range_control"] == "reduced":
+        return "hold", "V prejšnji izvedbi je bila uporabljena manjša amplituda od načrtovane. Najprej potrdi dve primerljivi izvedbi v načrtovanem obsegu."
+    if previous["range_control"] not in {"maintained", "not_applicable"}:
+        return "collect_data", "V prejšnji izvedbi manjka ocena nadzora amplitude."
+    if latest["range_control"] != previous["range_control"]:
+        return "hold", "Nadzor amplitude se je med zadnjima izvedbama razlikoval. Najprej zberi dve primerljivi izvedbi."
     if previous["difficulty"] == "hard" or previous["recovery"] == "poor":
         return "hold", "Prejšnji odziv ni bil dovolj stabilen za progresijo. Ohrani odmerek in preveri naslednjo kakovostno izvedbo."
     if (
