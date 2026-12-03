@@ -32,6 +32,7 @@ def _learning_task_videos(pattern: str, method_id: str | None, exercise_id: str 
     publishable = lambda video: (
         video.get("active") is True
         and video.get("review_status") == "owner_approved"
+        and video.get("rights_status") in {"owner_approved", "youtube_platform_embed_only"}
         and video.get("embed_allowed") is True
         and isinstance(video.get("embed_url"), str)
         and video.get("embed_url").startswith("https://")
@@ -45,6 +46,14 @@ def _learning_task_videos(pattern: str, method_id: str | None, exercise_id: str 
             if video.get("exercise_id") is None
             and video.get("learning_method_id") is None
             and video.get("content_scope") == "general_squat_demonstration"
+            and publishable(video)
+        ]
+    if pattern == "hinge":
+        return [
+            video for video in get_video_demonstrations(movement_pattern=pattern)
+            if video.get("exercise_id") is None
+            and video.get("learning_method_id") is None
+            and video.get("content_scope") == "general_hinge_demonstration"
             and publishable(video)
         ]
     return []
