@@ -52,12 +52,13 @@ English is the canonical product language. Exercise IDs, selection logic, progra
 
 Each programme exercise exposes explicit locale fields:
 
-- `name` and `name_en`: canonical English exercise name.
+- `name_en`: canonical English exercise name.
 - `name_sl`: Slovenian pilot name.
-- `cues` and `cues_en`: canonical English technique cues.
+- `cues_en`: canonical English technique cues.
 - `cues_sl`: Slovenian pilot technique cues.
-- `range_of_motion` / `range_of_motion_en` and `range_of_motion_sl`: locale-specific range guidance.
-- `warnings` / `warnings_en` and `warnings_sl`: locale-specific safety notes.
+- `range_of_motion_en` and `range_of_motion_sl`: locale-specific range guidance.
+- `warnings_en` and `warnings_sl`: locale-specific safety notes.
+- Unqualified legacy aliases (`name`, `cues`, `range_of_motion`, `warnings`) remain Slovenian for backwards compatibility only. New clients must use explicit locale fields.
 
 The frontend must select fields by the active locale; it must never display a missing-English placeholder in the Slovenian pilot or silently show Slovenian cues in the English product. Missing canonical English coaching copy is a catalogue quality gap and must be fixed in the catalogue rather than hidden with a misleading fallback. Until reviewed English cues and range guidance are populated, the English UI fails closed and does not publish a programme containing exercises without those instructions. The Slovenian pilot uses the explicit `*_sl` fields.
 
