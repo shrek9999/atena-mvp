@@ -234,6 +234,10 @@ def test_progress_variation_selects_kettlebell_goblet_squat_when_available():
     assert exercise_result["prescription"]["exercise_progression"]["automatic_variant_change"] is True
     assert exercise_result["prescription"]["exercise_progression"]["automatic_load_change"] is False
     assert "lahkim razpoložljivim bremenom" in exercise_result["prescription"]["load_guidance"]
+    assert exercise_result["prescription"]["load_guidance_sl"] == exercise_result["prescription"]["load_guidance"]
+    assert "Start with a light available load" in exercise_result["prescription"]["load_guidance_en"]
+    assert exercise_result["prescription"]["variation_progression_guidance_sl"] == exercise_result["prescription"]["variation_progression_guidance"]
+    assert "After two comparable" in exercise_result["prescription"]["variation_progression_guidance_en"]
 
 
 def test_reduced_or_compensated_range_changes_the_next_range_guidance():
@@ -259,6 +263,9 @@ def test_reduced_or_compensated_range_changes_the_next_range_guidance():
         )
         guidance = result["sessions"][0]["exercises"][0]["prescription"]["range_of_motion_guidance"]
         assert expected in guidance.lower()
+        prescription = result["sessions"][0]["exercises"][0]["prescription"]
+        assert prescription["range_of_motion_guidance_sl"] == guidance
+        assert prescription["range_of_motion_guidance_en"]
 
 
 def test_unilateral_variant_requires_separate_lunge_capacity():
@@ -315,6 +322,8 @@ def test_progress_variation_without_equipment_uses_tempo_not_invented_load_or_ge
     assert exercise_result["prescription"]["reps"] == "8–12"
     assert exercise_result["prescription"]["exercise_progression"]["automatic_tempo_change"] is True
     assert exercise_result["prescription"]["exercise_progression"]["automatic_variant_change"] is False
+    assert exercise_result["prescription"]["tempo_description_sl"]
+    assert exercise_result["prescription"]["tempo_description_en"]
 
 
 def test_progress_variation_does_not_change_exercise_without_capacity_readiness():
@@ -549,6 +558,8 @@ def test_no_load_progression_returns_a_small_variation_step_without_automatic_ex
     assert exercise_item["exercise_id"] == "push_up"
     assert "Skleca z nižjo oporo" in exercise_item["prescription"]["variation_progression_guidance"]
     assert "samo eno glavno spremenljivko" in exercise_item["prescription"]["variation_progression_guidance"]
+    assert exercise_item["prescription"]["variation_progression_guidance_sl"] == exercise_item["prescription"]["variation_progression_guidance"]
+    assert exercise_item["prescription"]["variation_progression_guidance_en"]
 
 
 def test_incomplete_sessions_are_not_used_as_progression_exposures():
@@ -749,6 +760,10 @@ def test_apply_progression_adds_explicit_load_guidance_for_mild_symptoms():
     assert prescription["rir"] == 4
     assert prescription["tempo"] == "4–1–2–0"
     assert "Zmanjšaj breme" in prescription["load_guidance"]
+    assert prescription["load_guidance_sl"] == prescription["load_guidance"]
+    assert "Reduce the load" in prescription["load_guidance_en"]
+    assert prescription["symptom_range_guidance_sl"]
+    assert prescription["symptom_range_guidance_en"]
 
 
 def test_mild_stable_symptom_accepts_currently_tolerated_range_without_forcing_range_reduction():
