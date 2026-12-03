@@ -8491,7 +8491,7 @@
     ],
     "range_of_motion_guidance_sl": {
       "start_position": "Začni sede na stabilnem stolu, stopala pod ali rahlo za koleni, trup v udobnem predklonu.",
-      "target_range": "Nagn(i) se naprej in vstani do pokončne stoje; nato se z nadzorom spusti, dokler se zadnjica nežno ne dotakne sedišča.",
+      "target_range": "Nagni se naprej in vstani do pokončne stoje; nato se z nadzorom spusti, dokler se zadnjica nežno ne dotakne sedišča.",
       "control_criteria": "Stopala ostanejo v stiku s tlemi, kolena sledijo smeri stopal, usedanje ni padec na stol.",
       "adjustment": "Po potrebi zvišaj sedišče ali uporabi naslonjala; nižji stol in manj pomoči uvedi šele, ko je vstajanje nadzorovano."
     },
