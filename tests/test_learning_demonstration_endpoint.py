@@ -1,5 +1,6 @@
 from flask import Flask
 
+import coach_routes
 from coach_routes import coach_bp
 
 
@@ -41,3 +42,41 @@ def test_learning_demonstrations_endpoint_rejects_unknown_patterns(monkeypatch):
         headers={"X-Pilot-Token": "test-only-secret"},
     )
     assert response.status_code == 400
+
+
+def test_learning_demonstrations_endpoint_returns_public_fields_only(monkeypatch):
+    client = _client(monkeypatch)
+    approved_record = {
+        "video_id": "approved12345",
+        "provider": "youtube",
+        "channel_name": "ATENA",
+        "title": "Approved squat demonstration",
+        "source_url": "https://www.youtube.com/watch?v=approved12345",
+        "embed_url": "https://www.youtube-nocookie.com/embed/approved12345",
+        "movement_pattern": "squat",
+        "exercise_id": "air_squat",
+        "learning_method_id": "bodyweight_squat",
+        "content_scope": "exact_exercise_demonstration",
+        "language": "en",
+        "duration_seconds": 12,
+        "review_status": "owner_approved",
+        "embed_allowed": True,
+        "review_notes": "Internal editorial note; never expose.",
+    }
+    monkeypatch.setattr(
+        coach_routes,
+        "_learning_task_videos",
+        lambda pattern, method_id, exercise_id: [approved_record] if pattern == "squat" else [],
+    )
+    response = client.get(
+        "/coach/learning-demonstrations?pattern=squat",
+        headers={"X-Pilot-Token": "test-only-secret"},
+    )
+    assert response.status_code == 200
+    body = response.get_json()
+    assert body["demonstrations"]["squat"][0]["video_id"] == "approved12345"
+    assert body["demonstrations"]["squat"][0]["source_url"] == approved_record["source_url"]
+    assert "review_status" not in body["demonstrations"]["squat"][0]
+    assert "embed_allowed" not in body["demonstrations"]["squat"][0]
+    assert "review_notes" not in body["demonstrations"]["squat"][0]
+    assert set(body["demonstrations"]) == {"squat"}
