@@ -218,6 +218,8 @@ def _c4_ready_decisions():
         },
         decision_reason="Ponovljiv nadzor predklona je potrjen.",
     )
+    squat["training_phase"] = "capacity_development"
+    hinge["training_phase"] = "capacity_development"
     return {"squat": squat, "hinge": hinge}
 
 
