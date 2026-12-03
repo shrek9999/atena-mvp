@@ -160,6 +160,24 @@ def test_low_load_bodyweight_squat_uses_a_suitable_higher_rep_range():
     assert prescription["rir"] >= 3
 
 
+def test_kettlebell_profile_uses_loaded_squat_and_hinge_options():
+    profile = {
+        **BASE,
+        "goal": "strength_hypertrophy",
+        "experience": "beginner",
+        "sessions_per_week": 2,
+        "session_minutes": 45,
+        "equipment": ["bodyweight", "kettlebell"],
+    }
+    plan = generate_program(profile)
+    exercises = [item for session in plan["sessions"] for item in session["exercises"]]
+    exercise_ids = {item["exercise_id"] for item in exercises}
+    assert "squat_goblet" in exercise_ids
+    assert exercise_ids & {"romanian_deadlift", "kettlebell_lateral_deadlift"}
+    for item in exercises:
+        assert set(item["equipment"]).issubset({"bodyweight", "kettlebell"})
+
+
 def test_no_equipment_profile_can_generate_a_bodyweight_strength_session():
     profile = {**BASE, "experience": "beginner", "equipment": ["bodyweight"]}
     plan = generate_program(profile)
