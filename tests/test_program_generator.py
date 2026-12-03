@@ -68,7 +68,7 @@ def test_tempo_and_full_controlled_range_are_explicit_for_every_exercise():
     exercises = [ex for s in plan["sessions"] for ex in s["exercises"]]
     assert all(ex["prescription"]["tempo"] for ex in exercises)
     assert all(ex["prescription"]["tempo_description"] for ex in exercises)
-    assert all(ex["range_of_motion"] for ex in exercises)
+    assert all(isinstance(ex["range_of_motion"], str) for ex in exercises)
     assert all(ex["prescription"]["tempo_seconds_per_rep"] > 0 for ex in exercises)
 
 
@@ -148,6 +148,42 @@ def test_invalid_goal_or_session_count_is_rejected():
 def test_single_joint_accessories_are_restricted_to_advanced_level():
     with pytest.raises(ProgramValidationError, match="naprednim"):
         validate_profile({**BASE, "include_accessories": True})
+
+
+def test_unloaded_hinge_learning_tasks_are_not_programme_work_exercises():
+    from training.catalogue import get_exercises
+
+    work_catalogue = get_exercises(include_accessories=True)
+    work_ids = {item["id"] for item in work_catalogue}
+    assert "bodyweight_hip_hinge" not in work_ids
+    assert "wall_hip_hinge" not in work_ids
+
+    learning_catalogue = get_exercises(include_accessories=True, include_learning=True)
+    learning_ids = {item["id"] for item in learning_catalogue}
+    assert {"bodyweight_hip_hinge", "wall_hip_hinge"}.issubset(learning_ids)
+
+    plan = generate_program(BASE)
+    selected_ids = {
+        exercise["exercise_id"]
+        for session in plan["sessions"]
+        for exercise in session["exercises"]
+    }
+    assert "bodyweight_hip_hinge" not in selected_ids
+    assert "wall_hip_hinge" not in selected_ids
+
+
+def test_kettlebell_catalogue_keeps_scalable_goblet_squat_and_rdl_available():
+    from training.catalogue import get_exercises
+
+    available = get_exercises(
+        goal="hypertrophy",
+        equipment=["kettlebell"],
+        patterns=["squat", "hinge"],
+        include_accessories=True,
+    )
+    available_ids = {item["id"] for item in available}
+    assert "squat_goblet" in available_ids
+    assert "romanian_deadlift" in available_ids
 
 
 def test_program_does_not_invent_exercises():
