@@ -71,7 +71,7 @@ def test_equipment_filter_does_not_return_unavailable_gear():
 def test_pattern_filter_supports_lunge_variants():
     records = get_exercises(goal="hypertrophy", patterns={"lunge"})
     ids = {item["id"] for item in records}
-    assert {"split_squat", "reverse_lunge", "forward_lunge", "rear_foot_elevated_split_squat", "atg_split_squat"} <= ids
+    assert {"split_squat", "supported_split_squat", "reverse_lunge", "forward_lunge", "rear_foot_elevated_split_squat", "atg_split_squat", "walking_lunge", "lateral_lunge", "forward_lunge", "rear_foot_elevated_split_squat", "atg_split_squat"} <= ids
 
 
 def test_lookup_returns_none_for_unknown_id():
@@ -407,10 +407,10 @@ def test_knee_flexion_alternative_is_not_mislabeled_as_hip_extension_progression
 
 def test_foundational_exercises_have_structured_slovenian_range_of_motion_guidance():
     required = {
-        "air_squat", "squat_goblet", "supported_squat",
-        "wall_hip_hinge", "bodyweight_hip_hinge", "romanian_deadlift",
-        "kettlebell_lateral_deadlift", "push_up", "dumbbell_bench_press",
-        "band_row", "one_arm_row", "trx_row", "inverted_row_table", "kettlebell_one_arm_row", "overhead_press", "pike_push_up",
+        "air_squat", "squat_goblet", "supported_squat", "chair_sit_to_stand", "single_leg_box_squat", "loaded_deep_squat", "cossack_squat",
+        "wall_hip_hinge", "bodyweight_hip_hinge", "romanian_deadlift", "supported_single_leg_rdl", "single_leg_rdl",
+        "kettlebell_lateral_deadlift", "push_up", "push_up_incline", "wall_push_up", "dumbbell_bench_press",
+        "band_row", "one_arm_row", "trx_row", "inverted_row_table", "kettlebell_one_arm_row", "ring_row", "overhead_press", "pike_push_up",
         "split_squat", "reverse_lunge",
     }
     records = {item["id"]: item for item in load_catalogue()}
