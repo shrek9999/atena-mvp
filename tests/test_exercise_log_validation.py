@@ -8,6 +8,7 @@ def test_exercise_log_preserves_planned_target_and_execution_quality():
         "target_reps_min": 8,
         "target_reps_max": 12,
         "execution_quality": "controlled",
+        "range_control": "maintained",
         "set_results": [
             {"reps": 10, "load_kg": 20, "rir": 4},
             {"reps": 10, "load_kg": 20, "rir": 3},
@@ -19,6 +20,7 @@ def test_exercise_log_preserves_planned_target_and_execution_quality():
     assert entry["target_reps_min"] == 8
     assert entry["target_reps_max"] == 12
     assert entry["execution_quality"] == "controlled"
+    assert entry["range_control"] == "maintained"
     assert entry["rir"] == 3
 
 
@@ -44,3 +46,14 @@ def test_exercise_log_rejects_invalid_target_range():
     })
     assert entry is None
     assert "območje ponovitev" in error.lower()
+
+
+def test_exercise_log_rejects_unknown_range_control():
+    entry, error = _normalize_logged_exercise({
+        "exercise_id": "squat_goblet",
+        "sets_completed": 3,
+        "reps_completed": 10,
+        "range_control": "full_medical_range",
+    })
+    assert entry is None
+    assert "amplitude" in error.lower()
