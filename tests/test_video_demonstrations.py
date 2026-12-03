@@ -57,6 +57,24 @@ def test_future_functional_skills_are_taxonomy_not_fake_video_records():
     assert all("video_id" not in item for item in skills.values())
 
 
+def test_every_exact_exercise_demo_reference_exists_in_the_catalogue():
+    from training.catalogue import get_exercise
+    from training.video_demonstrations import VIDEO_DEMONSTRATIONS
+
+    for record in VIDEO_DEMONSTRATIONS.values():
+        exercise_id = record.get("exercise_id")
+        if exercise_id is not None:
+            assert get_exercise(exercise_id) is not None, exercise_id
+
+
+def test_generic_hinge_demo_is_not_mapped_to_a_work_exercise():
+    from training.video_demonstrations import VIDEO_DEMONSTRATIONS
+
+    record = VIDEO_DEMONSTRATIONS["hinge_demonstration"]
+    assert record["exercise_id"] is None
+    assert record["content_scope"] == "general_hinge_demonstration"
+
+
 def test_pending_or_unverified_videos_are_never_attached_to_a_programme():
     # The registry keeps these records for review, but no public link is exposed
     # until both content approval and embed permission are explicitly confirmed.
