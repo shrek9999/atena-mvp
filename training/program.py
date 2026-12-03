@@ -250,9 +250,11 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
         # work, while the week covers squat, hinge, lunge, horizontal push/pull
         # and vertical push/pull where the user's equipment supports them.
         if session_index == 0:
-            patterns = ["squat", "hinge", "horizontal_push", "horizontal_pull"]
+            patterns = ["squat", "hinge", "horizontal_push", "horizontal_pull", "lunge"]
         else:
-            patterns = ["lunge", "hip_extension", "vertical_push", "vertical_pull"]
+            patterns = ["lunge", "hip_extension", "vertical_push", "horizontal_push"]
+            if session_minutes >= 45:
+                patterns.append("vertical_pull")
         if include_stability:
             patterns.insert(0, "trunk_stability")
         if include_accessories and session_minutes >= 60 and len(patterns) < 6:
@@ -1357,6 +1359,11 @@ def generate_program(
                         return 40
                     if item["id"] == "single_leg_box_squat" and not (external_load_items & available_equipment):
                         return -5
+                if pattern == "lunge":
+                    if session_index == 0 and item["id"] == "split_squat":
+                        return -12
+                    if session_index == 1 and item["id"] == "reverse_lunge":
+                        return -12
                 if pattern == "horizontal_push":
                     if item["id"] == "barbell_bench_press":
                         if planning_goal in {"strength", "strength_hypertrophy"} and p["experience"] != "beginner":
