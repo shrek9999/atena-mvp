@@ -411,7 +411,7 @@ def test_foundational_exercises_have_structured_slovenian_range_of_motion_guidan
         "wall_hip_hinge", "bodyweight_hip_hinge", "romanian_deadlift", "supported_single_leg_rdl", "single_leg_rdl",
         "kettlebell_lateral_deadlift", "push_up", "push_up_incline", "wall_push_up", "push_up_decline", "dumbbell_bench_press",
         "band_row", "one_arm_row", "trx_row", "inverted_row_table", "kettlebell_one_arm_row", "ring_row", "overhead_press", "pike_push_up",
-        "split_squat", "reverse_lunge",
+        "split_squat", "supported_split_squat", "reverse_lunge", "forward_lunge", "rear_foot_elevated_split_squat", "atg_split_squat", "walking_lunge", "lateral_lunge",
     }
     records = {item["id"]: item for item in load_catalogue()}
     assert required <= records.keys()
