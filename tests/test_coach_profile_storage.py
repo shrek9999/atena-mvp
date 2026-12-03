@@ -504,6 +504,56 @@ def test_profile_program_is_blocked_until_all_six_learning_tasks_are_complete(mo
     assert set(data["missing_patterns"]) == set(PATTERN_DEFINITIONS)
 
 
+def test_profile_program_rejects_one_completed_pattern_when_five_are_untouched(monkeypatch, tmp_path):
+    client = _client(monkeypatch, tmp_path, health_consent=True)
+    created = _create(client, health_consent=True)
+    profile_id = created["profile"]["profile_id"]
+    token = created["profile_access_token"]
+    response = client.put(
+        f"/coach/profile/{profile_id}/learning-progress",
+        headers={"X-Profile-Token": token},
+        json={"patterns": {
+            "squat": {"criteria": {key: True for key in LEARNING_CONTROL_CRITERIA["squat"]}}
+        }},
+    )
+    assert response.status_code == 200
+    blocked = client.post(
+        f"/coach/profile/{profile_id}/program",
+        headers={"X-Profile-Token": token},
+        json={"current_safety_confirmation": True},
+    )
+    assert blocked.status_code == 409
+    data = blocked.get_json()
+    assert data["blocked"] is True
+    assert set(data["missing_patterns"]) == set(LEARNING_CONTROL_CRITERIA) - {"squat"}
+
+
+def test_profile_program_rejects_five_completed_patterns_and_one_excluded(monkeypatch, tmp_path):
+    client = _client(monkeypatch, tmp_path, health_consent=True)
+    created = _create(client, health_consent=True)
+    profile_id = created["profile"]["profile_id"]
+    token = created["profile_access_token"]
+    patterns = {
+        pattern: {"criteria": {key: True for key in criteria}}
+        for pattern, criteria in LEARNING_CONTROL_CRITERIA.items()
+    }
+    patterns["lunge"] = {"status": "excluded", "exclusion_reason": "deferred"}
+    saved = client.put(
+        f"/coach/profile/{profile_id}/learning-progress",
+        headers={"X-Profile-Token": token},
+        json={"patterns": patterns},
+    )
+    assert saved.status_code == 200
+    blocked = client.post(
+        f"/coach/profile/{profile_id}/program",
+        headers={"X-Profile-Token": token},
+        json={"current_safety_confirmation": True},
+    )
+    assert blocked.status_code == 409
+    data = blocked.get_json()
+    assert data["blocked"] is True
+    assert data["missing_patterns"] == ["lunge"]
+
 def test_guided_learning_progress_is_saved_and_restored_without_health_consent(monkeypatch, tmp_path):
     client = _client(monkeypatch, tmp_path)
     created = _create(client, health_consent=False)
