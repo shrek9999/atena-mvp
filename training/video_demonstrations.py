@@ -123,7 +123,7 @@ VIDEO_DEMONSTRATIONS: dict[str, dict[str, Any]] = {
         "rights_status": "youtube_platform_embed_only",
         "embed_allowed": None,
         "review_status": "pending",
-        "review_notes": "Naslov potrjuje splošni potisk nad glavo, ne pa izvedbe s palico. Ne pripni ga konkretni različici; pred objavo preveri kadre in vdelavo.",
+        "review_notes": "Naslov in URL potrjujeta poimenovanje bočnega mrtvega dviga s kettlebellom; dejanska izvedba in možnost vdelave še čakata na vsebinski pregled.",
         "active": True,
     },
     "fzs_reverse_lunge_srggzkwg5ri": {
@@ -233,7 +233,7 @@ VIDEO_DEMONSTRATIONS: dict[str, dict[str, Any]] = {
         "rights_status": "youtube_platform_embed_only",
         "embed_allowed": None,
         "review_status": "pending",
-        "review_notes": "URL and exercise label supplied by the user. Verify video content, exact execution and YouTube embed availability before public display.",
+        "review_notes": "Naslov potrjuje splošni potisk nad glavo, ne pa izvedbe s palico. Ne pripni ga konkretni različici; pred objavo preveri kadre in vdelavo.",
         "active": True,
     },
     "fzs_plate_overhead_press_grcaxh06x8": {
