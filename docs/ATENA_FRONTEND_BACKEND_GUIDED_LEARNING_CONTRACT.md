@@ -30,23 +30,30 @@ For every supplied pattern, the criteria object must contain exactly the six IDs
 
 ## 3. Programme-request contract
 
-The frontend builds two sparse objects:
+## 3. Programme-request contract
 
-- `learning_progress.patterns`: only completed patterns and explicitly excluded patterns for the current programme request. Partially completed learning remains saved in the profile but is not sent as eligible programme work.
-- `movement_decisions`: the same pattern keys as `learning_progress.patterns`.
+Programme generation is intentionally all-or-nothing at the six-pattern learning gate. A full individual programme is not a one-pattern reward or a partial-plan preview.
 
-The backend requires those two key sets to match exactly. It then internally represents every absent foundational pattern as `UNASSESSABLE` with omission reason `not_selected_for_current_programme`. Such patterns must not be filled from a generic goal template.
+The frontend may save sparse, partial learning progress so the user can pause and resume. However, the programme request is valid only when:
 
-A completed pattern maps to `LEARN`, not `READY`. The user may receive a low-load learning-stage programme only for patterns whose learning task is complete. Exercise-specific capacity development still requires the existing repeatable training evidence and progression rules.
+- `learning_progress.patterns` contains **exactly all six** foundational patterns: squat, hinge, horizontal push, horizontal pull, vertical push and lunge.
+- Every pattern has `status: "completed"`.
+- Every one of the six internal control criteria for each pattern is explicitly `true`.
+- `movement_decisions` contains exactly the same six pattern keys and a valid learning-stage decision for each pattern.
+- A temporary exclusion, an untouched pattern, or an in-progress checklist never unlocks programme generation.
 
-A pain-related regression is accepted only through the existing pattern-specific regression validation. Other selected patterns remain independent.
+The backend independently enforces this contract; disabling the frontend button is not a security or correctness boundary. If any pattern or checkpoint is missing, the endpoint returns a blocked response with the missing pattern IDs and creates no programme.
+
+A completed checklist records that the user has worked through and acknowledged the learning task. It does **not** certify objective technique mastery or automatically authorize heavy loading. The programme therefore starts conservatively. Exercise-specific capacity development still requires the existing repeatable training evidence and progression rules.
+
+A symptom-related regression is accepted only through the existing pattern-specific regression validation. It does not waive the six-pattern learning requirement. If a user cannot complete a pattern safely, ATENA keeps the learning pathway available and does not issue a general individual programme until the pattern is resolved.
 
 ## 4. API and persistence boundaries
 
 - Cloudflare `POST /api/plan` proxies to Render `/coach/program`.
 - Cloudflare `PUT /api/profile/{profile_id}/learning-progress` proxies to Render `/coach/profile/{profile_id}/learning-progress`.
 - The save endpoint accepts a sparse subset of patterns and preserves partial `in_progress` progress.
-- The programme endpoint accepts only completed or explicitly excluded patterns; unfinished patterns are not sent as programme inputs.
+- The programme endpoint requires all six patterns to be completed with all six criteria true for each pattern. Excluded and unfinished patterns remain resumable but cannot be sent as programme inputs.
 - Ordinary guided-learning progress is retained separately from optional health-data consent, so users do not lose completed or partial learning when consent is withdrawn.
 - Exclusion reasons `pain` and `limitation` are symptom-derived. They may be retained only while health-data consent is active; without consent, new or previously saved reasons are stored as the neutral value `deferred`.
 - Learning progress is stored under the reserved internal key `_atena_learning_progress` inside `atena_profiles.profile_json`; profile reads strip this key from the public profile payload.
