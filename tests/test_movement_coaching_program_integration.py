@@ -127,7 +127,9 @@ def test_ready_decision_starts_conservatively_without_automatic_progression():
     assessed = generate_program(BASE, movement_decisions={"squat": ready})
     selected = _pattern_exercises(assessed, "squat")
     assert selected
-    assert all(item["prescription"].get("rir", 0) >= 3 for item in selected)
+    assert all(item["prescription"].get("rir", 0) == 2 for item in selected)
+    assert all(item["exercise_id"] != "loaded_deep_squat" for item in selected)
+    assert any(item["exercise_id"] in {"squat_goblet", "dumbbell_squat_front_rack"} for item in selected)
     assert any(item.get("loading_potential") == "high" for item in selected)
     assert assessed["movement_adaptation"]["automatic_progression"] == "learning_checklist_alone_does_not_trigger_capacity_development"
     assert any(

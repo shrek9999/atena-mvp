@@ -308,8 +308,9 @@ def test_c4_actual_programmes_cover_bodyweight_and_kettlebell_profiles(capsys):
                 assert "squat_goblet" in ids, (persona, ids)
                 assert "romanian_deadlift" in ids, (persona, ids)
             else:
-                assert "loaded_deep_squat" in ids, (persona, ids)
+                assert "squat_goblet" in ids, (persona, ids)
                 assert "single_leg_rdl" in ids, (persona, ids)
+            assert "loaded_deep_squat" not in ids, (persona, ids)
         else:
             assert not ids.intersection({
                 "squat_goblet", "loaded_deep_squat", "romanian_deadlift", "single_leg_rdl",

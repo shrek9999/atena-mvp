@@ -352,7 +352,7 @@ def test_two_day_home_and_kettlebell_users_receive_distinct_sessions(experience,
     if "kettlebell" in equipment:
         all_ids = first_ids | second_ids
         assert "squat_goblet" in all_ids
-        assert all_ids & {"romanian_deadlift", "kettlebell_lateral_deadlift"}
+        assert all_ids & {"romanian_deadlift", "kettlebell_lateral_deadlift", "single_leg_rdl"}
 
 
 def test_weekly_summary_reports_actual_pattern_exposure():

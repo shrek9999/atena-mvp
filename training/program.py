@@ -1369,10 +1369,8 @@ def generate_program(
                         return -10 if planning_goal == "strength" else -5
                     if item["id"] == "heel_elevated_squat" and {"weight_plate", "heel_wedge", "slant_board"} & available_equipment:
                         return -8
-                    if item["id"] == "loaded_deep_squat" and p["experience"] in {"intermediate", "advanced"} and {"dumbbell", "kettlebell"} & available_equipment:
-                        return -12
                     if item["id"] in {"dumbbell_squat_front_rack", "squat_goblet"} and {"dumbbell", "kettlebell"} & available_equipment:
-                        return -10 if p["experience"] == "beginner" else 0
+                        return -10
                     if item["id"] in {"dumbbell_squat_side", "two_dumbbell_squat"}:
                         return 40
                 if pattern == "lunge":
