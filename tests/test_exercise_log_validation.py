@@ -57,3 +57,14 @@ def test_exercise_log_rejects_unknown_range_control():
     })
     assert entry is None
     assert "amplitude" in error.lower()
+
+
+def test_exercise_log_rejects_not_applicable_range_for_a_squat():
+    entry, error = _normalize_logged_exercise({
+        "exercise_id": "squat_goblet",
+        "sets_completed": 3,
+        "reps_completed": 10,
+        "range_control": "not_applicable",
+    })
+    assert entry is None
+    assert "amplituda" in error.lower()
