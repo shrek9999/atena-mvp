@@ -180,6 +180,145 @@ def test_poor_recovery_reduces_compound_volume_without_rewriting_the_whole_progr
     )
 
 
+def _c4_ready_decisions():
+    squat = build_movement_decision(
+        "squat", "READY",
+        user_report={
+            "status": "movement_controlled",
+            "movement_control": {
+                "confirmed_by_user": True,
+                "repeatable": True,
+                "criteria": {
+                    "tempo": True,
+                    "balance": True,
+                    "knee_hip_foot_control": True,
+                    "lumbopelvic_control": True,
+                    "tolerated_rom": True,
+                },
+            },
+        },
+        decision_reason="Ponovljiv nadzor počepa je potrjen.",
+    )
+    hinge = build_movement_decision(
+        "hinge", "READY",
+        user_report={
+            "status": "movement_controlled",
+            "movement_control": {
+                "confirmed_by_user": True,
+                "repeatable": True,
+                "criteria": {
+                    "tempo": True,
+                    "hip_movement": True,
+                    "knee_control": True,
+                    "spine_control": True,
+                    "balance": True,
+                    "tolerated_rom": True,
+                },
+            },
+        },
+        decision_reason="Ponovljiv nadzor predklona je potrjen.",
+    )
+    return {"squat": squat, "hinge": hinge}
+
+
+C4_PROFILES = {
+    "bodyweight_beginner": {
+        "goal": "strength_hypertrophy",
+        "experience": "beginner",
+        "sessions_per_week": 2,
+        "session_minutes": 45,
+        "equipment": ["bodyweight"],
+    },
+    "bodyweight_regular_with_household_support": {
+        "goal": "strength_hypertrophy",
+        "experience": "intermediate",
+        "sessions_per_week": 2,
+        "session_minutes": 60,
+        "equipment": ["bodyweight", "chair", "wall", "household_support"],
+    },
+    "kettlebell_only_beginner": {
+        "goal": "strength_hypertrophy",
+        "experience": "beginner",
+        "sessions_per_week": 2,
+        "session_minutes": 45,
+        "equipment": ["bodyweight", "kettlebell"],
+    },
+    "kettlebell_only_regular": {
+        "goal": "strength_hypertrophy",
+        "experience": "intermediate",
+        "sessions_per_week": 2,
+        "session_minutes": 60,
+        "equipment": ["bodyweight", "kettlebell"],
+    },
+}
+
+
+def test_c4_actual_programmes_cover_bodyweight_and_kettlebell_profiles(capsys):
+    ready = _c4_ready_decisions()
+    for persona, profile in C4_PROFILES.items():
+        decisions = ready if "kettlebell" in profile["equipment"] else {"squat": ready["squat"]}
+        plan = generate_program(profile, movement_decisions=decisions)
+        assert plan["goal"] == "strength_hypertrophy", persona
+        assert plan["experience"] == profile["experience"], persona
+        assert len(plan["sessions"]) == 2, persona
+
+        session_ids = []
+        all_exercises = []
+        for session in plan["sessions"]:
+            exercises = session["exercises"]
+            assert 3 <= len(exercises) <= 6, (persona, session)
+            ids = [item["exercise_id"] for item in exercises]
+            assert len(ids) == len(set(ids)), (persona, ids)
+            session_ids.append(set(ids))
+            all_exercises.extend(exercises)
+
+            for item in exercises:
+                catalogue_item = get_exercise(item["exercise_id"])
+                required = set(catalogue_item.get("equipment", []))
+                alternatives = set(catalogue_item.get("equipment_any", []))
+                available = set(profile["equipment"])
+                assert required.issubset(available), (persona, item["exercise_id"], required, available)
+                assert not alternatives or alternatives.intersection(available), (
+                    persona, item["exercise_id"], alternatives, available
+                )
+                assert catalogue_item.get("training_role") != "skill", (persona, item["exercise_id"])
+                assert item["prescription"].get("sets"), (persona, item)
+                assert item["prescription"].get("reps") or item["prescription"].get("work_seconds"), (persona, item)
+
+        assert session_ids[0] != session_ids[1], (persona, session_ids)
+        ids = {item["exercise_id"] for item in all_exercises}
+        assert "bodyweight_hip_hinge" not in ids, persona
+        assert "wall_hip_hinge" not in ids, persona
+
+        if "kettlebell" in profile["equipment"]:
+            assert "squat_goblet" in ids, (persona, ids)
+            assert ids.intersection({"romanian_deadlift", "kettlebell_lateral_deadlift"}), (persona, ids)
+        else:
+            assert not ids.intersection({
+                "squat_goblet", "romanian_deadlift", "kettlebell_lateral_deadlift",
+                "dumbbell_floor_press", "dumbbell_squat_front_rack",
+            }), (persona, ids)
+            assert ids.intersection({
+                "glute_bridge", "long_lever_glute_bridge", "elevated_heel_hip_lift",
+            }), (persona, ids)
+            assert ids.intersection({
+                "air_squat", "single_leg_box_squat", "chair_sit_to_stand",
+            }), (persona, ids)
+
+        with capsys.disabled():
+            print(f"\nC4 AUDIT — {persona}")
+            for day, session in enumerate(plan["sessions"], start=1):
+                summary = []
+                for item in session["exercises"]:
+                    rx = item["prescription"]
+                    summary.append(
+                        f"{item.get('name', item['exercise_id'])}: "
+                        f"{rx.get('sets')}×{rx.get('reps', rx.get('work_seconds'))}, "
+                        f"tempo {rx.get('tempo', '—')}, RIR {rx.get('rir', '—')}"
+                    )
+                print(f"  Vadba {day}: " + " | ".join(summary))
+
+
 def test_no_equipment_profile_does_not_invent_a_horizontal_pull_exercise():
     plan = generate_program(PERSONAS["home_no_equipment"])
     assert "horizontal_pull" in plan["weekly_summary"]["unfilled_patterns"]
