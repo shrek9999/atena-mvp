@@ -77,6 +77,54 @@ def test_program_endpoint_requires_all_six_guided_learning_checklists_when_paylo
     assert response.get_json()["missing_patterns"] == ["hinge"]
 
 
+def test_program_endpoint_rejects_a_programme_after_only_one_pattern_is_completed(monkeypatch):
+    client = _client(monkeypatch)
+    pattern = "squat"
+    learning = {"patterns": {
+        pattern: {"criteria": {key: True for key in LEARNING_CONTROL_CRITERIA[pattern]}}
+    }}
+    decisions = {pattern: _six_pattern_decisions()[pattern]}
+    response = client.post(
+        "/coach/program",
+        headers={"X-Pilot-Token": "test-only-secret"},
+        json={
+            "movement_assessment_consent": True,
+            "learning_progress": learning,
+            "movement_decisions": decisions,
+            "goal": "hypertrophy", "experience": "intermediate",
+            "equipment": ["dumbbell", "bench"], "sessions_per_week": 2,
+            "session_minutes": 60,
+        },
+    )
+    assert response.status_code == 409
+    body = response.get_json()
+    assert body["blocked"] is True
+    assert body["learning_required"] is True
+    assert set(body["missing_patterns"]) == set(LEARNING_CONTROL_CRITERIA) - {pattern}
+
+
+def test_program_endpoint_does_not_treat_an_excluded_pattern_as_completed(monkeypatch):
+    client = _client(monkeypatch)
+    learning = _complete_learning_progress()
+    learning["patterns"]["hinge"] = {
+        "status": "excluded", "exclusion_reason": "deferred"
+    }
+    response = client.post(
+        "/coach/program",
+        headers={"X-Pilot-Token": "test-only-secret"},
+        json={
+            "movement_assessment_consent": True,
+            "learning_progress": learning,
+            "movement_decisions": _six_pattern_decisions(),
+            "goal": "hypertrophy", "experience": "intermediate",
+            "equipment": ["dumbbell", "bench"], "sessions_per_week": 2,
+            "session_minutes": 60,
+        },
+    )
+    assert response.status_code == 409
+    assert response.get_json()["missing_patterns"] == ["hinge"]
+
+
 def test_program_endpoint_accepts_six_completed_guided_learning_checklists(monkeypatch):
     client = _client(monkeypatch)
     learning = {"patterns": {
