@@ -180,9 +180,8 @@ def test_one_positive_exposure_does_not_advance_a_pattern_to_capacity(monkeypatc
     assert response.get_json()["capacity_development_patterns"] == []
 
 
-def test_saved_profile_programme_can_exclude_one_pattern_and_continue(monkeypatch, tmp_path):
+def test_saved_profile_programme_rejects_one_excluded_pattern(monkeypatch, tmp_path):
     import coach_routes
-
     client, profile_id, token, _ = _client(monkeypatch, tmp_path, health_consent=False)
     patterns = {
         pattern: {"status": "completed", "criteria": {key: True for key in criteria}}
@@ -191,32 +190,24 @@ def test_saved_profile_programme_can_exclude_one_pattern_and_continue(monkeypatc
     patterns["hinge"] = {"status": "excluded", "exclusion_reason": "pain"}
     saved = client.put(
         "/coach/profile/{}/learning-progress".format(profile_id),
-        headers={"X-Profile-Token": token},
-        json={"patterns": patterns},
+        headers={"X-Profile-Token": token}, json={"patterns": patterns},
     )
     assert saved.status_code == 200, saved.get_json()
     called = {}
-
     def fake_generate_program(profile, feedback=None, movement_assessment=None, movement_decisions=None):
         called["movement_decisions"] = movement_decisions
         return {"goal": profile["goal"], "sessions": [{"session": 1, "exercises": []}]}
-
     monkeypatch.setattr(coach_routes, "generate_program", fake_generate_program)
     response = client.post(
         "/coach/profile/{}/program".format(profile_id),
         headers={"X-Profile-Token": token},
         json={"current_safety_confirmation": True},
     )
-    assert response.status_code == 200, response.get_json()
-    assert called["movement_decisions"]["hinge"]["decision"] == "UNASSESSABLE"
-    # Symptom-derived details are intentionally sanitized without health-data consent.
-    assert called["movement_decisions"]["hinge"]["user_report"]["status"] == "not_assessed"
-    assert all(
-        record["decision"] == "LEARN"
-        for pattern, record in called["movement_decisions"].items()
-        if pattern != "hinge"
-    )
-
+    assert response.status_code == 409
+    data = response.get_json()
+    assert data["blocked"] is True
+    assert data["missing_patterns"] == ["hinge"]
+    assert called == {}
 
 def test_saved_profile_programme_blocks_when_all_patterns_are_excluded(monkeypatch, tmp_path):
     client, profile_id, token, _ = _client(monkeypatch, tmp_path, health_consent=False)
@@ -236,9 +227,10 @@ def test_saved_profile_programme_blocks_when_all_patterns_are_excluded(monkeypat
         json={"current_safety_confirmation": True},
     )
     assert response.status_code == 409
-    assert response.get_json()["blocked"] is True
-    assert "zaključi vsaj en izbran gibalni vzorec" in response.get_json()["message"].lower()
-
+    data = response.get_json()
+    assert data["blocked"] is True
+    assert set(data["missing_patterns"]) == set(LEARNING_CONTROL_CRITERIA)
+    assert "vseh šest" in data["message"].lower()
 
 def test_saved_profile_programme_blocks_when_one_learning_module_is_incomplete(monkeypatch, tmp_path):
     client, profile_id, token, _ = _client(monkeypatch, tmp_path, health_consent=False)
@@ -250,23 +242,16 @@ def test_saved_profile_programme_blocks_when_one_learning_module_is_incomplete(m
         headers={"X-Profile-Token": token},
         json={"current_safety_confirmation": True},
     )
-    assert response.status_code == 200, response.get_json()
-    body = response.get_json()
-    assert body["program"]["sessions"]
-    decisions = body["program"]["movement_adaptation"]["structured_decisions"]
-    assert decisions["hinge"]["decision"] == "UNASSESSABLE"
-    assert all(
-        exercise["pattern"] != "hinge"
-        for session in body["program"]["sessions"]
-        for exercise in session["exercises"]
-    )
+    assert response.status_code == 409
+    data = response.get_json()
+    assert data["blocked"] is True
+    assert data["missing_patterns"] == ["hinge"]
     restored = client.get(
         "/coach/profile/{}/learning-progress".format(profile_id),
         headers={"X-Profile-Token": token},
     )
     assert restored.status_code == 200
     assert restored.get_json()["learning_progress"]["patterns"]["hinge"]["status"] == "in_progress"
-
 
 def test_programme_versions_and_guided_learning_are_included_in_export(monkeypatch, tmp_path):
     import coach_routes
