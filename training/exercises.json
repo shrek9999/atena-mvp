@@ -369,7 +369,14 @@
     "progression_ids": [
       "split_squat",
       "reverse_lunge"
-    ]
+    ],
+    "range_of_motion_guidance_sl": {
+      "start_position": "Začni v razkoraku ob stabilni opori, stopali na ločenih tirnicah; z roko se rahlo oprimi.",
+      "target_range": "Spusti zadnje koleno navzdol do globine, pri kateri ohranjaš ravnotežje, stabilno sprednje stopalo in nadzor medenice.",
+      "control_criteria": "Opora pomaga pri ravnotežju, ne pri vlečenju telesa; koleno sprednje noge sledi smeri stopala.",
+      "adjustment": "Povečaj pomoč opore ali skrajšaj globino, če se pojavi izguba nadzora; pomoč zmanjšuj postopno."
+    },
+    "range_of_motion": "Spusti zadnje koleno navzdol do globine, pri kateri ohranjaš ravnotežje, stabilno sprednje stopalo in nadzor medenice. Opora pomaga pri ravnotežju, ne pri vlečenju telesa; koleno sprednje noge sledi smeri stopala."
   },
   {
     "id": "reverse_lunge",
@@ -518,7 +525,14 @@
     "stability_focus": [
       "trunk_control",
       "balance"
-    ]
+    ],
+    "range_of_motion_guidance_sl": {
+      "start_position": "Začni stoje, stopali v širini kolkov in trup stabilen.",
+      "target_range": "Stopi naprej v dovolj širok korak, prenesi težo nad sprednjo nogo in spusti zadnje koleno proti tlom do nadzorovane globine.",
+      "control_criteria": "Sprednje stopalo ostane stabilno; koleno sledi smeri stopala, medenica ostane nadzorovana in povratek ni sunkovit.",
+      "adjustment": "Skrajšaj korak ali globino, če izgubiš ravnotežje; če zaviranje ni nadzorovano, uporabi izpadni korak nazaj."
+    },
+    "range_of_motion": "Stopi naprej v dovolj širok korak, prenesi težo nad sprednjo nogo in spusti zadnje koleno proti tlom do nadzorovane globine. Sprednje stopalo ostane stabilno; koleno sledi smeri stopala, medenica ostane nadzorovana in povratek ni sunkovit."
   },
   {
     "id": "rear_foot_elevated_split_squat",
@@ -590,7 +604,14 @@
     "stability_focus": [
       "trunk_control",
       "balance"
-    ]
+    ],
+    "range_of_motion_guidance_sl": {
+      "start_position": "Začni v razkoraku, zadnje stopalo podprto na nizki, stabilni in nepremični podlagi.",
+      "target_range": "Spusti zadnje koleno proti tlom do globine, pri kateri sprednja noga in medenica ostaneta stabilni.",
+      "control_criteria": "Večino obremenitve nosi sprednja noga; ne sili v globino z nagibanjem ali rotacijo medenice.",
+      "adjustment": "Znižaj oporo zadnje noge ali se vrni na navaden izpadni počep, če ravnotežje oziroma gibljivost omejujeta izvedbo."
+    },
+    "range_of_motion": "Spusti zadnje koleno proti tlom do globine, pri kateri sprednja noga in medenica ostaneta stabilni. Večino obremenitve nosi sprednja noga; ne sili v globino z nagibanjem ali rotacijo medenice."
   },
   {
     "id": "atg_split_squat",
@@ -662,7 +683,14 @@
     "stability_focus": [
       "trunk_control",
       "balance"
-    ]
+    ],
+    "range_of_motion_guidance_sl": {
+      "start_position": "Začni v razkoraku, po potrebi z roko na stabilni opori; sprednje stopalo ostane v celoti na tleh.",
+      "target_range": "Spuščaj zadnje koleno proti tlom in dovoli nadzorovan pomik sprednjega kolena naprej čez prste, kolikor dopuščata gleženj in koleno brez stopnjevanja simptomov.",
+      "control_criteria": "Peta sprednje noge ostane na tleh, koleno sledi smeri stopala, medenica in trup ostaneta nadzorovana.",
+      "adjustment": "Začni z manjšo globino ali rahlo dvigni peto na stabilni podlagi samo, če je to namenjena prilagoditev; ob naraščajoči bolečini prekini."
+    },
+    "range_of_motion": "Spuščaj zadnje koleno proti tlom in dovoli nadzorovan pomik sprednjega kolena naprej čez prste, kolikor dopuščata gleženj in koleno brez stopnjevanja simptomov. Peta sprednje noge ostane na tleh, koleno sledi smeri stopala, medenica in trup ostaneta nadzorovana."
   },
   {
     "id": "romanian_deadlift",
@@ -2445,7 +2473,14 @@
     ],
     "progression_ids": [
       "single_leg_rdl"
-    ]
+    ],
+    "range_of_motion_guidance_sl": {
+      "start_position": "Začni stoje ob stabilni opori, z eno roko v lahkem stiku; stojno koleno rahlo pokrčeno.",
+      "target_range": "Medenico pomakni nazaj in prosto nogo iztegni za telo, dokler ohranjaš poravnavo medenice in nadzor trupa.",
+      "control_criteria": "Gib naj poteka v kolku stojne noge; medenica se ne odpira in hrbtenica ne prevzame predklona.",
+      "adjustment": "Skrajšaj predklon ali uporabi več opore, če izgubiš ravnotežje oziroma se medenica obrača; oporo postopno zmanjšuj."
+    },
+    "range_of_motion": "Medenico pomakni nazaj in prosto nogo iztegni za telo, dokler ohranjaš poravnavo medenice in nadzor trupa. Gib naj poteka v kolku stojne noge; medenica se ne odpira in hrbtenica ne prevzame predklona."
   },
   {
     "id": "air_squat",
@@ -2820,7 +2855,14 @@
     "stability_focus": [
       "trunk_control",
       "balance"
-    ]
+    ],
+    "range_of_motion_guidance_sl": {
+      "start_position": "Začni stoje na ravni, nedrseči površini z dovolj prostora za korake.",
+      "target_range": "Z vsakim korakom stopi naprej in spusti zadnje koleno proti tlom do globine, iz katere lahko nadzorovano preneseš težo in nadaljuješ.",
+      "control_criteria": "Koraki ostanejo dovolj široki za ravnotežje; sprednje stopalo je stabilno, trup ne niha in prehod ni sunkovit.",
+      "adjustment": "Skrajšaj korak ali se vrni na izpadni korak nazaj, če izgubiš ravnotežje; globino in dolžino koraka povečuj postopno."
+    },
+    "range_of_motion": "Z vsakim korakom stopi naprej in spusti zadnje koleno proti tlom do globine, iz katere lahko nadzorovano preneseš težo in nadaljuješ. Koraki ostanejo dovolj široki za ravnotežje; sprednje stopalo je stabilno, trup ne niha in prehod ni sunkovit."
   },
   {
     "id": "lateral_lunge",
@@ -2891,7 +2933,14 @@
     "stability_focus": [
       "trunk_control",
       "balance"
-    ]
+    ],
+    "range_of_motion_guidance_sl": {
+      "start_position": "Začni stoje s stopali širše od kolkov, prsti usmerjeni naprej ali rahlo navzven po naravni postavitvi.",
+      "target_range": "Pomakni boke nazaj proti eni pokrčeni nogi, druga noga se izteguje; ustavi se pri globini, ki jo nadzoruješ.",
+      "control_criteria": "Stopalo pokrčene noge ostane stabilno, koleno sledi smeri stopala, medenica se ne obrača in trup se ne sesede.",
+      "adjustment": "Skrajšaj korak ali globino, če se peta dviguje ali kolk izgublja nadzor; obseg povečuj postopno."
+    },
+    "range_of_motion": "Pomakni boke nazaj proti eni pokrčeni nogi, druga noga se izteguje; ustavi se pri globini, ki jo nadzoruješ. Stopalo pokrčene noge ostane stabilno, koleno sledi smeri stopala, medenica se ne obrača in trup se ne sesede."
   },
   {
     "id": "step_up",
@@ -3231,7 +3280,14 @@
     "stability_role": "incidental",
     "stability_focus": [
       "trunk_control"
-    ]
+    ],
+    "range_of_motion_guidance_sl": {
+      "start_position": "Začni z rokami na obročih, telesom v ravni liniji in stopali na tleh; sidrišče mora biti preverjeno.",
+      "target_range": "Potegni prsni koš proti obročema do točke, ko komolci potujejo ob telesu in lopatici nadzorovano potegneta nazaj.",
+      "control_criteria": "Boki ostanejo poravnani, ramena ne silijo naprej v spodnjem položaju in povratek je počasen.",
+      "adjustment": "Za lažjo izvedbo postavi stopala bolj naprej oziroma zmanjša naklon; če sidrišče ni potrjeno, vaje ne izvajaj."
+    },
+    "range_of_motion": "Potegni prsni koš proti obročema do točke, ko komolci potujejo ob telesu in lopatici nadzorovano potegneta nazaj. Boki ostanejo poravnani, ramena ne silijo naprej v spodnjem položaju in povratek je počasen."
   },
   {
     "id": "inverted_row_table",
@@ -3721,7 +3777,14 @@
     "progression_ids": [
       "romanian_deadlift",
       "dumbbell_deadlift"
-    ]
+    ],
+    "range_of_motion_guidance_sl": {
+      "start_position": "Začni stoje na eni nogi, drugo nogo rahlo odmakni od tal; po potrebi uporabi prstno oporo.",
+      "target_range": "Pomakni boke nazaj in prosto nogo iztegni za telo do globine, pri kateri ostajata medenica in trup stabilna.",
+      "control_criteria": "Ne rotiraj medenice, ne odpiraj kolka navzven in ne išči globine z upogibanjem hrbtenice.",
+      "adjustment": "Skrajšaj gib ali se dotakni opore, če ravnotežje omejuje kakovost; breme dodaj šele po stabilni izvedbi brez opore."
+    },
+    "range_of_motion": "Pomakni boke nazaj in prosto nogo iztegni za telo do globine, pri kateri ostajata medenica in trup stabilna. Ne rotiraj medenice, ne odpiraj kolka navzven in ne išči globine z upogibanjem hrbtenice."
   },
   {
     "id": "long_lever_glute_bridge",
@@ -4861,7 +4924,14 @@
     "stability_focus": [
       "trunk_control",
       "balance"
-    ]
+    ],
+    "range_of_motion_guidance_sl": {
+      "start_position": "Začni v široki stoji, stopala stabilna in prsti po potrebi rahlo obrnjeni navzven.",
+      "target_range": "Pomakni boke proti eni strani in pokrči to koleno, medtem ko se druga noga izteguje; spusti se samo do nadzorovane globine.",
+      "control_criteria": "Peta pokrčene noge ostane na tleh, koleno sledi stopalu, iztegnjena noga ostane aktivna; ne sili v globino z rotacijo stopala.",
+      "adjustment": "Zmanjšaj širino stoje ali globino oziroma uporabi oporo; širino in amplitudo povečuj, ko ostaneta stopalo in koleno stabilna."
+    },
+    "range_of_motion": "Pomakni boke proti eni strani in pokrči to koleno, medtem ko se druga noga izteguje; spusti se samo do nadzorovane globine. Peta pokrčene noge ostane na tleh, koleno sledi stopalu, iztegnjena noga ostane aktivna; ne sili v globino z rotacijo stopala."
   },
   {
     "id": "pistol_squat",
@@ -5245,7 +5315,14 @@
     ],
     "progression_ids": [
       "squat_goblet"
-    ]
+    ],
+    "range_of_motion_guidance_sl": {
+      "start_position": "Začni stoje z lahkim kettlebellom ali ročko blizu prsnega koša, stopala v udobni širini.",
+      "target_range": "Spusti se v najgloblji počep, pri katerem ohraniš stabilna stopala, nadzor kolen in udoben položaj trupa.",
+      "control_criteria": "Globina je individualna; ne zahtevaj stika zadnjice s petami in ne išči dodatne globine z izgubo položaja hrbtenice ali dvigom pet.",
+      "adjustment": "Zmanjšaj breme ali globino, če se pojavijo kompenzacije; globino in breme povečuj ločeno, postopno in ob ponovljivi izvedbi."
+    },
+    "range_of_motion": "Spusti se v najgloblji počep, pri katerem ohraniš stabilna stopala, nadzor kolen in udoben položaj trupa. Globina je individualna; ne zahtevaj stika zadnjice s petami in ne išči dodatne globine z izgubo položaja hrbtenice ali dvigom pet."
   },
   {
     "id": "calf_raise_full_rom",
@@ -5574,7 +5651,14 @@
     ],
     "progression_ids": [
       "pistol_squat"
-    ]
+    ],
+    "range_of_motion_guidance_sl": {
+      "start_position": "Začni stoje pred stabilnim stolom ali klopjo, na eni nogi; drugo nogo iztegni predse.",
+      "target_range": "Pomikaj boke nazaj in se spuščaj proti sedišču do nežnega dotika ali do višine, pri kateri lahko vstaneš brez padca.",
+      "control_criteria": "Stojno stopalo ostane stabilno, koleno sledi smeri stopala in dotik opore je tih ter nadzorovan.",
+      "adjustment": "Zvišaj sedišče ali uporabi rahlo oporo z roko, če ne moreš nadzorovati spusta; višino znižuj postopno."
+    },
+    "range_of_motion": "Pomikaj boke nazaj in se spuščaj proti sedišču do nežnega dotika ali do višine, pri kateri lahko vstaneš brez padca. Stojno stopalo ostane stabilno, koleno sledi smeri stopala in dotik opore je tih ter nadzorovan."
   },
   {
     "id": "pike_push_up",
@@ -6673,7 +6757,14 @@
     "progression_ids": [
       "push_up",
       "push_up_decline"
-    ]
+    ],
+    "range_of_motion_guidance_sl": {
+      "start_position": "Začni z dlanmi na stabilni, nepremični in nedrseči povišani opori; telo je v ravni liniji.",
+      "target_range": "Spusti prsni koš proti robu opore do točke, ko ohraniš položaj trupa in nadzor ramen.",
+      "control_criteria": "Komolci se upogibajo nadzorovano; boki ne padejo in glava ne sega naprej proti opori.",
+      "adjustment": "Za lažjo izvedbo izberi višjo oporo; nižjo oporo uporabi šele, ko lahko vse ponovitve izvedeš brez kompenzacij."
+    },
+    "range_of_motion": "Spusti prsni koš proti robu opore do točke, ko ohraniš položaj trupa in nadzor ramen. Komolci se upogibajo nadzorovano; boki ne padejo in glava ne sega naprej proti opori."
   },
   {
     "id": "wall_push_up",
@@ -6738,7 +6829,14 @@
     ],
     "progression_ids": [
       "push_up_incline"
-    ]
+    ],
+    "range_of_motion_guidance_sl": {
+      "start_position": "Začni stoje obrnjeno proti steni, dlani v višini prsnega koša in nekoliko širše od ramen.",
+      "target_range": "Upogni komolce in približaj prsni koš steni, nato se odrini nazaj do iztega rok.",
+      "control_criteria": "Telo se premika kot celota; ne prepogibaj se v kolkih in ne potiskaj glave naprej.",
+      "adjustment": "Stopala približaj steni za lažjo izvedbo ali jih odmakni za zahtevnejšo; spreminjaj le toliko, da ohraniš nadzor."
+    },
+    "range_of_motion": "Upogni komolce in približaj prsni koš steni, nato se odrini nazaj do iztega rok. Telo se premika kot celota; ne prepogibaj se v kolkih in ne potiskaj glave naprej."
   },
   {
     "id": "push_up_decline",
@@ -8383,7 +8481,14 @@
     "stability_focus": [],
     "progression_ids": [
       "air_squat"
-    ]
+    ],
+    "range_of_motion_guidance_sl": {
+      "start_position": "Začni sede na stabilnem stolu, stopala pod ali rahlo za koleni, trup v udobnem predklonu.",
+      "target_range": "Nagn(i) se naprej in vstani do pokončne stoje; nato se z nadzorom spusti, dokler se zadnjica nežno ne dotakne sedišča.",
+      "control_criteria": "Stopala ostanejo v stiku s tlemi, kolena sledijo smeri stopal, usedanje ni padec na stol.",
+      "adjustment": "Po potrebi zvišaj sedišče ali uporabi naslonjala; nižji stol in manj pomoči uvedi šele, ko je vstajanje nadzorovano."
+    },
+    "range_of_motion": "Nagn(i) se naprej in vstani do pokončne stoje; nato se z nadzorom spusti, dokler se zadnjica nežno ne dotakne sedišča. Stopala ostanejo v stiku s tlemi, kolena sledijo smeri stopal, usedanje ni padec na stol."
   },
   {
     "id": "wall_hip_hinge",
