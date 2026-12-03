@@ -2244,7 +2244,7 @@
       "Vaja je namenjena učenju vzorca; ob razpoložljivi opremi napreduj postopno na zunanjo obremenitev."
     ],
     "single_joint": false,
-    "training_role": "main",
+    "training_role": "skill",
     "loading_potential": "low",
     "time_based": false,
     "movement_family": "hip_hinge",
@@ -8226,7 +8226,7 @@
       "wall"
     ],
     "loading_potential": "low",
-    "training_role": "main",
+    "training_role": "skill",
     "time_based": false,
     "movement_family": "hip_hinge",
     "loading_mode": "bodyweight_or_fixed_environment",
