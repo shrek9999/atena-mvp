@@ -1219,7 +1219,7 @@ def generate_program(
                      if item["id"] == structured_decision.get("selected_learning_method")),
                     None,
                 )
-                if method is not None and method.get("learning_only") is True:
+                if target_id is None and method is not None and method.get("learning_only") is True:
                     movement_adaptation_events.append({
                         "pattern": pattern,
                         "tasks": affected_tasks,
