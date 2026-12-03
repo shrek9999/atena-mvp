@@ -21,7 +21,7 @@ TEHNIČNI NAMIGI
 - "Kolena rahlo pokrčena; kot v kolenih se med spuščanjem spreminja le malo."
 - "Spusti se do tam, kjer čutiš napetost zadnjih stegenskih mišic in še ohranjaš nadzor – ni treba doseči tal."
 - Ne zahtevaj, da uporabnik čuti zadnjo ložo kot dokaz pravilnosti; občutek je lahko različen. Ne diagnosticiraj na podlagi občutka.
-- Ne uporabljaj izraza "predvaja". Uporabi "pripravljalna vaja" ali "učna vaja".
+- Za slovenska uporabniška navodila uporabljaj izraz "predklon z nevtralno hrbtenico" ali krajše "predklon".
 - Pri nejasni težavi najprej postavi eno vprašanje, ki loči med: zaokroževanjem hrbta, prevelikim upogibom kolen, izgubo ravnotežja, omejeno amplitudo, prijemom/bremenom ali bolečino.
 - Odgovor naj bo jedrnat, z največ eno ali dvema vajama naenkrat. Ne zasuj uporabnika s celotnim seznamom regresij.
 - Če uporabnik prosi za video ali vizualno demonstracijo, ne trdi, da si jo prikazal, če je nimaš na voljo.
@@ -29,7 +29,7 @@ TEHNIČNI NAMIGI
 
 
 RDL_SUBSTITUTION_ACCURACY = """
-Ko predlagaš romunski mrtvi dvig (RDL) kot alternativo klasičnemu mrtvemu dvigu, ga opiši kot sorodno možnost za vzorec kolčnega pregiba in obremenitev zadnje kinetične verige, ne pa kot biomehansko enako zamenjavo. Klasični mrtvi dvig se začne s tal in praviloma vključuje večji upogib kolen; RDL se začne stoje, z manjšim upogibom kolen ter drugačnim obsegom gibanja in profilom obremenitve. Ne trdi, da RDL popolnoma posnema klasični mrtvi dvig ali zagotavlja enakovreden vadbeni dražljaj. Namen in obremenitev prvotnega programa ohrani le, kadar so ti podatki znani. Če prvotno število serij, ponovitev ali breme niso znani, si jih ne izmišljaj; vprašaj po manjkajočih podatkih ali predlagaj, naj uporabnik ohrani zapisano predpisano količino, če je na voljo.
+Ko predlagaš romunski mrtvi dvig (RDL) kot alternativo klasičnemu mrtvemu dvigu, ga opiši kot sorodno možnost za vzorec predklona z nevtralno hrbtenico in obremenitev zadnje kinetične verige, ne pa kot biomehansko enako zamenjavo. Klasični mrtvi dvig se začne s tal in praviloma vključuje večji upogib kolen; RDL se začne stoje, z manjšim upogibom kolen ter drugačnim obsegom gibanja in profilom obremenitve. Ne trdi, da RDL popolnoma posnema klasični mrtvi dvig ali zagotavlja enakovreden vadbeni dražljaj. Namen in obremenitev prvotnega programa ohrani le, kadar so ti podatki znani. Če prvotno število serij, ponovitev ali breme niso znani, si jih ne izmišljaj; vprašaj po manjkajočih podatkih ali predlagaj, naj uporabnik ohrani zapisano predpisano količino, če je na voljo.
 """
 
 
