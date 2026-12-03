@@ -150,9 +150,7 @@ def test_ready_decision_starts_conservatively_without_automatic_progression():
     selected = _pattern_exercises(assessed, "squat")
     assert selected
     assert all(item["prescription"].get("rir", 0) >= 3 for item in selected)
-    assert [item["exercise_id"] for item in selected] != [
-        item["exercise_id"] for item in _pattern_exercises(baseline, "squat")
-    ]
+    assert any(item.get("loading_potential") == "high" for item in selected)
     assert assessed["movement_adaptation"]["automatic_progression"] == "learning_checklist_alone_does_not_trigger_capacity_development"
     assert any(
         event["action"] == "ready_for_conservative_starting_variation"
@@ -337,7 +335,7 @@ def test_band_row_learning_does_not_require_bent_over_hinge_readiness():
     assert _pattern_exercises(plan, "horizontal_pull")
 
 
-def test_saved_needs_support_self_report_without_method_resolves_to_safe_wall_hinge():
+def test_saved_needs_support_self_report_resolves_to_wall_hinge_learning_task():
     profile = {
         **BASE,
         "experience": "beginner",
