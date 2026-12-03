@@ -1181,6 +1181,9 @@
     "stability_role": "incidental",
     "stability_focus": [
       "trunk_control"
+    ],
+    "progression_ids": [
+      "chin_up"
     ]
   },
   {
@@ -3201,6 +3204,9 @@
     "stability_role": "incidental",
     "stability_focus": [
       "trunk_control"
+    ],
+    "progression_ids": [
+      "trx_row"
     ]
   },
   {
@@ -3606,6 +3612,10 @@
     "stability_focus": [
       "trunk_control",
       "balance"
+    ],
+    "progression_ids": [
+      "romanian_deadlift",
+      "dumbbell_deadlift"
     ]
   },
   {
@@ -6118,7 +6128,7 @@
     "id": "band_assisted_parallel_bar_dip",
     "name": "Dips na bradlji z močno asistenco elastike",
     "name_en": "Band-assisted parallel bar dip",
-    "pattern": "horizontal_push",
+    "pattern": "vertical_push",
     "joint_type": "multi_joint",
     "goals": [
       "hypertrophy",
@@ -6174,6 +6184,9 @@
     "stability_role": "incidental",
     "stability_focus": [
       "trunk_control"
+    ],
+    "progression_ids": [
+      "parallel_bar_dip"
     ]
   },
   {
