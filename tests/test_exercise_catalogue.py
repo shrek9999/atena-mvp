@@ -384,6 +384,10 @@ def test_verified_progression_paths_are_machine_readable_and_same_pattern():
         "inverted_row_table": ["trx_row"],
         "single_leg_rdl": ["romanian_deadlift", "dumbbell_deadlift"],
         "band_assisted_parallel_bar_dip": ["parallel_bar_dip"],
+        "dumbbell_bench_press": ["barbell_bench_press"],
+        "dumbbell_deadlift": ["romanian_deadlift"],
+        "trx_row": ["one_arm_row"],
+        "loaded_deep_squat": ["squat_goblet"],
     }
     for exercise_id, target_ids in expected.items():
         assert by_id[exercise_id]["progression_ids"] == target_ids
