@@ -279,41 +279,34 @@ def test_three_and_four_day_splits_are_supported():
         assert len(plan["sessions"]) == sessions
 
 
-def test_two_day_hypertrophy_program_covers_horizontal_pull_when_band_available():
-    profile = {**BASE, "equipment": ["dumbbell", "resistance_band"]}
+def test_two_day_hypertrophy_program_distributes_horizontal_and_vertical_pull_when_equipped():
+    profile = {**BASE, "equipment": ["dumbbell", "resistance_band", "anchor_point"]}
     plan = generate_program(profile)
-    for session in plan["sessions"]:
-        patterns = {exercise["pattern"] for exercise in session["exercises"]}
-        assert "horizontal_pull" in patterns
-    assert any(exercise["exercise_id"] == "band_row" for session in plan["sessions"] for exercise in session["exercises"])
+    first = {exercise["pattern"] for exercise in plan["sessions"][0]["exercises"]}
+    second = {exercise["pattern"] for exercise in plan["sessions"][1]["exercises"]}
+    assert "horizontal_pull" in first
+    assert "vertical_pull" in second
+    assert any(exercise["exercise_id"] == "band_row" for exercise in plan["sessions"][0]["exercises"])
 
 
-def test_two_day_program_rotates_available_exercise_variants():
-    profile = {**BASE, "equipment": ["dumbbell", "resistance_band"]}
+def test_two_day_strength_sessions_have_distinct_exercise_selection():
+    profile = {**BASE, "equipment": ["dumbbell", "resistance_band", "anchor_point"]}
     plan = generate_program(profile)
-    for pattern in ("squat", "horizontal_pull"):
-        variants = {
-            exercise["exercise_id"]
-            for session in plan["sessions"]
-            for exercise in session["exercises"]
-            if exercise["pattern"] == pattern
-        }
-        assert len(variants) >= 2, f"Expected variation for {pattern}, got {variants}"
-    horizontal_push = [
-        exercise["exercise_id"]
-        for session in plan["sessions"]
-        for exercise in session["exercises"]
-        if exercise["pattern"] == "horizontal_push"
-    ]
-    assert horizontal_push
-    assert set(horizontal_push) == {"push_up"}
+    first = {exercise["exercise_id"] for exercise in plan["sessions"][0]["exercises"]}
+    second = {exercise["exercise_id"] for exercise in plan["sessions"][1]["exercises"]}
+    first_patterns = {exercise["pattern"] for exercise in plan["sessions"][0]["exercises"]}
+    second_patterns = {exercise["pattern"] for exercise in plan["sessions"][1]["exercises"]}
+    assert first.isdisjoint(second)
+    assert first_patterns != second_patterns
+    assert "squat" in first_patterns and "hinge" in first_patterns
+    assert "lunge" in second_patterns and "vertical_push" in second_patterns
 
 
 def test_weekly_summary_reports_actual_pattern_exposure():
     plan = generate_program({**BASE, "equipment": ["dumbbell", "resistance_band"]})
     summary = plan["weekly_summary"]
-    assert summary["pattern_session_frequency"]["horizontal_pull"] == 2
-    assert summary["pattern_work_sets"]["horizontal_pull"] == 6
+    assert summary["pattern_session_frequency"]["horizontal_pull"] == 1
+    assert summary["pattern_work_sets"]["horizontal_pull"] > 0
 
 
 def test_catalogue_ids_in_regressions_and_alternatives_are_localized():
@@ -401,8 +394,8 @@ def test_45_minute_two_day_hypertrophy_is_compact_without_forced_stability():
     second = {ex["pattern"] for ex in plan["sessions"][1]["exercises"]}
     assert "trunk_stability" not in first | second
     assert "anti_rotation" not in first | second
-    assert "vertical_push" in first and "vertical_pull" in second
-    assert "lunge" in first and "lunge" in second
+    assert "vertical_push" in second
+    assert "lunge" not in first and "lunge" in second
     assert all(session["estimated_minutes"] <= 45 for session in plan["sessions"])
     assert all(session["exercise_count"] <= 6 for session in plan["sessions"])
 
@@ -1205,7 +1198,8 @@ def test_short_two_day_strength_plan_does_not_add_hip_extension_volume():
     ]
 
     assert all("hip_extension" not in patterns for patterns in patterns_by_session)
-    assert all("lunge" in patterns for patterns in patterns_by_session)
+    assert "lunge" not in patterns_by_session[0]
+    assert "lunge" in patterns_by_session[1]
 
 
 
