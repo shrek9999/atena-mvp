@@ -384,16 +384,18 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
             sets, reps, rir, rest = 3, "8–12", 3, 120 if pattern in {"squat", "hinge"} else 90
         rir_range = "2–3"
     elif level == "intermediate" and goal in {"strength", "hypertrophy", "strength_hypertrophy"}:
-        # Preserve the agreed practical base dose for less-experienced lifters;
-        # exercise selection and tempo provide the next level of technical demand.
+        # Regular trainees receive a more demanding dose without unnecessary volume:
+        # lower reps and RIR 2 for main lifts, with controlled unilateral work.
         if pattern in {"lunge"} or unilateral:
-            sets, reps, rir, rest = 2, "8–12", 3, 90
+            sets, reps, rir, rest = 2, "8–10", 2, 90
         elif pattern in {"vertical_push", "vertical_pull"}:
-            sets, reps, rir, rest = 2, "8–12", 3, 90
+            sets, reps, rir, rest = 3, "8–12", 2, 90
         elif pattern in {"hip_extension", "carry"}:
-            sets, reps, rir, rest = 2, "10–15", 3, 75
+            sets, reps, rir, rest = 2, "10–15", 2, 75
+        elif pattern in {"squat", "hinge"}:
+            sets, reps, rir, rest = 3, "6–10", 2, 150
         else:
-            sets, reps, rir, rest = 3, "8–12", 3, 120 if pattern in {"squat", "hinge"} else 90
+            sets, reps, rir, rest = 3, "8–12", 2, 90
         rir_range = "2–3"
     elif level == "intermediate" and goal == "fat_loss":
         if pattern in {"lunge"} or unilateral:
@@ -1367,12 +1369,12 @@ def generate_program(
                         return -10 if planning_goal == "strength" else -5
                     if item["id"] == "heel_elevated_squat" and {"weight_plate", "heel_wedge", "slant_board"} & available_equipment:
                         return -8
+                    if item["id"] == "loaded_deep_squat" and p["experience"] in {"intermediate", "advanced"} and {"dumbbell", "kettlebell"} & available_equipment:
+                        return -12
                     if item["id"] in {"dumbbell_squat_front_rack", "squat_goblet"} and {"dumbbell", "kettlebell"} & available_equipment:
-                        return -10
+                        return -10 if p["experience"] == "beginner" else 0
                     if item["id"] in {"dumbbell_squat_side", "two_dumbbell_squat"}:
                         return 40
-                    if item["id"] == "single_leg_box_squat" and not (external_load_items & available_equipment):
-                        return -5
                 if pattern == "lunge":
                     if session_index == 0 and item["id"] == "split_squat":
                         return -12
@@ -1414,6 +1416,8 @@ def generate_program(
                         return -25
                     if not has_loaded_hinge and item["id"] == "bodyweight_hip_hinge":
                         return -20
+                if pattern == "vertical_push" and "kettlebell" in available_equipment and item["id"] == "overhead_press":
+                    return -10
                 if pattern == "horizontal_pull" and planning_goal in {"hypertrophy", "strength", "strength_hypertrophy"}:
                     if planning_goal == "strength" and p["experience"] != "beginner" and item["id"] == "barbell_bent_over_row" and "barbell" in available_equipment:
                         return -10
@@ -1432,6 +1436,8 @@ def generate_program(
                         return -15
                     if has_dumbbell and not has_barbell and item["id"] == "romanian_deadlift":
                         return -20
+                    if p["experience"] in {"intermediate", "advanced"} and {"dumbbell", "kettlebell"} & available_equipment and item["id"] == "single_leg_rdl":
+                        return -12
                     if item["id"] == "dumbbell_deadlift":
                         return 35
                     if item["id"] == "bodyweight_hip_hinge" and (has_dumbbell or has_barbell or "kettlebell" in available_equipment):
@@ -1970,7 +1976,7 @@ def generate_program(
                 if planning_goal == "mobility" else
                 "Začetnik: prednost imajo učenje osnovnih gibalnih vzorcev, nadzorovana amplituda in ponovljiva tehnika. Tudi pri cilju moč začni večinoma z 8–12 ponovitvami in približno 2–3 ponovitvami v rezervi; šele z napredovanjem postopno preidi na nižje razpone in večje obremenitve."
                 if p["experience"] == "beginner" else
-                "Intermediate: uporablja bolj specifične razpone glede na cilj; pri glavnih vajah za moč je običajen razpon 5–8 ponovitev, pri hipertrofiji večinoma 6–12. Advanced: pri glavnih vajah za moč lahko uporablja 3–6 ponovitev, ob večji obremenitvi pa zahteva ustrezno tehniko, regeneracijo in daljše odmore."
+                "Intermediate: uporablja bolj specifične razpone glede na cilj; pri glavnih počepih in predklonih za moč ter kombinacijo moči in mišične mase je običajen razpon 6–10 ponovitev, pri drugih vajah večinoma 8–12. Advanced: pri glavnih vajah za moč lahko uporablja 3–6 ponovitev, ob večji obremenitvi pa zahteva ustrezno tehniko, regeneracijo in daljše odmore."
             ),
             "tempo": (
                 "Univerzalno načelo ATENE za moč + mišično maso, funkcionalnost in izgubo maščobe: najprej počasna, nadzorovana izvedba skozi največjo trenutno obvladano amplitudo. Privzeti učni tempo pri dinamičnih vajah za moč je 3–1–2–0 (3 s nadzorovan spust, 1 s nadzor v izbranem položaju, 2 s nadzorovana vrnitev). Cilj treninga ali oznaka izkušenosti sama po sebi ne dovoljujeta hitrejše izvedbe. Aerobne, izometrične, mobilnostne in koordinacijske naloge ohranijo tempo, primeren njihovi naravi, vendar vedno brez izgube nadzora."

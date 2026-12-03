@@ -8,6 +8,8 @@ The catalogue currently contains 128 curated entries. It is a controlled pilot l
 
 For automatic variation changes, `progression_ids` is the canonical machine-readable path. Legacy `progressions` labels are guidance-only; resolve catalogue IDs to localized exercise names and never expose raw snake_case IDs in user-facing text.
 
+For strength and combined strength/hypertrophy, beginners generally start with 8–12 repetitions and about 3 RIR. Regular trainees use 6–10 repetitions for the main squat and hinge patterns with about 2 RIR; unilateral work remains at two sets with controlled execution. This differentiates training demand without adding unnecessary volume.
+
 
 ## Exercise naming policy
 

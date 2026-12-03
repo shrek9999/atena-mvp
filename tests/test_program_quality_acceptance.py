@@ -300,20 +300,29 @@ def test_c4_actual_programmes_cover_bodyweight_and_kettlebell_profiles(capsys):
         assert "bodyweight_hip_hinge" not in ids, persona
         assert "wall_hip_hinge" not in ids, persona
 
+        expected_rir = 3 if profile["experience"] == "beginner" else 2
+        assert all(item["prescription"].get("rir") == expected_rir for item in all_exercises), (persona, all_exercises)
         if "kettlebell" in profile["equipment"]:
-            assert "squat_goblet" in ids, (persona, ids)
-            assert ids.intersection({"romanian_deadlift", "kettlebell_lateral_deadlift"}), (persona, ids)
+            assert "overhead_press" in ids, (persona, ids)
+            if profile["experience"] == "beginner":
+                assert "squat_goblet" in ids, (persona, ids)
+                assert "romanian_deadlift" in ids, (persona, ids)
+            else:
+                assert "loaded_deep_squat" in ids, (persona, ids)
+                assert "single_leg_rdl" in ids, (persona, ids)
         else:
             assert not ids.intersection({
-                "squat_goblet", "romanian_deadlift", "kettlebell_lateral_deadlift",
-                "dumbbell_floor_press", "dumbbell_squat_front_rack",
+                "squat_goblet", "loaded_deep_squat", "romanian_deadlift", "single_leg_rdl",
+                "kettlebell_lateral_deadlift", "dumbbell_floor_press", "dumbbell_squat_front_rack",
             }), (persona, ids)
             assert ids.intersection({
                 "glute_bridge", "long_lever_glute_bridge", "elevated_heel_hip_lift",
             }), (persona, ids)
-            assert ids.intersection({
-                "air_squat", "single_leg_box_squat", "chair_sit_to_stand",
-            }), (persona, ids)
+            if profile["experience"] == "beginner":
+                assert "air_squat" in ids, (persona, ids)
+                assert "single_leg_box_squat" not in ids, (persona, ids)
+            else:
+                assert "single_leg_box_squat" in ids, (persona, ids)
 
         with capsys.disabled():
             print(f"\nC4 AUDIT — {persona}")

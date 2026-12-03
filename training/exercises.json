@@ -1055,7 +1055,7 @@
   {
     "id": "overhead_press",
     "name": "Potisk nad glavo",
-    "name_en": "Overhead press",
+    "name_en": "Overhead press (barbell, dumbbell or kettlebell)",
     "pattern": "vertical_push",
     "joint_type": "multi_joint",
     "goals": [
@@ -1074,7 +1074,7 @@
       "rhomboids"
     ],
     "cues": [
-      "Pred potiskom stabiliziraj trup.",
+      "Pri enoročni izvedbi s kettlebellom zapestje drži nad komolcem in stabiliziraj trup.",
       "Breme vodi čim bližje obrazu.",
       "Zaključi nad sredino telesa brez pretiranega usločenja."
     ],
@@ -1098,7 +1098,8 @@
     "single_joint": false,
     "equipment_any": [
       "barbell",
-      "dumbbell"
+      "dumbbell",
+      "kettlebell"
     ],
     "training_role": "main",
     "loading_potential": "high",
