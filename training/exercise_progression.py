@@ -11,6 +11,12 @@ from datetime import date
 from training.catalogue import get_exercise
 
 
+def _set_localized_field(prescription, key, sl_text, en_text):
+    prescription[key] = sl_text
+    prescription[f"{key}_sl"] = sl_text
+    prescription[f"{key}_en"] = en_text
+
+
 LEVEL_RANK = {"beginner": 0, "intermediate": 1, "advanced": 2}
 GOAL_COMPATIBILITY = {
     "strength_hypertrophy": {"strength", "hypertrophy", "general_fitness"},
@@ -450,14 +456,15 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
                     prescription.get("rir", 4) if isinstance(prescription.get("rir", 4), int) else 4,
                 )
                 prescription["tempo"] = "4–1–2–0"
-                prescription["load_guidance"] = (
-                    "Zmanjšaj breme glede na zadnjo izvedbo; izberi obremenitev, pri kateri "
-                    "ohraniš nadzor in najmanj 4 ponovitve v rezervi. ATENA ne določa "
-                    "samodejne spremembe kilogramov."
+                _set_localized_field(
+                    prescription, "load_guidance",
+                    "Zmanjšaj breme glede na zadnjo izvedbo; izberi obremenitev, pri kateri ohraniš nadzor in najmanj 4 ponovitve v rezervi. ATENA kilogramov ne spreminja samodejno.",
+                    "Reduce the load from the last session. Choose a weight that preserves control and leaves at least 4 reps in reserve. ATENA does not change kilograms automatically.",
                 )
-                prescription["symptom_range_guidance"] = (
-                    "Uporabi samo trenutno toleriran obseg gibanja; ob stopnjevanju ali "
-                    "nesprejemljivosti simptoma prekini vajo."
+                _set_localized_field(
+                    prescription, "symptom_range_guidance",
+                    "Uporabi samo trenutno toleriran obseg gibanja; ob stopnjevanju ali nesprejemljivosti simptoma prekini vajo.",
+                    "Use only the currently tolerated range of motion. Stop the exercise if symptoms increase or become unacceptable.",
                 )
             elif decision == "add_repetitions":
                 reps = prescription.get("reps", "")
@@ -484,10 +491,14 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
                     if isinstance(current_load, (int, float)) and not isinstance(current_load, bool)
                     else "Zgornjo mejo ponovitev si dosegel/-la v dveh zaporednih kakovostnih izpostavitvah. "
                 )
-                prescription["load_guidance"] = (
+                _set_localized_field(
+                    prescription, "load_guidance",
                     load_text
                     + "Naslednjič poskusi najmanjši razpoložljivi dvig bremena, serije in ciljne ponovitve ohrani. "
-                    + "Če je najmanjši skok prevelik ali poruši vsaj 3 RIR, obdrži trenutno breme. ATENA kilogramov ne spreminja samodejno."
+                    + "Če je najmanjši skok prevelik ali poruši vsaj 3 RIR, obdrži trenutno breme. ATENA kilogramov ne spreminja samodejno.",
+                    "You reached the top of the rep range in two consecutive high-quality exposures. "
+                    + "Next time, try the smallest available load increase and keep the same sets and target reps. "
+                    + "If the smallest jump is too large or reduces reserve below 3 RIR, keep the current load. ATENA does not change kilograms automatically.",
                 )
                 prescription["adjustment_note"] = (
                     (prescription.get("adjustment_note", "") + " ") + prescription["load_guidance"]
