@@ -63,6 +63,10 @@
     "stability_role": "incidental",
     "stability_focus": [
       "trunk_control"
+    ],
+    "progression_ids": [
+      "front_squat",
+      "dumbbell_squat_front_rack"
     ]
   },
   {
@@ -342,6 +346,9 @@
     "stability_focus": [
       "trunk_control",
       "balance"
+    ],
+    "progression_ids": [
+      "reverse_lunge"
     ]
   },
   {
@@ -703,6 +710,10 @@
     "stability_role": "incidental",
     "stability_focus": [
       "trunk_control"
+    ],
+    "progression_ids": [
+      "single_leg_rdl",
+      "deadlift"
     ]
   },
   {
@@ -902,6 +913,9 @@
     "stability_role": "incidental",
     "stability_focus": [
       "trunk_control"
+    ],
+    "progression_ids": [
+      "push_up_decline"
     ]
   },
   {
@@ -2337,6 +2351,9 @@
     "stability_focus": [
       "trunk_control",
       "balance"
+    ],
+    "progression_ids": [
+      "single_leg_rdl"
     ]
   },
   {
@@ -2405,6 +2422,11 @@
     "stability_role": "incidental",
     "stability_focus": [
       "trunk_control"
+    ],
+    "progression_ids": [
+      "squat_goblet",
+      "heel_elevated_squat",
+      "single_leg_box_squat"
     ]
   },
   {
@@ -2485,6 +2507,10 @@
       "trunk_bracing",
       "balance",
       "coordination"
+    ],
+    "progression_ids": [
+      "air_squat",
+      "squat_goblet"
     ]
   },
   {
@@ -3479,6 +3505,10 @@
     "stability_role": "incidental",
     "stability_focus": [
       "trunk_control"
+    ],
+    "progression_ids": [
+      "plate_overhead_press",
+      "barbell_overhead_press"
     ]
   },
   {
@@ -5395,6 +5425,9 @@
     "stability_focus": [
       "trunk_control",
       "balance"
+    ],
+    "progression_ids": [
+      "squat_goblet"
     ]
   },
   {
@@ -6476,6 +6509,9 @@
     "stability_role": "incidental",
     "stability_focus": [
       "trunk_control"
+    ],
+    "progression_ids": [
+      "push_up"
     ]
   },
   {
@@ -8174,7 +8210,11 @@
       "skill"
     ],
     "stability_role": "none",
-    "stability_focus": []
+    "stability_focus": [],
+    "progression_ids": [
+      "reaching_squat",
+      "air_squat"
+    ]
   },
   {
     "id": "wall_hip_hinge",
@@ -8382,6 +8422,9 @@
     "stability_role": "incidental",
     "stability_focus": [
       "trunk_control"
+    ],
+    "progression_ids": [
+      "romanian_deadlift"
     ]
   },
   {
@@ -8449,6 +8492,9 @@
     "stability_role": "incidental",
     "stability_focus": [
       "trunk_control"
+    ],
+    "progression_ids": [
+      "barbell_overhead_press"
     ]
   },
   {
@@ -8527,6 +8573,9 @@
     "stability_role": "incidental",
     "stability_focus": [
       "trunk_control"
+    ],
+    "progression_ids": [
+      "air_squat"
     ]
   }
 ]
