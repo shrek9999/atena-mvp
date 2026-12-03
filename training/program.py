@@ -40,14 +40,19 @@ def _learning_task_videos(pattern: str, method_id: str | None, exercise_id: str 
     exact = [video for video in exact if publishable(video)]
     if exact:
         return exact
-    if pattern == "squat":
-        return [
-            video for video in get_video_demonstrations(movement_pattern=pattern)
-            if video.get("exercise_id") is None
-            and video.get("learning_method_id") is None
-            and video.get("content_scope") == "general_squat_demonstration"
-            and publishable(video)
-        ]
+    # A generic pattern demonstration may support the corresponding learning
+    # task, but it must be explicitly classified as such and pass the same
+    # approval + embed gate as an exact exercise video.
+    generic_scope = f"general_{pattern}_demonstration"
+    generic = [
+        video for video in get_video_demonstrations(movement_pattern=pattern)
+        if video.get("exercise_id") is None
+        and video.get("learning_method_id") is None
+        and video.get("content_scope") == generic_scope
+        and publishable(video)
+    ]
+    if generic:
+        return generic
     if pattern == "hinge":
         return [
             video for video in get_video_demonstrations(movement_pattern=pattern)
