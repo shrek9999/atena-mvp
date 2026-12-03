@@ -826,7 +826,10 @@ def generate_program(
                     )
                 ),
                 "learning_task_visible": bool(
-                    (method and method.get("learning_only") is True and target_id is None)
+                    (method and method.get("learning_only") is not True)
+                    or (
+                        method and method.get("learning_only") is True and target_id is None
+                    )
                     or (
                         target_id is not None
                         and next((item for item in reference_catalogue if item["id"] == target_id), {}).get("training_role") == "skill"
