@@ -93,7 +93,7 @@ def test_progression_ids_reject_unknown_and_cross_pattern_targets():
     records = load_catalogue()
     air_squat = next(item for item in records if item["id"] == "air_squat")
     air_squat["progression_ids"] = ["reverse_lunge"]
-    with pytest.raises(CatalogueValidationError, match="istega delovnega gibalnega vzorca"):
+    with pytest.raises(CatalogueValidationError, match="združljiva z gibalnim vzorcem in vlogo"):
         validate_catalogue(records)
 
 
