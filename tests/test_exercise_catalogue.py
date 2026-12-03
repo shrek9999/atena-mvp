@@ -68,6 +68,32 @@ def test_lookup_returns_none_for_unknown_id():
     assert get_exercise("not_a_real_exercise") is None
 
 
+def test_explicit_progression_ids_resolve_to_valid_same_pattern_work_exercises():
+    records = load_catalogue()
+    by_id = {item["id"]: item for item in records}
+    linked = [item for item in records if item.get("progression_ids")]
+    assert linked
+    for item in linked:
+        for target_id in item["progression_ids"]:
+            target = by_id[target_id]
+            assert target["pattern"] == item["pattern"]
+            assert target["training_role"] != "skill"
+
+
+def test_progression_ids_reject_unknown_and_cross_pattern_targets():
+    records = load_catalogue()
+    air_squat = next(item for item in records if item["id"] == "air_squat")
+    air_squat["progression_ids"] = ["missing_exercise"]
+    with pytest.raises(CatalogueValidationError, match="neznan ID"):
+        validate_catalogue(records)
+
+    records = load_catalogue()
+    air_squat = next(item for item in records if item["id"] == "air_squat")
+    air_squat["progression_ids"] = ["reverse_lunge"]
+    with pytest.raises(CatalogueValidationError, match="istega delovnega gibalnega vzorca"):
+        validate_catalogue(records)
+
+
 def test_catalogue_is_json_not_python_executable_content():
     raw = json.loads(Path("training/exercises.json").read_text(encoding="utf-8"))
     assert isinstance(raw, list)
