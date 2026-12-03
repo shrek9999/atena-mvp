@@ -252,9 +252,7 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
         if session_index == 0:
             patterns = ["squat", "hinge", "horizontal_push", "horizontal_pull"]
         else:
-            patterns = ["lunge", "vertical_push", "vertical_pull"]
-            if session_minutes >= 60:
-                patterns.insert(1, "hip_extension")
+            patterns = ["lunge", "hip_extension", "vertical_push", "vertical_pull"]
         if include_stability:
             patterns.insert(0, "trunk_stability")
         if include_accessories and session_minutes >= 60 and len(patterns) < 6:
