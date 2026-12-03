@@ -69,6 +69,12 @@ def validate_catalogue(exercises: object) -> None:
             raise CatalogueValidationError(f"{exercise_id}: neveljavna zahtevnost.")
         if exercise["single_joint"] != (exercise["joint_type"] == "single_joint"):
             raise CatalogueValidationError(f"{exercise_id}: single_joint in joint_type nista usklajena.")
+        if "progression_ids" in exercise and (
+            not isinstance(exercise["progression_ids"], list)
+            or any(not isinstance(item, str) or not item.strip() for item in exercise["progression_ids"])
+            or len(exercise["progression_ids"]) != len(set(exercise["progression_ids"]))
+        ):
+            raise CatalogueValidationError(f"{exercise_id}: progression_ids mora biti seznam enoličnih ID-jev vaj.")
         if "unilateral" in exercise and not isinstance(exercise["unilateral"], bool):
             raise CatalogueValidationError(f"{exercise_id}: unilateral mora biti true ali false.")
         if exercise["movement_pattern"] not in VALID_MOVEMENT_PATTERNS:
@@ -105,6 +111,15 @@ def validate_catalogue(exercises: object) -> None:
                 raise CatalogueValidationError(f"{exercise_id}: polje {field} mora biti seznam nepraznih nizov.")
         if not exercise["goals"] or not (exercise["equipment"] or exercise["equipment_any"]) or not exercise["primary_muscles"] or not exercise.get("loading_potential") or not exercise.get("training_role"):
             raise CatalogueValidationError(f"{exercise_id}: goals, vsaj ena zahteva glede opreme in primary_muscles ne smejo biti prazni.")
+
+    by_id = {exercise["id"]: exercise for exercise in exercises}
+    for exercise in exercises:
+        for target_id in exercise.get("progression_ids", []):
+            target = by_id.get(target_id)
+            if target is None:
+                raise CatalogueValidationError(f"{exercise['id']}: progression_ids vsebuje neznan ID {target_id}.")
+            if target["pattern"] != exercise["pattern"] or target.get("training_role") == "skill":
+                raise CatalogueValidationError(f"{exercise['id']}: progresija {target_id} ni del istega delovnega gibalnega vzorca.")
 
 
 def get_exercises(
