@@ -110,6 +110,8 @@ def test_ready_kettlebell_profile_can_select_a_loadable_squat_and_hinge():
         }},
         decision_reason="Ponovljiv nadzor predklona.",
     )
+    squat_ready["training_phase"] = "capacity_development"
+    hinge_ready["training_phase"] = "capacity_development"
     plan = generate_program(BASE, movement_decisions={"squat": squat_ready, "hinge": hinge_ready})
     squat_ids = {item["exercise_id"] for item in _pattern_exercises(plan, "squat")}
     hinge_ids = {item["exercise_id"] for item in _pattern_exercises(plan, "hinge")}
@@ -257,7 +259,8 @@ def test_structured_symptom_report_omits_only_affected_pattern_pending_review():
     )
     plan = generate_program(BASE, movement_decisions={"squat": decision, "hinge": hinge})
     assert not _pattern_exercises(plan, "squat")
-    assert _pattern_exercises(plan, "hinge")
+    assert not _pattern_exercises(plan, "hinge")
+    assert any(task["movement_pattern"] == "hinge" for session in plan["sessions"] for task in session["learning_tasks"])
     event = next(event for event in plan["movement_adaptation"]["events"] if event["pattern"] == "squat")
     assert event["action"] == "omitted_pending_symptom_review"
 
