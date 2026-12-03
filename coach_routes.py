@@ -3425,7 +3425,7 @@ def _normalize_logged_exercise(item):
         "exercise_id", "sets_completed", "reps_completed",
         "work_seconds_completed", "load_kg", "rir", "set_results",
         "planned_sets", "target_reps_min", "target_reps_max",
-        "target_work_seconds", "execution_quality", "tempo_control", "tempo_target",
+        "target_work_seconds", "execution_quality", "tempo_control", "tempo_target", "range_control",
     }
     if not isinstance(item, dict) or set(item) - allowed:
         return None, "Zapis vaje vsebuje neveljavna polja."
@@ -3458,6 +3458,11 @@ def _normalize_logged_exercise(item):
     execution_quality = item.get("execution_quality", "unknown")
     if not isinstance(execution_quality, str) or execution_quality not in {"unknown", "controlled", "needs_attention"}:
         return None, "Ocena kakovosti izvedbe ni veljavna."
+    range_control = item.get("range_control", "unknown")
+    if not isinstance(range_control, str) or range_control not in {
+        "unknown", "maintained", "reduced", "compensated", "not_applicable"
+    }:
+        return None, "Ocena nadzora amplitude ni veljavna."
     tempo_control = item.get("tempo_control", "unknown")
     if not isinstance(tempo_control, str) or tempo_control not in {
         "unknown", "followed", "inconsistent", "not_followed", "not_applicable"
@@ -3522,6 +3527,7 @@ def _normalize_logged_exercise(item):
             "set_results": normalized_sets,
             "execution_quality": execution_quality,
             "tempo_control": tempo_control,
+            "range_control": range_control,
         }
         if tempo_target is not None:
             entry["tempo_target"] = tempo_target
@@ -3561,7 +3567,7 @@ def _normalize_logged_exercise(item):
     if reps is None and work_seconds is None:
         return None, "Za vajo je treba navesti ponovitve ali trajanje delovne serije."
     entry = {"exercise_id": exercise_id, "sets_completed": sets, "execution_quality": execution_quality,
-             "tempo_control": tempo_control}
+             "tempo_control": tempo_control, "range_control": range_control}
     if tempo_target is not None:
         entry["tempo_target"] = tempo_target
     if planned_sets is not None:
