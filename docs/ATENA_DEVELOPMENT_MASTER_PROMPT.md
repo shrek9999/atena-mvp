@@ -22,7 +22,7 @@ Core philosophy:
 ## Movement taxonomy
 Six foundational patterns for learning and camera/self-assessment:
 1. Squat
-2. Hinge — user-facing Slovenian: **predklon z nevtralno hrbtenico** (or predklon z ravnim hrbtom)
+2. Hinge — user-facing Slovenian: **predklon z nevtralno hrbtenico**
 3. Horizontal push — push-up
 4. Horizontal pull — row
 5. Vertical push — overhead press
