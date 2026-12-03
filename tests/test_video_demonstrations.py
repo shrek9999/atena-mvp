@@ -153,3 +153,23 @@ def test_vertical_pull_demonstrations_are_mapped_without_confusing_assisted_pull
     assert foot_videos[0]["embed_url"] is None
     assert "supported-pull-up" in foot_videos[0]["source_url"]
     assert "inverted row" not in foot_videos[0]["title"].lower()
+
+
+def test_approved_generic_pattern_demo_is_used_only_for_its_matching_learning_task(monkeypatch):
+    from training import program
+
+    record = {
+        "video_id": "genericvertical123",
+        "active": True,
+        "review_status": "owner_approved",
+        "rights_status": "youtube_platform_embed_only",
+        "embed_allowed": True,
+        "embed_url": "https://www.youtube-nocookie.com/embed/genericvertical123",
+        "movement_pattern": "vertical_push",
+        "exercise_id": None,
+        "learning_method_id": None,
+        "content_scope": "general_vertical_push_demonstration",
+    }
+    monkeypatch.setattr(program, "get_video_demonstrations", lambda **kwargs: [record])
+    assert program._learning_task_videos("vertical_push", "light_overhead_press", None) == [record]
+    assert program._learning_task_videos("squat", None, None) == []
