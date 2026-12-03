@@ -30,8 +30,6 @@ For every supplied pattern, the criteria object must contain exactly the six IDs
 
 ## 3. Programme-request contract
 
-## 3. Programme-request contract
-
 Programme generation is intentionally all-or-nothing at the six-pattern learning gate. A full individual programme is not a one-pattern reward or a partial-plan preview.
 
 The frontend may save sparse, partial learning progress so the user can pause and resume. However, the programme request is valid only when:
@@ -47,6 +45,21 @@ The backend independently enforces this contract; disabling the frontend button 
 A completed checklist records that the user has worked through and acknowledged the learning task. It does **not** certify objective technique mastery or automatically authorize heavy loading. The programme therefore starts conservatively. Exercise-specific capacity development still requires the existing repeatable training evidence and progression rules.
 
 A symptom-related regression is accepted only through the existing pattern-specific regression validation. It does not waive the six-pattern learning requirement. If a user cannot complete a pattern safely, ATENA keeps the learning pathway available and does not issue a general individual programme until the pattern is resolved.
+
+## 4. Exercise display data model
+
+English is the canonical product language. Exercise IDs, selection logic, programme rules and canonical copy use English. The Slovenian pilot is a presentation localization, not a second exercise model.
+
+Each programme exercise exposes explicit locale fields:
+
+- `name` and `name_en`: canonical English exercise name.
+- `name_sl`: Slovenian pilot name.
+- `cues` and `cues_en`: canonical English technique cues.
+- `cues_sl`: Slovenian pilot technique cues.
+- `range_of_motion` / `range_of_motion_en` and `range_of_motion_sl`: locale-specific range guidance.
+- `warnings` / `warnings_en` and `warnings_sl`: locale-specific safety notes.
+
+The frontend must select fields by the active locale; it must never display a missing-English placeholder in the Slovenian pilot or silently show Slovenian cues in the English product. Missing canonical English coaching copy is a catalogue quality gap and must be fixed in the catalogue rather than hidden with a misleading fallback.
 
 ## 4. API and persistence boundaries
 
