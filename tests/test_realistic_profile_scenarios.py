@@ -51,7 +51,7 @@ def test_realistic_onboarding_profile_generates_safe_catalogue_backed_plan(scena
                 assert profile.get("include_accessories") is True
 
 
-def test_loaded_hypertrophy_profile_exposes_straight_back_hinge_label():
+def test_loaded_hypertrophy_profile_uses_neutral_spine_hinge_label():
     profile = {
         "goal": "hypertrophy",
         "experience": "intermediate",
