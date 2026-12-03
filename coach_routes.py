@@ -28,7 +28,7 @@ from coach_store import (
 )
 from training.catalogue import get_exercise, load_catalogue
 from flask import Blueprint, jsonify, request
-from training.program import ProgramSafetyBlock, ProgramValidationError, generate_program
+from training.program import ProgramSafetyBlock, ProgramValidationError, generate_program, _learning_task_videos
 from training.progress import summarize_progress
 from training.adaptation import assess_next_step
 from training.adaptive_decision import decide_adaptation
@@ -2957,6 +2957,53 @@ def coach_chat():
     except (OSError, TimeoutError, socket.timeout, urllib.error.URLError, json.JSONDecodeError, UnicodeDecodeError):
         logger.warning("Gemini request failed due to timeout, network error, or invalid JSON for model %s", model)
         return jsonify({"error": "Odgovor se je predolgo pripravljal ali povezava ni uspela. Poskusi znova."}), 504
+
+
+@coach_bp.route("/coach/learning-demonstrations", methods=["GET", "OPTIONS"])
+def coach_learning_demonstrations():
+    """Expose only explicitly reviewed, embed-approved demonstrations to the pilot UI."""
+    if request.method == "OPTIONS":
+        return ("", 204)
+    expected_token = os.getenv("AI_COACH_TEST_TOKEN", "").strip()
+    supplied_token = request.headers.get("X-Pilot-Token", "").strip()
+    if not expected_token:
+        return jsonify({"error": "Testni dostop še ni nastavljen na strežniku."}), 503
+    if not supplied_token or not hmac.compare_digest(supplied_token, expected_token):
+        return jsonify({"error": "Testni dostopni ključ ni pravilen."}), 403
+
+    patterns = {
+        "squat": ("bodyweight_squat", "air_squat"),
+        "hinge": ("dowel_four_point", None),
+        "horizontal_push": ("incline_push_up", "push_up_incline"),
+        "horizontal_pull": ("scapular_coordination", None),
+        "vertical_push": ("light_overhead_press", None),
+        "lunge": ("supported_split_squat", "supported_split_squat"),
+    }
+    requested = request.args.get("pattern")
+    if requested and requested not in patterns:
+        return jsonify({"error": "Neznan gibalni vzorec."}), 400
+
+    selected = {requested: patterns[requested]} if requested else patterns
+    demonstrations = {}
+    for pattern, (method_id, exercise_id) in selected.items():
+        records = _learning_task_videos(pattern, method_id, exercise_id)
+        demonstrations[pattern] = [
+            {
+                key: record.get(key)
+                for key in (
+                    "video_id", "provider", "channel_name", "title", "source_url",
+                    "embed_url", "movement_pattern", "exercise_id",
+                    "learning_method_id", "content_scope", "language",
+                    "duration_seconds",
+                )
+                if record.get(key) is not None
+            }
+            for record in records
+        ]
+    return jsonify({
+        "demonstrations": demonstrations,
+        "source": "approved_video_registry",
+    }), 200
 
 
 @coach_bp.route("/coach/program", methods=["POST", "OPTIONS"])
