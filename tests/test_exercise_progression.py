@@ -44,6 +44,30 @@ def decision(items, exercise_id):
     return next(item for item in items if item["exercise_id"] == exercise_id)
 
 
+def test_runtime_progression_selector_skips_main_to_mobility_role_mismatch(monkeypatch):
+    from training import exercise_progression as engine
+
+    source = {
+        "id": "test_main",
+        "pattern": "squat",
+        "training_role": "main",
+        "progression_ids": ["test_mobility"],
+    }
+    target = {
+        "id": "test_mobility",
+        "pattern": "squat",
+        "training_role": "mobility",
+        "goals": ["strength_hypertrophy"],
+        "level": "beginner",
+        "equipment": ["bodyweight"],
+        "equipment_any": [],
+        "unilateral": False,
+    }
+    monkeypatch.setattr(engine, "get_exercise", lambda item_id: source if item_id == "test_main" else target)
+    profile = {"goal": "strength_hypertrophy", "experience": "beginner", "equipment": ["bodyweight"]}
+    assert engine._next_progression_variant("test_main", profile) is None
+
+
 def test_main_exercise_does_not_progress_to_a_mobility_only_variant():
     profile = {
         "goal": "strength_hypertrophy",
