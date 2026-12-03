@@ -107,13 +107,15 @@ def test_unilateral_metadata_must_be_boolean():
 def test_every_catalogue_entry_has_scaling_and_role_metadata():
     for item in load_catalogue():
         assert item["loading_potential"] in {"low", "moderate", "high"}, item["id"]
-        assert item["training_role"] in {"main", "accessory", "mobility", "conditioning", "stability", "power"}, item["id"]
+        assert item["training_role"] in {"main", "accessory", "mobility", "conditioning", "stability", "power", "skill"}, item["id"]
         assert isinstance(item.get("time_based", False), bool), item["id"]
 
 
 def test_bodyweight_hip_hinge_is_marked_as_a_low_load_skill_drill():
     item = get_exercise("bodyweight_hip_hinge")
     assert item["loading_potential"] == "low"
+    assert item["training_role"] == "skill"
+    assert item["id"] not in {entry["id"] for entry in get_exercises(include_accessories=True)}
 
 
 def test_household_supports_enable_safe_home_variants_in_catalogue():
