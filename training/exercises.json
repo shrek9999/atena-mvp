@@ -33,8 +33,9 @@
       "Vstajanje s stola ali klopi"
     ],
     "progressions": [
-      "front_squat",
-      "Sprednji počep z dvema ročkama"
+      "Sprednji počep",
+      "Sprednji počep z dvema ročkama",
+      "Obremenjeni globoki počep skozi polno amplitudo"
     ],
     "alternatives": [
       "Počep do klopi"
@@ -66,7 +67,8 @@
     ],
     "progression_ids": [
       "front_squat",
-      "dumbbell_squat_front_rack"
+      "dumbbell_squat_front_rack",
+      "loaded_deep_squat"
     ]
   },
   {
@@ -238,7 +240,7 @@
     ],
     "progressions": [
       "Izpadni počep na mestu z ročkama",
-      "rear_foot_elevated_split_squat"
+      "Bolgarski počep"
     ],
     "alternatives": [
       "reverse_lunge"
@@ -272,6 +274,9 @@
     "stability_focus": [
       "trunk_control",
       "balance"
+    ],
+    "progression_ids": [
+      "rear_foot_elevated_split_squat"
     ]
   },
   {
@@ -311,7 +316,7 @@
       "Manjša amplituda izpadnega počepa ob stabilni opori"
     ],
     "progressions": [
-      "split_squat"
+      "Izpadni počep na mestu"
     ],
     "alternatives": [
       "chair_sit_to_stand"
@@ -348,6 +353,7 @@
       "balance"
     ],
     "progression_ids": [
+      "split_squat",
       "reverse_lunge"
     ]
   },
@@ -1855,7 +1861,8 @@
       "Krajši obseg mostu"
     ],
     "progressions": [
-      "Most za zadnjico z ročko na medenici"
+      "Most za zadnjico z ročko na medenici",
+      "Most z dolgim vzvodom (poudarek zadnja loža)"
     ],
     "alternatives": [
       "hip_thrust"
@@ -1884,6 +1891,9 @@
     "stability_role": "incidental",
     "stability_focus": [
       "trunk_control"
+    ],
+    "progression_ids": [
+      "long_lever_glute_bridge"
     ]
   },
   {
@@ -1945,7 +1955,10 @@
       "strength"
     ],
     "stability_role": "none",
-    "stability_focus": []
+    "stability_focus": [],
+    "progression_ids": [
+      "dumbbell_bench_press"
+    ]
   },
   {
     "id": "band_row",
@@ -2391,8 +2404,9 @@
       "Reaching squat"
     ],
     "progressions": [
-      "single_leg_box_squat",
-      "squat_goblet"
+      "Enonožni počep do stola ali klopi",
+      "Goblet počep",
+      "Počep s podprtimi petami"
     ],
     "alternatives": [],
     "warnings": [
@@ -2614,8 +2628,8 @@
       "air_squat"
     ],
     "progressions": [
-      "front_squat",
-      "back_squat"
+      "Sprednji počep",
+      "Počep zadaj"
     ],
     "alternatives": [
       "squat_goblet",
@@ -2645,6 +2659,10 @@
     "stability_role": "incidental",
     "stability_focus": [
       "trunk_control"
+    ],
+    "progression_ids": [
+      "front_squat",
+      "back_squat"
     ]
   },
   {
@@ -3354,8 +3372,8 @@
     ],
     "progressions": [
       "Manj pomoči stopal ob enaki navpični drži",
-      "band_assisted_pull_up",
-      "pull_up"
+      "Zgib z asistenco elastike",
+      "Zgib"
     ],
     "alternatives": [],
     "warnings": [
@@ -3381,6 +3399,10 @@
     "stability_role": "incidental",
     "stability_focus": [
       "trunk_control"
+    ],
+    "progression_ids": [
+      "band_assisted_pull_up",
+      "pull_up"
     ]
   },
   {
@@ -3617,7 +3639,7 @@
       "glute_bridge"
     ],
     "progressions": [
-      "elevated_heel_hip_lift"
+      "Dvig bokov s petami na stolu (skoraj iztegnjena kolena)"
     ],
     "alternatives": [],
     "warnings": [
@@ -3647,6 +3669,9 @@
     "stability_role": "incidental",
     "stability_focus": [
       "trunk_control"
+    ],
+    "progression_ids": [
+      "elevated_heel_hip_lift"
     ]
   },
   {
@@ -5393,7 +5418,7 @@
       "air_squat"
     ],
     "progressions": [
-      "Nižja opora ali dodatna obremenitev"
+      "Enonožni počep (pistol squat)"
     ],
     "alternatives": [],
     "warnings": [
@@ -5427,7 +5452,7 @@
       "balance"
     ],
     "progression_ids": [
-      "squat_goblet"
+      "pistol_squat"
     ]
   },
   {
@@ -5532,8 +5557,8 @@
       "foot_assisted_pull_up"
     ],
     "progressions": [
-      "pull_up",
-      "chin_up"
+      "Zgib",
+      "Zgib podprijem (chin-up)"
     ],
     "alternatives": [],
     "warnings": [
@@ -5556,6 +5581,10 @@
     "stability_role": "incidental",
     "stability_focus": [
       "trunk_control"
+    ],
+    "progression_ids": [
+      "pull_up",
+      "chin_up"
     ]
   },
   {
@@ -6485,8 +6514,8 @@
       "wall_push_up"
     ],
     "progressions": [
-      "push_up",
-      "push_up_decline"
+      "Skleca",
+      "Skleca z nogami na povišani opori"
     ],
     "alternatives": [],
     "warnings": [
@@ -6511,7 +6540,8 @@
       "trunk_control"
     ],
     "progression_ids": [
-      "push_up"
+      "push_up",
+      "push_up_decline"
     ]
   },
   {
@@ -6551,7 +6581,7 @@
       "Skleca ob steni z manjšo nagnjenostjo telesa"
     ],
     "progressions": [
-      "push_up_incline"
+      "Skleca z rokami na povišani opori"
     ],
     "alternatives": [],
     "warnings": [
@@ -6574,6 +6604,9 @@
     "stability_role": "incidental",
     "stability_focus": [
       "trunk_control"
+    ],
+    "progression_ids": [
+      "push_up_incline"
     ]
   },
   {
@@ -7558,8 +7591,8 @@
       "air_squat"
     ],
     "progressions": [
-      "front_squat",
-      "back_squat"
+      "Sprednji počep",
+      "Počep zadaj"
     ],
     "alternatives": [
       "squat_goblet",
@@ -7591,6 +7624,10 @@
     "stability_role": "incidental",
     "stability_focus": [
       "trunk_control"
+    ],
+    "progression_ids": [
+      "front_squat",
+      "back_squat"
     ]
   },
   {
@@ -8001,6 +8038,9 @@
     "stability_role": "primary",
     "stability_focus": [
       "trunk_control"
+    ],
+    "progression_ids": [
+      "l_sit"
     ]
   },
   {
@@ -8180,7 +8220,6 @@
       "Uporaba naslonjal za roke"
     ],
     "progressions": [
-      "Počep z iztegnjenimi rokami (reaching squat)",
       "Počep z lastno težo (air squat)"
     ],
     "alternatives": [],
@@ -8212,7 +8251,6 @@
     "stability_role": "none",
     "stability_focus": [],
     "progression_ids": [
-      "reaching_squat",
       "air_squat"
     ]
   },
@@ -8394,8 +8432,8 @@
       "Mrtvi dvig s kettlebellom z dvignjenega položaja"
     ],
     "progressions": [
-      "deadlift",
-      "romanian_deadlift"
+      "Mrtvi dvig",
+      "Romunski mrtvi dvig (RDL)"
     ],
     "alternatives": [
       "dumbbell_deadlift"
@@ -8424,7 +8462,8 @@
       "trunk_control"
     ],
     "progression_ids": [
-      "romanian_deadlift"
+      "romanian_deadlift",
+      "deadlift"
     ]
   },
   {
