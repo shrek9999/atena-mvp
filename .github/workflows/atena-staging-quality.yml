@@ -5,14 +5,6 @@ on:
     branches:
       - "pilot/website-ai-coach"
       - "feature/six-pattern-learning-engine"
-      - "feat/strict-six-pattern-program-gate-20261203"
-    paths:
-      - "tests/**"
-      - "coach_routes.py"
-      - "coach_store.py"
-      - "requirements.txt"
-      - "training/**"
-      - ".github/workflows/atena-staging-quality.yml"
   pull_request:
     branches:
       - "pilot/website-ai-coach"
