@@ -1057,6 +1057,12 @@ def generate_program(
             p["include_accessories"] and p["session_minutes"] >= 75 and not include_stability, include_stability,
             p["experience"], p["session_minutes"]
         )
+        # Learning tasks are practice exposures, not work-set volume. Repeat
+        # an explicitly LEARN pattern in every weekly session even when the A/B
+        # work-set emphasis assigns that pattern to only one day.
+        for learning_pattern, learning_record in movement_decisions_by_pattern.items():
+            if learning_record.get("decision") == "LEARN" and learning_pattern not in patterns:
+                patterns.append(learning_pattern)
         warm_up_minutes = 5 if p["session_minutes"] <= 30 else (7 if p["session_minutes"] <= 60 else 10)
         camera_coordination_block = None
         if camera_coordination_exercise is not None:
