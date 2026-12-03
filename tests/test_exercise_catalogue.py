@@ -396,3 +396,9 @@ def test_verified_progression_paths_are_machine_readable_and_same_pattern():
     # A parallel-bar dip is a vertical push, including its assisted regression.
     assert by_id["band_assisted_parallel_bar_dip"]["pattern"] == "vertical_push"
     assert by_id["parallel_bar_dip"]["pattern"] == "vertical_push"
+
+
+def test_knee_flexion_alternative_is_not_mislabeled_as_hip_extension_progression():
+    exercise = get_exercise("elevated_heel_hip_lift")
+    assert exercise["progressions"] == ["Enonožna izvedba"]
+    assert exercise["alternatives"] == ["Drsni upogib kolen"]
