@@ -236,6 +236,33 @@ def test_progress_variation_selects_kettlebell_goblet_squat_when_available():
     assert "lahkim razpoložljivim bremenom" in exercise_result["prescription"]["load_guidance"]
 
 
+def test_unilateral_variant_requires_separate_lunge_capacity():
+    def plan():
+        return {"sessions": [{"exercises": [{
+            "exercise_id": "air_squat",
+            "name": "Počep z lastno težo (air squat)",
+            "pattern": "squat",
+            "equipment": ["bodyweight"],
+            "prescription": {"sets": 3, "reps": "12–20", "tempo": "3–1–1–0", "rir": 3},
+        }]}]}
+
+    recommendation = [{
+        "exercise_id": "air_squat", "pattern": "squat",
+        "decision": "progress_variation", "reason": "Dve kakovostni izpostavitvi.",
+    }]
+    profile = {"goal": "hypertrophy", "experience": "intermediate", "equipment": ["chair"]}
+
+    without_lunge = apply_exercise_progression(
+        plan(), recommendation, profile=profile, capacity_ready_patterns={"squat"}
+    )
+    assert without_lunge["sessions"][0]["exercises"][0]["exercise_id"] == "air_squat"
+
+    with_lunge = apply_exercise_progression(
+        plan(), recommendation, profile=profile, capacity_ready_patterns={"squat", "lunge"}
+    )
+    assert with_lunge["sessions"][0]["exercises"][0]["exercise_id"] == "single_leg_box_squat"
+
+
 def test_progress_variation_without_equipment_uses_tempo_not_invented_load_or_gear():
     program = {"sessions": [{"exercises": [{
         "exercise_id": "air_squat",
