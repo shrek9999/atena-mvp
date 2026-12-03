@@ -14,11 +14,11 @@ def test_all_ten_user_supplied_fzs_videos_are_registered():
         "dxHdegoDGPM": ("squat", "squat_goblet"),
         "rHUOqAQE_WE": ("squat", "heel_elevated_squat"),
         "he_fE0HwGNw": ("hinge", None),
-        "D5RhXg7ahfI": ("vertical_push", "barbell_overhead_press"),
+        "D5RhXg7ahfI": ("vertical_push", None),
         "GrcA2Xh06x8": ("vertical_push", "plate_overhead_press"),
         "f6LSIpaDdSA": ("squat", "reaching_squat"),
         "4SXniOAEU5U": ("horizontal_push", "push_up"),
-        "2QuHyICgWPU": ("horizontal_pull", "barbell_bent_over_row"),
+        "2QuHyICgWPU": ("horizontal_pull", None),
     }
     for video_id, (pattern, exercise_id) in expected.items():
         video = next(v for v in VIDEO_DEMONSTRATIONS.values() if v["video_id"] == video_id)
@@ -32,7 +32,9 @@ def test_all_ten_user_supplied_fzs_videos_are_registered():
 def test_exact_exercise_videos_are_returned_for_their_exercise():
     assert get_video_demonstrations(exercise_id="reverse_lunge")[0]["video_id"] == "SRGGZKWG5rI"
     assert get_video_demonstrations(exercise_id="squat_goblet")[0]["video_id"] == "dxHdegoDGPM"
-    assert get_video_demonstrations(exercise_id="barbell_bent_over_row")[0]["video_id"] == "2QuHyICgWPU"
+    assert get_video_demonstrations(exercise_id="barbell_bent_over_row") == []
+    assert get_video_demonstrations(exercise_id="plate_overhead_press")[0]["video_id"] == "GrcA2Xh06x8"
+    assert get_video_demonstrations(exercise_id="push_up")[0]["video_id"] == "4SXniOAEU5U"
 
 
 def test_reaching_squat_video_is_linked_to_exact_learning_method():
@@ -76,6 +78,23 @@ def test_all_pending_catalogue_mapping_scopes_have_been_resolved():
     )
     assert VIDEO_DEMONSTRATIONS["fzs_kettlebell_lateral_deadlift_mzd6t7yo0sw"]["exercise_id"] == "kettlebell_lateral_deadlift"
     assert VIDEO_DEMONSTRATIONS["fzs_plate_overhead_press_grcaxh06x8"]["exercise_id"] == "plate_overhead_press"
+
+
+def test_generic_row_and_overhead_demos_are_not_mapped_to_equipment_specific_exercises():
+    row = next(v for v in VIDEO_DEMONSTRATIONS.values() if v["video_id"] == "2QuHyICgWPU")
+    overhead = next(v for v in VIDEO_DEMONSTRATIONS.values() if v["video_id"] == "D5RhXg7ahfI")
+    assert row["exercise_id"] is None
+    assert row["content_scope"] == "general_horizontal_pull_demonstration"
+    assert overhead["exercise_id"] is None
+    assert overhead["content_scope"] == "general_vertical_push_demonstration"
+
+
+def test_source_titles_are_recorded_separately_from_content_approval():
+    for video_id in ["CIwsqlgeNAs", "mzD6t7Yo0Sw", "SRGGZKWG5rI", "dxHdegoDGPM", "rHUOqAQE_WE", "he_fE0HwGNw", "D5RhXg7ahfI", "GrcA2Xh06x8", "f6LSIpaDdSA", "4SXniOAEU5U"]:
+        record = next(v for v in VIDEO_DEMONSTRATIONS.values() if v["video_id"] == video_id)
+        assert record["source_title_verified"] is True
+        assert record["review_status"] == ("owner_approved" if video_id == "CIwsqlgeNAs" else "pending")
+        assert record["embed_allowed"] is None
 
 
 def test_generic_hinge_demo_is_not_mapped_to_a_work_exercise():
