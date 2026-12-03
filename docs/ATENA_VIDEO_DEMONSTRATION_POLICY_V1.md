@@ -63,7 +63,7 @@ Vsak video zapis naj vsebuje:
 - `reviewed_at` in `reviewed_by`;
 - `notes` o vsebinski ustreznosti in omejitvah.
 
-Video brez potrjenega naslova, dejanskega prikaza vaje in preverjenega dovoljenja za vdelavo ne sme biti objavljen kot priporočena demonstracija.
+Video brez potrjenega naslova, dejanskega prikaza vaje in preverjenega dovoljenja za vdelavo ne sme biti objavljen kot priporočena demonstracija. Splošna demonstracija predklona je lahko prikazana samo kot učna naloga, nikoli kot delovna vaja.
 
 ## 6. Uredniška merila
 
@@ -111,13 +111,13 @@ V register je dodanih še deset URL-jev, ki jih je posredoval uporabnik. Vsi so 
 
 | Video | Gibalni vzorec | Kataloška povezava |
 |---|---|---|
-| Mrtvi dvig s kettlebellom bočno | hinge | čaka na kataloški ID različice |
+| Mrtvi dvig s kettlebellom bočno | hinge | `kettlebell_lateral_deadlift` |
 | Izpadni korak nazaj | lunge | reverse_lunge |
 | Goblet squat | squat | squat_goblet |
 | Počep s podprtimi petami | squat | heel_elevated_squat |
-| Predklon | hinge | bodyweight_hip_hinge |
+| Predklon | hinge | splošna učna demonstracija; ni delovna vaja |
 | Potisk nad glavo z drogom | vertical_push | barbell_overhead_press |
-| Potisk nad glavo s kolutom | vertical_push | čaka na kataloški ID različice |
+| Potisk nad glavo s kolutom | vertical_push | `plate_overhead_press` |
 | Reaching squat s kolutom v predročenju | squat | reaching_squat / reaching_counterbalance |
 | Skleca | horizontal_push | push_up |
 | Veslanje v predklonu | horizontal_pull | barbell_bent_over_row |
