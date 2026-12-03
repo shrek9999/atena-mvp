@@ -601,6 +601,7 @@ def generate_program(
     if not isinstance(camera_coordination_observed, bool):
         raise ProgramValidationError("camera_coordination_observed mora biti true ali false.")
     p = validate_profile(profile)
+    reference_catalogue = get_exercises(include_accessories=True, include_learning=True)
     planning_goal = p["goal"]
     if p["goal"] == "strength_hypertrophy" and p["experience"] == "advanced":
         if p["training_emphasis"] in {"strength", "hypertrophy"}:
@@ -824,6 +825,14 @@ def generate_program(
                         and next((item for item in reference_catalogue if item["id"] == target_id), {}).get("training_role") == "skill"
                     )
                 ),
+                "learning_task_visible": bool(
+                    (method and method.get("learning_only") is True and target_id is None)
+                    or (
+                        target_id is not None
+                        and next((item for item in reference_catalogue if item["id"] == target_id), {}).get("training_role") == "skill"
+                    )
+                    or method_id == "light_overhead_press"
+                ),
                 **({"omission_reason": omission_reason} if omission_reason else {}),
             }
     if movement_decisions is not None:
@@ -887,7 +896,6 @@ def generate_program(
         if item["id"] not in p["excluded_exercise_ids"]
         and item["pattern"] not in p["excluded_patterns"]
     ]
-    reference_catalogue = get_exercises(include_accessories=True, include_learning=True)
     catalogue_names = {item["id"]: item["name"] for item in reference_catalogue}
     reference_by_name = {item["name"]: item for item in reference_catalogue}
     # Camera may add only this low-demand, beginner-level warm-up skill drill.
@@ -1826,7 +1834,7 @@ def generate_program(
                 for pattern_key, record in movement_decisions_by_pattern.items()
                 if pattern_key in patterns
                 and record["decision"] in {"LEARN", "REGRESS"}
-                and record.get("learning_task_only", False)
+                and record.get("learning_task_visible", False)
             ],
             "exercises": selected,
         })
