@@ -57,6 +57,14 @@ def test_future_functional_skills_are_taxonomy_not_fake_video_records():
     assert all("video_id" not in item for item in skills.values())
 
 
+def test_pending_or_unverified_videos_are_never_attached_to_a_programme():
+    # The registry keeps these records for review, but no public link is exposed
+    # until both content approval and embed permission are explicitly confirmed.
+    assert _learning_task_videos("squat", "reaching_counterbalance", "reaching_squat") == []
+    assert _learning_task_videos("hinge", None, "bodyweight_hip_hinge") == []
+    assert _learning_task_videos("squat", None, "squat_goblet") == []
+
+
 def test_exact_video_links_are_not_cross_applied_to_other_patterns():
     assert _learning_task_videos("hinge", None, "reverse_lunge") == []
     assert _learning_task_videos("horizontal_push", None, "squat_goblet") == []
