@@ -67,10 +67,21 @@ def test_every_exact_exercise_demo_reference_exists_in_the_catalogue():
             assert get_exercise(exercise_id) is not None, exercise_id
 
 
+def test_all_pending_catalogue_mapping_scopes_have_been_resolved():
+    from training.video_demonstrations import VIDEO_DEMONSTRATIONS
+
+    assert all(
+        record.get("content_scope") != "exercise_demonstration_pending_catalogue_mapping"
+        for record in VIDEO_DEMONSTRATIONS.values()
+    )
+    assert VIDEO_DEMONSTRATIONS["fzs_kettlebell_lateral_deadlift_mzd6t7yo0sw"]["exercise_id"] == "kettlebell_lateral_deadlift"
+    assert VIDEO_DEMONSTRATIONS["fzs_plate_overhead_press_grcaxh06x8"]["exercise_id"] == "plate_overhead_press"
+
+
 def test_generic_hinge_demo_is_not_mapped_to_a_work_exercise():
     from training.video_demonstrations import VIDEO_DEMONSTRATIONS
 
-    record = VIDEO_DEMONSTRATIONS["hinge_demonstration"]
+    record = VIDEO_DEMONSTRATIONS["fzs_hip_hinge_he_fE0HwGNw"]
     assert record["exercise_id"] is None
     assert record["content_scope"] == "general_hinge_demonstration"
 
