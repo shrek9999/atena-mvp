@@ -315,6 +315,7 @@ def test_discomfort_stops_all_exercise_progression():
 def test_aerobic_time_is_not_progressed_from_duration_and_rir_alone():
     aerobic = {
         "exercise_id": "running_easy",
+        "range_control": "not_applicable",
         "planned_sets": 1,
         "target_work_seconds": 1200,
         "execution_quality": "controlled",
@@ -333,6 +334,7 @@ def test_aerobic_time_is_not_progressed_from_duration_and_rir_alone():
 def test_two_successful_timed_exposures_increase_work_by_a_meaningful_step():
     timed = {
         "exercise_id": "deep_squat_hold",
+        "range_control": "maintained",
         "planned_sets": 3,
         "target_work_seconds": 30,
         "execution_quality": "controlled",
