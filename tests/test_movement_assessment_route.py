@@ -96,25 +96,13 @@ def test_program_route_requires_all_six_guided_learning_tasks(client, monkeypatc
     assert set(body["missing_patterns"]) == set(PATTERN_DEFINITIONS)
 
 
-def test_program_route_accepts_only_selected_completed_patterns(client, monkeypatch):
+def test_program_route_rejects_a_programme_after_only_one_pattern_is_completed(client, monkeypatch):
     import coach_routes
 
-    captured = {}
+    def should_not_run(*args, **kwargs):
+        raise AssertionError("Programme generation must wait for all six completed patterns.")
 
-    def fake_generate_program(profile, feedback=None, movement_assessment=None, movement_decisions=None, camera_coordination_observed=False):
-        captured["decisions"] = movement_decisions
-        return {
-            "goal": "functional",
-            "sessions": [{"session": 1, "exercises": [], "learning_tasks": []}],
-            "movement_adaptation": {
-                "source": "guided_six_pattern_learning",
-                "is_diagnosis": False,
-                "events": [],
-                "summary": None,
-            },
-        }
-
-    monkeypatch.setattr(coach_routes, "generate_program", fake_generate_program)
+    monkeypatch.setattr(coach_routes, "generate_program", should_not_run)
     payload = _program_payload()
     squat_criteria = {key: True for key in LEARNING_CONTROL_CRITERIA["squat"]}
     payload["learning_progress"] = {"patterns": {"squat": {"criteria": squat_criteria}}}
@@ -126,9 +114,10 @@ def test_program_route_accepts_only_selected_completed_patterns(client, monkeypa
         json=payload,
     )
 
-    assert response.status_code == 200
-    assert set(captured["decisions"]) == {"squat"}
-    assert response.get_json()["guided_learning_applied"] is True
+    assert response.status_code == 409
+    body = response.get_json()
+    assert body["learning_required"] is True
+    assert set(body["missing_patterns"]) == set(LEARNING_CONTROL_CRITERIA) - {"squat"}
 
 
 def test_program_route_requires_learning_decisions_to_match_selected_patterns(client, monkeypatch):
@@ -139,11 +128,7 @@ def test_program_route_requires_learning_decisions_to_match_selected_patterns(cl
 
     monkeypatch.setattr(coach_routes, "generate_program", should_not_run)
     payload = _program_payload()
-    payload["learning_progress"] = {
-        "patterns": {
-            "squat": {"criteria": {key: True for key in LEARNING_CONTROL_CRITERIA["squat"]}}
-        }
-    }
+    payload["learning_progress"] = _learning_progress(complete=True)
     payload["movement_decisions"] = {"hinge": _decisions()["hinge"]}
 
     response = client.post(
@@ -154,8 +139,8 @@ def test_program_route_requires_learning_decisions_to_match_selected_patterns(cl
 
     assert response.status_code == 409
     body = response.get_json()
-    assert body["missing_patterns"] == ["squat"]
-    assert body["unknown_patterns"] == ["hinge"]
+    assert set(body["missing_patterns"]) == set(LEARNING_CONTROL_CRITERIA) - {"hinge"}
+    assert body["unknown_patterns"] == []
 
 
 def test_profile_learning_progress_saves_only_the_patterns_the_user_started(client, monkeypatch):
@@ -195,10 +180,9 @@ def test_program_route_rejects_a_partially_completed_selected_pattern(client, mo
     payload = _program_payload()
     criteria = {key: False for key in LEARNING_CONTROL_CRITERIA["squat"]}
     criteria["tempo"] = True
-    payload["learning_progress"] = {
-        "patterns": {"squat": {"status": "in_progress", "criteria": criteria}}
-    }
-    payload["movement_decisions"] = {"squat": _decisions()["squat"]}
+    learning = _learning_progress(complete=True)
+    learning["patterns"]["squat"] = {"status": "in_progress", "criteria": criteria}
+    payload["learning_progress"] = learning
 
     response = client.post(
         "/coach/program",
