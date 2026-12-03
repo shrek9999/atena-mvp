@@ -122,4 +122,4 @@ V register je dodanih še deset URL-jev, ki jih je posredoval uporabnik. Vsi so 
 | Skleca | horizontal_push | push_up |
 | Veslanje v predklonu | horizontal_pull | barbell_bent_over_row |
 
-Opomba: pri zadnjih dveh različicah, ki še nimata kataloškega ID-ja, mora ATENA pred priporočanjem vaje najprej dobiti ustrezno definicijo v katalogu. Sam video zapis ni dovoljenje, da aplikacija izmisli ali zamenja vajo.
+Opomba: različici mrtvega dviga s kettlebellom bočno in potiska nad glavo s kolutom imata zdaj ločena kataloška ID-ja (`kettlebell_lateral_deadlift` in `plate_overhead_press`). Video zapisa sta zato povezana z ustreznima različicama, vendar ostajata `pending` do vsebinskega pregleda in potrditve vdelave. Sam video zapis ni dovoljenje, da aplikacija izmisli ali zamenja vajo.
