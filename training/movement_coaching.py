@@ -121,7 +121,6 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
         "learning_methods": [
             {
                 "id": "dowel_four_point",
-                "learning_only": True,
                 "label": "Predklon s palico – tri stične in ena kontrolna točka",
                 "description": (
                     "Palica ohranja stik s trtico oziroma križnično-sakralnim predelom, "
@@ -134,7 +133,6 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
             },
             {
                 "id": "wall_hip_hinge",
-                "learning_only": True,
                 "label": "Predklon ob steni",
                 "description": "Uči pomik bokov nazaj in nadzorovan predklon z nevtralnim položajem hrbtenice. Pri nelagodju v hrbtu zmanjša amplitudo in obremenitev; začni ob steni, ohrani nadzor trupa in ne sili v globino.",
                 "exercise_id": "wall_hip_hinge",
