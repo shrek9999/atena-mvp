@@ -55,7 +55,7 @@ def test_every_learning_method_video_maps_to_a_real_method_for_its_pattern():
 
 
 def test_lookup_filters_by_movement_pattern():
-    assert len(get_video_demonstrations(movement_pattern="squat")) == 4
+    assert len(get_video_demonstrations(movement_pattern="squat")) == 5
     assert len(get_video_demonstrations(movement_pattern="hinge")) == 2
 
 
