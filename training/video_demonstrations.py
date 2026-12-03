@@ -229,7 +229,7 @@ VIDEO_DEMONSTRATIONS: dict[str, dict[str, Any]] = {
         "exercise_id": "plate_overhead_press",
         "exercise_variant_id": "plate_overhead_press",
         "learning_method_id": None,
-        "content_scope": "exercise_demonstration_pending_catalogue_mapping",
+        "content_scope": "exact_exercise_demonstration",
         "duration_seconds": None,
         "language": "sl",
         "rights_status": "youtube_platform_embed_only",
