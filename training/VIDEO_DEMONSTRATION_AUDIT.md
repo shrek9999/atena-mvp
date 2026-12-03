@@ -15,13 +15,13 @@ Pregled zajema vseh 16 zapisov registra, vključno z dvema demonstracijama z upo
 - 14 zapisov je `pending`, 1 je `owner_approved`, 1 je `reference_only`.
 - Dva videa z lastnega kanala ATENA sta bila dodana v register: potisk nad glavo (`TNiOG70LdxI`) in počep (`vGu9T3FFjmc`). Oba sta namerno še `pending`; lastništva kanala ne enačimo s potrditvijo vsebine ali nastavitve dovoljenja za vdelavo.
 - Pri edinem vsebinsko odobrenem videu (`fzs_squat_ciwsqlgenas`) je `embed_allowed` še vedno `null`; zato ga sistem pravilno ne objavi.
-- 13 od 15 YouTube strani je vrnilo naslovne metapodatke; pri `fzs_reaching_squat_f6lsipadds` je naslov prazen/neveljaven in kanonična stran kaže `/undefined`.
+- 14 od 15 YouTube strani je vrnilo naslovne metapodatke; pri `fzs_reaching_squat_f6lsipadds` je naslov prazen/neveljaven in kanonična stran kaže `/undefined`.
 - Noben zapis ni potrjen za prikaz v učnem vmesniku, dokler niso izpolnjeni vsebinski, pravni in tehnični pogoji.
 
 ## Pregled posameznih zapisov
 
-| `atena_overhead_press_tniog70ldxi` | vertical_push / ATENA kanal | Uporabnik je potrdil, da gre za ATENA demonstracijo; URL je bil prej uporabljen v učni kartici. | POMEMBNO: predhodna uporaba v kartici ni dokaz, da je bil video že vsebinsko pregledan. Preveriti dejansko izvedbo, ali gre za potisk s palico/ročkami/kolutom, položaj trupa in lopatic ter ali je to ista različica kot testna vaja. Do takrat brez natančne preslikave na `overhead_press`. |
-| `atena_squat_vgu9t3ffjmc` | squat / ATENA kanal | Uporabnik je potrdil, da gre za ATENA demonstracijo; URL je bil prej uporabljen v učni kartici. | Predhodni dogovor: osnovni počep je primarna učna različica, reaching squat pa regresija za ravnotežje/stabilnost. Preveriti, ali video dejansko prikazuje osnovni počep ali reaching squat; ne zamenjati teh dveh učnih namenov. Do pregleda ostane splošni prikaz. |
+| `atena_overhead_press_tniog70ldxi` | vertical_push / ATENA kanal | Uporabnik je potrdil, da gre za ATENA demonstracijo; YouTube naslov je »Plate overhead press«; URL je bil prej uporabljen v učni kartici. | POMEMBNO: predhodna uporaba v kartici ni dokaz, da je bil video že vsebinsko pregledan. Preveriti dejansko izvedbo, ali gre za potisk s palico/ročkami/kolutom, položaj trupa in lopatic ter ali je to ista različica kot testna vaja. Do takrat brez natančne preslikave na `overhead_press`. |
+| `atena_squat_vgu9t3ffjmc` | squat / ATENA kanal | Uporabnik je potrdil, da gre za ATENA demonstracijo; YouTube naslov je »Squat«; URL je bil prej uporabljen v učni kartici. | Predhodni dogovor: osnovni počep je primarna učna različica, reaching squat pa regresija za ravnotežje/stabilnost. Preveriti, ali video dejansko prikazuje osnovni počep ali reaching squat; ne zamenjati teh dveh učnih namenov. Do pregleda ostane splošni prikaz. |
 | Registry ID | Vzorec / povezava | Kaj potrjujejo metapodatki | Vsebinski sklep / naslednji korak |
 |---|---|---|---|
 | `fzs_squat_ciwsqlgenas` | squat / splošni prikaz | Naslov »Počep«; v registru je navedeno približno 5 s; uporabnik ga je že vsebinsko odobril kot kratek prikaz giba. | Ohraniti kot splošni prikaz, ne pripisovati ga specifični različici počepa. Za objavo je še vedno potrebna ločena potrditev vdelave; kader in dejanski gib še nista neodvisno pregledana. |
