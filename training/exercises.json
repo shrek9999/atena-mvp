@@ -3729,9 +3729,11 @@
       "long_lever_glute_bridge"
     ],
     "progressions": [
-      "Enonožna izvedba ali drsni upogib kolen"
+      "Enonožna izvedba"
     ],
-    "alternatives": [],
+    "alternatives": [
+      "Drsni upogib kolen"
+    ],
     "warnings": [
       "Stol mora biti stabilen, ob steni in se ne sme premikati."
     ],
