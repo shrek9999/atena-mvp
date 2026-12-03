@@ -49,3 +49,11 @@ The existing elevated_heel_hip_lift text also mentions a sliding leg curl. That 
 ## C2 hand-off
 
 Implement load/repetition/tempo/range/leverage progression on the same exercise only when the recorded history and quality gates support it. Use the explicit progression_ids above only for verified exercise-variation changes. Do not convert the remaining free-text notes into automatic swaps.
+
+
+## Coaching-content completeness findings
+
+- All 128 entries currently contain Slovenian cues and warnings.
+- Only 3 of 128 entries contain a dedicated range_of_motion field. The other entries may mention usable range inside their cues, but this is not consistently structured and must be audited before the catalogue can be called complete for amplitude guidance.
+- No current catalogue entry has the explicit English cues_en, warnings_en or range_of_motion_en fields. The English programme gate therefore correctly fails closed; do not weaken it to publish incomplete coaching instructions.
+- C1 must prioritize exercise-specific range guidance for the six foundational patterns and the no-equipment/kettlebell pilot set. English localization is a separate content-completion requirement before English programme generation is enabled.
