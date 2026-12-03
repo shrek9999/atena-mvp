@@ -320,6 +320,41 @@ def test_two_day_strength_sessions_have_distinct_exercise_selection():
     assert "lunge" in second_patterns and "vertical_push" in second_patterns
 
 
+@pytest.mark.parametrize(
+    "experience,equipment",
+    [
+        ("beginner", ["bodyweight"]),
+        ("advanced", ["bodyweight", "kettlebell"]),
+    ],
+)
+def test_two_day_home_and_kettlebell_users_receive_distinct_sessions(experience, equipment):
+    plan = generate_program({
+        **BASE,
+        "goal": "strength_hypertrophy",
+        "experience": experience,
+        "sessions_per_week": 2,
+        "session_minutes": 45,
+        "equipment": equipment,
+    })
+    first = plan["sessions"][0]
+    second = plan["sessions"][1]
+    first_ids = {item["exercise_id"] for item in first["exercises"]}
+    second_ids = {item["exercise_id"] for item in second["exercises"]}
+    first_patterns = {item["pattern"] for item in first["exercises"]}
+    second_patterns = {item["pattern"] for item in second["exercises"]}
+
+    assert first_ids != second_ids
+    assert first_patterns != second_patterns
+    assert len(first_ids & second_ids) <= 1
+    allowed = set(equipment) | {"bodyweight"}
+    assert all(set(item["equipment"]).issubset(allowed)
+               for session in plan["sessions"] for item in session["exercises"])
+    if "kettlebell" in equipment:
+        all_ids = first_ids | second_ids
+        assert "squat_goblet" in all_ids
+        assert all_ids & {"romanian_deadlift", "kettlebell_lateral_deadlift"}
+
+
 def test_weekly_summary_reports_actual_pattern_exposure():
     plan = generate_program({**BASE, "equipment": ["dumbbell", "resistance_band"]})
     summary = plan["weekly_summary"]
