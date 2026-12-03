@@ -6,6 +6,8 @@ The catalogue is the source of truth for exercise selection. The generator must 
 
 The catalogue currently contains 128 curated entries. It is a controlled pilot library, not an exhaustive encyclopaedia. New exercises should be added only with a defined purpose, equipment contract, coaching cues, common errors, regression, progression and safety notes.
 
+For automatic variation changes, `progression_ids` is the canonical machine-readable path. Legacy `progressions` labels are guidance-only; resolve catalogue IDs to localized exercise names and never expose raw snake_case IDs in user-facing text.
+
 
 ## Exercise naming policy
 
