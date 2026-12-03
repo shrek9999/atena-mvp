@@ -1,4 +1,4 @@
-"""Realistic equipment and duration stress matrix for ATENA's 15 visible profiles."""
+"""Realistic equipment and duration stress matrix for ATENA's three public goals."""
 
 from itertools import product
 
@@ -10,8 +10,6 @@ from training.program import generate_program
 VISIBLE_GOALS = [
     "strength_hypertrophy",
     "functional",
-    "mobility",
-    "endurance",
     "fat_loss",
 ]
 EXPERIENCE_LEVELS = ["beginner", "intermediate", "advanced"]
@@ -27,6 +25,18 @@ EQUIPMENT_PROFILES = {
         "cable", "kettlebell", "box", "resistance_band",
     ],
 }
+
+
+@pytest.mark.parametrize("legacy,canonical", [
+    ("mobility", "functional"),
+    ("endurance", "functional"),
+    ("strength", "strength_hypertrophy"),
+    ("hypertrophy", "strength_hypertrophy"),
+])
+def test_legacy_goal_values_remain_supported_as_canonical_aliases(legacy, canonical):
+    from training.goals import normalize_goal
+
+    assert normalize_goal(legacy) == canonical
 
 
 @pytest.mark.parametrize(
