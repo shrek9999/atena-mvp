@@ -220,11 +220,12 @@ def test_program_endpoint_returns_catalogue_backed_plan(monkeypatch):
     assert body["source"] == "curated_exercise_catalogue"
     assert len(body["program"]["sessions"]) == 2
     first_exercise = body["program"]["sessions"][0]["exercises"][0]
-    assert first_exercise["name"] == first_exercise["name_en"]
-    assert first_exercise["name_sl"]
-    assert first_exercise["cues"] == first_exercise["cues_en"]
+    assert first_exercise["name_en"]
+    assert first_exercise["name_sl"] == first_exercise["name"]
+    assert first_exercise["cues"] == first_exercise["cues_sl"]
     assert first_exercise["cues_sl"]
-    assert "warnings_sl" in first_exercise
+    assert first_exercise["warnings"] == first_exercise["warnings_sl"]
+    assert "cues_en" in first_exercise and "warnings_en" in first_exercise
 
 
 def test_program_endpoint_rejects_invalid_profile(monkeypatch):
