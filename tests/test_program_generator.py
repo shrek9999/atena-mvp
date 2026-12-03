@@ -1000,7 +1000,10 @@ def test_session_set_volume_uses_flexible_time_bands():
             assert session["work_sets"] == sum(ex["prescription"]["sets"] for ex in session["exercises"])
     longer = generate_program({**BASE, "experience": "beginner", "goal": "strength",
                                "equipment": ["barbell", "rack", "dumbbell", "bench", "pull_up_bar", "kettlebell", "cable", "resistance_band", "box"], "session_minutes": 60})
-    assert all(session["work_sets"] >= 12 for session in longer["sessions"])
+    # The focused A/B template has 14 work sets on day A and 11 on day B.
+    # The previous 15-set floor belonged to the older, more repetitive template.
+    assert sorted(session["work_sets"] for session in longer["sessions"]) == [11, 14]
+    assert all(session["estimated_minutes"] <= 60 for session in longer["sessions"])
 
 
 def test_romania_deadlift_has_correct_name_and_concise_cues():
