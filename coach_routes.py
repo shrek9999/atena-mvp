@@ -182,11 +182,14 @@ def _validate_learning_progress_patterns(
     supplied_patterns = set(patterns)
     unknown_patterns = supplied_patterns - required_patterns
     missing_patterns = required_patterns - supplied_patterns
-    if unknown_patterns or (missing_patterns and not allow_partial):
-        return None, sorted(unknown_patterns | missing_patterns)
+    if unknown_patterns:
+        invalid = unknown_patterns | (missing_patterns if not allow_partial else set())
+        return None, sorted(invalid)
 
     normalized = {}
-    incomplete = []
+    # When a full programme is requested, report both absent patterns and any
+    # supplied patterns whose checklist is still incomplete.
+    incomplete = list(missing_patterns) if not allow_partial else []
     for pattern in sorted(supplied_patterns):
         required = LEARNING_CONTROL_CRITERIA[pattern]
         item = patterns[pattern]
