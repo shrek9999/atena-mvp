@@ -206,6 +206,85 @@ def test_unknown_range_control_never_counts_as_progression_readiness():
     assert "amplitude" in result["reason"].lower()
 
 
+def test_progress_variation_selects_kettlebell_goblet_squat_when_available():
+    program = {"sessions": [{"exercises": [{
+        "exercise_id": "air_squat",
+        "name": "Počep z lastno težo (air squat)",
+        "pattern": "squat",
+        "equipment": ["bodyweight"],
+        "prescription": {"sets": 3, "reps": "12–20", "tempo": "3–1–1–0", "rir": 3},
+    }]}]}
+    result = apply_exercise_progression(
+        program,
+        [{
+            "exercise_id": "air_squat",
+            "pattern": "squat",
+            "decision": "progress_variation",
+            "reason": "Dve kakovostni izpostavitvi.",
+            "recent_load_kg": 0,
+        }],
+        profile={"goal": "hypertrophy", "experience": "beginner", "equipment": ["kettlebell"]},
+        capacity_ready_patterns={"squat"},
+    )
+    exercise_result = result["sessions"][0]["exercises"][0]
+    assert exercise_result["exercise_id"] == "squat_goblet"
+    assert exercise_result["name"] == "Goblet počep"
+    assert exercise_result["equipment"] == ["kettlebell"]
+    assert exercise_result["prescription"]["reps"] == "8–12"
+    assert exercise_result["prescription"]["exercise_progression"]["automatic_variant_change"] is True
+    assert exercise_result["prescription"]["exercise_progression"]["automatic_load_change"] is False
+    assert "lahkim razpoložljivim bremenom" in exercise_result["prescription"]["load_guidance"]
+
+
+def test_progress_variation_without_equipment_uses_tempo_not_invented_load_or_gear():
+    program = {"sessions": [{"exercises": [{
+        "exercise_id": "air_squat",
+        "name": "Počep z lastno težo (air squat)",
+        "pattern": "squat",
+        "equipment": ["bodyweight"],
+        "prescription": {"sets": 3, "reps": "12–20", "tempo": "3–1–1–0", "rir": 3},
+    }]}]}
+    result = apply_exercise_progression(
+        program,
+        [{
+            "exercise_id": "air_squat",
+            "pattern": "squat",
+            "decision": "progress_variation",
+            "reason": "Dve kakovostni izpostavitvi.",
+            "recent_load_kg": None,
+        }],
+        profile={"goal": "hypertrophy", "experience": "beginner", "equipment": ["bodyweight"]},
+        capacity_ready_patterns={"squat"},
+    )
+    exercise_result = result["sessions"][0]["exercises"][0]
+    assert exercise_result["exercise_id"] == "air_squat"
+    assert exercise_result["equipment"] == ["bodyweight"]
+    assert exercise_result["prescription"]["tempo"] == "4–1–1–0"
+    assert exercise_result["prescription"]["reps"] == "8–12"
+    assert exercise_result["prescription"]["exercise_progression"]["automatic_tempo_change"] is True
+    assert exercise_result["prescription"]["exercise_progression"]["automatic_variant_change"] is False
+
+
+def test_progress_variation_does_not_change_exercise_without_capacity_readiness():
+    program = {"sessions": [{"exercises": [{
+        "exercise_id": "air_squat",
+        "name": "Počep z lastno težo (air squat)",
+        "pattern": "squat",
+        "equipment": ["bodyweight"],
+        "prescription": {"sets": 3, "reps": "12–20", "tempo": "3–1–1–0", "rir": 3},
+    }]}]}
+    result = apply_exercise_progression(
+        program,
+        [{"exercise_id": "air_squat", "pattern": "squat", "decision": "progress_variation", "reason": "Test."}],
+        profile={"goal": "hypertrophy", "experience": "beginner", "equipment": ["kettlebell"]},
+        capacity_ready_patterns=set(),
+    )
+    exercise_result = result["sessions"][0]["exercises"][0]
+    assert exercise_result["exercise_id"] == "air_squat"
+    assert exercise_result["prescription"]["tempo"] == "3–1–1–0"
+    assert exercise_result["prescription"]["exercise_progression"]["automatic_variant_change"] is False
+
+
 def test_missing_rir_never_counts_as_readiness_to_progress():
     missing = exercise("squat_goblet", rir=(None, None, None))
     sessions = [
