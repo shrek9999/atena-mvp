@@ -1,4 +1,5 @@
 from training.exercise_progression import (
+    _next_progression_variant,
     apply_exercise_progression,
     recommend_exercise_progression,
 )
@@ -41,6 +42,95 @@ def exercise(exercise_id, *, reps=(10, 10, 10), load=20, rir=(4, 4, 3),
 
 def decision(items, exercise_id):
     return next(item for item in items if item["exercise_id"] == exercise_id)
+
+
+def test_main_exercise_does_not_progress_to_a_mobility_only_variant():
+    profile = {
+        "goal": "strength_hypertrophy",
+        "experience": "beginner",
+        "equipment": ["bodyweight", "chair", "household_support"],
+    }
+    target = _next_progression_variant("chair_sit_to_stand", profile)
+    assert target is not None
+    assert target["id"] == "air_squat"
+    assert target["training_role"] == "main"
+
+
+def test_mobility_reaching_squat_can_progress_to_a_main_work_squat():
+    profile = {
+        "goal": "strength_hypertrophy",
+        "experience": "beginner",
+        "equipment": ["bodyweight"],
+    }
+    target = _next_progression_variant("reaching_squat", profile)
+    assert target is not None
+    assert target["id"] == "air_squat"
+
+
+def test_single_leg_box_squat_does_not_regress_to_goblet_squat():
+    profile = {
+        "goal": "strength_hypertrophy",
+        "experience": "intermediate",
+        "equipment": ["bodyweight", "chair", "kettlebell"],
+    }
+    assert _next_progression_variant("single_leg_box_squat", profile) is None
+
+
+def test_advanced_single_leg_box_squat_can_progress_to_pistol_when_lunge_is_ready():
+    profile = {
+        "goal": "strength_hypertrophy",
+        "experience": "advanced",
+        "equipment": ["bodyweight", "chair"],
+    }
+    target = _next_progression_variant("single_leg_box_squat", profile, {"lunge"})
+    assert target is not None
+    assert target["id"] == "pistol_squat"
+
+
+def test_bodyweight_glute_bridge_has_a_no_equipment_progression_path():
+    beginner = {"goal": "hypertrophy", "experience": "beginner", "equipment": ["bodyweight"]}
+    regular = {"goal": "hypertrophy", "experience": "intermediate", "equipment": ["bodyweight", "chair"]}
+    first = _next_progression_variant("glute_bridge", beginner)
+    second = _next_progression_variant("long_lever_glute_bridge", regular)
+    assert first is not None and first["id"] == "long_lever_glute_bridge"
+    assert second is not None and second["id"] == "elevated_heel_hip_lift"
+
+
+def test_kettlebell_only_user_has_a_squat_variant_after_goblet_squat():
+    profile = {
+        "goal": "strength_hypertrophy",
+        "experience": "intermediate",
+        "equipment": ["bodyweight", "kettlebell"],
+    }
+    target = _next_progression_variant("squat_goblet", profile)
+    assert target is not None
+    assert target["id"] == "loaded_deep_squat"
+
+
+def test_progression_guidance_never_exposes_internal_catalogue_ids():
+    program = {
+        "sessions": [{
+            "exercises": [{
+                "exercise_id": "squat_goblet",
+                "name": "Goblet počep",
+                "prescription": {"sets": 3, "reps": "8–12", "tempo": "3–1–1–0", "rir": 3},
+            }]
+        }]
+    }
+    recommendation = [{
+        "exercise_id": "squat_goblet",
+        "decision": "progress_variation",
+        "reason": "Dve primerljivi izvedbi.",
+    }]
+    updated = apply_exercise_progression(
+        program,
+        recommendation,
+        profile={"goal": "strength_hypertrophy", "experience": "intermediate", "equipment": ["kettlebell"]},
+        capacity_ready_patterns=[],
+    )
+    guidance = updated["sessions"][0]["exercises"][0]["prescription"]["variation_progression_guidance"]
+    assert "loaded_deep_squat" not in guidance
+    assert "Obremenjeni globoki počep" in guidance
 
 
 def test_two_positive_exposures_progress_only_the_exercise_that_responded_well():
