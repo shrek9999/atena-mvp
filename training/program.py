@@ -1057,10 +1057,18 @@ def generate_program(
             p["include_accessories"] and p["session_minutes"] >= 75 and not include_stability, include_stability,
             p["experience"], p["session_minutes"]
         )
+        # Keep each session compact. Drop optional accessories/pull variations
+        # before removing a pattern explicitly requested for stability work.
+        for optional_pattern in ("accessory", "carry", "vertical_pull", "anti_rotation"):
+            if len(patterns) <= 6:
+                break
+            if optional_pattern in patterns:
+                patterns.remove(optional_pattern)
         # Learning tasks are practice exposures, not work-set volume. Repeat
-        # an explicitly LEARN pattern in every weekly session even when the A/B
-        # work-set emphasis assigns that pattern to only one day.
+        # explicit LEARN patterns where space remains, without exceeding six patterns.
         for learning_pattern, learning_record in movement_decisions_by_pattern.items():
+            if len(patterns) >= 6:
+                break
             if learning_record.get("decision") == "LEARN" and learning_pattern not in patterns:
                 patterns.append(learning_pattern)
         warm_up_minutes = 5 if p["session_minutes"] <= 30 else (7 if p["session_minutes"] <= 60 else 10)
