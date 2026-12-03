@@ -68,7 +68,7 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
                     "id": "trunk_control",
                     "label": "Nadzor trupa",
                     "success": "Trup ohranjam čim bolj pokončen glede na svojo telesno zgradbo; gibanje trupa in medenice ostaja nadzorovano.",
-                    "adjustment": "Ne nagibaj se naprej namenoma. Če se trup pretirano nagiba ali izgubiš nevtralni položaj hrbtenice, zmanjša globino in ponovi učenje kolčnega pregiba. Po potrebi uporabi stabilno tarčo."
+                    "adjustment": "Ne nagibaj se naprej namenoma. Če se trup pretirano nagiba ali izgubiš nevtralni položaj hrbtenice, zmanjša globino in ponovi učenje predklona z nevtralno hrbtenico. Po potrebi uporabi stabilno tarčo."
                 },
                 {
                     "id": "tolerated_rom",
