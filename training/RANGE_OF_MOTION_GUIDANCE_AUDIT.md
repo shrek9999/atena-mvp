@@ -13,20 +13,21 @@ Vsaka pokrita vaja uporablja lokalizirano polje `range_of_motion_guidance_sl` z 
 - `control_criteria`: vidni/občuteni kriteriji, ki morajo ostati izpolnjeni;
 - `adjustment`: kako obseg zmanjšati, povečati ali vajo prekiniti.
 
-Obstoječe besedilno polje `range_of_motion` ostane kot združljiv povzetek za starejše odjemalce. Backend v odgovoru kataloga posreduje tudi strukturirano polje. Frontend ga mora v naslednjem integracijskem koraku prikazati brez izgube pomena; do takrat ostaja obstoječi povzetek.
+Obstoječe besedilno polje `range_of_motion` ostane kot združljiv povzetek za starejše odjemalce. Backend v odgovoru kataloga posreduje tudi strukturirano polje.
 
-## Pokritost prvega sklopa
+## Pokritost
 
-Strukturirana slovenska navodila so dodana za 18 osnovnih vaj, ki pokrivajo šest dogovorjenih vzorcev:
+Na trenutni C1 veji je strukturirana slovenska amplitudna usmeritev dodana za **34 vaj** iz šestih osnovnih gibalnih vzorcev. To vključuje začetni sklop in dodatne pilotne različice brez opreme, z domačo oporo ter s kettlebellom.
 
-| Vzorec | Vaje |
-|---|---|
-| Počep | `air_squat`, `squat_goblet`, `supported_squat` |
-| Predklon / hinge | `wall_hip_hinge`, `bodyweight_hip_hinge`, `romanian_deadlift`, `kettlebell_lateral_deadlift` |
-| Horizontalni potisk | `push_up`, `dumbbell_bench_press` |
-| Horizontalni poteg | `band_row`, `one_arm_row`, `trx_row`, `inverted_row_table`, `kettlebell_one_arm_row` |
-| Vertikalni potisk | `overhead_press`, `pike_push_up` |
-| Izpadni vzorec | `split_squat`, `reverse_lunge` |
+Pokrite so med drugim:
+- počepi: z lastno težo, goblet, z oporo, do stola, enonožne in globlje obremenjene različice;
+- predklon/hinge: učna različica ob steni, lastna teža, RDL, enonožne različice in kettlebell deadlift/row kombinacije;
+- horizontalni potisk: skleca, skleca ob steni, na povišani opori in z nogami na opori;
+- horizontalni poteg: enoročno veslanje s kettlebellom, pod stabilno mizo, TRX in krogi;
+- vertikalni potisk: potisk nad glavo in pike skleca;
+- izpadni vzorec: izpadni počep, koraki naprej/nazaj, bolgarski in ATG izpadni počep, bočni ter hodni izpadni koraki.
+
+Natančen seznam je mogoče preveriti neposredno v `training/exercises.json`; avtomatiziran test preverja vsa štiri polja za osnovni in razširjeni pilotni seznam.
 
 ## Varnostna in vsebinska pravila
 
@@ -35,11 +36,16 @@ Strukturirana slovenska navodila so dodana za 18 osnovnih vaj, ki pokrivajo šes
 - Končna točka je omejena z nadzorom, stabilnostjo in odsotnostjo stopnjevanja simptomov.
 - Regresija amplitude je legitimna prilagoditev, ne neuspeh.
 - Napredovanje pomeni postopno širjenje obsega ob ohranjeni kakovosti izvedbe.
-- Pri domači opremi (npr. miza ali opora) mora biti stabilnost konstrukcije potrjena; sicer vaja ni primerna.
+- Pri domači opremi (npr. miza, stol ali opora) mora biti stabilnost konstrukcije potrjena; sicer vaja ni primerna.
+- Pri zahtevnejših različicah (npr. pistol squat, dips, step-up) mora program upoštevati predznanje in dejansko razpoložljivo opremo.
+
+## Izrecno izven osnovnega pilotnega nabora
+
+Navodila še niso dodana za vaje, ki zahtevajo dodatno ali specializirano opremo oziroma so napredne in niso privzete v pilotu: počep z ročkama ob telesu, step-up, dips na bradlji, pistol squat, Patrick step in počep s podprtimi petami. Preden katera od teh vaj postane del pilotnega izbora, je treba dodati in vsebinsko pregledati njeno amplitudno navodilo.
 
 ## Omejitve in naslednji koraki
 
-- Pokrit je prvi osnovni sklop, ne še vseh 128 vaj.
-- Angleška strukturirana navodila še niso dodana; angleški izhod mora ostati zaprt, dokler ni opravljena strokovna lokalizacija.
-- Frontend še ne prikazuje štirih strukturiranih elementov ločeno. To je treba preveriti in povezati v skupni razvojni različici v koraku 3.
-- Pred formalnim zaključkom C1 je treba razširiti pokritost na preostale vaje, ki so dejansko vključene v pilotne programe, in potrditi vsak opis z vsebinskim pregledom.
+- Pokrit je osnovni pilotni nabor, ne vseh 128 vaj.
+- Angleška strukturirana navodila še niso dodana; angleški izhod mora ostati zaprt.
+- Frontend še ne prikazuje štirih strukturiranih elementov ločeno. To je treba povezati in preveriti v skupni razvojni različici.
+- Pred formalnim zaključkom C1 je treba vse opise vsebinsko potrditi, preveriti dejanski izbor vaj, ki ga generira pilot, in opraviti integracijske ter uporabniške teste.
