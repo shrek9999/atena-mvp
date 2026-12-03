@@ -409,7 +409,7 @@ def test_foundational_exercises_have_structured_slovenian_range_of_motion_guidan
     required = {
         "air_squat", "squat_goblet", "supported_squat", "chair_sit_to_stand", "single_leg_box_squat", "loaded_deep_squat", "cossack_squat",
         "wall_hip_hinge", "bodyweight_hip_hinge", "romanian_deadlift", "supported_single_leg_rdl", "single_leg_rdl",
-        "kettlebell_lateral_deadlift", "push_up", "push_up_incline", "wall_push_up", "dumbbell_bench_press",
+        "kettlebell_lateral_deadlift", "push_up", "push_up_incline", "wall_push_up", "push_up_decline", "dumbbell_bench_press",
         "band_row", "one_arm_row", "trx_row", "inverted_row_table", "kettlebell_one_arm_row", "ring_row", "overhead_press", "pike_push_up",
         "split_squat", "reverse_lunge",
     }
