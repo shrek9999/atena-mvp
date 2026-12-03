@@ -270,7 +270,7 @@ VIDEO_DEMONSTRATIONS: dict[str, dict[str, Any]] = {
         "movement_pattern": "squat",
         "exercise_id": "reaching_squat",
         "exercise_variant_id": "reaching_counterbalance",
-        "learning_method_id": "reaching_counterbalance",
+        "learning_method_id": "air_squat_counterweight",
         "content_scope": "exact_learning_method_demonstration",
         "duration_seconds": None,
         "language": "sl",
