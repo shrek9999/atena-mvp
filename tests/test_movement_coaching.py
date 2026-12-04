@@ -53,14 +53,35 @@ def test_loaded_full_range_squat_is_available_as_a_main_strength_option():
     assert selected["loaded_deep_squat"]["mobility_strength"] is True
 
 
-def test_hinge_learning_method_preserves_three_contacts_and_fourth_lumbar_control():
+def test_hinge_learning_method_uses_only_three_dowel_contacts_and_preserves_lumbar_curve():
     hinge = get_pattern_coaching("hinge")
     method = next(item for item in hinge["learning_methods"] if item["id"] == "dowel_four_point")
     assert method["exercise_id"] is None
-    assert all(term in method["description"] for term in ("trtico", "torakalnim", "zadnjim delom glave"))
-    assert "četrta kontrolna točka" in method["description"].lower()
-    assert "ledveni krivini" in method["description"].lower()
-    assert "ne sme spreminjati" in method["description"].lower()
+    assert all(term in method["description"] for term in ("trtici", "prsnem delu hrbtenice", "zadnjem delu glave"))
+    assert "naravno ledveno krivino" in method["description"].lower()
+    assert "palica je ne sme izravnati" in method["description"].lower()
+    assert "četrta kontrolna točka" not in method["description"].lower()
+
+
+def test_squat_uses_three_repetitions_and_approved_heel_support_rule():
+    squat = get_pattern_coaching("squat")
+    protocol = squat["learning_protocol"]
+    assert protocol["repetitions"] == 3
+    assert "Izvedi 3 počepe" in protocol["instruction"]
+    assert "Tri ponovitve" in next(
+        item["description"] for item in squat["learning_methods"] if item["id"] == "bodyweight_squat"
+    )
+    assert "predklon trupa prekomeren ali imaš težave z ravnotežjem" in protocol["adaptations"]["heel_lift"]
+    assert "ni samodejni ukrep" in protocol["adaptations"]["heel_lift"]
+    assert "začasno podloži pete" in protocol["adaptations"]["balance"]
+
+
+def test_overhead_press_uses_only_the_simple_shoulder_elevation_cue():
+    press = get_pattern_coaching("vertical_push")
+    method = next(item for item in press["learning_methods"] if item["id"] == "light_overhead_press")
+    assert "Ramen ne dviguj proti ušesom" in method["description"]
+    assert "rotirajo navzgor" not in method["description"]
+    assert "lopatice" not in method["description"]
 
 
 def test_supported_lunge_method_links_to_real_catalogue_exercise():
