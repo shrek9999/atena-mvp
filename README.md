@@ -25,7 +25,7 @@ This same Flask service also hosts the separate ATENA AI digital trainer runtime
 
 The frontend must call protected coach endpoints through its server-side Pages proxy. Keep `X-Pilot-Token` and profile credentials server-side. The six-pattern completion gate is independently enforced by this backend before programme generation.
 
-See [ATENA Trainer Runtime Contract](docs/ATENA_TRAINER_RUNTIME_CONTRACT.md) for the cross-repository route map, environment boundary, authentication rules, and change policy. This Preview integration is not a production release.
+See [ATENA Trainer Runtime Contract](docs/ATENA_TRAINER_RUNTIME_CONTRACT.md) for the cross-repository route map, environment boundary, authentication rules, and change policy. See [Coach Runtime History and Mainline Policy](docs/ATENA_COACH_RUNTIME_HISTORY_AND_MAINLINE.md) for the decision to keep the coach runtime release line separate from the decision-engine `main` branch. This Preview integration is not a production release.
 
 ## API
 - GET /health
