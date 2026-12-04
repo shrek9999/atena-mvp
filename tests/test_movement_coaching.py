@@ -70,10 +70,16 @@ def test_supported_lunge_method_links_to_real_catalogue_exercise():
     assert "opora" in method["description"].lower()
 
 
-def test_bent_over_row_is_separate_from_hinge_but_requires_trunk_position():
+def test_bent_over_row_is_directly_checked_with_light_load_and_targeted_support():
     row = get_pattern_coaching("horizontal_pull")
     assert row["task_id"] == "bent_over_row"
     assert "predklon" in row["task"]
+    assert "zelo lahkim bremenom" in row["task"]
+    assert "stabilen kot trupa" in row["task"]
+    methods = {item["id"]: item for item in row["learning_methods"]}
+    assert "light_one_arm_hinge_row" in methods
+    assert "scapular_coordination" in methods
+    assert "samo, če" in methods["scapular_coordination"]["description"]
     assert "dumbbell_bent_over_row" in {item["id"] for item in row["exercise_options"]}
 
 

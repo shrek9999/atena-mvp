@@ -80,3 +80,19 @@ def test_learning_demonstrations_endpoint_returns_public_fields_only(monkeypatch
     assert "embed_allowed" not in body["demonstrations"]["squat"][0]
     assert "review_notes" not in body["demonstrations"]["squat"][0]
     assert set(body["demonstrations"]) == {"squat"}
+
+
+def test_horizontal_pull_demo_uses_the_light_bent_over_row_learning_method(monkeypatch):
+    client = _client(monkeypatch)
+    calls = []
+    monkeypatch.setattr(
+        coach_routes,
+        "_learning_task_videos",
+        lambda pattern, method_id, exercise_id: calls.append((pattern, method_id, exercise_id)) or [],
+    )
+    response = client.get(
+        "/coach/learning-demonstrations?pattern=horizontal_pull",
+        headers={"X-Pilot-Token": "test-only-secret"},
+    )
+    assert response.status_code == 200
+    assert calls == [("horizontal_pull", "light_one_arm_hinge_row", "one_arm_row")]

@@ -141,9 +141,10 @@ def test_ready_decision_starts_conservatively_without_automatic_progression():
 def test_horizontal_pull_and_light_overhead_press_learning_use_real_catalogue_exercises_when_equipment_exists():
     pull = build_movement_decision(
         "horizontal_pull", "LEARN",
-        selected_learning_method="scapular_coordination",
+        selected_learning_method="light_one_arm_hinge_row",
+        selected_exercise_id="one_arm_row",
         user_report={"status": "comfortable"},
-        decision_reason="Najprej utrdi koordinacijo lopatic, nato uporabi ustrezno veslanje.",
+        decision_reason="Najprej preveri dejansko veslanje z zelo lahkim bremenom; predklon in lopatice prilagodi samo, če je potrebno.",
     )
     overhead = build_movement_decision(
         "vertical_push", "LEARN",
@@ -158,16 +159,17 @@ def test_horizontal_pull_and_light_overhead_press_learning_use_real_catalogue_ex
     })
     pulls = _pattern_exercises(plan, "horizontal_pull")
     presses = _pattern_exercises(plan, "vertical_push")
-    assert pulls and all(item["exercise_id"] in {"band_row", "trx_row", "ring_row", "one_arm_row"} for item in pulls)
+    assert pulls and all(item["exercise_id"] == "one_arm_row" for item in pulls)
     assert presses and all(item["exercise_id"] in {"band_overhead_press", "plate_overhead_press", "overhead_press"} for item in presses)
     assert all(item["prescription"]["sets"] <= 2 for item in pulls + presses)
     assert all(item["prescription"]["rir"] >= 3 for item in pulls + presses)
     tasks = [task for session in plan["sessions"] for task in session["learning_tasks"]]
     method_ids = {task["method_id"] for task in tasks}
+    assert "light_one_arm_hinge_row" in method_ids
     assert "scapular_coordination" not in method_ids
     assert "light_overhead_press" in method_ids
     assert all(
-        "učenje koordinacije lopatic" in (
+        "veslanje v predklonu z zelo lahkim bremenom" in (
             item.get("movement_adaptation_note", "")
             + " " + item["prescription"].get("adjustment_note", "")
         ).lower()
@@ -263,21 +265,16 @@ def test_hinge_user_facing_label_uses_neutral_spine_not_flat_back_language():
     assert PATTERN_LABELS["hinge"] == "predklon z nevtralno hrbtenico"
 
 
-def test_loaded_bent_over_row_learning_requires_hinge_ready():
+def test_very_light_bent_over_row_learning_does_not_require_hinge_ready_in_advance():
     row = build_movement_decision(
         "horizontal_pull", "LEARN",
         equipment=["dumbbell"],
         selected_learning_method="light_one_arm_hinge_row",
         selected_exercise_id="one_arm_row",
-        decision_reason="Najprej utrdi koordinacijo lopatice in komolca z lahkim bremenom.",
+        decision_reason="Začetni preizkus uporablja zelo lahko breme; stabilnost trupa se preveri znotraj veslanja.",
     )
-    try:
-        generate_program(BASE, movement_decisions={"horizontal_pull": row})
-    except ProgramValidationError as exc:
-        assert "predklon" in str(exc).lower()
-        assert "ready" in str(exc).lower()
-    else:
-        raise AssertionError("Loaded bent-over row must require a READY hinge assessment.")
+    plan = generate_program(BASE, movement_decisions={"horizontal_pull": row})
+    assert _pattern_exercises(plan, "horizontal_pull")
 
 
 def test_loaded_bent_over_row_is_allowed_after_hinge_is_marked_ready():
