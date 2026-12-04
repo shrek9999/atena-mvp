@@ -2159,7 +2159,9 @@
       "Izguba stabilnega položaja hrbtenice.",
       "Dvigovanje ramen proti ušesom."
     ],
-    "regressions": [],
+    "regressions": [
+      "one_arm_row"
+    ],
     "progressions": [
       "Veslanje z večjo obremenitvijo ročk"
     ],
@@ -5829,7 +5831,9 @@
       "Izguba položaja trupa.",
       "Zagon z ledvenim delom."
     ],
-    "regressions": [],
+    "regressions": [
+      "Veslanje z lažjo obremenitvijo in krajšim obsegom"
+    ],
     "progressions": [
       "Veslanje z večjo obremenitvijo ali premorom"
     ],
