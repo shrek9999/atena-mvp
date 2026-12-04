@@ -21,7 +21,7 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
     "squat": {
         "label": "Počep",
         "task_id": "controlled_squat",
-        "task": "Tri nadzorovane ponovitve počepa z lastno težo v tempu 3–1–1. Stopala ostanejo stabilna, kolena sledijo smeri stopal, trup in medenica ostaneta nadzorovana.",
+        "task": "Tri nadzorovane ponovitve počepa z lastno težo v tempu 3–1–1. Stopala ostanejo stabilna, kolena sledijo smeri stopal, trup in medenica ostaneta nadzorovana. Roke med spuščanjem naravno pomakni naprej.",
         "learning_protocol": {
             "repetitions": 3,
             "tempo": "3–1–1",
