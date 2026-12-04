@@ -123,7 +123,7 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
             {
                 "id": "dowel_four_point",
                 "learning_only": True,
-                "label": "Predklon s palico – tri stične in ena kontrolna točka",
+                "label": "Predklon s palico – tri stične točke",
                 "description": (
                     "Palica ohranja stik na zadnjem delu glave, prsnem delu hrbtenice in "
                     "trtici oziroma križnici. Ohrani naravno ledveno krivino; palica je ne "
