@@ -145,7 +145,7 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
     "horizontal_push": {
         "label": "Horizontalni potisk – skleca",
         "task_id": "push_up",
-        "task": "Izvedi 3 sklece na stabilni, nepremični povišani opori v tempu 3–0–1. Ohraní nadzor trupa, lopatic, komolcev in zapestij.",
+        "task": "Izvedi 3 sklece na stabilni, nepremični povišani opori v tempu 3–0–1. Ohrani nadzor trupa, lopatic, komolcev in zapestij.",
         "exercise_ids": [
             "push_up_incline", "push_up", "push_up_decline",
             "dumbbell_bench_press", "barbell_bench_press",
