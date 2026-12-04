@@ -88,7 +88,7 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
             {
                 "id": "bodyweight_squat",
                 "label": "Počep z lastno težo",
-                "description": "Izvedi tri ponovitve v tempu 3–1–1. Uporabi štiri vidne kontrolne točke in po potrebi ustrezno prilagoditev.",
+                "description": "Tri ponovitve izvedi v tempu 3–1–1. Roke med spuščanjem naravno pomakni v predročenje. Uporabi štiri vidne kontrolne točke in po potrebi ustrezno prilagoditev.",
                 "exercise_id": "air_squat",
             },
             {
@@ -160,7 +160,7 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
     "horizontal_pull": {
         "label": "Horizontalni poteg – veslanje",
         "task_id": "bent_over_row",
-        "task": "Izvedi 3 ponovitve veslanja v predklonu z zelo lahkim bremenom v tempu 1–1–2. Trup ostane v istem položaju, brez guganja ali uporabe zagona. TRX oziroma inverzno veslanje in veslanje z elastiko sta ločeni različici horizontalnega potega, ne regresiji veslanja v predklonu.",
+        "task": "Izvedi 3 ponovitve veslanja v predklonu z zelo lahkim bremenom v tempu 1–1–2. Ohrani stabilen kot trupa, brez guganja ali uporabe zagona. TRX oziroma inverzno veslanje in veslanje z elastiko sta ločeni različici horizontalnega potega, ne regresiji veslanja v predklonu.",
         "exercise_ids": [
             "band_row", "trx_row", "ring_row", "one_arm_row",
             "kettlebell_one_arm_row", "dumbbell_bent_over_row", "barbell_bent_over_row",
