@@ -55,7 +55,7 @@ Before the coach runtime can be considered stable:
 ## Current blockers / evidence
 
 - The Render control plane reports the Preview deployment for commit `c89282e` as successful and the service as not suspended.
-- A direct external fetch of `/health` returned HTTP 503 twice during this review. Render logs show the process started and a subsequent browser health request returned HTTP 200 at 18:56 UTC, followed by a process termination/restart at 19:11 UTC. This requires another live health check and diagnosis before C1 sign-off.
+- Two initial external fetches of `/health` returned HTTP 503 during the deployment/restart window. Render logs then recorded a browser health request returning HTTP 200 at 18:56 UTC; after the later process restart at 19:11–19:12 UTC, a subsequent direct fetch returned HTTP 200 with `status: ok`. The queried Render request logs contained no 503 entries. The endpoint is currently responding, but repeated stability after idle/restart still needs confirmation before C1 sign-off.
 - The frontend Preview route resolves to the private-access screen. The actual C1 UI, camera, and authenticated proxy flow cannot be certified until an authorized browser session is available.
 - The frontend CI candidate has a successful latest run; backend candidate CI has passed 1,506 tests in the preceding validation. The new stabilization documentation branch itself has not yet been CI-validated.
 
