@@ -88,7 +88,7 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
             {
                 "id": "bodyweight_squat",
                 "label": "Počep z lastno težo",
-                "description": "Tri ponovitve izvedi v tempu 3–1–1. Roke med spuščanjem naravno pomakni v predročenje. Uporabi štiri vidne kontrolne točke in po potrebi ustrezno prilagoditev.",
+                "description": "Tri ponovitve izvedi v tempu 3–1–1. Roke se gibljejo naravno: v stoji ob trupu, med spuščanjem v predročenje. Uporabi štiri vidne kontrolne točke in po potrebi ustrezno prilagoditev.",
                 "exercise_id": "air_squat",
             },
             {
