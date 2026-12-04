@@ -17,6 +17,8 @@ LEVEL_RANK = {"beginner": 0, "intermediate": 1, "advanced": 2}
 
 # Exercise IDs are intentionally explicit and verified against the live
 # catalogue at runtime. The order is for presentation only, never a progression.
+# C1 pilot: three practice repetitions per pattern; six internal criteria are grouped
+# into four visible checkpoints by the frontend's canonical Slovenian module registry.
 PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
     "squat": {
         "label": "Počep",
