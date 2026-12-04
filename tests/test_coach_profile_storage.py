@@ -574,7 +574,7 @@ def test_guided_learning_progress_is_saved_and_restored_without_health_consent(m
         headers={"X-Profile-Token": token},
     )
     data = restored.get_json()["learning_progress"]
-    assert data["version"] == "guided-six-pattern-learning-v2"
+    assert data["version"] == "guided-six-pattern-learning-v3"
     assert all(item["learning_completed_by_user"] for item in data["patterns"].values())
 
 
