@@ -69,3 +69,27 @@ This stabilization plan does not:
 - enable database/profile/history storage or run migrations;
 - delete branches, PRs, or Render services;
 - claim camera or complete C1 integration success before browser verification.
+
+
+## Branch inventory — 4 December 2026
+
+The current repository inventory contains 144 frontend branches and 193 backend branches (337 refs total). The active C1 Preview path is intentionally limited to:
+
+- Frontend Preview: `shrek9999/tiny-figolla-016703` → `feat/c1-demo-registry-ui-20261203`.
+- Backend Preview: `shrek9999/atena-mvp` → `feat/strict-six-pattern-program-gate-20261203`.
+- Backend PR #182 retains `fix/atena-phase1-contract-tests-20261202` as its immediate integration base until that PR is resolved.
+- Frontend and backend `main` branches remain separate production/decision-engine lines and are not part of this Preview cleanup.
+
+The following refs are historical and must not receive new work:
+- `stabilization/coach-runtime-mainline`: its documentation-only PR #186 has been merged into the canonical backend Preview branch.
+- `fix/c1-learning-progress-restore-20261204`: its strict cached-progress restoration logic has been ported into the canonical frontend Preview branch and is covered by the latest frontend CI run.
+
+Four duplicate-head pairs were confirmed (each pair points to the exact same commit):
+- Frontend: `copy/atena-onboarding-language-20261130` / `rebase/atena-onboarding-20261130`.
+- Frontend: `fix/restore-multiselect-onboarding` / `phase5/persistent-training-history`.
+- Backend: `phase5/program-quality-rules` / `phase5/program-quality-rules-final`.
+- Backend: `phase6/tempo-control-gate-final` / `phase6/tempo-control-gate-qa`.
+
+These eight branch names are redundant refs and are candidates for deletion after final branch-reference review. No blanket cleanup was performed: several older open PRs still contain commits that are not in the active C1 candidate, and unrelated ZEUS, website, migration and earlier-phase work must not be discarded as part of the C1 cleanup.
+
+**Deletion limitation:** the connected GitHub operations currently available for this session can inspect branches, update files/refs and merge PRs, but do not expose a branch-ref deletion operation. Therefore no branch has been falsely reported as deleted. Keep the redundant refs untouched until deletion can be performed with the required GitHub permission.
