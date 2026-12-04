@@ -71,7 +71,7 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
                     "id": "trunk_control",
                     "label": "Trup in medenica",
                     "success": "Trup in medenica ostaneta nadzorovana; spodnji del hrbta se ne zaokroži.",
-                    "adjustment": "Zmanjšaj globino ali uporabi višjo tarčo. Reaching squat uporabi za učenje ravnotežja in stabilnosti."
+                    "adjustment": "Zmanjšaj globino ali uporabi višjo tarčo. Če je predklon trupa prekomeren, začasno podloži pete. Reaching squat uporabi za učenje ravnotežja in stabilnosti."
                 },
                 {
                     "id": "tolerated_rom",
