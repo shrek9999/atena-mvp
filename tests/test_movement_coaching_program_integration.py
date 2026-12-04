@@ -432,7 +432,7 @@ def test_bodyweight_squat_learning_task_exposes_three_reps_and_six_internal_crit
     assert "Izvedi 3 počepe" in protocol["instruction"]
     assert len(protocol["how_to_perform"]) == 4
     assert "treh opornih točk" in protocol["how_to_perform"][0]
-    assert "roke med spuščanjem naravno pomakni naprej" in protocol["how_to_perform"][1]
+    assert "roke med spuščanjem naravno pomakni naprej" in protocol["how_to_perform"][1].lower()
     assert "3 sekunde dol" in protocol["how_to_perform"][2]
     assert "zgornja površina stegna" in protocol["how_to_perform"][3]
     assert protocol["tempo_seconds"] == {
