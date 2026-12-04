@@ -75,6 +75,23 @@ DEFAULT_LEARNING_METHODS = {
     "lunge": "supported_split_squat",
 }
 
+def _default_learning_methods_for_profile(profile: dict) -> dict:
+    """Choose a row method that matches the saved profile's actual equipment."""
+    methods = dict(DEFAULT_LEARNING_METHODS)
+    equipment = set(profile.get("equipment") or [])
+    if {"dumbbell", "kettlebell"} & equipment:
+        methods["horizontal_pull"] = "light_one_arm_hinge_row"
+    elif "barbell" in equipment:
+        methods["horizontal_pull"] = "light_barbell_row"
+    elif "resistance_band" in equipment:
+        # Band row is a separate horizontal-pull exercise, not a regression
+        # of the bent-over-row test.
+        methods["horizontal_pull"] = "band_row"
+    else:
+        # No external pulling load: keep the module as an unloaded learning task.
+        methods["horizontal_pull"] = "scapular_coordination"
+    return methods
+
 # The UI receives the same six concise control points that its progress payload
 # must later return. These are coaching observations, not a pass/fail diagnosis.
 LEARNING_CRITERIA_PRESENTATION = {
@@ -4244,7 +4261,7 @@ def coach_profile_program(profile_id):
         in_progress_patterns = []
         capacity_ready_patterns = capacity_ready_patterns.intersection(completed_patterns)
         movement_decisions = {}
-        preferred_methods = DEFAULT_LEARNING_METHODS
+        preferred_methods = _default_learning_methods_for_profile(profile["profile"])
         for pattern in PATTERN_DEFINITIONS:
             if pattern in excluded_patterns:
                 learning_item = excluded_patterns[pattern]
