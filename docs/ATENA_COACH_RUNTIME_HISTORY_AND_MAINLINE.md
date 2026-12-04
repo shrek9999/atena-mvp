@@ -1,7 +1,7 @@
 # Backend history and mainline policy — ATENA Coach Runtime
 
 **Date:** 4 December 2026  
-**Status:** controlled stabilization plan; no production release.
+**Status:** canonical Preview branch established; no production release.
 
 ## Decision
 
@@ -12,10 +12,10 @@ The repository's `main` branch currently documents and deploys the ATENA decisio
 ## Confirmed references
 
 - Decision-engine `main`: `d5deb444451fdf63cf345fbaf49872d0a040874d`.
-- Coach Preview candidate: `feat/strict-six-pattern-program-gate-20261203`, commit `c89282efc6209cf98d309ea1f04aa110ef9f2545`.
+- Canonical coach Preview branch: `feat/strict-six-pattern-program-gate-20261203`, current commit `271445f5116504ebb5ccdeeff2a0ce63608889a0`.
 - Candidate's immediate integration base: `fix/atena-phase1-contract-tests-20261202`, commit `9df7ac8f9268f5951c78da53ea6af50069a0a369`.
 - Existing coach PR: [#182](https://github.com/shrek9999/atena-mvp/pull/182), currently a draft targeting the integration base above.
-- Render Preview service: `atena-phase1-preview`, currently configured to deploy from the strict-six-pattern candidate branch.
+- Render Preview service: `atena-phase1-preview`, confirmed configured to deploy from `feat/strict-six-pattern-program-gate-20261203`; latest deployment of `271445f` is live.
 - Main Render service: `atena-mvp`, currently configured to deploy from `main`.
 
 ## What the history comparison means
@@ -27,14 +27,14 @@ The candidate and `main` have diverged substantially (the GitHub compare endpoin
 The correct strategy is **separate, explicit release lines**, not a mass rebase or a forced consolidation:
 1. Keep `main` as the decision-engine release line and leave its Render service untouched.
 2. Keep the six-pattern coach runtime on the dedicated Preview line.
-3. Use `stabilization/coach-runtime-mainline` as the named long-lived coach-runtime integration line. It is anchored to the exact currently tested Preview candidate commit; it does not rewrite history.
-4. Keep PR #182 as the reviewable implementation delta from its immediate integration base. Do not retarget it to `main`.
-5. Only after C1 live integration and regression verification, promote the tested coach-runtime head into the stabilization line and configure a future dedicated release process. Do not repoint Render during this preparatory step.
+3. Use `feat/strict-six-pattern-program-gate-20261203` as the single canonical coach Preview line.
+4. Keep PR #182 as the reviewable implementation delta from its immediate integration base `fix/atena-phase1-contract-tests-20261202`. Do not retarget it to `main`.
+5. The temporary `stabilization/coach-runtime-mainline` PR #186 was merged into the canonical Preview branch as documentation-only commit `271445f`; the branch is now historical and must not be used for new work. Render remains on the canonical Preview branch.
 
 ## Branch policy
 
 - One canonical frontend Preview branch and one canonical backend Preview branch per integration cycle.
-- The stabilization branch is the long-lived coach-runtime line; short-lived feature branches must be merged into it through reviewed PRs.
+- The canonical coach Preview branch is the only active coach-runtime integration line; short-lived feature branches must be reviewed and merged into it through PRs.
 - No force-push, mass rebase, mass branch deletion, or blanket PR closure.
 - Branches with unique camera, movement-assessment, safety, or learning work remain preserved until their commits are reviewed and either integrated or explicitly archived.
 - Duplicate-head branches may be archived only after checking PR references and confirming the surviving branch.
@@ -54,12 +54,12 @@ Before the coach runtime can be considered stable:
 
 ## Current blockers / evidence
 
-- The Render control plane reports the Preview deployment for commit `c89282e` as successful and the service as not suspended.
+- The Render control plane reports the deployment for commit `271445f` as `live`; the Preview service is not suspended and remains attached to the canonical branch.
 - Two initial external fetches of `/health` returned HTTP 503 during the deployment/restart window. Render logs then recorded a browser health request returning HTTP 200 at 18:56 UTC; after the later process restart at 19:11–19:12 UTC, two subsequent direct fetches returned HTTP 200 with `status: ok`. The queried Render request logs contained no 503 entries. The endpoint is currently responding, but repeated stability after idle/restart still needs confirmation before C1 sign-off.
 - The frontend Playwright suite now passes 3/3 E2E tests, including a synthetic local-camera capture test that verifies one-view capture completion, camera-track shutdown, and no video upload. This uses a mocked camera/model in CI; it does not certify a physical phone camera.
 - Cloudflare Pages Preview deployment `6b02a1e4` completed successfully for frontend branch `feat/c1-demo-registry-ui-20261203`, commit `4f6eb92`. The branch alias remains protected by the private-access gate; production deployments are disabled for this Pages project and were not changed.
 - The frontend Preview route resolves to the private-access screen. The actual C1 UI, physical camera, and authenticated proxy flow cannot be certified until an authorized browser session is available.
-- The frontend CI candidate has a successful latest run; backend candidate CI has passed 1,506 tests in the preceding validation. The new stabilization documentation branch itself has not yet been CI-validated.
+- Backend CI runs #2428 (push) and #2429 (PR) both passed after the documentation merge into the canonical branch. The frontend CI run #4465 is validating the latest cached-progress restoration change; its browser tests were still running at the last check.
 
 ## Non-goals
 
