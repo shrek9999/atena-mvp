@@ -275,13 +275,14 @@ ALLOWED_ORIGINS = {
     # Temporary, isolated Netlify Deploy Preview used for the closed pilot only.
     "https://deploy-preview-7--tiny-figolla-016703.netlify.app",
     # Cloudflare Pages pilot preview used by the current ATENA frontend.
+    "https://atena-ai-trener.pages.dev",
     "https://pilot-atena-profile-history.atena-ai-trener.pages.dev",
 }
 
 @coach_bp.after_request
 def add_cors_headers(response):
     origin = request.headers.get("Origin", "")
-    if origin in ALLOWED_ORIGINS or re.fullmatch(r"https://[a-f0-9]{8}\.atena-ai-trener\.pages\.dev", origin):
+    if origin in ALLOWED_ORIGINS or re.fullmatch(r"https://[a-z0-9][a-z0-9-]*\.atena-ai-trener\.pages\.dev", origin, re.IGNORECASE):
         response.headers["Access-Control-Allow-Origin"] = origin
         response.headers["Vary"] = "Origin"
         response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS"
