@@ -92,8 +92,8 @@ def _default_learning_methods_for_profile(profile: dict) -> dict:
         methods["horizontal_pull"] = "scapular_coordination"
     return methods
 
-# The UI receives the same six concise control points that its progress payload
-# must later return. These are coaching observations, not a pass/fail diagnosis.
+# Six internal criterion IDs are retained for progress validation. The C1 UI
+# groups them into four visible checkpoints; do not display these as six fields.
 LEARNING_CRITERIA_PRESENTATION = {
     "hinge": [
         ("tempo", "Nadzorovan tempo", "Gib izvedem počasi in enakomerno."),
@@ -4029,7 +4029,7 @@ def coach_profile_learning_progress(profile_id):
                     "learning_completed_by_user": completed,
                 }
         record = {
-            "version": "guided-six-pattern-learning-v2",
+            "version": "guided-six-pattern-learning-v3",
             "patterns": normalized,
             "meaning": "User-confirmed learning completion only; not objective technique verification.",
         }
