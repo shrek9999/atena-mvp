@@ -854,7 +854,7 @@ def test_initial_guided_learning_payload_uses_bodyweight_squat_and_exposes_coach
     assert "predročenje" in squat["description"]
     assert "roke se gibljejo naravno" in squat["description"].lower()
     assert "ob trupu" in squat["description"]
-    assert squat["learning_protocol"]["repetitions"] == 5
+    assert squat["learning_protocol"]["repetitions"] == 3
     assert squat["learning_protocol"]["tempo"] == "3–1–1"
     assert len(squat["learning_protocol"]["criteria"]) == 6
     assert "Status učenja" not in squat
