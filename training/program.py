@@ -690,15 +690,9 @@ def generate_program(
             method = next((item for item in method_options if item["id"] == method_id), None)
             if method_id is not None and method is None:
                 raise ProgramValidationError(f"Učna metoda {method_id} ne pripada vzorcu {pattern}.")
-            if pattern == "horizontal_pull" and method_id in {
-                "light_one_arm_hinge_row", "light_barbell_row"
-            }:
-                hinge_record = movement_decisions.get("hinge")
-                if not isinstance(hinge_record, dict) or hinge_record.get("decision") != "READY":
-                    raise ProgramValidationError(
-                        "Obremenjeno veslanje v predklonu zahteva predhodno oceno predklona kot READY. "
-                        "Najprej utrdi predklon ali izberi horizontalno veslanje, ki ne zahteva predklona."
-                    )
+            # A very light bent-over row is the direct learning check.
+            # Do not require the separate hinge pattern to be READY in advance:
+            # trunk-angle stability is assessed inside the row module.
             if pattern in p["excluded_patterns"]:
                 raise ProgramValidationError(f"Gibalni vzorec {pattern} je izrecno izključen iz profila.")
             available_options = [

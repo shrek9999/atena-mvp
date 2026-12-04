@@ -161,47 +161,52 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
     "horizontal_pull": {
         "label": "Horizontalni poteg – veslanje",
         "task_id": "bent_over_row",
-        "task": "Najprej nadzor gibanja lopatic in rok pri horizontalnem potegu brez bremena; obremenjeno veslanje v predklonu šele po potrjenem nadzoru predklona in koordinacije potega.",
+        "task": "Najprej preveri dejansko veslanje v predklonu s tremi nadzorovanimi ponovitvami in zelo lahkim bremenom. Ohrani stabilen kot trupa. Če se kot trupa spreminja, dodaj učenje predklona s palico; če je nadzor lopatic slab, dodaj približevanje in odmikanje lopatic brez bremena. Nato ponovi preizkus veslanja. TRX oziroma inverzno veslanje in veslanje z elastiko sta ločeni različici horizontalnega potega, ne regresiji veslanja v predklonu.",
         "exercise_ids": [
             "band_row", "trx_row", "ring_row", "one_arm_row",
             "kettlebell_one_arm_row", "dumbbell_bent_over_row", "barbell_bent_over_row",
         ],
         "learning_methods": [
             {
-                "id": "scapular_coordination",
-                "learning_only": True,
-                "label": "Učenje gibanja lopatic brez dodatnega bremena",
-                "description": (
-                    "Najprej v pokončnem položaju in nato v predklonu vadi nadzorovano "
-                    "pomikanje lopatic naprej in nazaj (protrakcija/retrakcija), brez "
-                    "dvigovanja ramen proti ušesom. To je učna naloga, ne obremenjena vaja."
-                ),
-                "exercise_id": None,
-            },
-            {
                 "id": "light_one_arm_hinge_row",
-                "label": "Enoročno veslanje v predklonu z lahkim bremenom",
+                "label": "Veslanje v predklonu z zelo lahkim bremenom",
                 "description": (
-                    "Z zelo lahko ročko ali kettlebellom najprej utrdi koordinacijo lopatice "
-                    "in komolca. Trup ostane stabilen; če položaja predklona še ne obvladaš, "
-                    "uporabi katalogizirano različico veslanja z oporo."
+                    "Najprej neposredno preveri tri nadzorovane ponovitve veslanja v predklonu "
+                    "z zelo lahkim bremenom. Kot trupa ostane stabilen, brez zibanja ali "
+                    "rotacije. Če položaj trupa ni stabilen, dodaj predklon s palico in nato "
+                    "ponovi veslanje. Če je nadzor lopatic slab, dodaj približevanje in "
+                    "odmikanje lopatic brez bremena; to je ciljana učna naloga, ne regresija "
+                    "veslanja. Breme ne povečuj, dokler izvedba ni ponovljiva."
                 ),
                 "exercise_id": "one_arm_row",
             },
             {
-                "id": "light_barbell_row",
-                "label": "Veslanje z lahko palico",
+                "id": "scapular_coordination",
+                "learning_only": True,
+                "label": "Približevanje in odmikanje lopatic brez bremena (po potrebi)",
                 "description": (
-                    "Šele ko sta koordinacija lopatic in položaj predklona zanesljiva, "
-                    "uvedi veslanje z lahko palico. Breme povečuj šele ob nespremenjeni "
-                    "tehniki in nadzorovanem vračanju."
+                    "To nalogo dodaj samo, če pri začetnem preizkusu veslanja nadzor lopatic "
+                    "ni ustrezen. Vadi nadzorovano približevanje in odmikanje lopatic brez "
+                    "dvigovanja ramen, potiskanja prsnega koša naprej ali premikanja trupa. "
+                    "Nato ponovno preveri dejansko veslanje."
+                ),
+                "exercise_id": None,
+            },
+            {
+                "id": "light_barbell_row",
+                "label": "Veslanje v predklonu z zelo lahko palico",
+                "description": (
+                    "Izvedi tri nadzorovane ponovitve z zelo lahko palico in ohrani stabilen "
+                    "kot trupa. Če se trup premika, najprej utrdi predklon s palico; če je "
+                    "nadzor lopatic slab, dodaj brezbremensko koordinacijo lopatic. Nato "
+                    "ponovi veslanje. Breme povečuj šele ob ponovljivi izvedbi."
                 ),
                 "exercise_id": "barbell_bent_over_row",
             },
             {
                 "id": "band_row",
-                "label": "Veslanje z elastiko",
-                "description": "Za manjši upor uporabi lažjo elastiko, počasen povratek in nadzor lopatic; sidrišče mora biti varno pritrjeno.",
+                "label": "Veslanje z elastiko – ločena različica",
+                "description": "Samostojna različica horizontalnega potega, ne regresija veslanja v predklonu. Uporabi jo le z varno potrjenim sidriščem.",
                 "exercise_id": "band_row",
             },
         ],
@@ -325,10 +330,8 @@ def validate_symptom_regression_report(
         raise MovementCoachingError(
             "Pri podprtem počepu mora biti navedena preverjena opora: TRX, elastika, fiksni drog ali stabilna opora."
         )
-    if test.get("variation_id") in {"supported_squat", "band_row", "band_overhead_press"} and support_method == "band" and test.get("anchor_point_confirmed") is not True:
+    if test.get("variation_id") in {"supported_squat", "band_overhead_press"} and support_method == "band" and test.get("anchor_point_confirmed") is not True:
         raise MovementCoachingError("Za uporabo elastike mora biti potrjeno varno, namensko sidrišče.")
-    if test.get("variation_id") == "trx_row" and support_method != "trx":
-        raise MovementCoachingError("Za veslanje s TRX mora biti izrecno potrjena uporaba TRX.")
     if (
         decision != "REGRESS"
         or test.get("status") != "tolerated"

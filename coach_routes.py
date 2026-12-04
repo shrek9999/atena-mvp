@@ -70,7 +70,7 @@ DEFAULT_LEARNING_METHODS = {
     "squat": "bodyweight_squat",
     "hinge": "dowel_four_point",
     "horizontal_push": "incline_push_up",
-    "horizontal_pull": "scapular_coordination",
+    "horizontal_pull": "light_one_arm_hinge_row",
     "vertical_push": "light_overhead_press",
     "lunge": "supported_split_squat",
 }
@@ -2975,7 +2975,7 @@ def coach_learning_demonstrations():
         "squat": ("bodyweight_squat", "air_squat"),
         "hinge": ("dowel_four_point", None),
         "horizontal_push": ("incline_push_up", "push_up_incline"),
-        "horizontal_pull": ("scapular_coordination", None),
+        "horizontal_pull": ("light_one_arm_hinge_row", "one_arm_row"),
         "vertical_push": ("light_overhead_press", None),
         "lunge": ("supported_split_squat", "supported_split_squat"),
     }
