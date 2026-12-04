@@ -414,7 +414,7 @@ def test_kettlebell_only_hinge_row_uses_the_kettlebell_catalogue_variant():
 
 
 
-def test_bodyweight_squat_learning_task_exposes_five_reps_tempo_and_six_binary_criteria():
+def test_bodyweight_squat_learning_task_exposes_three_reps_and_six_internal_criteria():
     decision = build_movement_decision(
         "squat", "LEARN",
         selected_learning_method="bodyweight_squat",
@@ -427,35 +427,23 @@ def test_bodyweight_squat_learning_task_exposes_five_reps_tempo_and_six_binary_c
     ]
     assert tasks
     protocol = tasks[0]["learning_protocol"]
-    assert protocol["repetitions"] == 5
+    assert protocol["repetitions"] == 3
     assert protocol["tempo"] == "3–1–1"
-    assert "roke naj se gibljejo naravno" in protocol["instruction"].lower()
-    assert "roke sproščeno visijo ob trupu" in protocol["how_to_perform"][0].lower()
-    assert "roke naravno pomaknejo v predročenje" in protocol["how_to_perform"][1].lower()
-    assert "roke naravno vrnejo ob trup" in protocol["how_to_perform"][2].lower()
-    assert "roke ves čas v predročenju" not in " ".join(protocol["how_to_perform"]).lower()
+    assert "Izvedi 3 počepe" in protocol["instruction"]
+    assert len(protocol["how_to_perform"]) == 4
+    assert "treh opornih točk" in protocol["how_to_perform"][0]
+    assert "roke med spuščanjem naravno pomakni naprej" in protocol["how_to_perform"][1]
+    assert "3 sekunde dol" in protocol["how_to_perform"][2]
+    assert "zgornja površina stegna" in protocol["how_to_perform"][3]
     assert protocol["tempo_seconds"] == {
         "lowering": 3, "bottom_pause": 1, "rising": 1,
     }
-    assert len(protocol["how_to_perform"]) == 3
-    assert "sočasno upogibaj kolena in kolke" in protocol["how_to_perform"][1].lower()
-    assert "dorzalno fleksijo" in protocol["adaptations"]["heel_lift"]
-    assert "ne dokazuje vzroka" in protocol["adaptations"]["heel_lift"]
+    assert len(protocol["criteria"]) == 6
+    assert {item["id"] for item in protocol["criteria"]} == {
+        "tempo", "balance", "foot_stability", "knee_control", "trunk_control", "tolerated_rom",
+    }
+    assert "predklon trupa prekomeren ali imaš težave z ravnotežjem" in protocol["adaptations"]["heel_lift"]
+    assert "ni samodejni ukrep" in protocol["adaptations"]["heel_lift"]
     assert "ne podlagaj pet" in protocol["adaptations"]["forefoot_lift"]
-    assert "ne diagnoza omejene gibljivosti gležnja" in protocol["adaptations"]["forefoot_lift"]
-    assert "nevtralno hrbtenico" in protocol["adaptations"]["excessive_forward_lean"]
-    assert "protiutež" in protocol["adaptations"]["balance"]
-    assert "1–4 kg" in protocol["adaptations"]["balance"]
-    assert "počep ob opori" in protocol["adaptations"]["balance"]
-    assert "škatlo ali stol" in protocol["adaptations"]["range"]
-    criteria = protocol["criteria"]
-    assert [item["id"] for item in criteria] == [
-        "tempo", "balance", "foot_stability", "knee_control",
-        "trunk_control", "tolerated_rom",
-    ]
-    assert all(item["label"] and item["success"] and item["adjustment"] for item in criteria)
-    foot = next(item for item in criteria if item["id"] == "foot_stability")
-    assert "podpora pod petama" in foot["adjustment"]
-    assert "klin" not in foot["adjustment"].lower()
-    trunk = next(item for item in criteria if item["id"] == "trunk_control")
-    assert "čim bolj pokončen" in trunk["success"]
+    assert "začasno podloži pete" in protocol["adaptations"]["excessive_forward_lean"]
+    assert "začasno podloži pete" in protocol["adaptations"]["balance"]
