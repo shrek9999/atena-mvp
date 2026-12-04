@@ -12,7 +12,7 @@ The repository's `main` branch currently documents and deploys the ATENA decisio
 ## Confirmed references
 
 - Decision-engine `main`: `d5deb444451fdf63cf345fbaf49872d0a040874d`.
-- Canonical coach Preview branch: `feat/strict-six-pattern-program-gate-20261203`, current commit `271445f5116504ebb5ccdeeff2a0ce63608889a0`.
+- Canonical coach Preview branch: `feat/strict-six-pattern-program-gate-20261203` (Render auto-deploy follows this branch).
 - Candidate's immediate integration base: `fix/atena-phase1-contract-tests-20261202`, commit `9df7ac8f9268f5951c78da53ea6af50069a0a369`.
 - Existing coach PR: [#182](https://github.com/shrek9999/atena-mvp/pull/182), currently a draft targeting the integration base above.
 - Render Preview service: `atena-phase1-preview`, confirmed configured to deploy from `feat/strict-six-pattern-program-gate-20261203`; latest deployment of `271445f` is live.
@@ -54,12 +54,12 @@ Before the coach runtime can be considered stable:
 
 ## Current blockers / evidence
 
-- The Render control plane reports the deployment for commit `271445f` as `live`; the Preview service is not suspended and remains attached to the canonical branch.
+- The Render control plane reports the latest deployment from the canonical Preview branch as `live`; the Preview service is not suspended and remains attached to that branch.
 - Two initial external fetches of `/health` returned HTTP 503 during the deployment/restart window. Render logs then recorded a browser health request returning HTTP 200 at 18:56 UTC; after the later process restart at 19:11–19:12 UTC, two subsequent direct fetches returned HTTP 200 with `status: ok`. The queried Render request logs contained no 503 entries. The endpoint is currently responding, but repeated stability after idle/restart still needs confirmation before C1 sign-off.
 - The frontend Playwright suite now passes 3/3 E2E tests, including a synthetic local-camera capture test that verifies one-view capture completion, camera-track shutdown, and no video upload. This uses a mocked camera/model in CI; it does not certify a physical phone camera.
 - Cloudflare Pages Preview deployment `6b02a1e4` completed successfully for frontend branch `feat/c1-demo-registry-ui-20261203`, commit `4f6eb92`. The branch alias remains protected by the private-access gate; production deployments are disabled for this Pages project and were not changed.
 - The frontend Preview route resolves to the private-access screen. The actual C1 UI, physical camera, and authenticated proxy flow cannot be certified until an authorized browser session is available.
-- Backend CI runs #2428 (push) and #2429 (PR) both passed after the documentation merge into the canonical branch. The frontend CI run #4465 is validating the latest cached-progress restoration change; its browser tests were still running at the last check.
+- Backend CI runs #2430 (push) and #2431 (PR) both passed after the latest branch-policy documentation update, with 1,506 regression tests each. Frontend CI run #4465 passed 314 offline tests and 3/3 Playwright E2E tests, including synthetic camera capture.
 
 ## Non-goals
 
