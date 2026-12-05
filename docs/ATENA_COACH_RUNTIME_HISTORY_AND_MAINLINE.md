@@ -15,12 +15,12 @@ The repository's `main` branch currently documents and deploys the ATENA decisio
 - Canonical coach Preview branch: `feat/strict-six-pattern-program-gate-20261203` (Render auto-deploy follows this branch).
 - Candidate's immediate integration base: `fix/atena-phase1-contract-tests-20261202`, commit `9df7ac8f9268f5951c78da53ea6af50069a0a369`.
 - Existing coach PR: [#182](https://github.com/shrek9999/atena-mvp/pull/182), currently a draft targeting the integration base above.
-- Render Preview service: `atena-phase1-preview`, confirmed configured to deploy from `feat/strict-six-pattern-program-gate-20261203`; latest deployment of `271445f` is live.
+- Render Preview service: `atena-phase1-preview`, confirmed configured to deploy from `feat/strict-six-pattern-program-gate-20261203`; latest deployment of `63880860` is live.
 - Main Render service: `atena-mvp`, currently configured to deploy from `main`.
 
 ## What the history comparison means
 
-The candidate is 216 commits ahead of its immediate integration base and is not behind it. This is the expected stacked-branch relationship for the existing PR #182.
+The candidate is 220 commits ahead of its immediate integration base and is not behind it. This is the expected stacked-branch relationship for the existing PR #182.
 
 The candidate and `main` have diverged substantially (the GitHub compare endpoint reports 1,171 commits on the candidate side and 4 commits on the `main` side from their merge base). The file comparison shows that the coach runtime surface and its tests are present on the candidate side, while `main` retains its distinct decision-engine role. Therefore, a direct merge or force-push to `main` would be an unsafe way to "clean up" the history.
 
@@ -54,12 +54,12 @@ Before the coach runtime can be considered stable:
 
 ## Current blockers / evidence
 
-- The Render control plane reports the latest deployment from the canonical Preview branch as `live`; the Preview service is not suspended and remains attached to that branch.
+- The Render control plane reports the latest deployment from the canonical Preview branch at commit `63880860e3f9bb57e2e0f77e973495adb5d42aac` as `live`; the Preview service is not suspended and remains attached to that branch.
 - Two initial external fetches of `/health` returned HTTP 503 during the deployment/restart window. Render logs then recorded a browser health request returning HTTP 200 at 18:56 UTC; after the later process restart at 19:11–19:12 UTC, two subsequent direct fetches returned HTTP 200 with `status: ok`. The queried Render request logs contained no 503 entries. The endpoint is currently responding, but repeated stability after idle/restart still needs confirmation before C1 sign-off.
 - The frontend Playwright suite now passes 3/3 E2E tests, including a synthetic local-camera capture test that verifies one-view capture completion, camera-track shutdown, and no video upload. This uses a mocked camera/model in CI; it does not certify a physical phone camera.
-- Cloudflare Pages Preview deployment `6b02a1e4` completed successfully for frontend branch `feat/c1-demo-registry-ui-20261203`, commit `4f6eb92`. The branch alias remains protected by the private-access gate; production deployments are disabled for this Pages project and were not changed.
+- Cloudflare Pages Preview deployment `05f1fb61` completed successfully for frontend branch `feat/c1-demo-registry-ui-20261203`, commit `9a4c186`. The branch alias remains protected by the private-access gate; production deployments are disabled for this Pages project and were not changed.
 - The frontend Preview route resolves to the private-access screen. The actual C1 UI, physical camera, and authenticated proxy flow cannot be certified until an authorized browser session is available.
-- Backend CI runs #2430 (push) and #2431 (PR) both passed after the latest branch-policy documentation update, with 1,506 regression tests each. Frontend CI run #4465 passed 314 offline tests and 3/3 Playwright E2E tests, including synthetic camera capture.
+- Backend CI runs #2430 (push), #2431 (PR), and the latest documentation commit run #2434 all passed. Run #2434 completed successfully, including registry metadata validation and offline regression tests. The last explicitly counted regression suite reported 1,506 passing tests. Frontend CI run #4465 passed 314 offline tests and 3/3 Playwright E2E tests, including synthetic camera capture.
 
 ## Non-goals
 
@@ -73,7 +73,7 @@ This stabilization plan does not:
 
 ## Branch inventory — 4 December 2026
 
-The current repository inventory contains 144 frontend branches and 193 backend branches (337 refs total). The active C1 Preview path is intentionally limited to:
+The current repository inventory contains 144 frontend branches and 193 backend branches (337 refs total), rechecked on 5 December 2026. The active C1 Preview path is intentionally limited to:
 
 - Frontend Preview: `shrek9999/tiny-figolla-016703` → `feat/c1-demo-registry-ui-20261203`.
 - Backend Preview: `shrek9999/atena-mvp` → `feat/strict-six-pattern-program-gate-20261203`.
