@@ -20,7 +20,7 @@ The repository's `main` branch currently documents and deploys the ATENA decisio
 
 ## What the history comparison means
 
-The candidate is 220 commits ahead of its immediate integration base and is not behind it. This is the expected stacked-branch relationship for the existing PR #182.
+The candidate contains the coach runtime's stacked integration history and is not behind its immediate integration base. This is the expected relationship for the existing PR #182; keep its base unchanged.
 
 The candidate and `main` have diverged substantially (the GitHub compare endpoint reports 1,171 commits on the candidate side and 4 commits on the `main` side from their merge base). The file comparison shows that the coach runtime surface and its tests are present on the candidate side, while `main` retains its distinct decision-engine role. Therefore, a direct merge or force-push to `main` would be an unsafe way to "clean up" the history.
 
@@ -73,7 +73,7 @@ This stabilization plan does not:
 
 ## Branch inventory — 4 December 2026
 
-The current repository inventory contains 144 frontend branches and 193 backend branches (337 refs total), rechecked on 5 December 2026. The active C1 Preview path is intentionally limited to:
+The current repository inventory contains 144 frontend branches and 193 backend branches (337 refs total), rechecked on 5 December 2026. All listed refs currently report `protected: false`; no branch-protection rules were changed during this audit. The active C1 Preview path is intentionally limited to:
 
 - Frontend Preview: `shrek9999/tiny-figolla-016703` → `feat/c1-demo-registry-ui-20261203`.
 - Backend Preview: `shrek9999/atena-mvp` → `feat/strict-six-pattern-program-gate-20261203`.
