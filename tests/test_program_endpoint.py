@@ -77,6 +77,86 @@ def test_program_endpoint_requires_all_six_guided_learning_checklists_when_paylo
     assert response.get_json()["missing_patterns"] == ["hinge"]
 
 
+def test_program_endpoint_rejects_a_programme_after_only_one_pattern_is_completed(monkeypatch):
+    client = _client(monkeypatch)
+    pattern = "squat"
+    learning = {"patterns": {
+        pattern: {"criteria": {key: True for key in LEARNING_CONTROL_CRITERIA[pattern]}}
+    }}
+    decisions = {pattern: _six_pattern_decisions()[pattern]}
+    response = client.post(
+        "/coach/program",
+        headers={"X-Pilot-Token": "test-only-secret"},
+        json={
+            "movement_assessment_consent": True,
+            "learning_progress": learning,
+            "movement_decisions": decisions,
+            "goal": "hypertrophy", "experience": "intermediate",
+            "equipment": ["dumbbell", "bench"], "sessions_per_week": 2,
+            "session_minutes": 60,
+        },
+    )
+    assert response.status_code == 409
+    body = response.get_json()
+    assert body["blocked"] is True
+    assert body["learning_required"] is True
+    assert set(body["missing_patterns"]) == set(LEARNING_CONTROL_CRITERIA) - {pattern}
+
+
+def test_program_endpoint_regression_decision_does_not_bypass_the_six_pattern_gate(monkeypatch):
+    client = _client(monkeypatch)
+    pattern = "squat"
+    learning = {"patterns": {
+        pattern: {"criteria": {key: True for key in LEARNING_CONTROL_CRITERIA[pattern]}}
+    }}
+    response = client.post(
+        "/coach/program",
+        headers={"X-Pilot-Token": "test-only-secret"},
+        json={
+            "movement_assessment_consent": True,
+            "learning_progress": learning,
+            "movement_decisions": {
+                pattern: {
+                    "movement_pattern": pattern,
+                    "decision": "REGRESS",
+                    "selected_learning_method": "bodyweight_squat",
+                    "selected_exercise_id": "supported_squat",
+                    "user_report": {"status": "symptoms_reported"},
+                }
+            },
+            "goal": "hypertrophy", "experience": "intermediate",
+            "equipment": ["dumbbell", "bench"], "sessions_per_week": 2,
+            "session_minutes": 60,
+        },
+    )
+    assert response.status_code == 409
+    body = response.get_json()
+    assert body["learning_required"] is True
+    assert set(body["missing_patterns"]) == set(LEARNING_CONTROL_CRITERIA) - {pattern}
+
+
+def test_program_endpoint_does_not_treat_an_excluded_pattern_as_completed(monkeypatch):
+    client = _client(monkeypatch)
+    learning = _complete_learning_progress()
+    learning["patterns"]["hinge"] = {
+        "status": "excluded", "exclusion_reason": "deferred"
+    }
+    response = client.post(
+        "/coach/program",
+        headers={"X-Pilot-Token": "test-only-secret"},
+        json={
+            "movement_assessment_consent": True,
+            "learning_progress": learning,
+            "movement_decisions": _six_pattern_decisions(),
+            "goal": "hypertrophy", "experience": "intermediate",
+            "equipment": ["dumbbell", "bench"], "sessions_per_week": 2,
+            "session_minutes": 60,
+        },
+    )
+    assert response.status_code == 409
+    assert response.get_json()["missing_patterns"] == ["hinge"]
+
+
 def test_program_endpoint_accepts_six_completed_guided_learning_checklists(monkeypatch):
     client = _client(monkeypatch)
     learning = {"patterns": {
@@ -139,6 +219,13 @@ def test_program_endpoint_returns_catalogue_backed_plan(monkeypatch):
     body = response.get_json()
     assert body["source"] == "curated_exercise_catalogue"
     assert len(body["program"]["sessions"]) == 2
+    first_exercise = body["program"]["sessions"][0]["exercises"][0]
+    assert first_exercise["name_en"]
+    assert first_exercise["name_sl"] == first_exercise["name"]
+    assert first_exercise["cues"] == first_exercise["cues_sl"]
+    assert first_exercise["cues_sl"]
+    assert first_exercise["warnings"] == first_exercise["warnings_sl"]
+    assert "cues_en" in first_exercise and "warnings_en" in first_exercise
 
 
 def test_program_endpoint_rejects_invalid_profile(monkeypatch):
@@ -661,9 +748,7 @@ def test_unavailable_pull_and_overhead_press_are_omitted_without_inventing_equip
     assert len(program["sessions"]) == 2
     for session in program["sessions"]:
         assert len(session["learning_tasks"]) <= 4
-        assert all(task["movement_pattern"] in {
-            exercise["pattern"] for exercise in session["exercises"]
-        } for task in session["learning_tasks"])
+        assert all(task["method_id"] in methods.values() for task in session["learning_tasks"])
         assert all(
             exercise["pattern"] not in {"horizontal_pull", "vertical_push"}
             for exercise in session["exercises"]
@@ -682,22 +767,12 @@ def test_unavailable_pull_and_overhead_press_are_omitted_without_inventing_equip
 
 
 
-def test_program_endpoint_allows_one_temporarily_excluded_pattern(monkeypatch):
+def test_program_endpoint_blocks_a_temporarily_excluded_pattern(monkeypatch):
     client = _client(monkeypatch)
     learning = _complete_learning_progress()
     learning["patterns"]["hinge"] = {
         "status": "excluded",
         "exclusion_reason": "pain",
-    }
-    decisions = _six_pattern_decisions()
-    from training.movement_coaching import build_movement_decision
-    decisions["hinge"] = {
-        **build_movement_decision(
-            "hinge", "UNASSESSABLE",
-            user_report={"status": "symptoms_reported"},
-            decision_reason="The user temporarily excluded this pattern because of symptoms.",
-        ),
-        "training_phase": "excluded",
     }
     response = client.post(
         "/coach/program",
@@ -705,7 +780,7 @@ def test_program_endpoint_allows_one_temporarily_excluded_pattern(monkeypatch):
         json={
             "movement_assessment_consent": True,
             "learning_progress": learning,
-            "movement_decisions": decisions,
+            "movement_decisions": _six_pattern_decisions(),
             "profile": {
                 "goal": "hypertrophy", "experience": "intermediate",
                 "equipment": ["dumbbell", "bench"], "sessions_per_week": 2,
@@ -713,17 +788,13 @@ def test_program_endpoint_allows_one_temporarily_excluded_pattern(monkeypatch):
             },
         },
     )
-    assert response.status_code == 200, response.get_json()
-    program = response.get_json()["program"]
-    assert all(
-        exercise.get("pattern") != "hinge"
-        for session in program["sessions"]
-        for exercise in session["exercises"]
-    )
-    assert program["movement_adaptation"]["structured_decisions"]["hinge"]["decision"] == "UNASSESSABLE"
+    assert response.status_code == 409
+    body = response.get_json()
+    assert body["learning_required"] is True
+    assert body["missing_patterns"] == ["hinge"]
 
 
-def test_program_endpoint_allows_a_pain_excluded_pattern_after_a_safe_regression(monkeypatch):
+def test_program_endpoint_regression_does_not_replace_a_completed_learning_checklist(monkeypatch):
     client = _client(monkeypatch)
     learning = _complete_learning_progress()
     learning["patterns"]["squat"] = {"status": "excluded", "exclusion_reason": "pain"}
@@ -767,9 +838,10 @@ def test_program_endpoint_allows_a_pain_excluded_pattern_after_a_safe_regression
             },
         },
     )
-    assert response.status_code == 200, response.get_json()
-    assert response.get_json()["program"]["movement_adaptation"]["structured_decisions"]["squat"]["decision"] == "REGRESS"
-
+    assert response.status_code == 409
+    body = response.get_json()
+    assert body["learning_required"] is True
+    assert body["missing_patterns"] == ["squat"]
 
 
 def test_initial_guided_learning_payload_uses_bodyweight_squat_and_exposes_coaching_protocol():
@@ -782,7 +854,7 @@ def test_initial_guided_learning_payload_uses_bodyweight_squat_and_exposes_coach
     assert "predročenje" in squat["description"]
     assert "roke se gibljejo naravno" in squat["description"].lower()
     assert "ob trupu" in squat["description"]
-    assert squat["learning_protocol"]["repetitions"] == 5
+    assert squat["learning_protocol"]["repetitions"] == 3
     assert squat["learning_protocol"]["tempo"] == "3–1–1"
     assert len(squat["learning_protocol"]["criteria"]) == 6
     assert "Status učenja" not in squat

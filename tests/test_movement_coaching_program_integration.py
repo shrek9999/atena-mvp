@@ -82,10 +82,17 @@ def test_dowel_hinge_learning_task_uses_a_catalogue_supported_low_skill_variant(
     )
     plan = generate_program(BASE, movement_decisions={"hinge": decision})
     hinges = _pattern_exercises(plan, "hinge")
-    assert hinges
-    assert all(item["exercise_id"] == "wall_hip_hinge" for item in hinges)
+    assert not hinges
     tasks = [task for session in plan["sessions"] for task in session["learning_tasks"]]
     assert any(task["method_id"] == "dowel_four_point" for task in tasks)
+
+
+def test_kettlebell_profile_can_select_a_loadable_squat_and_hinge():
+    plan = generate_program(BASE)
+    squat_ids = {item["exercise_id"] for item in _pattern_exercises(plan, "squat")}
+    hinge_ids = {item["exercise_id"] for item in _pattern_exercises(plan, "hinge")}
+    assert squat_ids & {"squat_goblet", "dumbbell_squat_front_rack"}
+    assert hinge_ids & {"romanian_deadlift", "kettlebell_lateral_deadlift", "deadlift"}
 
 
 def test_regress_decision_uses_verified_supported_split_squat():
@@ -120,10 +127,10 @@ def test_ready_decision_starts_conservatively_without_automatic_progression():
     assessed = generate_program(BASE, movement_decisions={"squat": ready})
     selected = _pattern_exercises(assessed, "squat")
     assert selected
-    assert all(item.get("loading_potential") != "high" for item in selected)
-    assert [item["exercise_id"] for item in selected] != [
-        item["exercise_id"] for item in _pattern_exercises(baseline, "squat")
-    ]
+    assert all(item["prescription"].get("rir", 0) == 2 for item in selected)
+    assert all(item["exercise_id"] != "loaded_deep_squat" for item in selected)
+    assert any(item["exercise_id"] in {"squat_goblet", "dumbbell_squat_front_rack"} for item in selected)
+    assert any(item.get("loading_potential") == "high" for item in selected)
     assert assessed["movement_adaptation"]["automatic_progression"] == "learning_checklist_alone_does_not_trigger_capacity_development"
     assert any(
         event["action"] == "ready_for_conservative_starting_variation"
@@ -134,9 +141,10 @@ def test_ready_decision_starts_conservatively_without_automatic_progression():
 def test_horizontal_pull_and_light_overhead_press_learning_use_real_catalogue_exercises_when_equipment_exists():
     pull = build_movement_decision(
         "horizontal_pull", "LEARN",
-        selected_learning_method="scapular_coordination",
+        selected_learning_method="light_one_arm_hinge_row",
+        selected_exercise_id="one_arm_row",
         user_report={"status": "comfortable"},
-        decision_reason="Najprej utrdi koordinacijo lopatic, nato uporabi ustrezno veslanje.",
+        decision_reason="Najprej preveri dejansko veslanje z zelo lahkim bremenom; predklon in lopatice prilagodi samo, če je potrebno.",
     )
     overhead = build_movement_decision(
         "vertical_push", "LEARN",
@@ -151,16 +159,17 @@ def test_horizontal_pull_and_light_overhead_press_learning_use_real_catalogue_ex
     })
     pulls = _pattern_exercises(plan, "horizontal_pull")
     presses = _pattern_exercises(plan, "vertical_push")
-    assert pulls and all(item["exercise_id"] in {"band_row", "trx_row", "ring_row", "one_arm_row"} for item in pulls)
+    assert pulls and all(item["exercise_id"] == "one_arm_row" for item in pulls)
     assert presses and all(item["exercise_id"] in {"band_overhead_press", "plate_overhead_press", "overhead_press"} for item in presses)
     assert all(item["prescription"]["sets"] <= 2 for item in pulls + presses)
     assert all(item["prescription"]["rir"] >= 3 for item in pulls + presses)
     tasks = [task for session in plan["sessions"] for task in session["learning_tasks"]]
     method_ids = {task["method_id"] for task in tasks}
+    assert "light_one_arm_hinge_row" in method_ids
     assert "scapular_coordination" not in method_ids
     assert "light_overhead_press" in method_ids
     assert all(
-        "učenje koordinacije lopatic" in (
+        "veslanje v predklonu z zelo lahkim bremenom" in (
             item.get("movement_adaptation_note", "")
             + " " + item["prescription"].get("adjustment_note", "")
         ).lower()
@@ -230,7 +239,8 @@ def test_structured_symptom_report_omits_only_affected_pattern_pending_review():
     )
     plan = generate_program(BASE, movement_decisions={"squat": decision, "hinge": hinge})
     assert not _pattern_exercises(plan, "squat")
-    assert _pattern_exercises(plan, "hinge")
+    assert not _pattern_exercises(plan, "hinge")
+    assert any(task["movement_pattern"] == "hinge" for session in plan["sessions"] for task in session["learning_tasks"])
     event = next(event for event in plan["movement_adaptation"]["events"] if event["pattern"] == "squat")
     assert event["action"] == "omitted_pending_symptom_review"
 
@@ -255,21 +265,16 @@ def test_hinge_user_facing_label_uses_neutral_spine_not_flat_back_language():
     assert PATTERN_LABELS["hinge"] == "predklon z nevtralno hrbtenico"
 
 
-def test_loaded_bent_over_row_learning_requires_hinge_ready():
+def test_very_light_bent_over_row_learning_does_not_require_hinge_ready_in_advance():
     row = build_movement_decision(
         "horizontal_pull", "LEARN",
         equipment=["dumbbell"],
         selected_learning_method="light_one_arm_hinge_row",
         selected_exercise_id="one_arm_row",
-        decision_reason="Najprej utrdi koordinacijo lopatice in komolca z lahkim bremenom.",
+        decision_reason="Začetni preizkus uporablja zelo lahko breme; stabilnost trupa se preveri znotraj veslanja.",
     )
-    try:
-        generate_program(BASE, movement_decisions={"horizontal_pull": row})
-    except ProgramValidationError as exc:
-        assert "predklon" in str(exc).lower()
-        assert "ready" in str(exc).lower()
-    else:
-        raise AssertionError("Loaded bent-over row must require a READY hinge assessment.")
+    plan = generate_program(BASE, movement_decisions={"horizontal_pull": row})
+    assert _pattern_exercises(plan, "horizontal_pull")
 
 
 def test_loaded_bent_over_row_is_allowed_after_hinge_is_marked_ready():
@@ -308,7 +313,7 @@ def test_band_row_learning_does_not_require_bent_over_hinge_readiness():
     assert _pattern_exercises(plan, "horizontal_pull")
 
 
-def test_saved_needs_support_self_report_without_method_resolves_to_safe_wall_hinge():
+def test_saved_needs_support_self_report_resolves_to_wall_hinge_learning_task():
     profile = {
         **BASE,
         "experience": "beginner",
@@ -321,8 +326,7 @@ def test_saved_needs_support_self_report_without_method_resolves_to_safe_wall_hi
     )
     plan = generate_program(profile, movement_decisions={"hinge": decision})
     hinges = _pattern_exercises(plan, "hinge")
-    assert hinges
-    assert all(item["exercise_id"] == "wall_hip_hinge" for item in hinges)
+    assert not hinges
     tasks = [
         task for session in plan["sessions"] for task in session["learning_tasks"]
         if task["movement_pattern"] == "hinge"
@@ -410,7 +414,7 @@ def test_kettlebell_only_hinge_row_uses_the_kettlebell_catalogue_variant():
 
 
 
-def test_bodyweight_squat_learning_task_exposes_five_reps_tempo_and_six_binary_criteria():
+def test_bodyweight_squat_learning_task_exposes_three_reps_and_six_internal_criteria():
     decision = build_movement_decision(
         "squat", "LEARN",
         selected_learning_method="bodyweight_squat",
@@ -423,35 +427,23 @@ def test_bodyweight_squat_learning_task_exposes_five_reps_tempo_and_six_binary_c
     ]
     assert tasks
     protocol = tasks[0]["learning_protocol"]
-    assert protocol["repetitions"] == 5
+    assert protocol["repetitions"] == 3
     assert protocol["tempo"] == "3–1–1"
-    assert "roke naj se gibljejo naravno" in protocol["instruction"].lower()
-    assert "roke sproščeno visijo ob trupu" in protocol["how_to_perform"][0].lower()
-    assert "roke naravno pomaknejo v predročenje" in protocol["how_to_perform"][1].lower()
-    assert "roke naravno vrnejo ob trup" in protocol["how_to_perform"][2].lower()
-    assert "roke ves čas v predročenju" not in " ".join(protocol["how_to_perform"]).lower()
+    assert "Izvedi 3 počepe" in protocol["instruction"]
+    assert len(protocol["how_to_perform"]) == 4
+    assert "treh opornih točk" in protocol["how_to_perform"][0]
+    assert "roke med spuščanjem naravno pomakni naprej" in protocol["how_to_perform"][1].lower()
+    assert "3 sekunde dol" in protocol["how_to_perform"][2]
+    assert "zgornja površina stegna" in protocol["how_to_perform"][3]
     assert protocol["tempo_seconds"] == {
         "lowering": 3, "bottom_pause": 1, "rising": 1,
     }
-    assert len(protocol["how_to_perform"]) == 3
-    assert "sočasno upogibaj kolena in kolke" in protocol["how_to_perform"][1].lower()
-    assert "dorzalno fleksijo" in protocol["adaptations"]["heel_lift"]
-    assert "ne dokazuje vzroka" in protocol["adaptations"]["heel_lift"]
+    assert len(protocol["criteria"]) == 6
+    assert {item["id"] for item in protocol["criteria"]} == {
+        "tempo", "balance", "foot_stability", "knee_control", "trunk_control", "tolerated_rom",
+    }
+    assert "predklon trupa prekomeren ali imaš težave z ravnotežjem" in protocol["adaptations"]["heel_lift"]
+    assert "ni samodejni ukrep" in protocol["adaptations"]["heel_lift"]
     assert "ne podlagaj pet" in protocol["adaptations"]["forefoot_lift"]
-    assert "ne diagnoza omejene gibljivosti gležnja" in protocol["adaptations"]["forefoot_lift"]
-    assert "nevtralno hrbtenico" in protocol["adaptations"]["excessive_forward_lean"]
-    assert "protiutež" in protocol["adaptations"]["balance"]
-    assert "1–4 kg" in protocol["adaptations"]["balance"]
-    assert "počep ob opori" in protocol["adaptations"]["balance"]
-    assert "škatlo ali stol" in protocol["adaptations"]["range"]
-    criteria = protocol["criteria"]
-    assert [item["id"] for item in criteria] == [
-        "tempo", "balance", "foot_stability", "knee_control",
-        "trunk_control", "tolerated_rom",
-    ]
-    assert all(item["label"] and item["success"] and item["adjustment"] for item in criteria)
-    foot = next(item for item in criteria if item["id"] == "foot_stability")
-    assert "podpora pod petama" in foot["adjustment"]
-    assert "klin" not in foot["adjustment"].lower()
-    trunk = next(item for item in criteria if item["id"] == "trunk_control")
-    assert "čim bolj pokončen" in trunk["success"]
+    assert "začasno podloži pete" in protocol["adaptations"]["excessive_forward_lean"]
+    assert "začasno podloži pete" in protocol["adaptations"]["balance"]

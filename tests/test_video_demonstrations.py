@@ -13,12 +13,12 @@ def test_all_ten_user_supplied_fzs_videos_are_registered():
         "SRGGZKWG5rI": ("lunge", "reverse_lunge"),
         "dxHdegoDGPM": ("squat", "squat_goblet"),
         "rHUOqAQE_WE": ("squat", "heel_elevated_squat"),
-        "he_fE0HwGNw": ("hinge", "bodyweight_hip_hinge"),
-        "D5RhXg7ahfI": ("vertical_push", "barbell_overhead_press"),
+        "he_fE0HwGNw": ("hinge", None),
+        "D5RhXg7ahfI": ("vertical_push", None),
         "GrcA2Xh06x8": ("vertical_push", "plate_overhead_press"),
         "f6LSIpaDdSA": ("squat", "reaching_squat"),
         "4SXniOAEU5U": ("horizontal_push", "push_up"),
-        "2QuHyICgWPU": ("horizontal_pull", "barbell_bent_over_row"),
+        "2QuHyICgWPU": ("horizontal_pull", None),
     }
     for video_id, (pattern, exercise_id) in expected.items():
         video = next(v for v in VIDEO_DEMONSTRATIONS.values() if v["video_id"] == video_id)
@@ -32,16 +32,30 @@ def test_all_ten_user_supplied_fzs_videos_are_registered():
 def test_exact_exercise_videos_are_returned_for_their_exercise():
     assert get_video_demonstrations(exercise_id="reverse_lunge")[0]["video_id"] == "SRGGZKWG5rI"
     assert get_video_demonstrations(exercise_id="squat_goblet")[0]["video_id"] == "dxHdegoDGPM"
-    assert get_video_demonstrations(exercise_id="barbell_bent_over_row")[0]["video_id"] == "2QuHyICgWPU"
+    assert get_video_demonstrations(exercise_id="barbell_bent_over_row") == []
+    assert get_video_demonstrations(exercise_id="plate_overhead_press")[0]["video_id"] == "GrcA2Xh06x8"
+    assert get_video_demonstrations(exercise_id="push_up")[0]["video_id"] == "4SXniOAEU5U"
 
 
 def test_reaching_squat_video_is_linked_to_exact_learning_method():
-    videos = get_video_demonstrations(learning_method_id="reaching_counterbalance")
+    videos = get_video_demonstrations(learning_method_id="air_squat_counterweight")
     assert any(v["video_id"] == "f6LSIpaDdSA" for v in videos)
 
 
+def test_every_learning_method_video_maps_to_a_real_method_for_its_pattern():
+    from training.movement_coaching import PATTERN_DEFINITIONS
+
+    for record in VIDEO_DEMONSTRATIONS.values():
+        method_id = record.get("learning_method_id")
+        if method_id is None:
+            continue
+        pattern = record["movement_pattern"]
+        methods = PATTERN_DEFINITIONS[pattern]["learning_methods"]
+        assert any(method["id"] == method_id for method in methods), (pattern, method_id)
+
+
 def test_lookup_filters_by_movement_pattern():
-    assert len(get_video_demonstrations(movement_pattern="squat")) == 4
+    assert len(get_video_demonstrations(movement_pattern="squat")) == 5
     assert len(get_video_demonstrations(movement_pattern="hinge")) == 2
 
 
@@ -55,6 +69,60 @@ def test_future_functional_skills_are_taxonomy_not_fake_video_records():
     skills = get_functional_skill_categories()
     assert {"burpee", "box_jump", "wall_ball"}.issubset(skills)
     assert all("video_id" not in item for item in skills.values())
+
+
+def test_every_exact_exercise_demo_reference_exists_in_the_catalogue():
+    from training.catalogue import get_exercise
+    from training.video_demonstrations import VIDEO_DEMONSTRATIONS
+
+    for record in VIDEO_DEMONSTRATIONS.values():
+        exercise_id = record.get("exercise_id")
+        if exercise_id is not None:
+            assert get_exercise(exercise_id) is not None, exercise_id
+
+
+def test_all_pending_catalogue_mapping_scopes_have_been_resolved():
+    from training.video_demonstrations import VIDEO_DEMONSTRATIONS
+
+    assert all(
+        record.get("content_scope") != "exercise_demonstration_pending_catalogue_mapping"
+        for record in VIDEO_DEMONSTRATIONS.values()
+    )
+    assert VIDEO_DEMONSTRATIONS["fzs_kettlebell_lateral_deadlift_mzd6t7yo0sw"]["exercise_id"] == "kettlebell_lateral_deadlift"
+    assert VIDEO_DEMONSTRATIONS["fzs_plate_overhead_press_grcaxh06x8"]["exercise_id"] == "plate_overhead_press"
+
+
+def test_generic_row_and_overhead_demos_are_not_mapped_to_equipment_specific_exercises():
+    row = next(v for v in VIDEO_DEMONSTRATIONS.values() if v["video_id"] == "2QuHyICgWPU")
+    overhead = next(v for v in VIDEO_DEMONSTRATIONS.values() if v["video_id"] == "D5RhXg7ahfI")
+    assert row["exercise_id"] is None
+    assert row["content_scope"] == "general_horizontal_pull_demonstration"
+    assert overhead["exercise_id"] is None
+    assert overhead["content_scope"] == "general_vertical_push_demonstration"
+
+
+def test_source_titles_are_recorded_separately_from_content_approval():
+    for video_id in ["CIwsqlgeNAs", "mzD6t7Yo0Sw", "SRGGZKWG5rI", "dxHdegoDGPM", "rHUOqAQE_WE", "he_fE0HwGNw", "D5RhXg7ahfI", "GrcA2Xh06x8", "f6LSIpaDdSA", "4SXniOAEU5U"]:
+        record = next(v for v in VIDEO_DEMONSTRATIONS.values() if v["video_id"] == video_id)
+        assert record["source_title_verified"] is True
+        assert record["review_status"] == ("owner_approved" if video_id == "CIwsqlgeNAs" else "pending")
+        assert record["embed_allowed"] is None
+
+
+def test_generic_hinge_demo_is_not_mapped_to_a_work_exercise():
+    from training.video_demonstrations import VIDEO_DEMONSTRATIONS
+
+    record = VIDEO_DEMONSTRATIONS["fzs_hip_hinge_he_fe0hwgnw"]
+    assert record["exercise_id"] is None
+    assert record["content_scope"] == "general_hinge_demonstration"
+
+
+def test_pending_or_unverified_videos_are_never_attached_to_a_programme():
+    # The registry keeps these records for review, but no public link is exposed
+    # until both content approval and embed permission are explicitly confirmed.
+    assert _learning_task_videos("squat", "reaching_counterbalance", "reaching_squat") == []
+    assert _learning_task_videos("hinge", None, "bodyweight_hip_hinge") == []
+    assert _learning_task_videos("squat", None, "squat_goblet") == []
 
 
 def test_exact_video_links_are_not_cross_applied_to_other_patterns():
@@ -85,3 +153,23 @@ def test_vertical_pull_demonstrations_are_mapped_without_confusing_assisted_pull
     assert foot_videos[0]["embed_url"] is None
     assert "supported-pull-up" in foot_videos[0]["source_url"]
     assert "inverted row" not in foot_videos[0]["title"].lower()
+
+
+def test_approved_generic_pattern_demo_is_used_only_for_its_matching_learning_task(monkeypatch):
+    from training import program
+
+    record = {
+        "video_id": "genericvertical123",
+        "active": True,
+        "review_status": "owner_approved",
+        "rights_status": "youtube_platform_embed_only",
+        "embed_allowed": True,
+        "embed_url": "https://www.youtube-nocookie.com/embed/genericvertical123",
+        "movement_pattern": "vertical_push",
+        "exercise_id": None,
+        "learning_method_id": None,
+        "content_scope": "general_vertical_push_demonstration",
+    }
+    monkeypatch.setattr(program, "get_video_demonstrations", lambda **kwargs: [record])
+    assert program._learning_task_videos("vertical_push", "light_overhead_press", None) == [record]
+    assert program._learning_task_videos("squat", None, None) == []

@@ -63,7 +63,7 @@ Vsak video zapis naj vsebuje:
 - `reviewed_at` in `reviewed_by`;
 - `notes` o vsebinski ustreznosti in omejitvah.
 
-Video brez potrjenega naslova, dejanskega prikaza vaje in preverjenega dovoljenja za vdelavo ne sme biti objavljen kot priporočena demonstracija.
+Video brez potrjenega naslova, dejanskega prikaza vaje in preverjenega dovoljenja za vdelavo ne sme biti objavljen kot priporočena demonstracija. Splošna demonstracija predklona je lahko prikazana samo kot učna naloga, nikoli kot delovna vaja.
 
 ## 6. Uredniška merila
 
@@ -107,19 +107,28 @@ Naslednji videi se dodajo izključno iz konkretnih URL-jev, ki jih uporabnik pos
 
 ## 9. Dopolnitev začetne zbirke – 10 uporabniško posredovanih videov
 
-V register je dodanih še deset URL-jev, ki jih je posredoval uporabnik. Vsi so označeni kot `pending`, dokler ni preverjena dejanska vsebina posnetka in možnost vdelave. Trajanje ni ugibano. Video posnetki z različico, ki še nima samostojnega kataloškega ID-ja (bočni mrtvi dvig s kettlebellom in potisk nad glavo s kolutom), so ohranjeni kot ločeni zapisi in niso napačno pripeti sorodni vaji.
+V register je dodanih še deset URL-jev, ki jih je posredoval uporabnik. Naslovi YouTube strani so zdaj ločeno zabeleženi kot preverjeni metapodatki. Vsi posnetki razen začetnega počepa ostajajo `pending`, dokler ni pregledana dejanska izvedba in možnost vdelave. Naslov sam ne potrjuje tehnike ali opreme. Trajanje ni ugibano. Video posnetki z različico, ki še nima samostojnega kataloškega ID-ja (bočni mrtvi dvig s kettlebellom in potisk nad glavo s kolutom), so ohranjeni kot ločeni zapisi in niso napačno pripeti sorodni vaji.
 
 | Video | Gibalni vzorec | Kataloška povezava |
 |---|---|---|
-| Mrtvi dvig s kettlebellom bočno | hinge | čaka na kataloški ID različice |
+| Mrtvi dvig s kettlebellom bočno | hinge | `kettlebell_lateral_deadlift` |
 | Izpadni korak nazaj | lunge | reverse_lunge |
 | Goblet squat | squat | squat_goblet |
 | Počep s podprtimi petami | squat | heel_elevated_squat |
-| Predklon | hinge | bodyweight_hip_hinge |
-| Potisk nad glavo z drogom | vertical_push | barbell_overhead_press |
-| Potisk nad glavo s kolutom | vertical_push | čaka na kataloški ID različice |
+| Predklon | hinge | splošna učna demonstracija; ni delovna vaja |
+| Potisk nad glavo bočno | vertical_push | splošna demonstracija vzorca; ne potrjuje izvedbe s palico |
+| Potisk nad glavo s kolutom | vertical_push | `plate_overhead_press` |
 | Reaching squat s kolutom v predročenju | squat | reaching_squat / reaching_counterbalance |
 | Skleca | horizontal_push | push_up |
-| Veslanje v predklonu | horizontal_pull | barbell_bent_over_row |
+| Veslanje v predklonu | horizontal_pull | splošna demonstracija vzorca; oprema ni potrjena |
 
-Opomba: pri zadnjih dveh različicah, ki še nimata kataloškega ID-ja, mora ATENA pred priporočanjem vaje najprej dobiti ustrezno definicijo v katalogu. Sam video zapis ni dovoljenje, da aplikacija izmisli ali zamenja vajo.
+Opomba: različici mrtvega dviga s kettlebellom bočno in potiska nad glavo s kolutom imata zdaj ločena kataloška ID-ja (`kettlebell_lateral_deadlift` in `plate_overhead_press`). Video zapisa sta zato povezana z ustreznima različicama, vendar ostajata `pending` do vsebinskega pregleda in potrditve vdelave. Sam video zapis ni dovoljenje, da aplikacija izmisli ali zamenja vajo.
+
+
+### Revizija naslovov in kataloških povezav – 3. 12. 2026
+
+- Potrjeni naslovi strani so zapisani v polju `source_title`; to **ne** pomeni, da je vsebina tehnično odobrena.
+- »Potisk nad glavo bočno« ne potrjuje uporabe palice, zato ni več napačno pripet vaji `barbell_overhead_press`.
+- »Veslanje v predklonu« ne potrjuje uporabe palice, zato je zapis splošna demonstracija vzorca, ne demonstracija `barbell_bent_over_row`.
+- Splošni video predklona ostaja samo demonstracija gibalnega vzorca in ni delovna vaja.
+- Noben pending video ni prikazan kot priporočena demonstracija v programu; pred objavo sta potrebna pregled kadrov in preverjanje vdelave.

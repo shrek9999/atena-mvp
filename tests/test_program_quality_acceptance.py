@@ -81,7 +81,7 @@ def test_all_seven_personas_receive_complete_and_equipment_compatible_programmes
             ), (persona, exercise)
 
 
-def test_every_programmed_exercise_has_coaching_and_range_of_motion_guidance():
+def test_every_programmed_exercise_has_specific_coaching_and_optional_range_guidance():
     for persona, profile in PERSONAS.items():
         plan = generate_program(profile)
         for exercise in _all_exercises(plan):
@@ -91,7 +91,7 @@ def test_every_programmed_exercise_has_coaching_and_range_of_motion_guidance():
             assert prescription.get("tempo"), (persona, exercise)
             assert prescription.get("tempo_description"), (persona, exercise)
             assert isinstance(prescription.get("tempo_seconds_per_rep"), (int, float))
-            assert exercise.get("range_of_motion", "").strip(), (persona, exercise)
+            assert isinstance(exercise.get("range_of_motion"), str), (persona, exercise)
             assert exercise.get("cues"), (persona, exercise)
             assert exercise.get("warnings") is not None, (persona, exercise)
 
@@ -178,6 +178,165 @@ def test_poor_recovery_reduces_compound_volume_without_rewriting_the_whole_progr
         reduced_by_id[key]["prescription"]["sets"] < base_by_id[key]["prescription"]["sets"]
         for key in common_ids
     )
+
+
+def _c4_movement_decisions(profile):
+    equipment = set(profile["equipment"])
+    has_kettlebell = "kettlebell" in equipment
+    criteria_by_pattern = {
+        "squat": {"tempo", "balance", "knee_hip_foot_control", "lumbopelvic_control", "tolerated_rom"},
+        "hinge": {"tempo", "hip_hinge_coordination", "spine_control", "balance", "tolerated_rom"},
+        "horizontal_push": {"tempo", "shoulder_elbow_wrist_control", "trunk_control", "stable_support", "tolerated_rom"},
+        "horizontal_pull": {"tempo", "scapular_arm_control", "trunk_control", "stable_base", "tolerated_rom"},
+        "vertical_push": {"tempo", "overhead_control", "trunk_control", "balance", "tolerated_rom"},
+        "lunge": {"tempo", "balance", "pelvis_hip_knee_foot_control", "trunk_control", "tolerated_rom"},
+    }
+    decisions = {}
+    ready_patterns = ["squat", "horizontal_push", "lunge"]
+    if has_kettlebell:
+        ready_patterns.extend(["hinge", "horizontal_pull", "vertical_push"])
+    for pattern in ready_patterns:
+        criteria = criteria_by_pattern[pattern]
+        decision = build_movement_decision(
+            pattern, "READY",
+            user_report={
+                "status": "movement_controlled",
+                "movement_control": {
+                    "confirmed_by_user": True,
+                    "repeatable": True,
+                    "criteria": {key: True for key in criteria},
+                },
+            },
+            decision_reason=f"Ponovljiv nadzor vzorca {pattern} je potrjen.",
+        )
+        decision["training_phase"] = "capacity_development"
+        decisions[pattern] = decision
+
+    if not has_kettlebell:
+        decisions["hinge"] = build_movement_decision(
+            "hinge", "LEARN",
+            user_report={"status": "needs_support"},
+            selected_learning_method="wall_hip_hinge",
+            decision_reason="Najprej utrdi koordinacijo predklona; brez zunanjega bremena ne predpisuj delovne serije predklona.",
+        )
+        decisions["horizontal_pull"] = build_movement_decision(
+            "horizontal_pull", "UNASSESSABLE",
+            user_report={"status": "not_assessed"},
+            selected_learning_method="scapular_coordination",
+            decision_reason="Brez potrjene varne opore ali pripomočka ne izmišljaj možnosti za veslanje.",
+        )
+        decisions["vertical_push"] = build_movement_decision(
+            "vertical_push", "UNASSESSABLE",
+            user_report={"status": "not_assessed"},
+            decision_reason="Za potisk nad glavo trenutno ni potrjenega zunanjega bremena.",
+        )
+    return decisions
+
+C4_PROFILES = {
+    "bodyweight_beginner": {
+        "goal": "strength_hypertrophy",
+        "experience": "beginner",
+        "sessions_per_week": 2,
+        "session_minutes": 45,
+        "equipment": ["bodyweight", "wall", "chair", "household_support"],
+    },
+    "bodyweight_regular_with_household_support": {
+        "goal": "strength_hypertrophy",
+        "experience": "intermediate",
+        "sessions_per_week": 2,
+        "session_minutes": 60,
+        "equipment": ["bodyweight", "chair", "wall", "household_support"],
+    },
+    "kettlebell_only_beginner": {
+        "goal": "strength_hypertrophy",
+        "experience": "beginner",
+        "sessions_per_week": 2,
+        "session_minutes": 45,
+        "equipment": ["bodyweight", "kettlebell"],
+    },
+    "kettlebell_only_regular": {
+        "goal": "strength_hypertrophy",
+        "experience": "intermediate",
+        "sessions_per_week": 2,
+        "session_minutes": 60,
+        "equipment": ["bodyweight", "kettlebell"],
+    },
+}
+
+
+def test_c4_actual_programmes_cover_bodyweight_and_kettlebell_profiles(capsys):
+    for persona, profile in C4_PROFILES.items():
+        decisions = _c4_movement_decisions(profile)
+        plan = generate_program(profile, movement_decisions=decisions)
+        assert plan["goal"] == "strength_hypertrophy", persona
+        assert plan["experience"] == profile["experience"], persona
+        assert len(plan["sessions"]) == 2, persona
+
+        session_ids = []
+        all_exercises = []
+        for session in plan["sessions"]:
+            exercises = session["exercises"]
+            assert 3 <= len(exercises) <= 6, (persona, session)
+            ids = [item["exercise_id"] for item in exercises]
+            assert len(ids) == len(set(ids)), (persona, ids)
+            session_ids.append(set(ids))
+            all_exercises.extend(exercises)
+
+            for item in exercises:
+                catalogue_item = get_exercise(item["exercise_id"])
+                required = set(catalogue_item.get("equipment", []))
+                alternatives = set(catalogue_item.get("equipment_any", []))
+                available = set(profile["equipment"])
+                assert required.issubset(available), (persona, item["exercise_id"], required, available)
+                assert not alternatives or alternatives.intersection(available), (
+                    persona, item["exercise_id"], alternatives, available
+                )
+                assert catalogue_item.get("training_role") != "skill", (persona, item["exercise_id"])
+                assert item["prescription"].get("sets"), (persona, item)
+                assert item["prescription"].get("reps") or item["prescription"].get("work_seconds"), (persona, item)
+
+        assert session_ids[0] != session_ids[1], (persona, session_ids)
+        ids = {item["exercise_id"] for item in all_exercises}
+        assert "bodyweight_hip_hinge" not in ids, persona
+        assert "wall_hip_hinge" not in ids, persona
+
+        expected_rir = 3 if profile["experience"] == "beginner" else 2
+        assert all(item["prescription"].get("rir") == expected_rir for item in all_exercises), (persona, all_exercises)
+        if "kettlebell" in profile["equipment"]:
+            assert "overhead_press" in ids, (persona, ids)
+            if profile["experience"] == "beginner":
+                assert "squat_goblet" in ids, (persona, ids)
+                assert "romanian_deadlift" in ids, (persona, ids)
+            else:
+                assert "squat_goblet" in ids, (persona, ids)
+                assert "single_leg_rdl" in ids, (persona, ids)
+            assert "loaded_deep_squat" not in ids, (persona, ids)
+        else:
+            assert not ids.intersection({
+                "squat_goblet", "loaded_deep_squat", "romanian_deadlift", "single_leg_rdl",
+                "kettlebell_lateral_deadlift", "dumbbell_floor_press", "dumbbell_squat_front_rack",
+            }), (persona, ids)
+            assert ids.intersection({
+                "glute_bridge", "long_lever_glute_bridge", "elevated_heel_hip_lift",
+            }), (persona, ids)
+            if profile["experience"] == "beginner":
+                assert "air_squat" in ids, (persona, ids)
+                assert "single_leg_box_squat" not in ids, (persona, ids)
+            else:
+                assert "single_leg_box_squat" in ids, (persona, ids)
+
+        with capsys.disabled():
+            print(f"\nC4 AUDIT — {persona}")
+            for day, session in enumerate(plan["sessions"], start=1):
+                summary = []
+                for item in session["exercises"]:
+                    rx = item["prescription"]
+                    summary.append(
+                        f"{item.get('name', item['exercise_id'])}: "
+                        f"{rx.get('sets')}×{rx.get('reps', rx.get('work_seconds'))}, "
+                        f"tempo {rx.get('tempo', '—')}, RIR {rx.get('rir', '—')}"
+                    )
+                print(f"  Vadba {day}: " + " | ".join(summary))
 
 
 def test_no_equipment_profile_does_not_invent_a_horizontal_pull_exercise():

@@ -12,6 +12,16 @@ from training.catalogue import (
 )
 
 
+def test_slovenian_catalogue_uses_agreed_predklon_terminology():
+    catalogue = load_catalogue()
+    assert all(
+        "kolčni pregib" not in json.dumps(item, ensure_ascii=False).lower()
+        for item in catalogue
+    )
+    pigeon = get_exercise("elevated_pigeon_hinge")
+    assert "Predklon izvedi počasi" in pigeon["cues"][-1]
+
+
 def test_catalogue_loads_and_has_unique_ids():
     records = load_catalogue()
     assert len(records) >= 20
@@ -61,11 +71,48 @@ def test_equipment_filter_does_not_return_unavailable_gear():
 def test_pattern_filter_supports_lunge_variants():
     records = get_exercises(goal="hypertrophy", patterns={"lunge"})
     ids = {item["id"] for item in records}
-    assert {"split_squat", "reverse_lunge", "forward_lunge", "rear_foot_elevated_split_squat", "atg_split_squat"} <= ids
+    assert {"split_squat", "supported_split_squat", "reverse_lunge", "forward_lunge", "rear_foot_elevated_split_squat", "atg_split_squat", "walking_lunge", "lateral_lunge", "forward_lunge", "rear_foot_elevated_split_squat", "atg_split_squat"} <= ids
 
 
 def test_lookup_returns_none_for_unknown_id():
     assert get_exercise("not_a_real_exercise") is None
+
+
+def test_explicit_progression_ids_resolve_to_valid_same_pattern_work_exercises():
+    records = load_catalogue()
+    by_id = {item["id"]: item for item in records}
+    linked = [item for item in records if item.get("progression_ids")]
+    assert linked
+    for item in linked:
+        for target_id in item["progression_ids"]:
+            target = by_id[target_id]
+            assert target["pattern"] == item["pattern"]
+            allowed_roles = {item["training_role"]}
+            if item["training_role"] == "mobility":
+                allowed_roles.add("main")
+            assert target["training_role"] in allowed_roles
+
+
+def test_progression_ids_reject_unknown_and_cross_pattern_targets():
+    records = load_catalogue()
+    air_squat = next(item for item in records if item["id"] == "air_squat")
+    air_squat["progression_ids"] = ["missing_exercise"]
+    with pytest.raises(CatalogueValidationError, match="neznan ID"):
+        validate_catalogue(records)
+
+    records = load_catalogue()
+    air_squat = next(item for item in records if item["id"] == "air_squat")
+    air_squat["progression_ids"] = ["reverse_lunge"]
+    with pytest.raises(CatalogueValidationError, match="združljiva z gibalnim vzorcem in vlogo"):
+        validate_catalogue(records)
+
+
+def test_progression_ids_reject_main_to_mobility_role_transition():
+    records = load_catalogue()
+    chair_sit = next(item for item in records if item["id"] == "chair_sit_to_stand")
+    chair_sit["progression_ids"] = ["reaching_squat"]
+    with pytest.raises(CatalogueValidationError, match="združljiva z gibalnim vzorcem in vlogo"):
+        validate_catalogue(records)
 
 
 def test_catalogue_is_json_not_python_executable_content():
@@ -107,13 +154,15 @@ def test_unilateral_metadata_must_be_boolean():
 def test_every_catalogue_entry_has_scaling_and_role_metadata():
     for item in load_catalogue():
         assert item["loading_potential"] in {"low", "moderate", "high"}, item["id"]
-        assert item["training_role"] in {"main", "accessory", "mobility", "conditioning", "stability", "power"}, item["id"]
+        assert item["training_role"] in {"main", "accessory", "mobility", "conditioning", "stability", "power", "skill"}, item["id"]
         assert isinstance(item.get("time_based", False), bool), item["id"]
 
 
 def test_bodyweight_hip_hinge_is_marked_as_a_low_load_skill_drill():
     item = get_exercise("bodyweight_hip_hinge")
     assert item["loading_potential"] == "low"
+    assert item["training_role"] == "skill"
+    assert item["id"] not in {entry["id"] for entry in get_exercises(include_accessories=True)}
 
 
 def test_household_supports_enable_safe_home_variants_in_catalogue():
@@ -325,3 +374,54 @@ def test_everyday_movement_regressions_are_catalogued_with_required_supports():
     assert wall_hinge["pattern"] == "hinge"
     assert wall_hinge["level"] == "beginner"
     assert "wall" in wall_hinge["equipment_any"]
+
+
+def test_verified_progression_paths_are_machine_readable_and_same_pattern():
+    catalogue = load_catalogue()
+    by_id = {item["id"]: item for item in catalogue}
+    expected = {
+        "pull_up": ["chin_up"],
+        "inverted_row_table": ["trx_row"],
+        "single_leg_rdl": ["romanian_deadlift", "dumbbell_deadlift"],
+        "band_assisted_parallel_bar_dip": ["parallel_bar_dip"],
+        "dumbbell_bench_press": ["barbell_bench_press"],
+        "dumbbell_deadlift": ["romanian_deadlift"],
+        "trx_row": ["one_arm_row"],
+        "loaded_deep_squat": ["squat_goblet"],
+    }
+    for exercise_id, target_ids in expected.items():
+        assert by_id[exercise_id]["progression_ids"] == target_ids
+        assert all(by_id[target]["pattern"] == by_id[exercise_id]["pattern"] for target in target_ids)
+
+    # A parallel-bar dip is a vertical push, including its assisted regression.
+    assert by_id["band_assisted_parallel_bar_dip"]["pattern"] == "vertical_push"
+    assert by_id["parallel_bar_dip"]["pattern"] == "vertical_push"
+
+
+def test_knee_flexion_alternative_is_not_mislabeled_as_hip_extension_progression():
+    exercise = get_exercise("elevated_heel_hip_lift")
+    assert exercise["progressions"] == ["Enonožna izvedba"]
+    assert exercise["alternatives"] == ["Drsni upogib kolen"]
+
+
+
+def test_foundational_exercises_have_structured_slovenian_range_of_motion_guidance():
+    required = {
+        "air_squat", "squat_goblet", "supported_squat", "chair_sit_to_stand", "single_leg_box_squat", "loaded_deep_squat", "cossack_squat",
+        "wall_hip_hinge", "bodyweight_hip_hinge", "romanian_deadlift", "supported_single_leg_rdl", "single_leg_rdl",
+        "kettlebell_lateral_deadlift", "push_up", "push_up_incline", "wall_push_up", "push_up_decline", "dumbbell_bench_press",
+        "band_row", "one_arm_row", "trx_row", "inverted_row_table", "kettlebell_one_arm_row", "ring_row", "overhead_press", "pike_push_up",
+        "split_squat", "supported_split_squat", "reverse_lunge", "forward_lunge", "rear_foot_elevated_split_squat", "atg_split_squat", "walking_lunge", "lateral_lunge",
+    }
+    records = {item["id"]: item for item in load_catalogue()}
+    assert required <= records.keys()
+    for exercise_id in required:
+        guidance = records[exercise_id].get("range_of_motion_guidance_sl")
+        assert isinstance(guidance, dict), exercise_id
+        assert set(guidance) == {
+            "start_position", "target_range", "control_criteria", "adjustment"
+        }, exercise_id
+        assert all(
+            isinstance(value, str) and value.strip()
+            for value in guidance.values()
+        ), exercise_id

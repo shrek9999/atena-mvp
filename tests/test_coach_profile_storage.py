@@ -456,6 +456,19 @@ def test_coach_status_is_protected_and_reports_only_safe_readiness(monkeypatch, 
     assert "test-provider-key-not-real" not in str(data)
 
 
+def test_profile_program_rejects_legacy_safety_confirmation_field(monkeypatch, tmp_path):
+    client = _client(monkeypatch, tmp_path)
+    created = _create(client)
+    profile_id = created["profile"]["profile_id"]
+    token = created["profile_access_token"]
+    response = client.post(
+        f"/coach/profile/{profile_id}/program",
+        headers={"X-Profile-Token": token},
+        json={"no_current_pain_or_restrictions": True},
+    )
+    assert response.status_code == 400
+
+
 def test_profile_program_requires_current_safety_confirmation(monkeypatch, tmp_path):
     client = _client(monkeypatch, tmp_path)
     created = _create(client)
@@ -465,7 +478,7 @@ def test_profile_program_requires_current_safety_confirmation(monkeypatch, tmp_p
     response = client.post(
         f"/coach/profile/{profile_id}/program",
         headers={"X-Profile-Token": token},
-        json={"no_current_pain_or_restrictions": False},
+        json={"current_safety_confirmation": False},
     )
     assert response.status_code == 409
     assert response.get_json()["blocked"] is True
@@ -482,7 +495,7 @@ def test_profile_program_is_blocked_until_all_six_learning_tasks_are_complete(mo
     response = client.post(
         f"/coach/profile/{profile_id}/program",
         headers={"X-Profile-Token": token},
-        json={"no_current_pain_or_restrictions": True},
+        json={"current_safety_confirmation": True},
     )
     assert response.status_code == 409
     data = response.get_json()
@@ -490,6 +503,56 @@ def test_profile_program_is_blocked_until_all_six_learning_tasks_are_complete(mo
     assert data["learning_required"] is True
     assert set(data["missing_patterns"]) == set(PATTERN_DEFINITIONS)
 
+
+def test_profile_program_rejects_one_completed_pattern_when_five_are_untouched(monkeypatch, tmp_path):
+    client = _client(monkeypatch, tmp_path, health_consent=True)
+    created = _create(client, health_consent=True)
+    profile_id = created["profile"]["profile_id"]
+    token = created["profile_access_token"]
+    response = client.put(
+        f"/coach/profile/{profile_id}/learning-progress",
+        headers={"X-Profile-Token": token},
+        json={"patterns": {
+            "squat": {"criteria": {key: True for key in LEARNING_CONTROL_CRITERIA["squat"]}}
+        }},
+    )
+    assert response.status_code == 200
+    blocked = client.post(
+        f"/coach/profile/{profile_id}/program",
+        headers={"X-Profile-Token": token},
+        json={"current_safety_confirmation": True},
+    )
+    assert blocked.status_code == 409
+    data = blocked.get_json()
+    assert data["blocked"] is True
+    assert set(data["missing_patterns"]) == set(LEARNING_CONTROL_CRITERIA) - {"squat"}
+
+
+def test_profile_program_rejects_five_completed_patterns_and_one_excluded(monkeypatch, tmp_path):
+    client = _client(monkeypatch, tmp_path, health_consent=True)
+    created = _create(client, health_consent=True)
+    profile_id = created["profile"]["profile_id"]
+    token = created["profile_access_token"]
+    patterns = {
+        pattern: {"criteria": {key: True for key in criteria}}
+        for pattern, criteria in LEARNING_CONTROL_CRITERIA.items()
+    }
+    patterns["lunge"] = {"status": "excluded", "exclusion_reason": "deferred"}
+    saved = client.put(
+        f"/coach/profile/{profile_id}/learning-progress",
+        headers={"X-Profile-Token": token},
+        json={"patterns": patterns},
+    )
+    assert saved.status_code == 200
+    blocked = client.post(
+        f"/coach/profile/{profile_id}/program",
+        headers={"X-Profile-Token": token},
+        json={"current_safety_confirmation": True},
+    )
+    assert blocked.status_code == 409
+    data = blocked.get_json()
+    assert data["blocked"] is True
+    assert data["missing_patterns"] == ["lunge"]
 
 def test_guided_learning_progress_is_saved_and_restored_without_health_consent(monkeypatch, tmp_path):
     client = _client(monkeypatch, tmp_path)
@@ -511,7 +574,7 @@ def test_guided_learning_progress_is_saved_and_restored_without_health_consent(m
         headers={"X-Profile-Token": token},
     )
     data = restored.get_json()["learning_progress"]
-    assert data["version"] == "guided-six-pattern-learning-v2"
+    assert data["version"] == "guided-six-pattern-learning-v3"
     assert all(item["learning_completed_by_user"] for item in data["patterns"].values())
 
 
@@ -656,7 +719,7 @@ def test_withdrawing_health_data_consent_keeps_learning_progress_but_redacts_sym
         if pattern not in {"squat", "lunge"}
     )
 
-def test_profile_program_can_start_with_one_completed_pattern_while_others_wait(monkeypatch, tmp_path):
+def test_profile_program_rejects_one_completed_pattern_when_others_wait(monkeypatch, tmp_path):
     client = _client(monkeypatch, tmp_path)
     created = _create(client, health_consent=False)
     profile_id = created["profile"]["profile_id"]
@@ -675,21 +738,13 @@ def test_profile_program_can_start_with_one_completed_pattern_while_others_wait(
     response = client.post(
         f"/coach/profile/{profile_id}/program",
         headers={"X-Profile-Token": token},
-        json={"no_current_pain_or_restrictions": True},
+        json={"current_safety_confirmation": True},
     )
-    assert response.status_code == 200, response.get_json()
+    assert response.status_code == 409
     data = response.get_json()
-    assert data["guided_learning_applied"] is True
-    assert data["movement_training_phases"] == {"squat": "movement_learning"}
-    unselected_patterns = {"hinge", "horizontal_push", "horizontal_pull", "vertical_push", "lunge"}
-    exercises = [
-        exercise
-        for session in data["program"]["sessions"]
-        for exercise in session["exercises"]
-    ]
-    assert exercises
-    assert all(exercise["pattern"] not in unselected_patterns for exercise in exercises)
-
+    assert data["blocked"] is True
+    assert set(data["missing_patterns"]) == set(LEARNING_CONTROL_CRITERIA) - {"squat"}
+    assert "vseh šest" in data["message"].lower()
     restored = client.get(
         f"/coach/profile/{profile_id}/learning-progress",
         headers={"X-Profile-Token": token},
@@ -735,7 +790,7 @@ def test_profile_program_keeps_global_feedback_out_of_generator_and_exposes_adap
     response = client.post(
         f"/coach/profile/{profile_id}/program",
         headers={"X-Profile-Token": token},
-        json={"no_current_pain_or_restrictions": True},
+        json={"current_safety_confirmation": True},
     )
     assert response.status_code == 200
     assert captured["profile"]["goal"] == "hypertrophy"
@@ -777,7 +832,7 @@ def test_profile_program_holds_progression_after_logged_discomfort_and_fresh_saf
     response = client.post(
         f"/coach/profile/{profile_id}/program",
         headers={"X-Profile-Token": token},
-        json={"no_current_pain_or_restrictions": True},
+        json={"current_safety_confirmation": True},
     )
     assert response.status_code == 200
     data = response.get_json()
@@ -933,7 +988,7 @@ def test_profile_next_program_is_blocked_when_storage_is_paused(monkeypatch, tmp
     response = client.post(
         f"/coach/profile/{profile_id}/program",
         headers={"X-Profile-Token": token},
-        json={"no_current_pain_or_restrictions": True},
+        json={"current_safety_confirmation": True},
     )
     assert response.status_code == 503
 
@@ -956,7 +1011,7 @@ def test_profile_program_uses_learning_phase_after_all_six_checklists_without_he
     response = client.post(
         f"/coach/profile/{profile_id}/program",
         headers={"X-Profile-Token": token},
-        json={"no_current_pain_or_restrictions": True},
+        json={"current_safety_confirmation": True},
     )
 
     assert response.status_code == 200, response.get_json()

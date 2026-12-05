@@ -14,6 +14,19 @@ Do not call ATENA for simple factual questions, diagnosis, emergency medical ass
 
 ATENA returns a structured decision, action, monitoring targets, uncertainty, confidence and an executable decision rule.
 
+## AI digital trainer coach API
+
+This same Flask service also hosts the separate ATENA AI digital trainer runtime. The coach API is registered from `coach_routes.py` in `app.py`; it is distinct from the decision-control API described above.
+
+- Preview service: `https://atena-phase1-preview.onrender.com`
+- Preview branch: `feat/strict-six-pattern-program-gate-20261203`
+- Main user-facing integration: Cloudflare Pages Functions in `shrek9999/tiny-figolla-016703`
+- Coach endpoints include `/coach/chat`, `/coach/program`, `/coach/movement-assessment`, `/coach/learning-demonstrations`, and `/coach/profile/**`.
+
+The frontend must call protected coach endpoints through its server-side Pages proxy. Keep `X-Pilot-Token` and profile credentials server-side. The six-pattern completion gate is independently enforced by this backend before programme generation.
+
+See [ATENA Trainer Runtime Contract](docs/ATENA_TRAINER_RUNTIME_CONTRACT.md) for the cross-repository route map, environment boundary, authentication rules, and change policy. See [Coach Runtime History and Mainline Policy](docs/ATENA_COACH_RUNTIME_HISTORY_AND_MAINLINE.md) for the decision to keep the coach runtime release line separate from the decision-engine `main` branch. This Preview integration is not a production release.
+
 ## API
 - GET /health
 - GET /capabilities
