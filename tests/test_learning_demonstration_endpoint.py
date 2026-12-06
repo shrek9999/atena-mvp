@@ -96,3 +96,19 @@ def test_horizontal_pull_demo_uses_the_light_bent_over_row_learning_method(monke
     )
     assert response.status_code == 200
     assert calls == [("horizontal_pull", "light_one_arm_hinge_row", "one_arm_row")]
+
+
+def test_lunge_demo_uses_the_reverse_lunge_c1_module(monkeypatch):
+    client = _client(monkeypatch)
+    calls = []
+    monkeypatch.setattr(
+        coach_routes,
+        "_learning_task_videos",
+        lambda pattern, method_id, exercise_id: calls.append((pattern, method_id, exercise_id)) or [],
+    )
+    response = client.get(
+        "/coach/learning-demonstrations?pattern=lunge",
+        headers={"X-Pilot-Token": "test-only-secret"},
+    )
+    assert response.status_code == 200
+    assert calls == [("lunge", None, "reverse_lunge")]
