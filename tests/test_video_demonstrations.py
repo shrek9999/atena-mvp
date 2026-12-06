@@ -24,8 +24,8 @@ def test_all_ten_user_supplied_fzs_videos_are_registered():
         video = next(v for v in VIDEO_DEMONSTRATIONS.values() if v["video_id"] == video_id)
         assert video["movement_pattern"] == pattern
         assert video["exercise_id"] == exercise_id
-        assert video["review_status"] == "pending"
-        assert video["embed_allowed"] is None
+        assert video["review_status"] == "owner_approved"
+        assert video["embed_allowed"] is True
         assert video["duration_seconds"] is None
 
 
@@ -102,11 +102,12 @@ def test_generic_row_and_overhead_demos_are_not_mapped_to_equipment_specific_exe
 
 
 def test_source_titles_are_recorded_separately_from_content_approval():
-    for video_id in ["CIwsqlgeNAs", "mzD6t7Yo0Sw", "SRGGZKWG5rI", "dxHdegoDGPM", "rHUOqAQE_WE", "he_fE0HwGNw", "D5RhXg7ahfI", "GrcA2Xh06x8", "f6LSIpaDdSA", "4SXniOAEU5U"]:
+    confirmed_ids = ["mzD6t7Yo0Sw", "SRGGZKWG5rI", "dxHdegoDGPM", "rHUOqAQE_WE", "he_fE0HwGNw", "D5RhXg7ahfI", "GrcA2Xh06x8", "f6LSIpaDdSA", "4SXniOAEU5U", "2QuHyICgWPU"]
+    for video_id in ["CIwsqlgeNAs", *confirmed_ids]:
         record = next(v for v in VIDEO_DEMONSTRATIONS.values() if v["video_id"] == video_id)
         assert record["source_title_verified"] is True
-        assert record["review_status"] == ("owner_approved" if video_id == "CIwsqlgeNAs" else "pending")
-        assert record["embed_allowed"] is None
+        assert record["review_status"] == "owner_approved"
+        assert record["embed_allowed"] is (video_id in confirmed_ids)
 
 
 def test_generic_hinge_demo_is_not_mapped_to_a_work_exercise():
@@ -117,12 +118,21 @@ def test_generic_hinge_demo_is_not_mapped_to_a_work_exercise():
     assert record["content_scope"] == "general_hinge_demonstration"
 
 
-def test_pending_or_unverified_videos_are_never_attached_to_a_programme():
-    # The registry keeps these records for review, but no public link is exposed
-    # until both content approval and embed permission are explicitly confirmed.
-    assert _learning_task_videos("squat", "reaching_counterbalance", "reaching_squat") == []
-    assert _learning_task_videos("hinge", None, "bodyweight_hip_hinge") == []
-    assert _learning_task_videos("squat", None, "squat_goblet") == []
+def test_user_confirmed_demonstrations_are_attached_to_the_matching_c1_patterns():
+    expected = {
+        ("hinge", "kettlebell_lateral_deadlift"): "mzD6t7Yo0Sw",
+        ("lunge", "reverse_lunge"): "SRGGZKWG5rI",
+        ("squat", "squat_goblet"): "dxHdegoDGPM",
+        ("horizontal_push", "push_up"): "4SXniOAEU5U",
+        ("horizontal_pull", "barbell_bent_over_row"): "2QuHyICgWPU",
+        ("vertical_push", "plate_overhead_press"): "GrcA2Xh06x8",
+    }
+    for (pattern, exercise_id), video_id in expected.items():
+        videos = _learning_task_videos(pattern, None, exercise_id)
+        assert any(video["video_id"] == video_id for video in videos), (pattern, exercise_id)
+
+    assert _learning_task_videos("hinge", None, "reverse_lunge") == []
+    assert _learning_task_videos("horizontal_push", None, "squat_goblet") == []
 
 
 def test_exact_video_links_are_not_cross_applied_to_other_patterns():
