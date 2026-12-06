@@ -2995,7 +2995,7 @@ def coach_learning_demonstrations():
         "horizontal_push": ("incline_push_up", "push_up_incline"),
         "horizontal_pull": ("light_one_arm_hinge_row", "one_arm_row"),
         "vertical_push": ("light_overhead_press", None),
-        "lunge": ("supported_split_squat", "supported_split_squat"),
+        "lunge": (None, "reverse_lunge"),
     }
     requested = request.args.get("pattern")
     if requested and requested not in patterns:
