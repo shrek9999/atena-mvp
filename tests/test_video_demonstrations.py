@@ -131,12 +131,12 @@ def test_user_confirmed_demonstrations_are_attached_to_the_matching_c1_patterns(
         videos = _learning_task_videos(pattern, None, exercise_id)
         assert any(video["video_id"] == video_id for video in videos), (pattern, exercise_id)
 
-    assert _learning_task_videos("hinge", None, "reverse_lunge") == []
+    assert _learning_task_videos("horizontal_push", None, "reverse_lunge") == []
     assert _learning_task_videos("horizontal_push", None, "squat_goblet") == []
 
 
 def test_exact_video_links_are_not_cross_applied_to_other_patterns():
-    assert _learning_task_videos("hinge", None, "reverse_lunge") == []
+    assert _learning_task_videos("lunge", None, "kettlebell_lateral_deadlift") == []
     assert _learning_task_videos("horizontal_push", None, "squat_goblet") == []
 
 
