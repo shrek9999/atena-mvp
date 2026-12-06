@@ -29,10 +29,19 @@ def test_learning_demonstrations_endpoint_returns_only_registry_publishable_reco
     assert set(body["demonstrations"]) == {
         "squat", "hinge", "horizontal_push", "horizontal_pull", "vertical_push", "lunge"
     }
-    # Current registry has no record with both explicit content approval and
-    # confirmed embed permission. Pending and owner-approved-but-unconfirmed
-    # videos must remain hidden from the learner.
-    assert all(videos == [] for videos in body["demonstrations"].values())
+    expected = {
+        "squat": "CIwsqlgeNAs",
+        "hinge": "he_fE0HwGNw",
+        "horizontal_push": "4SXniOAEU5U",
+        "horizontal_pull": "2QuHyICgWPU",
+        "vertical_push": "D5RhXg7ahfI",
+        "lunge": "SRGGZKWG5rI",
+    }
+    for pattern, video_id in expected.items():
+        assert any(
+            video["video_id"] == video_id
+            for video in body["demonstrations"][pattern]
+        ), pattern
 
 
 def test_learning_demonstrations_endpoint_rejects_unknown_patterns(monkeypatch):
