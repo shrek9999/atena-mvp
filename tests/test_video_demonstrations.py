@@ -102,7 +102,7 @@ def test_generic_row_and_overhead_demos_are_not_mapped_to_equipment_specific_exe
 
 
 def test_source_titles_are_recorded_separately_from_content_approval():
-    confirmed_ids = ["mzD6t7Yo0Sw", "SRGGZKWG5rI", "dxHdegoDGPM", "rHUOqAQE_WE", "he_fE0HwGNw", "D5RhXg7ahfI", "GrcA2Xh06x8", "f6LSIpaDdSA", "4SXniOAEU5U", "2QuHyICgWPU"]
+    confirmed_ids = ["CIwsqlgeNAs", "mzD6t7Yo0Sw", "SRGGZKWG5rI", "dxHdegoDGPM", "rHUOqAQE_WE", "he_fE0HwGNw", "D5RhXg7ahfI", "GrcA2Xh06x8", "f6LSIpaDdSA", "4SXniOAEU5U", "2QuHyICgWPU"]
     for video_id in ["CIwsqlgeNAs", *confirmed_ids]:
         record = next(v for v in VIDEO_DEMONSTRATIONS.values() if v["video_id"] == video_id)
         assert record["source_title_verified"] is True
