@@ -142,7 +142,7 @@ VIDEO_DEMONSTRATIONS: dict[str, dict[str, Any]] = {
         "duration_seconds": 5,
         "language": "sl",
         "rights_status": "youtube_platform_embed_only",
-        "embed_allowed": None,
+        "embed_allowed": True,
         "review_status": "owner_approved",
         "review_notes": (
             "User confirms this is an excellent, short (~5 s) movement-only "
@@ -339,7 +339,7 @@ VIDEO_DEMONSTRATIONS: dict[str, dict[str, Any]] = {
         "movement_pattern": "horizontal_push",
         "exercise_id": "push_up",
         "exercise_variant_id": None,
-        "learning_method_id": None,
+        "learning_method_id": "incline_push_up",
         "content_scope": "exact_exercise_demonstration",
         "duration_seconds": None,
         "language": "sl",
