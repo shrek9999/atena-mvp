@@ -324,7 +324,15 @@ def test_two_day_strength_sessions_have_distinct_exercise_selection():
     "experience,equipment",
     [
         ("beginner", ["bodyweight"]),
-        ("advanced", ["bodyweight", "kettlebell"]),
+        ("intermediate", ["bodyweight"]),
+        ("beginner", ["bodyweight", "kettlebell"]),
+        ("intermediate", ["bodyweight", "kettlebell"]),
+    ],
+    ids=[
+        "beginner-no-equipment",
+        "regular-no-equipment",
+        "beginner-kettlebell",
+        "regular-kettlebell",
     ],
 )
 def test_two_day_home_and_kettlebell_users_receive_distinct_sessions(experience, equipment):
