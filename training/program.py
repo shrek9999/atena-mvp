@@ -47,6 +47,10 @@ def _learning_task_videos(pattern: str, method_id: str | None, exercise_id: str 
     ]
     if exact:
         return exact
+    # C1 modules must not substitute a generic pattern video for a precise
+    # learning method (e.g. a loaded deadlift for the stick-based hinge task).
+    if pattern in c1_patterns:
+        return []
     # A generic pattern demonstration may support the corresponding learning
     # task, but it must be explicitly classified as such and pass the same
     # approval + embed gate as an exact exercise video.
