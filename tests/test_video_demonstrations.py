@@ -32,8 +32,9 @@ def test_all_ten_user_supplied_fzs_videos_are_registered():
 def test_exact_exercise_videos_are_returned_for_their_exercise():
     assert get_video_demonstrations(exercise_id="reverse_lunge")[0]["video_id"] == "MYg8xEdmTGk"
     assert get_video_demonstrations(exercise_id="squat_goblet")[0]["video_id"] == "iFEJIbE0oz8"
-    assert get_video_demonstrations(exercise_id="barbell_bent_over_row") == []
+    assert get_video_demonstrations(exercise_id="barbell_bent_over_row")[0]["video_id"] == "MSV-lzGszlA"
     assert get_video_demonstrations(exercise_id="plate_overhead_press")[0]["video_id"] == "TNiOG70LdxI"
+    assert get_video_demonstrations(learning_method_id="light_overhead_press")[0]["video_id"] in {"_J1G7--TRus", "TNiOG70LdxI"}
     assert get_video_demonstrations(exercise_id="push_up")[0]["video_id"] == "fAMAAO21OC0"
 
 
@@ -129,11 +130,11 @@ def test_c1_uses_only_exact_atena_demos_and_never_falls_back_to_fzs():
         assert any(video["video_id"] == video_id for video in videos)
         assert all(video["channel_name"] == "ATENA" for video in videos)
 
-    # These three require a stick/broomstick in the actual footage. They remain
-    # pending until the coach confirms the equipment is visibly used.
-    assert _learning_task_videos("hinge", "dowel_four_point", None) == []
-    assert _learning_task_videos("horizontal_pull", "light_barbell_row", "barbell_bent_over_row") == []
-    assert _learning_task_videos("vertical_push", "light_overhead_press", None) == []
+    # Coach confirmed the required stick/barbell and light learning loads.
+    assert any(v["video_id"] == "8KhEVCDOkRk" for v in _learning_task_videos("hinge", "dowel_four_point", None))
+    assert any(v["video_id"] == "MSV-lzGszlA" for v in _learning_task_videos("horizontal_pull", "light_barbell_row", "barbell_bent_over_row"))
+    overhead = _learning_task_videos("vertical_push", "light_overhead_press", None)
+    assert {v["video_id"] for v in overhead} == {"_J1G7--TRus", "TNiOG70LdxI"}
 
 
 def test_c1_never_returns_fzs_or_third_party_video_fallbacks(monkeypatch):
