@@ -2993,7 +2993,7 @@ def coach_learning_demonstrations():
         "squat": ("bodyweight_squat", "air_squat"),
         "hinge": ("dowel_four_point", None),
         "horizontal_push": ("incline_push_up", "push_up_incline"),
-        "horizontal_pull": ("light_one_arm_hinge_row", "one_arm_row"),
+        "horizontal_pull": ("light_barbell_row", "barbell_bent_over_row"),
         "vertical_push": ("light_overhead_press", None),
         "lunge": (None, "reverse_lunge"),
     }
