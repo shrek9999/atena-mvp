@@ -31,7 +31,10 @@ def test_learning_demonstrations_endpoint_returns_only_registry_publishable_reco
     }
     expected = {
         "squat": "vGu9T3FFjmc",
+        "hinge": "8KhEVCDOkRk",
         "horizontal_push": "86n5otUHfMQ",
+        "horizontal_pull": "MSV-lzGszlA",
+        "vertical_push": "_J1G7--TRus",
         "lunge": "MYg8xEdmTGk",
     }
     for pattern, video_id in expected.items():
@@ -40,10 +43,11 @@ def test_learning_demonstrations_endpoint_returns_only_registry_publishable_reco
             for video in body["demonstrations"][pattern]
         ), pattern
 
-    # No substitute is allowed where the coach's required stick/broomstick
-    # has not yet been confirmed in the ATENA footage.
-    for pattern in ("hinge", "horizontal_pull", "vertical_push"):
-        assert body["demonstrations"][pattern] == []
+    # All six C1 patterns now resolve to coach-approved ATENA footage.
+    for pattern in ("squat", "hinge", "horizontal_push", "horizontal_pull", "vertical_push", "lunge"):
+        assert body["demonstrations"][pattern]
+        assert all(video["channel_name"] == "ATENA" for video in body["demonstrations"][pattern])
+    assert {video["video_id"] for video in body["demonstrations"]["vertical_push"]} == {"_J1G7--TRus", "TNiOG70LdxI"}
 
 
 def test_learning_demonstrations_endpoint_rejects_unknown_patterns(monkeypatch):
@@ -106,7 +110,7 @@ def test_horizontal_pull_demo_uses_the_light_bent_over_row_learning_method(monke
         headers={"X-Pilot-Token": "test-only-secret"},
     )
     assert response.status_code == 200
-    assert calls == [("horizontal_pull", "light_one_arm_hinge_row", "one_arm_row")]
+    assert calls == [("horizontal_pull", "light_barbell_row", "barbell_bent_over_row")]
 
 
 def test_lunge_demo_uses_the_reverse_lunge_c1_module(monkeypatch):
