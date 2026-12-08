@@ -29,6 +29,9 @@ def _learning_task_videos(pattern: str, method_id: str | None, exercise_id: str 
     # The registry is also an audit inventory: pending records must never be
     # exposed as user-facing demonstrations. Require explicit content approval
     # and confirmed embed permission before attaching a video to a programme.
+    # C1's six foundational learning patterns use ATENA-owned demonstrations
+    # only. There is deliberately no FZS/third-party fallback for these modules.
+    c1_patterns = {"squat", "hinge", "lunge", "horizontal_push", "horizontal_pull", "vertical_push"}
     publishable = lambda video: (
         video.get("active") is True
         and video.get("review_status") == "owner_approved"
@@ -37,7 +40,11 @@ def _learning_task_videos(pattern: str, method_id: str | None, exercise_id: str 
         and isinstance(video.get("embed_url"), str)
         and video.get("embed_url").startswith("https://")
     )
-    exact = [video for video in exact if publishable(video)]
+    exact = [
+        video for video in exact
+        if publishable(video)
+        and (pattern not in c1_patterns or video.get("channel_name") == "ATENA")
+    ]
     if exact:
         return exact
     # A generic pattern demonstration may support the corresponding learning
@@ -50,6 +57,7 @@ def _learning_task_videos(pattern: str, method_id: str | None, exercise_id: str 
         and video.get("learning_method_id") is None
         and video.get("content_scope") == generic_scope
         and publishable(video)
+        and (pattern not in c1_patterns or video.get("channel_name") == "ATENA")
     ]
     return generic
 
