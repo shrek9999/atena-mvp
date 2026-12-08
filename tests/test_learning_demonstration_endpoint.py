@@ -30,18 +30,20 @@ def test_learning_demonstrations_endpoint_returns_only_registry_publishable_reco
         "squat", "hinge", "horizontal_push", "horizontal_pull", "vertical_push", "lunge"
     }
     expected = {
-        "squat": "CIwsqlgeNAs",
-        "hinge": "he_fE0HwGNw",
-        "horizontal_push": "4SXniOAEU5U",
-        "horizontal_pull": "2QuHyICgWPU",
-        "vertical_push": "D5RhXg7ahfI",
-        "lunge": "SRGGZKWG5rI",
+        "squat": "vGu9T3FFjmc",
+        "horizontal_push": "86n5otUHfMQ",
+        "lunge": "MYg8xEdmTGk",
     }
     for pattern, video_id in expected.items():
         assert any(
             video["video_id"] == video_id
             for video in body["demonstrations"][pattern]
         ), pattern
+
+    # No substitute is allowed where the coach's required stick/broomstick
+    # has not yet been confirmed in the ATENA footage.
+    for pattern in ("hinge", "horizontal_pull", "vertical_push"):
+        assert body["demonstrations"][pattern] == []
 
 
 def test_learning_demonstrations_endpoint_rejects_unknown_patterns(monkeypatch):
