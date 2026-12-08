@@ -52,6 +52,24 @@ def _normalize_supabase_pooler_username(url: str) -> str:
         return url
 
 
+def _is_expected_supabase_database_url(url: str) -> bool:
+    """Fail closed unless the hosted PostgreSQL URI identifies ATENA's Supabase project."""
+    try:
+        parsed = urlsplit(url)
+        project_ref = os.getenv("ATENA_SUPABASE_PROJECT_REF", "gxgmxvtfkhjfpbtfmmcs").strip().lower()
+        host = (parsed.hostname or "").lower()
+        if not project_ref:
+            return False
+        if host == f"db.{project_ref}.supabase.co":
+            return True
+        if host.endswith(".pooler.supabase.com"):
+            username = unquote(parsed.username or "").lower()
+            return username in {"postgres", f"postgres.{project_ref}"}
+        return False
+    except (TypeError, ValueError):
+        return False
+
+
 class StorageUnavailable(RuntimeError):
     def __init__(self, message: str, reason: str = "storage_unavailable"):
         super().__init__(message)
@@ -78,6 +96,12 @@ def _config(require_enabled=True):
         notice_approved = os.getenv("ATENA_PRIVACY_NOTICE_APPROVED", "").strip().lower() == "true"
         if not enabled or not notice_approved:
             raise StorageUnavailable("Profile storage is not enabled or approved.")
+    normalized_url = "postgresql://" + url[len("postgres://"):] if url.startswith("postgres://") else url
+    if normalized_url.startswith("postgresql://") and not _is_expected_supabase_database_url(normalized_url):
+        raise StorageUnavailable(
+            "Configured database does not match the ATENA Supabase project.",
+            "database_project_mismatch",
+        )
     return url
 
 def _connect(require_enabled=True):
@@ -214,10 +238,8 @@ def _init(conn, dialect):
     _execute(conn, dialect, "CREATE INDEX IF NOT EXISTS atena_sessions_program_version ON atena_training_sessions(program_version_id)")
 
 def check_database_connection():
-    """Verify hosted PostgreSQL reachability without enabling or creating user-data tables."""
-    url = os.getenv("ATENA_DATABASE_URL", "").strip()
-    if not url:
-        raise StorageUnavailable("Database connection string is not configured.", "missing_url")
+    """Verify the configured ATENA Supabase project without enabling or creating user-data tables."""
+    url = _config(require_enabled=False)
     if url.startswith("postgres://"):
         url = "postgresql://" + url[len("postgres://"):]
     if not url.startswith("postgresql://"):
