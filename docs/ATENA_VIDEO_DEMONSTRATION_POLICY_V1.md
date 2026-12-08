@@ -10,10 +10,11 @@ ATENA mora prikazati video, ki ustreza trenutno izbrani učni metodi ali vadbeni
 
 ## 2. Prednostni viri
 
-1. Uradni javni videoposnetki FZS, kadar so vsebinsko ustrezni in je v YouTubu omogočeno vdelovanje.
-2. Videoposnetki, ki jih FZS oziroma nosilec pravic izrecno odobri za uporabo v ATENI.
-3. Lastne demonstracije ATENE, posnete in odobrene za ta namen.
-4. Drugi strokovni javni viri šele, ko primernega FZS ali lastnega posnetka ni.
+**Za šest osnovnih učnih modulov C1 je edini dovoljeni vir kanal ATENA.** V teh modulih ni samodejnega nadomestnega prikaza FZS ali drugega zunanjega vira. Če ustreznega ATENA posnetka ni ali je še v pregledu, aplikacija prikaže navodila brez videa.
+
+Za druge vaje v katalogu lahko ostanejo ločeni zunanji viri, vendar se ne smejo samodejno prenesti v C1.
+
+Uradni FZS kanal je lahko referenčni vir za interno strokovno primerjavo, ne pa vir demonstracij v šestih C1 modulih.
 
 Uradni YouTube kanal, ki je povezan s spletne strani FZS:
 https://www.youtube.com/@fitneszvezaslovenijefzs2912
@@ -132,3 +133,20 @@ Opomba: različici mrtvega dviga s kettlebellom bočno in potiska nad glavo s ko
 - »Veslanje v predklonu« ne potrjuje uporabe palice, zato je zapis splošna demonstracija vzorca, ne demonstracija `barbell_bent_over_row`.
 - Splošni video predklona ostaja samo demonstracija gibalnega vzorca in ni delovna vaja.
 - Noben pending video ni prikazan kot priporočena demonstracija v programu; pred objavo sta potrebna pregled kadrov in preverjanje vdelave.
+
+
+## 10. Avtoritativna zbirka ATENA – 8. 12. 2026
+
+Trener je posredoval 27 povezav z naslovi iz lastnega kanala ATENA. Te povezave in naslovi so zapisani v `knowledge-base/video-library-v1.json` (frontend) in `training/video_demonstrations.py` (backend). To je trenutni seznam virov; starejši zapisi FZS ostanejo samo v registru za zgodovinsko sledljivost in niso dovoljeni kot C1 nadomestilo.
+
+C1 uporablja samo ATENA posnetke:
+- počep: **AIR SQUAT**;
+- izpadni korak: **REVERSE LUNGE**;
+- skleca: **INCLINE PUSH-UP** (povišana opora, ne stena).
+
+Naslednji trije zapisi ostanejo `pending`, dokler pregled posnetka ne potrdi obvezne palice/metle:
+- **HIP HINGE** – palica/metla mora biti vidna ob hrbtenici;
+- **BENTOVER ROW** – palica/metla mora biti uporabljena kot zahtevani učni pripomoček;
+- **OVERHEAD PRESS** – posnetek mora ustrezati učni nalogi z navodili ATENE in prikazati palico/metlo.
+
+Če ta pogoj ni potrjen, se video ne prikaže in FZS se ne uporabi kot nadomestilo. YouTube predvajanje je treba še praktično preveriti v zasebnem Preview okolju; dovoljenje lastnika kanala samo po sebi ne dokazuje, da YouTube embed v konkretnem videu deluje.
