@@ -30,16 +30,16 @@ def test_all_ten_user_supplied_fzs_videos_are_registered():
 
 
 def test_exact_exercise_videos_are_returned_for_their_exercise():
-    assert get_video_demonstrations(exercise_id="reverse_lunge")[0]["video_id"] == "SRGGZKWG5rI"
-    assert get_video_demonstrations(exercise_id="squat_goblet")[0]["video_id"] == "dxHdegoDGPM"
+    assert get_video_demonstrations(exercise_id="reverse_lunge")[0]["video_id"] == "MYg8xEdmTGk"
+    assert get_video_demonstrations(exercise_id="squat_goblet")[0]["video_id"] == "iFEJIbE0oz8"
     assert get_video_demonstrations(exercise_id="barbell_bent_over_row") == []
-    assert get_video_demonstrations(exercise_id="plate_overhead_press")[0]["video_id"] == "GrcA2Xh06x8"
-    assert get_video_demonstrations(exercise_id="push_up")[0]["video_id"] == "4SXniOAEU5U"
+    assert get_video_demonstrations(exercise_id="plate_overhead_press")[0]["video_id"] == "TNiOG70LdxI"
+    assert get_video_demonstrations(exercise_id="push_up")[0]["video_id"] == "fAMAAO21OC0"
 
 
 def test_reaching_squat_video_is_linked_to_exact_learning_method():
     videos = get_video_demonstrations(learning_method_id="air_squat_counterweight")
-    assert any(v["video_id"] == "f6LSIpaDdSA" for v in videos)
+    assert any(v["video_id"] == "TsvR35GVG1Q" for v in videos)
 
 
 def test_every_learning_method_video_maps_to_a_real_method_for_its_pattern():
@@ -55,8 +55,8 @@ def test_every_learning_method_video_maps_to_a_real_method_for_its_pattern():
 
 
 def test_lookup_filters_by_movement_pattern():
-    assert len(get_video_demonstrations(movement_pattern="squat")) == 5
-    assert len(get_video_demonstrations(movement_pattern="hinge")) == 2
+    assert sum(v["channel_name"] == "ATENA" for v in get_video_demonstrations(movement_pattern="squat")) == 7
+    assert sum(v["channel_name"] == "ATENA" for v in get_video_demonstrations(movement_pattern="hinge")) == 5
 
 
 def test_video_lookup_returns_copies():
@@ -118,21 +118,42 @@ def test_generic_hinge_demo_is_not_mapped_to_a_work_exercise():
     assert record["content_scope"] == "general_hinge_demonstration"
 
 
-def test_user_confirmed_demonstrations_are_attached_to_the_matching_c1_patterns():
+def test_c1_uses_only_exact_atena_demos_and_never_falls_back_to_fzs():
     expected = {
-        ("hinge", "kettlebell_lateral_deadlift"): "mzD6t7Yo0Sw",
-        ("lunge", "reverse_lunge"): "SRGGZKWG5rI",
-        ("squat", "squat_goblet"): "dxHdegoDGPM",
-        ("horizontal_push", "push_up"): "4SXniOAEU5U",
-        ("horizontal_pull", "barbell_bent_over_row"): "2QuHyICgWPU",
-        ("vertical_push", "plate_overhead_press"): "GrcA2Xh06x8",
+        ("squat", "bodyweight_squat", "air_squat"): "vGu9T3FFjmc",
+        ("lunge", None, "reverse_lunge"): "MYg8xEdmTGk",
+        ("horizontal_push", "incline_push_up", "push_up_incline"): "86n5otUHfMQ",
     }
-    for (pattern, exercise_id), video_id in expected.items():
-        videos = _learning_task_videos(pattern, None, exercise_id)
-        assert any(video["video_id"] == video_id for video in videos), (pattern, exercise_id)
+    for (args, video_id) in expected.items():
+        videos = _learning_task_videos(*args)
+        assert any(video["video_id"] == video_id for video in videos)
+        assert all(video["channel_name"] == "ATENA" for video in videos)
 
-    assert _learning_task_videos("horizontal_push", None, "reverse_lunge") == []
-    assert _learning_task_videos("horizontal_push", None, "squat_goblet") == []
+    # These three require a stick/broomstick in the actual footage. They remain
+    # pending until the coach confirms the equipment is visibly used.
+    assert _learning_task_videos("hinge", "dowel_four_point", None) == []
+    assert _learning_task_videos("horizontal_pull", "light_barbell_row", "barbell_bent_over_row") == []
+    assert _learning_task_videos("vertical_push", "light_overhead_press", None) == []
+
+
+def test_c1_never_returns_fzs_or_third_party_video_fallbacks(monkeypatch):
+    from training import program
+
+    non_atena = {
+        "video_id": "externaldemo123",
+        "channel_name": "Fitnes zveza Slovenije (FZS)",
+        "active": True,
+        "review_status": "owner_approved",
+        "rights_status": "owner_approved",
+        "embed_allowed": True,
+        "embed_url": "https://www.youtube-nocookie.com/embed/externaldemo123",
+        "movement_pattern": "hinge",
+        "exercise_id": None,
+        "learning_method_id": None,
+        "content_scope": "general_hinge_demonstration",
+    }
+    monkeypatch.setattr(program, "get_video_demonstrations", lambda **kwargs: [non_atena])
+    assert program._learning_task_videos("hinge", None, None) == []
 
 
 def test_exact_video_links_are_not_cross_applied_to_other_patterns():
@@ -179,6 +200,7 @@ def test_approved_generic_pattern_demo_is_used_only_for_its_matching_learning_ta
         "exercise_id": None,
         "learning_method_id": None,
         "content_scope": "general_vertical_push_demonstration",
+        "channel_name": "ATENA",
     }
     monkeypatch.setattr(program, "get_video_demonstrations", lambda **kwargs: [record])
     assert program._learning_task_videos("vertical_push", "light_overhead_press", None) == [record]
