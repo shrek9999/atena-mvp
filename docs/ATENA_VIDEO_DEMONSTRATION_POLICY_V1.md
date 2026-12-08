@@ -145,8 +145,9 @@ C1 uporablja samo ATENA posnetke:
 - skleca: **INCLINE PUSH-UP** (povišana opora, ne stena).
 
 Naslednji trije zapisi ostanejo `pending`, dokler pregled posnetka ne potrdi obvezne palice/metle:
-- **HIP HINGE** – palica/metla mora biti vidna ob hrbtenici;
-- **BENTOVER ROW** – palica/metla mora biti uporabljena kot zahtevani učni pripomoček;
-- **OVERHEAD PRESS** – posnetek mora ustrezati učni nalogi z navodili ATENE in prikazati palico/metlo.
+- **HIP HINGE** – trener je potrdil lahko palico; povezan z metodo `dowel_four_point`.
+- **BENTOVER ROW** – trener je potrdil olimpijsko palico; povezan z metodo `light_barbell_row` in vajo `barbell_bent_over_row`.
+- **OVERHEAD PRESS** – trener je potrdil olimpijsko palico; povezan z metodo `light_overhead_press`.
+- **PLATE OVERHEAD PRESS** – lahek kolut je ločena, lažja učna različica istega vzorca in je povezan z isto metodo `light_overhead_press`.
 
-Če ta pogoj ni potrjen, se video ne prikaže in FZS se ne uporabi kot nadomestilo. YouTube predvajanje je treba še praktično preveriti v zasebnem Preview okolju; dovoljenje lastnika kanala samo po sebi ne dokazuje, da YouTube embed v konkretnem videu deluje.
+Pri učnih nalogah potiska nad glavo sta zato na voljo oba ATENA posnetka. Prednostna je lažja različica s kolutom, kadar uporabnik šele usvaja vzorec. To ni test moči in ne pomeni predpisovanja delovne obremenitve. YouTube predvajanje je treba še praktično preveriti v zasebnem Preview okolju.
