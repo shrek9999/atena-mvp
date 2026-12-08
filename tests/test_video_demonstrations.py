@@ -166,7 +166,7 @@ def test_new_video_variations_are_real_catalogue_exercises():
     assert get_exercise("kettlebell_lateral_deadlift")["equipment"] == ["kettlebell"]
     assert get_exercise("plate_overhead_press")["equipment"] == ["weight_plate"]
     assert get_video_demonstrations(exercise_id="kettlebell_lateral_deadlift")[0]["video_id"] == "mzD6t7Yo0Sw"
-    assert get_video_demonstrations(exercise_id="plate_overhead_press")[0]["video_id"] == "GrcA2Xh06x8"
+    assert get_video_demonstrations(exercise_id="plate_overhead_press")[0]["video_id"] == "TNiOG70LdxI"
 
 
 def test_vertical_pull_demonstrations_are_mapped_without_confusing_assisted_pull_up_and_row():
@@ -190,18 +190,18 @@ def test_approved_generic_pattern_demo_is_used_only_for_its_matching_learning_ta
     from training import program
 
     record = {
-        "video_id": "genericvertical123",
+        "video_id": "genericjump123",
         "active": True,
         "review_status": "owner_approved",
         "rights_status": "youtube_platform_embed_only",
         "embed_allowed": True,
-        "embed_url": "https://www.youtube-nocookie.com/embed/genericvertical123",
-        "movement_pattern": "vertical_push",
+        "embed_url": "https://www.youtube-nocookie.com/embed/genericjump123",
+        "movement_pattern": "jump",
         "exercise_id": None,
         "learning_method_id": None,
-        "content_scope": "general_vertical_push_demonstration",
+        "content_scope": "general_jump_demonstration",
         "channel_name": "ATENA",
     }
     monkeypatch.setattr(program, "get_video_demonstrations", lambda **kwargs: [record])
-    assert program._learning_task_videos("vertical_push", "light_overhead_press", None) == [record]
+    assert program._learning_task_videos("jump", None, None) == [record]
     assert program._learning_task_videos("squat", None, None) == []
