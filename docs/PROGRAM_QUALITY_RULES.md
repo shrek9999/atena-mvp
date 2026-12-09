@@ -8,11 +8,14 @@ Privzeta predpostavka je splošna populacija z malo ali nekaj izkušnjami s fitn
 - Primer: gibalni vzorec je **predklon z ravnim hrbtom**, konkretna vaja pa **romunski mrtvi dvig (RDL)**.
 - V uporabniškem izpisu se gibalni vzorec ne ponavlja ob vsaki vaji; ostane metapodatek za sestavljanje in preverjanje tedenske uravnoteženosti.
 
-## Začetniški tempo
-- Privzeti tempo pri osnovnih vajah za začetnike je **3–1–1–0**.
-- Pomen: 3 s nadzorovan ekscentrični del, 1 s nadzor v spodnjem/prehodnem položaju, 1 s koncentrični del, brez dodatnega premora v vrhu.
-- To je privzeto učno izhodišče, ne univerzalna prisila. Eksplozivne, stabilizacijske, mobilnostne in časovno določene vaje imajo specifičen tempo.
-- Tempo je prikazan in pojasnjen pri vsaki posamezni vaji, ker se lahko razlikuje med vajami.
+## Tempo po vadbenem cilju
+- Začetniške osnovne dinamične vaje: **3–1–1–0** – 3 s nadzorovan spust, 1 s nadzor v izbranem položaju, 1 s nadzorovana vrnitev.
+- Jakost pri redno treniranih in naprednih: **2–0–X–0** – 2 s nadzorovan spust, nato namera čim hitrejšega dviga ob ohranjeni tehniki. Dejanska hitrost je odvisna od bremena.
+- Hipertrofija: **3–1–2–0** – poudarjena ekscentrična faza in nadzorovana koncentrična faza.
+- Mišična vzdržljivost: približno **1–0–1–0**, tekoče in nadzorovano.
+- Eksplozivna moč: **1–0–X–0**, samo po potrjeni osnovni motorični kontroli in ustrezni pripravljenosti.
+- Šest učnih nalog ima svoje potrjene tempe: počep in predklon 3–1–1, skleca 3–0–1, veslanje s palico 1–1–2, potisk nad glavo 2–0–2.
+- Posebne mobilnostne, stabilizacijske, aerobne in časovno določene vaje imajo tempo, primeren njihovi nalogi. Tehnični nadzor ima vedno prednost pred hitrostjo ali številom ponovitev.
 
 ## Okvirni obseg po času
 - Do 30 minut: približno 7–10 delovnih serij.
@@ -20,6 +23,22 @@ Privzeta predpostavka je splošna populacija z malo ali nekaj izkušnjami s fitn
 - 60 minut ali več: praviloma 15 ali več delovnih serij, če to dopuščajo cilj, izkušnje in regeneracija.
 - To so orientacijski razponi, ne kvote. Kakovost ponovitev in ustrezna regeneracija imata prednost pred številom serij.
 - Ogrevanje je vključeno v razpoložljivi čas; trajanje treninga je približek.
+
+
+
+## Tedenski volumen in ravnovesje
+- Program mora spremljati število delovnih serij po mišicah in gibalnih vzorcih, frekvenco izpostavitve ter razporeditev po posameznih treningih.
+- Primarne mišice in sekundarne mišice se poročajo ločeno. Sekundarna izpostavljenost se lahko uporablja kot informativna ocena, ne kot enakovredna neposredna serija.
+- Preveri agonist–antagonist ravnovesje (horizontalni/vertikalni potisk in poteg), levo–desno ravnovesje ter razmerje med dominantnimi vzorci kolena in kolka.
+- Krožni oziroma MetCon del ne sme zaporedoma obremenjevati istih mišičnih skupin do prezgodnje lokalne odpovedi.
+- Volumen, intenzivnost in frekvenca se prilagajajo cilju, izkušnjam in regeneraciji. Ne uporabljaj ene univerzalne tedenske kvote za vse profile.
+- Trenutni tedenski pregled prikazuje izpostavljenost in razmerja; samodejne optimalne meje še niso določene. Te bodo dodane šele po preverjanju izhodnih programov za različne profile.
+
+## Vrstni red in organizacija
+- Eksplozivne naloge se izvajajo pred utrujajočim delom, vendar samo pri uporabnikih z ustrezno pripravljenostjo.
+- Glavne večsklepne vaje imajo prednost pred dopolnilnimi izolacijskimi vajami.
+- Vadba po postajah je privzeta za jakost in hipertrofijo; krožna organizacija je namenjena predvsem mišični/kardiorespiratorni vzdržljivosti in MetConu.
+- Pri kombiniranem funkcionalnem treningu naj bo osnovna moč ločena od kondicijskega dela, da MetCon ne poslabša tehnike glavnih vaj.
 
 ## Uporabniški prikaz
 - Prikaži ime vaje, serije/ponovitve, RIR ali drugo ustrezno merilo, odmor in tempo z razlago.
