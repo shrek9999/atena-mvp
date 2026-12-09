@@ -1436,10 +1436,12 @@ def generate_program(
             # an exercise that can be started with a light, individually selected load.
 
             def selection_priority(item: dict) -> int:
-                if pattern == "conditioning" and planning_goal == "functional":
-                    # Functional MetCon defaults to simple, repeatable drills;
-                    # higher-complexity burpees and shuttle runs remain optional.
-                    if item["id"] in {"mountain_climber", "step_up_intervals"}:
+                if pattern == "conditioning" and planning_goal in {"functional", "fat_loss"}:
+                    # Functional and fat-loss MetCon default to simple, repeatable
+                    # drills; higher-complexity burpees and shuttle runs remain optional.
+                    if item["id"] == "step_up_intervals":
+                        return -25
+                    if item["id"] == "mountain_climber":
                         return -20
                     if item["id"] in {"burpee", "shuttle_run"}:
                         return 20
