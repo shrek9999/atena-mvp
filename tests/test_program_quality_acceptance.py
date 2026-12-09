@@ -115,9 +115,9 @@ def test_exact_exercise_demonstrations_are_attached_only_to_the_matching_exercis
         assert len(exercise["execution_steps_en"]) == len(exercise["execution_steps_sl"])
     assert all(video["video_id"] != "4cQ3A5vP_uk" for video in burpee)
     assert all(video["video_id"] != "4cQ3A5vP_uk" for video in box_jump)
-    # The current thruster clip is registered as a generic multi-pattern video,
-    # not as a verified exact exercise variant; do not mislabel it as exact.
-    assert thruster == []
+    assert len(thruster) == 1
+    assert thruster[0]["video_id"] == "4cQ3A5vP_uk"
+    assert thruster[0]["content_scope"] == "exact_exercise_demonstration"
 
 
 def test_strength_and_hypertrophy_resistance_work_keeps_a_reasonable_effort_reserve():
