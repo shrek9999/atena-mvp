@@ -628,9 +628,9 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         tempo, tempo_description, tempo_seconds = "zadržanje", "Zadrži blag do zmeren razteg, dihaj sproščeno in ne sili v končni položaj.", 0
     elif goal == "mobility" and exercise.get("mobility_strength"):
         tempo, tempo_description, tempo_seconds = (
-            "3–1–2–0",
-            "3 s nadzorovan povratek iz končne amplitude · 1 s stabilen nadzor v razpoložljivem končnem položaju · 2 s aktivna vrnitev · brez sunkov ali siljenja.",
-            6,
+            "2–1–1–0",
+            "2 s nadzorovan prehod v amplitudo · 1 s stabilen nadzor · 1 s nadzorovana vrnitev · brez sunkov ali siljenja.",
+            4,
         )
     elif goal == "mobility" or pattern == "mobility":
         tempo, tempo_description, tempo_seconds = "kontrolirano", "Aktivno raziskuj razpoložljivo amplitudo brez sunkov in prisiljevanja.", 4
@@ -641,7 +641,7 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
     elif pattern in {"balance", "coordination"}:
         tempo, tempo_description, tempo_seconds = "kontrolirano", "Najprej kakovost in nadzor; hitrost ali doseg povečuj šele, ko je izvedba ponovljiva.", 0
     elif is_stability:
-        tempo, tempo_description, tempo_seconds = "2–1–2–1", "2 s izteg oziroma odmik · 1 s nadzor · 2 s vrnitev · 1 s ponastavitev.", 6
+        tempo, tempo_description, tempo_seconds = "2–1–1–0", "2 s nadzorovan odmik · 1 s stabilen nadzor · 1 s nadzorovana vrnitev.", 4
     elif goal == "endurance" and pattern not in {"locomotion", "conditioning"}:
         tempo, tempo_description, tempo_seconds = (
             "1–0–1–0",
