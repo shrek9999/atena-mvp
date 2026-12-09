@@ -32,7 +32,10 @@ def test_all_ten_user_supplied_fzs_videos_are_registered():
 def test_exact_exercise_videos_are_returned_for_their_exercise():
     assert get_video_demonstrations(exercise_id="reverse_lunge")[0]["video_id"] == "MYg8xEdmTGk"
     assert get_video_demonstrations(exercise_id="squat_goblet")[0]["video_id"] == "iFEJIbE0oz8"
-    assert get_video_demonstrations(exercise_id="barbell_bent_over_row")[0]["video_id"] == "MSV-lzGszlA"
+    # This clip is approved for the dowel learning method, not for the
+    # loaded barbell-row exercise itself.
+    assert get_video_demonstrations(exercise_id="barbell_bent_over_row") == []
+    assert [v["video_id"] for v in get_video_demonstrations(learning_method_id="dowel_bent_over_row")] == ["MSV-lzGszlA"]
     assert get_video_demonstrations(exercise_id="plate_overhead_press")[0]["video_id"] == "TNiOG70LdxI"
     assert [v["video_id"] for v in get_video_demonstrations(learning_method_id="light_overhead_press")] == ["TNiOG70LdxI"]
     assert get_video_demonstrations(exercise_id="push_up")[0]["video_id"] == "fAMAAO21OC0"
