@@ -1427,6 +1427,7 @@ def generate_program(
                 # Heel elevation is a valid technical adaptation or quad-biased
                 # progression when its purpose is explicitly selected and justified.
                 # It is never inferred from equipment availability alone.
+                pass
             if pattern == "horizontal_push":
                 # ATENA's coaching standard excludes wall push-ups; use floor or
                 # stable elevated support variations only.
