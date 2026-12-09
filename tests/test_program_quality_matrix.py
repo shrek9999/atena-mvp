@@ -596,3 +596,65 @@ def test_phase4_recovery_audit_does_not_invent_calendar_spacing():
         item["previous_session"] + 1 == item["next_session"]
         for item in audit["between_session_recovery"]
     )
+
+
+@pytest.mark.parametrize(
+    "profile_name,experience,equipment,expects_horizontal_pull",
+    [
+        ("bodyweight_beginner", "beginner", ["bodyweight"], False),
+        ("bodyweight_regular_with_household_support", "intermediate",
+         ["bodyweight", "chair", "household_support"], False),
+        ("kettlebell_only_beginner", "beginner", ["bodyweight", "kettlebell"], True),
+        ("kettlebell_only_regular", "intermediate", ["bodyweight", "kettlebell"], True),
+    ],
+)
+def test_phase5_four_realistic_profiles_receive_two_distinct_equipment_safe_workouts(
+    profile_name, experience, equipment, expects_horizontal_pull
+):
+    plan = generate_program({
+        "goal": "strength_hypertrophy",
+        "experience": experience,
+        "sessions_per_week": 2,
+        "session_minutes": 60,
+        "equipment": equipment,
+        "include_accessories": False,
+    })
+
+    assert len(plan["sessions"]) == 2, profile_name
+    session_ids = []
+    weekly_patterns = set()
+    for session in plan["sessions"]:
+        assert session["estimated_minutes"] <= 60, (profile_name, session["session"])
+        assert len(session["exercises"]) >= 3, (profile_name, session["session"])
+        ids = [item["exercise_id"] for item in session["exercises"]]
+        assert len(ids) == len(set(ids)), (profile_name, session["session"], ids)
+        session_ids.append(set(ids))
+        for exercise in session["exercises"]:
+            source = get_exercise(exercise["exercise_id"])
+            assert source is not None, (profile_name, exercise["exercise_id"])
+            available = set(equipment) | {"bodyweight"}
+            assert set(source["equipment"]).issubset(available), (
+                profile_name, exercise["exercise_id"], source["equipment"]
+            )
+            assert set(exercise["equipment"]).issubset(available), (
+                profile_name, exercise["exercise_id"], exercise["equipment"]
+            )
+            prescription = exercise["prescription"]
+            assert prescription.get("sets", 0) > 0
+            assert prescription.get("reps") or prescription.get("work_seconds")
+            assert prescription.get("tempo")
+            assert prescription.get("tempo_description")
+            assert prescription.get("rest_seconds", 0) >= 0
+            weekly_patterns.add(exercise["pattern"])
+
+    # Two successive workouts must not be carbon copies. Some foundational
+    # movements may repeat, but the exercise selection must meaningfully differ.
+    assert session_ids[0] != session_ids[1], (profile_name, session_ids)
+    assert session_ids[0] - session_ids[1] or session_ids[1] - session_ids[0]
+
+    if expects_horizontal_pull:
+        assert "horizontal_pull" in weekly_patterns, (profile_name, weekly_patterns)
+    else:
+        # No safe horizontal pulling implement is assumed from bodyweight,
+        # a chair or generic household support alone.
+        assert "horizontal_pull" not in weekly_patterns, (profile_name, weekly_patterns)
