@@ -6723,7 +6723,9 @@
       "Ugrezanje bokov.",
       "Izguba nadzora v spodnjem položaju."
     ],
-    "regressions": [],
+    "regressions": [
+      "Višja stabilna povišana opora"
+    ],
     "progressions": [
       "Skleca",
       "Skleca z nogami na povišani opori"
