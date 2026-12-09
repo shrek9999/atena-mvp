@@ -1486,6 +1486,8 @@ def generate_program(
                         return -12
                 if pattern == "horizontal_push":
                     if item["id"] == "barbell_bench_press":
+                        if planning_goal == "strength" and p["experience"] == "advanced":
+                            return -20
                         if planning_goal in {"strength", "strength_hypertrophy"} and p["experience"] != "beginner":
                             # Preserve a strength-specific barbell exposure, then rotate a
                             # suitable bodyweight push variation into the next session.
