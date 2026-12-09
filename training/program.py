@@ -247,19 +247,19 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
         # a crowded full-body template.
         advanced_strength_templates = {
             2: [
-                ["squat", "horizontal_push", "horizontal_pull"],
-                ["hinge", "vertical_push", "vertical_pull"],
+                ["squat", "horizontal_push"],
+                ["hinge", "vertical_push"],
             ],
             3: [
-                ["squat", "horizontal_push", "horizontal_pull"],
-                ["hinge", "vertical_push", "vertical_pull"],
-                ["squat", "horizontal_push", "lunge"],
+                ["squat", "horizontal_push"],
+                ["hinge", "vertical_push"],
+                ["squat", "horizontal_push"],
             ],
             4: [
-                ["squat", "horizontal_push", "horizontal_pull"],
-                ["hinge", "vertical_push", "vertical_pull"],
-                ["squat", "horizontal_push", "lunge"],
-                ["hinge", "vertical_push", "horizontal_pull"],
+                ["squat", "horizontal_push"],
+                ["hinge", "vertical_push"],
+                ["squat", "horizontal_push"],
+                ["hinge", "vertical_push"],
             ],
         }
         return list(advanced_strength_templates[sessions][session_index])
@@ -2007,7 +2007,11 @@ def generate_program(
             work_pattern_count, learning_task_count = 3, 0
         # A session containing only explicit learning tasks is valid; it must not
         # invent a work-set exercise merely to satisfy the exercise-count floor.
-        minimum_selected_exercises = min(3, max(1, work_pattern_count)) if work_pattern_count else 0
+        minimum_selected_exercises = (
+            min(2, max(1, work_pattern_count))
+            if planning_goal == "strength" and p["experience"] == "advanced"
+            else min(3, max(1, work_pattern_count))
+        ) if work_pattern_count else 0
         safely_omitted_patterns = {
             event.get("pattern")
             for event in movement_adaptation_events
