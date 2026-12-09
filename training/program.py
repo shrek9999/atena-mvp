@@ -1830,6 +1830,7 @@ def generate_program(
                 "mobility_strength": bool(candidate.get("mobility_strength")),
                 "reps_per_side": bool(candidate.get("unilateral") or candidate.get("reps_per_side")),
                 "primary_muscles": candidate["primary_muscles"],
+                "secondary_muscles": candidate["secondary_muscles"],
                 "equipment": selected_equipment,
                 # Legacy unqualified fields remain Slovenian for compatibility.
                 # New frontend code must use explicit *_en or *_sl fields.
