@@ -254,14 +254,23 @@ def test_weekly_volume_audit_reconciles_session_and_weekly_totals(goal, sessions
 
     primary = Counter()
     secondary = Counter()
+    resistance_primary = Counter()
+    resistance_secondary = Counter()
     patterns = Counter()
+    resistance_sets = conditioning_sets = aerobic_blocks = power_sets = 0
     for session, session_audit in zip(plan["sessions"], per_session):
         assert session_audit["session"] == session["session"]
         assert session_audit["total_work_sets"] == session["work_sets"]
         assert session_audit["total_work_sets"] > 0
         primary.update(session_audit["primary_muscle_sets"])
         secondary.update(session_audit["secondary_muscle_sets"])
+        resistance_primary.update(session_audit["resistance_primary_muscle_sets"])
+        resistance_secondary.update(session_audit["resistance_secondary_muscle_sets"])
         patterns.update(session_audit["pattern_work_sets"])
+        resistance_sets += session_audit["resistance_work_sets"]
+        conditioning_sets += session_audit["conditioning_interval_sets"]
+        aerobic_blocks += session_audit["aerobic_work_blocks"]
+        power_sets += session_audit["power_work_sets"]
         assert session_audit["push_pull"]["total_push_sets"] >= 0
         assert session_audit["push_pull"]["total_pull_sets"] >= 0
         assert session_audit["knee_hip_dominance"]["knee_dominant_sets"] >= 0
@@ -270,6 +279,12 @@ def test_weekly_volume_audit_reconciles_session_and_weekly_totals(goal, sessions
     assert dict(primary) == audit["primary_muscle_sets"]
     assert dict(secondary) == audit["secondary_muscle_sets"]
     assert dict(patterns) == plan["weekly_summary"]["pattern_work_sets"]
+    assert resistance_sets == audit["resistance_work_sets"]
+    assert conditioning_sets == audit["conditioning_interval_sets"]
+    assert aerobic_blocks == audit["aerobic_work_blocks"]
+    assert power_sets == audit["power_work_sets"]
+    assert dict(resistance_primary) == audit["resistance_primary_muscle_sets"]
+    assert dict(resistance_secondary) == audit["resistance_secondary_muscle_sets"]
 
 
 def test_automatic_progression_graph_only_moves_forward_and_has_no_cycles():
