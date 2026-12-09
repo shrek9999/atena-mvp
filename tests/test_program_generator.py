@@ -965,7 +965,12 @@ def test_advanced_strength_emphasis_uses_strength_specific_main_lift_dose():
             if item["pattern"] in {"squat", "hinge"}]
     assert result["goal"] == "strength_hypertrophy"
     assert result["training_emphasis"] == "strength"
-    assert main and all(item["prescription"]["reps"] in {"3–6", "5–8"} for item in main)
+    assert main and all(
+        item["prescription"]["sets"] == 5
+        and item["prescription"]["reps"] == "5"
+        and item["prescription"]["rest_seconds"] == 300
+        for item in main
+    )
 
 
 def test_advanced_hypertrophy_emphasis_uses_hypertrophy_specific_main_lift_dose():
