@@ -221,9 +221,26 @@ def test_main_squat_avoids_dumbbells_held_at_sides():
     assert squat["exercise_id"] in {"squat_goblet", "dumbbell_squat_front_rack"}
 
 
-def test_heel_elevated_squat_is_available_when_stable_support_is_selected():
+def test_heel_elevated_squat_requires_an_explicit_trunk_lean_or_balance_reason():
+    from training.movement_coaching import build_movement_decision
+
+    decision = build_movement_decision(
+        "squat",
+        "REGRESS",
+        equipment=["weight_plate"],
+        selected_exercise_id="heel_elevated_squat",
+        user_report={
+            "status": "needs_support",
+            "movement_control": {
+                "heel_elevation_indicated": True,
+                "heel_elevation_reason": "excessive_forward_lean",
+            },
+        },
+        decision_reason="Začasna podpora pod petami zaradi prekomernega predklona trupa.",
+    )
     plan = generate_program(
-        profile("strength", "beginner", equipment=["weight_plate"])
+        profile("strength", "beginner", equipment=["weight_plate"]),
+        movement_decisions={"squat": decision},
     )
     squat = next(x for x in exercises(plan) if x["pattern"] == "squat")
     assert squat["exercise_id"] == "heel_elevated_squat"
