@@ -584,6 +584,8 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
                     tempo_steps = {
                         "3–1–1–0": "4–1–1–0",
                         "4–1–1–0": "4–2–1–0",
+                        "3–1–2–0": "4–1–2–0",
+                        "4–1–2–0": "4–2–2–0",
                     }
                     current_tempo = prescription.get("tempo")
                     next_tempo = tempo_steps.get(current_tempo, "4–1–1–0")
