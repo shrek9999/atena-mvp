@@ -331,9 +331,9 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
         # lower-body work and horizontal/vertical push-pull exposures are shared
         # without repeating every foundational pattern in every session.
         strength_a = ["squat", "hinge", "horizontal_push", "horizontal_pull"]
-        if sessions == 2:
-            # Two-day plans retain a unilateral knee-dominant exposure on both
-            # days; direct hip extension remains an additional emphasis on day B.
+        if sessions == 2 and goal in {"strength", "hypertrophy"}:
+            # Two-day strength and hypertrophy plans retain a unilateral
+            # knee-dominant exposure on both days; direct hip extension remains on day B.
             strength_a = ["squat", "hinge", "lunge", "horizontal_push", "horizontal_pull"]
         strength_b = ["lunge", "hip_extension", "vertical_push", "vertical_pull"]
         strength_c = ["squat", "hinge", "vertical_push", "vertical_pull"]
