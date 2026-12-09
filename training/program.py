@@ -320,7 +320,7 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
         if include_stability:
             patterns = ["trunk_stability"] + patterns[:-1]
         return patterns
-    if goal in {"strength", "hypertrophy", "strength_hypertrophy"}:
+    if goal in {"strength", "hypertrophy", "strength_hypertrophy", "general_fitness"}:
         # Balanced A/B/C distribution. Across the week, knee- and hip-dominant
         # lower-body work and horizontal/vertical push-pull exposures are shared
         # without repeating every foundational pattern in every session.
@@ -356,6 +356,7 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
         if include_stability and session_index < 2:
             patterns.insert(0, "trunk_stability")
         return patterns
+    base = ["squat", "hinge", "horizontal_push", "horizontal_pull"]
     if sessions == 2:
         extras = [["lunge", "vertical_push"], ["lunge", "vertical_pull"]]
     elif sessions == 3:
