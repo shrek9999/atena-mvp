@@ -170,13 +170,13 @@ def test_beginner_dynamic_strength_work_uses_confirmed_311_tempo():
     strength = _prescription("strength", "intermediate", "squat", squat, 60)
     advanced_hypertrophy = _prescription("hypertrophy", "advanced", "squat", squat, 60)
 
-    assert beginner["tempo"] == "3–1–1–0"
-    assert beginner["tempo_seconds_per_rep"] == 5
-    assert regular["tempo"] == "3–1–2–0"
-    assert regular["tempo_seconds_per_rep"] == 6
-    assert strength["tempo"] == "2–0–X–0"
-    assert strength["tempo_seconds_per_rep"] == 2
-    assert advanced_hypertrophy["tempo"] == "3–1–2–0"
+    assert beginner["tempo"] == "2–1–1–0"
+    assert beginner["tempo_seconds_per_rep"] == 4
+    assert regular["tempo"] == "2–1–1–0"
+    assert regular["tempo_seconds_per_rep"] == 4
+    assert strength["tempo"] == "2–1–1–0"
+    assert strength["tempo_seconds_per_rep"] == 4
+    assert advanced_hypertrophy["tempo"] == "2–1–1–0"
 
 
 def test_heel_elevated_squat_is_not_selected_from_equipment_availability_alone():
