@@ -285,7 +285,7 @@ def test_heel_elevated_squat_is_a_quad_bias_progression_for_strength_and_hypertr
         "squat", "READY", equipment=["weight_plate"],
         selected_exercise_id="heel_elevated_squat",
         user_report={
-            "status": "ready",
+            "status": "movement_controlled",
             "movement_control": {
                 "heel_elevation_indicated": True,
                 "heel_elevation_reason": "quad_bias",
