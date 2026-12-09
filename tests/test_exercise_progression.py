@@ -120,6 +120,20 @@ def test_bodyweight_glute_bridge_has_a_no_equipment_progression_path():
     assert second is not None and second["id"] == "elevated_heel_hip_lift"
 
 
+def test_heel_elevated_squat_keeps_its_support_until_user_confirms_it_is_no_longer_needed():
+    profile = {
+        "goal": "strength_hypertrophy",
+        "experience": "intermediate",
+        "equipment": ["bodyweight", "barbell", "rack", "weight_plate"],
+    }
+    assert _next_progression_variant("heel_elevated_squat", profile, {"squat"}) is None
+
+    profile["heel_elevation_no_longer_needed"] = True
+    target = _next_progression_variant("heel_elevated_squat", profile, {"squat"})
+    assert target is not None
+    assert target["id"] == "front_squat"
+
+
 def test_kettlebell_only_user_has_a_squat_variant_after_goblet_squat():
     profile = {
         "goal": "strength_hypertrophy",
