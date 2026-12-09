@@ -26,6 +26,14 @@ Privzeta predpostavka je splošna populacija z malo ali nekaj izkušnjami s fitn
 
 
 
+
+## Napredna hipertrofija
+- Glavne večsklepne vaje: **3 klasične delovne serije**, praviloma 6–10 ponovitev pri počepu in predklonu, 8–12 pri potiskih/potegih ter ustrezen razpon pri enostranskih in kolčno-dominantnih vajah.
+- Odmor pri glavnih vajah: **120 sekund**; brez superserij.
+- Dopolnilne izolacijske vaje: praviloma 3 serije po 10–15 ponovitev, približno 90 sekund odmora.
+- Tedenska razporeditev mora uravnotežiti horizontalne in vertikalne potiske/potege ter sprednjo in zadnjo verigo spodnjega dela telesa.
+- Pri štirih treningih se glavne skupine razporedijo tako, da se vsaka večja skupina oziroma funkcionalna veriga smiselno obremeni dvakrat tedensko.
+
 ## Tedenski volumen in ravnovesje
 - Program mora spremljati število delovnih serij po mišicah in gibalnih vzorcih, frekvenco izpostavitve ter razporeditev po posameznih treningih.
 - Primarne mišice in sekundarne mišice se poročajo ločeno. Sekundarna izpostavljenost se lahko uporablja kot informativna ocena, ne kot enakovredna neposredna serija.
