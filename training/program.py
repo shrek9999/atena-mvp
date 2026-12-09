@@ -2344,6 +2344,16 @@ def generate_program(
     aerobic_work_blocks = sum(
         item["prescription"]["sets"] for item in all_selected if item["pattern"] == "locomotion"
     )
+    aerobic_work_seconds = sum(
+        item["prescription"].get("work_seconds", 0) * item["prescription"]["sets"]
+        * (2 if item["prescription"].get("rep_unit") == "per_side" else 1)
+        for item in all_selected if item["pattern"] == "locomotion"
+    )
+    conditioning_work_seconds = sum(
+        item["prescription"].get("work_seconds", 0) * item["prescription"]["sets"]
+        * (2 if item["prescription"].get("rep_unit") == "per_side" else 1)
+        for item in all_selected if item["pattern"] == "conditioning"
+    )
     power_work_sets = sum(
         item["prescription"]["sets"] for item in all_selected if item["pattern"] in {"jump", "hinge_power"}
     )
@@ -2361,6 +2371,8 @@ def generate_program(
         session_resistance_sets = 0
         session_conditioning_sets = 0
         session_aerobic_blocks = 0
+        session_aerobic_seconds = 0
+        session_conditioning_seconds = 0
         session_power_sets = 0
         for item in session["exercises"]:
             sets = item["prescription"]["sets"]
@@ -2374,8 +2386,14 @@ def generate_program(
                     session_resistance_secondary[muscle] += sets
             elif pattern == "conditioning":
                 session_conditioning_sets += sets
+                session_conditioning_seconds += item["prescription"].get("work_seconds", 0) * sets * (
+                    2 if item["prescription"].get("rep_unit") == "per_side" else 1
+                )
             elif pattern == "locomotion":
                 session_aerobic_blocks += sets
+                session_aerobic_seconds += item["prescription"].get("work_seconds", 0) * sets * (
+                    2 if item["prescription"].get("rep_unit") == "per_side" else 1
+                )
             elif pattern in {"jump", "hinge_power"}:
                 session_power_sets += sets
             for muscle in item.get("primary_muscles", []):
@@ -2394,6 +2412,8 @@ def generate_program(
             "resistance_work_sets": session_resistance_sets,
             "conditioning_interval_sets": session_conditioning_sets,
             "aerobic_work_blocks": session_aerobic_blocks,
+            "aerobic_work_seconds": session_aerobic_seconds,
+            "conditioning_work_seconds": session_conditioning_seconds,
             "power_work_sets": session_power_sets,
             "resistance_primary_muscle_sets": dict(session_resistance_primary),
             "resistance_secondary_muscle_sets": dict(session_resistance_secondary),
@@ -2421,6 +2441,8 @@ def generate_program(
         "resistance_work_sets": resistance_work_sets,
         "conditioning_interval_sets": conditioning_interval_sets,
         "aerobic_work_blocks": aerobic_work_blocks,
+        "aerobic_work_seconds": aerobic_work_seconds,
+        "conditioning_work_seconds": conditioning_work_seconds,
         "power_work_sets": power_work_sets,
         "resistance_primary_muscle_sets": dict(resistance_primary_sets),
         "resistance_secondary_muscle_sets": dict(resistance_secondary_sets),
