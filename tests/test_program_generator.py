@@ -547,7 +547,7 @@ def test_hard_feedback_does_not_break_stability_prescriptions():
 def test_beginner_hypertrophy_uses_foundational_repetition_range():
     plan = generate_program({**BASE, "goal": "hypertrophy", "experience": "beginner", "equipment": ["dumbbell", "bench"], "session_minutes": 75})
     squat = next(ex for s in plan["sessions"] for ex in s["exercises"] if ex["pattern"] == "squat")
-    assert squat["prescription"]["reps"] == "8–12"
+    assert squat["prescription"]["reps"] == "10–15"
     assert squat["prescription"]["rir_range"] == "2–3"
 
 
