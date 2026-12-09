@@ -247,19 +247,19 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
         # a crowded full-body template.
         advanced_strength_templates = {
             2: [
-                ["squat", "horizontal_push"],
-                ["hinge", "vertical_push"],
+                ["squat", "horizontal_push", "horizontal_pull"],
+                ["hinge", "vertical_push", "vertical_pull"],
             ],
             3: [
-                ["squat", "horizontal_push"],
-                ["hinge", "vertical_push"],
-                ["squat", "horizontal_push"],
+                ["squat", "horizontal_push", "horizontal_pull"],
+                ["hinge", "vertical_push", "vertical_pull"],
+                ["squat", "horizontal_push", "lunge"],
             ],
             4: [
-                ["squat", "horizontal_push"],
-                ["hinge", "vertical_push"],
-                ["squat", "horizontal_push"],
-                ["hinge", "vertical_push"],
+                ["squat", "horizontal_push", "horizontal_pull"],
+                ["hinge", "vertical_push", "vertical_pull"],
+                ["squat", "horizontal_push", "lunge"],
+                ["hinge", "vertical_push", "horizontal_pull"],
             ],
         }
         return list(advanced_strength_templates[sessions][session_index])
@@ -534,6 +534,8 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
             # Coach-approved advanced strength prescription: traditional straight
             # sets, 5x5, with a full five-minute recovery for main compound lifts.
             sets, reps, rir, rest = 5, "5", 2, 300
+        elif level == "advanced" and pattern in {"horizontal_pull", "vertical_pull"}:
+            sets, reps, rir, rest = 3, "6–8", 2, 90
         elif pattern in {"squat", "hinge"}:
             sets, reps, rir, rest = (4, "3–6", 2, 210) if level == "advanced" else (3, "5–8", 2, 180)
         elif is_stability:
@@ -2009,11 +2011,7 @@ def generate_program(
             work_pattern_count, learning_task_count = 3, 0
         # A session containing only explicit learning tasks is valid; it must not
         # invent a work-set exercise merely to satisfy the exercise-count floor.
-        minimum_selected_exercises = (
-            min(2, max(1, work_pattern_count))
-            if planning_goal == "strength" and p["experience"] == "advanced"
-            else min(3, max(1, work_pattern_count))
-        ) if work_pattern_count else 0
+        minimum_selected_exercises = min(3, max(1, work_pattern_count)) if work_pattern_count else 0
         safely_omitted_patterns = {
             event.get("pattern")
             for event in movement_adaptation_events
