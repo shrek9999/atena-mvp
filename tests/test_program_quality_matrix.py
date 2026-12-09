@@ -198,7 +198,8 @@ def test_heel_elevated_squat_is_not_selected_from_equipment_availability_alone()
 def test_bodyweight_hinge_has_no_wall_based_regression():
     hinge = get_exercise("bodyweight_hip_hinge")
     assert hinge is not None
-    assert hinge["regressions"] == []
+    assert hinge["regressions"]
+    assert any("palico ali metlo" in item.lower() for item in hinge["regressions"])
     assert all("steni" not in item.lower() and "wall" not in item.lower() for item in hinge["regressions"])
 
 
