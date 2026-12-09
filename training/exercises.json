@@ -8763,7 +8763,7 @@
     "id": "barbell_thruster",
     "name": "Thruster z olimpijsko palico",
     "name_en": "Barbell thruster",
-    "pattern": "multi_pattern",
+    "pattern": "conditioning",
     "joint_type": "multi_joint",
     "goals": [
       "functional",
