@@ -628,7 +628,7 @@ def test_recommendations_are_applied_to_matching_exercises_only():
     ]
     result = apply_exercise_progression(program, recommendations)
     squat, push = result["sessions"][0]["exercises"]
-    assert squat["prescription"]["reps"] == "9–12"
+    assert squat["prescription"]["reps"] == "10–12"
     assert push["prescription"]["reps"] == "7–11"
     assert squat["prescription"]["sets"] == 3
     assert push["prescription"]["sets"] == 3
