@@ -526,6 +526,21 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
                     (prescription.get("adjustment_note", "") + " ") + prescription["load_guidance"]
                 ).strip()
             elif decision == "progress_variation":
+                # Preserve localized tempo instructions on every progression
+                # response, including paths without a verified next variant.
+                tempo = prescription.get("tempo", "2–1–1–0")
+                parts = [part.strip() for part in str(tempo).replace("-", "–").split("–")]
+                if len(parts) == 4 and all(part.isdigit() for part in parts):
+                    down, bottom, up, top = (int(part) for part in parts)
+                    sl_tempo = (
+                        f"Tempo {tempo}: {down} s spuščanje, {bottom} s nadzor v spodnjem položaju, "
+                        f"{up} s dvig, {top} s premor na vrhu."
+                    )
+                    en_tempo = (
+                        f"Tempo {tempo}: {down} s lowering, {bottom} s controlled pause at the bottom, "
+                        f"{up} s lifting, {top} s pause at the top."
+                    )
+                    _set_localized_field(prescription, "tempo_description", sl_tempo, en_tempo)
                 current_id = exercise.get("exercise_id")
                 pattern = exercise.get("pattern")
                 ready_patterns = set(capacity_ready_patterns or [])
