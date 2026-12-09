@@ -587,35 +587,17 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
                         + ". It matches your equipment, goal and experience. Maintain control, the prescribed tempo and at least 3 RIR.",
                     )
                 else:
-                    # No equipment-compatible catalogue variant is available.
-                    # Progress one controllable variable (tempo), not repetitions forever.
-                    tempo_steps = {
-                        "3–1–1–0": "4–1–1–0",
-                        "4–1–1–0": "4–2–1–0",
-                        "3–1–2–0": "4–1–2–0",
-                        "4–1–2–0": "4–2–2–0",
-                    }
-                    current_tempo = prescription.get("tempo")
-                    next_tempo = tempo_steps.get(current_tempo)
-                    if next_tempo is not None and next_tempo != current_tempo:
-                        prescription["tempo"] = next_tempo
-                        _set_localized_field(
-                            prescription, "tempo_description",
-                            "Poudari nadzorovano spuščanje in premor v spodnjem položaju; brez odboja ali izgube položaja.",
-                            "Emphasize a controlled lowering phase and a pause at the bottom; do not bounce or lose position.",
-                        )
-                        automatic_tempo_change = True
-                    reps = str(prescription.get("reps", ""))
-                    if reps in {"12–20", "10–20", "15–20"}:
-                        prescription["reps"] = "8–12"
+                    # Do not invent a tempo progression when no safe next variant
+                    # or logged load is available. Preserve the simple rep-first rule.
+                    automatic_tempo_change = False
                     _set_localized_field(
                         prescription, "variation_progression_guidance",
-                        "V katalogu ni naslednje različice, ki bi ustrezala tvoji trenutno navedeni opremi in ravni. "
-                        + (f"ATENA je zato spremenila tempo na {next_tempo}; " if automatic_tempo_change else "Predpisani tempo ostane nespremenjen, ker njegova sprememba ne bi bila ustrezna za ta vadbeni cilj; ")
-                        + "ne dodajaj ponovitev v nedogled. Za nadaljnji napredek bo potrebna preverjena različica, ustrezno breme ali strokovna prilagoditev.",
-                        "The catalogue has no next variation that matches your currently listed equipment and experience. "
-                        + (f"ATENA therefore changed the tempo to {next_tempo}; " if automatic_tempo_change else "The prescribed tempo remains unchanged because changing it would not suit this training goal; ")
-                        + "do not keep adding reps indefinitely. Further progress requires a verified variation, suitable load or coach review.",
+                        "Dosegel/-la si zgornjo mejo ponovitev, vendar ATENA nima potrjenega naslednjega bremena ali ustrezne različice za tvojo opremo. "
+                        + "Ne dodajaj ponovitev v nedogled in ne spreminjaj tempa zaradi napredovanja. "
+                        + "Za nadaljevanje uporabi najmanjši varen zunanji dodatek bremena ali skupaj s trenerjem izberi preverjeno zahtevnejšo različico.",
+                        "You reached the top of the rep range, but ATENA has no verified next load or suitable variation for your equipment. "
+                        + "Do not add repetitions indefinitely or change tempo just to progress. "
+                        + "Use the smallest safe external load increase or choose a verified harder variation with your coach.",
                     )
                 prescription["adjustment_note"] = (
                     (prescription.get("adjustment_note", "") + " ") + prescription["variation_progression_guidance"]
