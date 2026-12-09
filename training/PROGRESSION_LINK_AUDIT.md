@@ -29,6 +29,7 @@
 | romanian_deadlift | single_leg_rdl, deadlift |
 | push_up | push_up_decline |
 | dumbbell_bench_press | barbell_bench_press |
+| pull_up | chin_up |
 | glute_bridge | long_lever_glute_bridge |
 | dumbbell_floor_press | dumbbell_bench_press |
 | dumbbell_deadlift | romanian_deadlift |
