@@ -1881,6 +1881,46 @@ def generate_program(
                 for muscle in removed["primary_muscles"]:
                     exposure[muscle] -= removed["prescription"]["sets"]
 
+        # Pair complementary compound movements into simple supersets only
+        # for the non-advanced combined strength-and-muscle pathway. Advanced
+        # strength and hypertrophy remain traditional straight sets.
+        if planning_goal == "strength_hypertrophy" and p["experience"] != "advanced":
+            pair_patterns = (
+                [("squat", "horizontal_pull"), ("hinge", "horizontal_push")]
+                if session_index % 2 == 0
+                else [("lunge", "vertical_push"), ("hip_extension", "horizontal_push")]
+            )
+            paired_ids = set()
+            paired_order = []
+            for pattern_a, pattern_b in pair_patterns:
+                first = next((item for item in selected
+                              if item["pattern"] == pattern_a
+                              and item["exercise_id"] not in paired_ids), None)
+                second = next((item for item in selected
+                               if item["pattern"] == pattern_b
+                               and item["exercise_id"] not in paired_ids), None)
+                if (
+                    first is None or second is None
+                    or first["exercise_category"] != "compound"
+                    or second["exercise_category"] != "compound"
+                    or first["prescription"]["sets"] != second["prescription"]["sets"]
+                    or first["prescription"].get("work_seconds") is not None
+                    or second["prescription"].get("work_seconds") is not None
+                ):
+                    continue
+                group = chr(ord("A") + len(paired_order) // 2)
+                for order, item in enumerate((first, second), start=1):
+                    item["superset_group"] = group
+                    item["superset_order"] = order
+                    item["superset_transition_seconds"] = 15
+                    item["superset_round_rest_seconds"] = 90
+                    paired_ids.add(item["exercise_id"])
+                    paired_order.append(item)
+            if paired_order:
+                selected[:] = paired_order + [
+                    item for item in selected if item["exercise_id"] not in paired_ids
+                ]
+
         estimated = _estimated_minutes(selected, warm_up_minutes)
         if estimated > p["session_minutes"]:
             raise ProgramValidationError(
