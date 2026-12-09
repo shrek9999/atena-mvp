@@ -342,3 +342,49 @@ def test_advanced_strength_specialist_keeps_the_approved_five_by_five():
     assert prescription["reps"] == "5"
     assert prescription["rest_seconds"] == 300
     assert prescription["tempo"] == "2–1–1–0"
+
+
+
+@pytest.mark.parametrize("sessions_per_week", [2, 3, 4])
+def test_strength_hypertrophy_weekly_distribution_balances_movement_families(sessions_per_week):
+    plan = generate_program({
+        "goal": "strength_hypertrophy",
+        "experience": "intermediate",
+        "sessions_per_week": sessions_per_week,
+        "session_minutes": 90,
+        "equipment": _complete_equipment_set(),
+    })
+    exercises = [
+        exercise
+        for session in plan["sessions"]
+        for exercise in session["exercises"]
+    ]
+    patterns = [exercise["pattern"] for exercise in exercises]
+    knee_dominant = patterns.count("squat") + patterns.count("lunge")
+    hip_dominant = patterns.count("hinge") + patterns.count("hip_extension")
+    pushing = patterns.count("horizontal_push") + patterns.count("vertical_push")
+    pulling = patterns.count("horizontal_pull") + patterns.count("vertical_pull")
+
+    assert knee_dominant == hip_dominant
+    assert pushing == pulling
+    assert min(knee_dominant, pushing) >= sessions_per_week
+    assert all(
+        any(item["pattern"] in {"squat", "lunge", "hinge", "hip_extension"} for item in session["exercises"])
+        and any(item["pattern"] in {"horizontal_push", "vertical_push"} for item in session["exercises"])
+        and any(item["pattern"] in {"horizontal_pull", "vertical_pull"} for item in session["exercises"])
+        for session in plan["sessions"]
+    )
+
+
+def test_functional_training_includes_mobility_and_simple_metcon_every_session():
+    plan = generate_program({
+        "goal": "functional",
+        "experience": "intermediate",
+        "sessions_per_week": 2,
+        "session_minutes": 90,
+        "equipment": _complete_equipment_set(),
+    })
+    for session in plan["sessions"]:
+        patterns = {item["pattern"] for item in session["exercises"]}
+        assert "mobility" in patterns
+        assert "conditioning" in patterns
