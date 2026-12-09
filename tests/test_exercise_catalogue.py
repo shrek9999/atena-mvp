@@ -382,13 +382,15 @@ def test_verified_progression_paths_are_machine_readable_and_same_pattern():
     by_id = {item["id"]: item for item in catalogue}
     expected = {
         "pull_up": ["chin_up"],
-        "inverted_row_table": ["trx_row"],
-        "single_leg_rdl": ["romanian_deadlift", "dumbbell_deadlift"],
+        "inverted_row_table": [],
+        "single_leg_rdl": [],
         "band_assisted_parallel_bar_dip": ["parallel_bar_dip"],
         "dumbbell_bench_press": ["barbell_bench_press"],
         "dumbbell_deadlift": ["romanian_deadlift"],
         "trx_row": ["one_arm_row"],
-        "loaded_deep_squat": ["squat_goblet"],
+        "loaded_deep_squat": [],
+        "air_squat": ["squat_goblet", "single_leg_box_squat"],
+        "squat_goblet": ["front_squat", "dumbbell_squat_front_rack", "loaded_deep_squat"],
     }
     for exercise_id, target_ids in expected.items():
         assert by_id[exercise_id]["progression_ids"] == target_ids
