@@ -1114,7 +1114,10 @@ def generate_program(
     for session_index in range(p["sessions_per_week"]):
         patterns = _session_patterns(
             session_index, p["sessions_per_week"], planning_goal,
-            p["include_accessories"] and p["session_minutes"] >= 75 and not include_stability, include_stability,
+            p["include_accessories"] and (
+                p["session_minutes"] >= 75
+                or (planning_goal == "hypertrophy" and p["experience"] == "advanced")
+            ) and not include_stability, include_stability,
             p["experience"], p["session_minutes"]
         )
         if (
