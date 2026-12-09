@@ -2191,7 +2191,10 @@ def generate_program(
             minimum_selected_exercises = max(
                 1, minimum_selected_exercises - min(2, len(safely_omitted_patterns))
             )
-        if len(selected) < minimum_selected_exercises or (not selected and not learning_task_count):
+        if (
+            len(selected) < minimum_selected_exercises
+            or (not selected and not learning_task_count and work_pattern_count > 0)
+        ):
             raise ProgramValidationError(
                 "Za izbrane gibalne vzorce in razpoložljivo opremo ni dovolj preverjenih vaj."
             )
