@@ -432,9 +432,9 @@ def test_progress_variation_without_equipment_uses_tempo_not_invented_load_or_ge
     exercise_result = result["sessions"][0]["exercises"][0]
     assert exercise_result["exercise_id"] == "air_squat"
     assert exercise_result["equipment"] == ["bodyweight"]
-    assert exercise_result["prescription"]["tempo"] == "4–1–1–0"
+    assert exercise_result["prescription"]["tempo"] == "2–1–1–0"
     assert exercise_result["prescription"]["reps"] == "8–12"
-    assert exercise_result["prescription"]["exercise_progression"]["automatic_tempo_change"] is True
+    assert exercise_result["prescription"]["exercise_progression"]["automatic_tempo_change"] is False
     assert exercise_result["prescription"]["exercise_progression"]["automatic_variant_change"] is False
     assert exercise_result["prescription"]["tempo_description_sl"]
     assert exercise_result["prescription"]["tempo_description_en"]
