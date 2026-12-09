@@ -331,6 +331,10 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
         # lower-body work and horizontal/vertical push-pull exposures are shared
         # without repeating every foundational pattern in every session.
         strength_a = ["squat", "hinge", "horizontal_push", "horizontal_pull"]
+        if sessions == 2 and session_minutes <= 45:
+            # Short two-day plans retain a unilateral knee-dominant exposure
+            # on both days while reserving direct hip extension for day B.
+            strength_a = ["squat", "hinge", "lunge", "horizontal_push", "horizontal_pull"]
         strength_b = ["lunge", "hip_extension", "vertical_push", "vertical_pull"]
         strength_c = ["squat", "hinge", "vertical_push", "vertical_pull"]
         templates = {
@@ -1636,6 +1640,8 @@ def generate_program(
                     if item["id"] == "push_up":
                         if planning_goal == "strength_hypertrophy" and p["experience"] != "advanced":
                             return -20
+                        if planning_goal == "strength_hypertrophy" and p["experience"] == "advanced":
+                            return -15 if session_index == 0 else -5
                         # Bodyweight work is a deliberate part of mixed-equipment plans,
                         # not something discarded merely because weights are available.
                         return -5 if session_index % 2 == 1 else 0
