@@ -1099,6 +1099,8 @@ def generate_program(
                     (("drog",), {"barbell", "pull_up_bar"}),
                 ]
                 text_value = value.casefold()
+                if "veslan" in text_value and "elastik" in text_value and "anchor_point" not in available:
+                    continue
                 if "drog" in text_value:
                     bar_requirement = {"pull_up_bar"} if "zgib" in text_value else {"barbell"}
                     if not (bar_requirement & available):
