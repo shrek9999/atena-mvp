@@ -2526,6 +2526,7 @@ def generate_program(
         "all_work_primary_muscle_sets": dict(all_work_primary_muscle_sets),
         "all_work_secondary_muscle_sets": dict(all_work_secondary_muscle_sets),
         "per_session": per_session_volume,
+        "between_session_recovery": between_session_recovery,
         "interpretation": "Sekundarna izpostavljenost je informativna ocena, ne enakovredna neposredni delovni seriji. Podatki so namenjeni pregledu razporeditve, ne samodejnemu določanju optimalnega volumna.",
         "push_pull": {
             "horizontal_push_sets": horizontal_push_sets,
