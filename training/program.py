@@ -710,7 +710,11 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
     elif pattern == "coordination":
         prescription.update({"work_seconds": 12, "time_label": "koordinacijskega intervala"})
     if goal == "fat_loss" and pattern == "locomotion":
-        prescription.update({"work_seconds": 480, "time_label": "kratka aerobna aktivnost", "effort_target": "Lahkoten do zmeren pogovorni tempo; izvedba naj ostane sproščena in ponovljiva."})
+        prescription.update({
+            "work_seconds": max(900, (session_minutes - 10) * 60),
+            "time_label": "aerobnega dela v območju Z2",
+            "effort_target": "Enakomeren pogovorni tempo; dihanje je pospešeno, vendar lahko govoriš v stavkih.",
+        })
     elif goal == "fat_loss" and pattern == "conditioning":
         kind = exercise.get("endurance_type")
         work_seconds = 60 if kind == "aerobic" else (18 if kind == "anaerobic" else 25)
@@ -1722,6 +1726,17 @@ def generate_program(
             effective_pattern = candidate["pattern"]
             used_counts[candidate["id"]] += 1
             prescription = _prescription(planning_goal, p["experience"], effective_pattern, candidate, p["session_minutes"])
+            if (
+                planning_goal == "strength_hypertrophy"
+                and p["experience"] == "advanced"
+                and p.get("training_emphasis") == "hypertrophy"
+                and effective_pattern in {"squat", "hinge"}
+            ):
+                # Advanced hypertrophy keeps its heavier compound range; the
+                # general 10–15 rep-first rule applies to the standard pathway.
+                prescription["reps"] = "6–10"
+                prescription["sets"] = 3
+                prescription["rest_seconds"] = 120
             movement_note = None
             symptom_report = (
                 structured_decision.get("user_report", {})
@@ -2102,6 +2117,11 @@ def generate_program(
                 used_counts[removed["exercise_id"]] -= 1
                 for muscle in removed["primary_muscles"]:
                     exposure[muscle] -= removed["prescription"]["sets"]
+
+        if p["session_minutes"] <= 30 and 3 <= len(selected) <= 4:
+            current_work_sets = sum(item["prescription"]["sets"] for item in selected)
+            if current_work_sets < 7:
+                selected[0]["prescription"]["sets"] += 1
 
         # Pair complementary compound movements into simple supersets only
         # for the non-advanced combined strength-and-muscle pathway. Advanced
