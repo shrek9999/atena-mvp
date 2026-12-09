@@ -8,14 +8,20 @@ Privzeta predpostavka je splošna populacija z malo ali nekaj izkušnjami s fitn
 - Primer: gibalni vzorec je **predklon z ravnim hrbtom**, konkretna vaja pa **romunski mrtvi dvig (RDL)**.
 - V uporabniškem izpisu se gibalni vzorec ne ponavlja ob vsaki vaji; ostane metapodatek za sestavljanje in preverjanje tedenske uravnoteženosti.
 
-## Tempo po vadbenem cilju
-- Začetniške osnovne dinamične vaje: **3–1–1–0** – 3 s nadzorovan spust, 1 s nadzor v izbranem položaju, 1 s nadzorovana vrnitev.
-- Jakost pri redno treniranih in naprednih: **2–0–X–0** – 2 s nadzorovan spust, nato namera čim hitrejšega dviga ob ohranjeni tehniki. Dejanska hitrost je odvisna od bremena.
-- Hipertrofija: **3–1–2–0** – poudarjena ekscentrična faza in nadzorovana koncentrična faza.
-- Mišična vzdržljivost: približno **1–0–1–0**, tekoče in nadzorovano.
-- Eksplozivna moč: **1–0–X–0**, samo po potrjeni osnovni motorični kontroli in ustrezni pripravljenosti.
-- Šest učnih nalog ima svoje potrjene tempe: počep in predklon 3–1–1, skleca 3–0–1, veslanje s palico 1–1–2, potisk nad glavo 2–0–2.
-- Posebne mobilnostne, stabilizacijske, aerobne in časovno določene vaje imajo tempo, primeren njihovi nalogi. Tehnični nadzor ima vedno prednost pred hitrostjo ali številom ponovitev.
+## Tempo in izvedba
+- Večina dinamičnih vaj za moč in mišično maso: **2–1–1–0** – 2 s nadzorovana ekscentrična faza, 1 s stabilen nadzor, 1 s nadzorovana koncentrična faza.
+- Mišična vzdržljivost pri manjšem bremenu in približno 15 ali več ponovitvah: **1–0–1–0** – tekoče, enakomerno in nadzorovano.
+- Eksplozivne vaje: številčnega tempa ne predpisujemo. Začetni položaj, mehanika, ravnotežje in zaključek giba morajo ostati nadzorovani; namen izvedbe je hiter.
+- Mobilnostne, stabilizacijske in aerobne naloge uporabljajo preprosto navodilo za nadzor, ritem ali zadržanje, kadar številčni tempo ni smiseln.
+- Šest učnih nalog ohrani potrjene učne protokole; ta pravila veljajo za delovne serije v programu.
+- Tehnična učinkovitost in nadzor imata vedno prednost pred hitrostjo, bremenom ali številom ponovitev.
+
+## Progresija moči in mišične mase
+- Pri večini osnovnih vaj najprej napredujejo ponovitve, šele nato zunanje breme ali zahtevnost različice.
+- Osnovni okvir: **3 delovne serije po 10–15 ponovitev**. Vadeči postopno povečuje ponovitve ob enaki tehniki, amplitudi in nadzoru.
+- Ko v vseh treh serijah doseže zgornjo mejo kakovostno in z ustrezno rezervo, poveča breme ali izbere ustrezno zahtevnejšo različico; ponovitve se vrnejo približno na 10.
+- Breme se povečuje z najmanjšim razpoložljivim korakom. Če tehnika, amplituda ali regeneracija niso ustrezne, se odmerek ohrani ali zmanjša.
+- Napredna specializacija za moč z dogovorjenim protokolom 5×5 ostane ločena izjema.
 
 ## Okvirni obseg po času
 - Do 30 minut: približno 7–10 delovnih serij.
@@ -30,7 +36,7 @@ Privzeta predpostavka je splošna populacija z malo ali nekaj izkušnjami s fitn
 
 ## Posebna pravila za osnovne gibalne vzorce
 - Počep se preverja kot prosti počep z lastno težo, ne kot vstajanje s stola.
-- Podpora pod petami ni privzeta regresija ali progresija. Dovoljena je samo začasno, če je izrecno zabeležen prekomeren predklon trupa ali težava z ravnotežjem. Sama razpoložljivost utežnega koluta ali podlage ni razlog.
+- Podpora pod petami ima dve legitimni vlogi: (1) tehnična prilagoditev pri omejeni dorzalni fleksiji ali težavah z ravnotežjem, da omogoči stabilen počep; (2) zavestna progresija za večji poudarek kvadricepsov. Pri drugi različici ostane trup pokončen in pri dvigu ne dodajamo predklona. Sama razpoložljivost podlage ni razlog za samodejno izbiro.
 - Predklon se uči s palico ali metlo, s kontroliranimi stičnimi točkami in nevtralno hrbtenico. Predklon ob steni ni dovoljena učna različica.
 - Skleca se uči na stabilni povišani opori (miza, stol, kavč ali ustrezna fitnes oprema), nikoli ob steni.
 - Horizontalni poteg se uči z veslanjem v predklonu s palico ali metlo. To je učna naloga, ne nadomestilo za obremenjeno vajo za hrbet.
