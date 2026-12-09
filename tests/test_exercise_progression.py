@@ -894,3 +894,30 @@ def test_mild_stable_symptom_accepts_currently_tolerated_range_without_forcing_r
     }
     result = recommend_exercise_progression([session])
     assert decision(result, "squat_goblet")["decision"] == "modify_symptomatic_exposure"
+
+
+
+def test_progression_does_not_replace_strength_tempo_with_a_generic_slow_tempo():
+    program = {"sessions": [{"exercises": [{
+        "exercise_id": "air_squat",
+        "name": "Počep z lastno težo",
+        "pattern": "squat",
+        "equipment": ["bodyweight"],
+        "prescription": {"sets": 3, "reps": "12–20", "tempo": "2–0–X–0", "rir": 3},
+    }]}]}
+    result = apply_exercise_progression(
+        program,
+        [{
+            "exercise_id": "air_squat",
+            "pattern": "squat",
+            "decision": "progress_variation",
+            "reason": "Dve kakovostni izpostavitvi.",
+            "recent_load_kg": None,
+        }],
+        profile={"goal": "strength", "experience": "intermediate", "equipment": ["bodyweight"]},
+        capacity_ready_patterns={"squat"},
+    )
+    exercise_result = result["sessions"][0]["exercises"][0]
+    assert exercise_result["prescription"]["tempo"] == "2–0–X–0"
+    assert exercise_result["prescription"]["exercise_progression"]["automatic_tempo_change"] is False
+    assert "ostane nespremenjen" in exercise_result["prescription"]["variation_progression_guidance"]
