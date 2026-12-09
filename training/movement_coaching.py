@@ -118,7 +118,7 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
         "task_id": "dowel_rdl_pattern",
         "task": "Izvedi 3 predklone s palico v tempu 3–1–1. Boke pomikaj nazaj, kolena naj ostanejo rahlo pokrčena, naravna ledvena krivina pa ohranjena.",
         "exercise_ids": [
-            "wall_hip_hinge", "bodyweight_hip_hinge", "dumbbell_deadlift",
+            "bodyweight_hip_hinge", "dumbbell_deadlift",
             "romanian_deadlift", "deadlift", "kettlebell_lateral_deadlift", "supported_single_leg_rdl", "single_leg_rdl",
         ],
         "learning_methods": [
@@ -132,13 +132,6 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
                     "sme izravnati. Boke pomikaj nazaj, trup pa se kot celota nagne naprej."
                 ),
                 "exercise_id": None,
-            },
-            {
-                "id": "wall_hip_hinge",
-                "learning_only": True,
-                "label": "Predklon ob steni",
-                "description": "Uči pomik bokov nazaj in nadzorovan predklon z nevtralnim položajem hrbtenice. Pri nelagodju v hrbtu zmanjša amplitudo in obremenitev; začni ob steni, ohrani nadzor trupa in ne sili v globino.",
-                "exercise_id": "wall_hip_hinge",
             },
         ],
     },
