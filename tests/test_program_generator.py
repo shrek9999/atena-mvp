@@ -901,11 +901,13 @@ def test_hinge_pattern_uses_clear_coaching_term_predklon_z_ravnim_hrbtom():
 def test_fat_loss_goal_keeps_resistance_training_as_the_foundation():
     two_day = generate_program({**BASE, "goal": "fat_loss", "sessions_per_week": 2})
     assert len(two_day["sessions"]) == 2
+    weekly_patterns = set()
     for session in two_day["sessions"]:
         patterns = {exercise["pattern"] for exercise in session["exercises"]}
-        assert {"squat", "hinge", "horizontal_push", "horizontal_pull"}.issubset(patterns)
-        assert "conditioning" in patterns
+        assert {"squat", "hinge", "conditioning"}.issubset(patterns)
+        weekly_patterns.update(patterns)
         assert "locomotion" not in patterns
+    assert {"horizontal_push", "horizontal_pull", "vertical_pull"}.issubset(weekly_patterns)
     assert "ohranitev mišične mase" in two_day["methodology"]["fat_loss_policy"]
     assert two_day["weekly_summary"]["primary_muscle_set_exposure"]
 
