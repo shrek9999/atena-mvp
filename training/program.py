@@ -615,7 +615,7 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         and exercise.get("training_role") == "main"
     )
     if (
-        goal in {"strength", "hypertrophy", "strength_hypertrophy", "fat_loss"}
+        goal in {"strength", "hypertrophy", "strength_hypertrophy", "functional", "fat_loss"}
         and exercise.get("training_role") == "main"
         and pattern in {"squat", "hinge", "lunge", "horizontal_push", "horizontal_pull", "vertical_push", "vertical_pull", "hip_extension"}
         and not is_power
