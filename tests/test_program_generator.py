@@ -88,7 +88,8 @@ def test_dynamic_strength_exercises_use_controlled_learning_tempo_for_every_goal
         if exercise["pattern"] in strength_patterns
     ]
     assert exercises
-    assert all(exercise["prescription"]["tempo"] == "3–1–2–0" for exercise in exercises)
+    expected_tempo = "3–1–1–0" if experience == "beginner" else "3–1–2–0"
+    assert all(exercise["prescription"]["tempo"] == expected_tempo for exercise in exercises)
 
 
 def test_tempo_methodology_does_not_assume_mastery_from_goal_or_experience():
@@ -1017,9 +1018,9 @@ def test_beginner_foundational_exercises_use_learning_tempo_for_strength():
         if ex["pattern"] not in {"trunk_stability", "anti_rotation", "mobility", "mobility_stretch", "jump", "hinge_power"}
     ]
     assert foundational
-    assert all(ex["prescription"]["tempo"] == "3–1–2–0" for ex in foundational)
-    assert all(ex["prescription"]["tempo_seconds_per_rep"] == 6 for ex in foundational)
-    assert all("2 s nadzorovana vrnitev" in ex["prescription"]["tempo_description"] for ex in foundational)
+    assert all(ex["prescription"]["tempo"] == "3–1–1–0" for ex in foundational)
+    assert all(ex["prescription"]["tempo_seconds_per_rep"] == 5 for ex in foundational)
+    assert all("1 s nadzorovana vrnitev" in ex["prescription"]["tempo_description"] for ex in foundational)
 
 
 def test_session_set_volume_uses_flexible_time_bands():
