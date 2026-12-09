@@ -75,12 +75,11 @@ def test_three_day_functional_program_rotates_vertical_patterns_and_stays_within
         "include_accessories": False,
     })
     patterns = {item["pattern"] for session in plan["sessions"] for item in session["exercises"]}
-    # The functional template includes a vertical press where the catalogue
-    # offers an appropriate option. A vertical pull is not mandatory: the
-    # current functional catalogue has no approved vertical-pull exercise.
-    assert "vertical_push" in patterns
+    # The three-day split rotates lower-body and upper-body emphases while
+    # retaining simple conditioning in every functional session.
+    assert {"vertical_push", "vertical_pull"}.issubset(patterns)
     assert all(session["exercise_count"] <= 6 for session in plan["sessions"])
-    assert {"lunge", "locomotion", "conditioning"}.issubset(patterns)
+    assert {"lunge", "hip_extension", "conditioning"}.issubset(patterns)
 
 
 @pytest.mark.parametrize("experience", LEVELS)
@@ -267,3 +266,59 @@ def test_advanced_hypertrophy_uses_three_straight_sets_for_every_main_lift_and_b
 
     balance = plan["weekly_summary"]["weekly_volume_audit"]["push_pull"]
     assert balance["total_push_sets"] == balance["total_pull_sets"]
+
+
+
+@pytest.mark.parametrize("sessions_per_week", [3, 4])
+def test_fat_loss_uses_two_strength_days_and_adds_aerobic_days(sessions_per_week):
+    plan = generate_program({
+        "goal": "fat_loss",
+        "experience": "intermediate",
+        "sessions_per_week": sessions_per_week,
+        "session_minutes": 60,
+        "equipment": all_equipment(),
+        "include_accessories": False,
+    })
+    assert len(plan["sessions"]) == sessions_per_week
+    for session in plan["sessions"][:2]:
+        patterns = {item["pattern"] for item in session["exercises"]}
+        assert {"squat", "hinge", "conditioning"}.issubset(patterns)
+    for session in plan["sessions"][2:]:
+        patterns = {item["pattern"] for item in session["exercises"]}
+        assert patterns == {"locomotion"}
+        assert session["estimated_minutes"] <= 60
+
+
+def test_general_strength_mass_weekly_split_balances_chains_and_push_pull_for_four_days():
+    plan = generate_program({
+        "goal": "strength_hypertrophy",
+        "experience": "intermediate",
+        "sessions_per_week": 4,
+        "session_minutes": 60,
+        "equipment": all_equipment(),
+        "include_accessories": False,
+    })
+    frequency = plan["weekly_summary"]["pattern_session_frequency"]
+    assert frequency.get("squat", 0) == 2
+    assert frequency.get("hinge", 0) == 2
+    assert frequency.get("lunge", 0) == 2
+    assert frequency.get("hip_extension", 0) == 2
+    for pattern in ("horizontal_push", "horizontal_pull", "vertical_push", "vertical_pull"):
+        assert frequency.get(pattern, 0) == 2
+    balance = plan["weekly_summary"]["weekly_volume_audit"]["push_pull"]
+    assert balance["total_push_sets"] == balance["total_pull_sets"]
+
+
+def test_functional_four_day_split_limits_each_main_pattern_to_two_weekly_exposures():
+    plan = generate_program({
+        "goal": "functional",
+        "experience": "intermediate",
+        "sessions_per_week": 4,
+        "session_minutes": 60,
+        "equipment": all_equipment(),
+        "include_accessories": False,
+    })
+    frequency = plan["weekly_summary"]["pattern_session_frequency"]
+    for pattern in ("squat", "hinge", "lunge", "hip_extension", "horizontal_push", "horizontal_pull", "vertical_push", "vertical_pull"):
+        assert frequency.get(pattern, 0) == 2, (pattern, frequency)
+    assert all("conditioning" in {item["pattern"] for item in session["exercises"]} for session in plan["sessions"])
