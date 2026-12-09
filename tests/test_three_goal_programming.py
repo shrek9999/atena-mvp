@@ -146,3 +146,44 @@ def test_advanced_hypertrophy_uses_straight_set_dosing_without_strength_speciali
     assert dose["sets"] == 3
     assert dose["reps"] == "6–10"
     assert dose["rest_seconds"] == 120
+
+
+
+def test_non_advanced_strength_mass_uses_complementary_supersets_but_advanced_stays_straight_sets():
+    profile = {
+        "goal": "strength_hypertrophy",
+        "experience": "intermediate",
+        "sessions_per_week": 2,
+        "session_minutes": 60,
+        "equipment": all_equipment(),
+        "include_accessories": False,
+    }
+    balanced = generate_program(profile)
+    groups = []
+    for session in balanced["sessions"]:
+        by_group = {}
+        for exercise in session["exercises"]:
+            group = exercise.get("superset_group")
+            if group:
+                by_group.setdefault(group, []).append(exercise)
+                assert exercise["superset_transition_seconds"] == 15
+                assert exercise["superset_round_rest_seconds"] == 90
+        for items in by_group.values():
+            assert len(items) == 2
+            assert [item["superset_order"] for item in items] == [1, 2]
+            assert items[0]["prescription"]["sets"] == items[1]["prescription"]["sets"]
+            groups.append({item["pattern"] for item in items})
+    assert groups
+    assert any({"squat", "horizontal_pull"} == group for group in groups)
+    assert any({"hinge", "horizontal_push"} == group for group in groups)
+
+    advanced = generate_program({
+        **profile,
+        "experience": "advanced",
+        "training_emphasis": "strength",
+    })
+    assert all(
+        "superset_group" not in exercise
+        for session in advanced["sessions"]
+        for exercise in session["exercises"]
+    )
