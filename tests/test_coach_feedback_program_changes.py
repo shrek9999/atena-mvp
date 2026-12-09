@@ -287,12 +287,19 @@ def test_heel_elevated_squat_is_a_quad_bias_progression_for_strength_and_hypertr
         user_report={
             "status": "movement_controlled",
             "movement_control": {
+                "confirmed_by_user": True,
+                "repeatable": True,
+                "criteria": {
+                    "tempo": True, "balance": True, "knee_hip_foot_control": True,
+                    "lumbopelvic_control": True, "tolerated_rom": True,
+                },
                 "heel_elevation_indicated": True,
                 "heel_elevation_reason": "quad_bias",
             },
         },
         decision_reason="Zavestna izbira različice za večji poudarek kvadricepsov.",
     )
+    decision["training_phase"] = "capacity_development"
     plan = generate_program(
         profile("hypertrophy", "intermediate", equipment=["weight_plate"]),
         movement_decisions={"squat": decision},
