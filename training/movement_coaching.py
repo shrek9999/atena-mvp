@@ -82,7 +82,7 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
             ]
         },
         "exercise_ids": [
-            "supported_squat", "chair_sit_to_stand", "reaching_squat", "air_squat", "squat_goblet", "loaded_deep_squat",
+            "supported_squat", "chair_sit_to_stand", "reaching_squat", "air_squat", "heel_elevated_squat", "squat_goblet", "loaded_deep_squat",
             "two_dumbbell_squat", "dumbbell_squat_side",
             "dumbbell_squat_front_rack", "back_squat", "front_squat",
         ],
