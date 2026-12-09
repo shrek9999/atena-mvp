@@ -104,7 +104,7 @@ def test_exact_exercise_demonstrations_are_attached_only_to_the_matching_exercis
 
     burpee = _exercise_demonstrations("burpee")
     box_jump = _exercise_demonstrations("box_jump")
-    thruster = _exercise_demonstrations("thruster")
+    thruster = _exercise_demonstrations("barbell_thruster")
 
     assert any(video["video_id"] == "bSDVD3HkYj8" for video in burpee)
     assert any(video["video_id"] == "Fmon15EtYjw" for video in box_jump)
