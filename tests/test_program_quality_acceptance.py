@@ -5,7 +5,7 @@ movement quality or live conversational usability.
 """
 from training.catalogue import get_exercise
 from training.program import generate_program
-from training.movement_coaching import build_movement_decision, get_exercise_options
+from training.movement_coaching import PATTERN_DEFINITIONS, build_movement_decision, get_exercise_options
 
 
 PERSONAS = {
@@ -420,7 +420,7 @@ def test_wall_based_push_and_hinge_tasks_are_not_valid_exercises_or_regressions(
 
     assert get_exercise("wall_push_up") is None
     assert get_exercise("wall_hip_hinge") is None
-    hinge_methods = {item["id"] for item in __import__("training.movement_coaching", fromlist=["PATTERN_DEFINITIONS"]).PATTERN_DEFINITIONS["hinge"]["learning_methods"]}
+    hinge_methods = {item["id"] for item in PATTERN_DEFINITIONS["hinge"]["learning_methods"]}
     assert hinge_methods == {"dowel_four_point"}
     assert all(
         "wall_push_up" not in exercise.get("regressions", [])
