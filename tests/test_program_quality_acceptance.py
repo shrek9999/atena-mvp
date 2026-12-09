@@ -93,7 +93,26 @@ def test_every_programmed_exercise_has_specific_coaching_and_optional_range_guid
             assert isinstance(prescription.get("tempo_seconds_per_rep"), (int, float))
             assert isinstance(exercise.get("range_of_motion"), str), (persona, exercise)
             assert exercise.get("cues"), (persona, exercise)
+            assert exercise.get("execution_instructions_sl") == exercise.get("cues"), (persona, exercise)
+            assert exercise.get("common_errors"), (persona, exercise)
+            assert isinstance(exercise.get("demonstrations"), list), (persona, exercise)
             assert exercise.get("warnings") is not None, (persona, exercise)
+
+
+def test_exact_exercise_demonstrations_are_attached_only_to_the_matching_exercise():
+    from training.program import _exercise_demonstrations
+
+    burpee = _exercise_demonstrations("burpee")
+    box_jump = _exercise_demonstrations("box_jump")
+    thruster = _exercise_demonstrations("thruster")
+
+    assert any(video["video_id"] == "bSDVD3HkYj8" for video in burpee)
+    assert any(video["video_id"] == "Fmon15EtYjw" for video in box_jump)
+    assert all(video["video_id"] != "4cQ3A5vP_uk" for video in burpee)
+    assert all(video["video_id"] != "4cQ3A5vP_uk" for video in box_jump)
+    # The current thruster clip is registered as a generic multi-pattern video,
+    # not as a verified exact exercise variant; do not mislabel it as exact.
+    assert thruster == []
 
 
 def test_strength_and_hypertrophy_resistance_work_keeps_a_reasonable_effort_reserve():
