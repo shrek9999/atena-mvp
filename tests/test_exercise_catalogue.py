@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pytest
 
+from training.movement_coaching import PATTERN_DEFINITIONS
 from training.catalogue import (
     CatalogueValidationError,
     get_exercise,
@@ -199,7 +200,8 @@ def test_mobility_holds_and_active_repetitions_have_different_dose_types():
 
 def test_push_up_has_a_catalogue_backed_height_progression_and_dumbbell_row_needs_no_bench():
     push_up = get_exercise("push_up")
-    assert {"push_up_incline", "wall_push_up"} <= set(push_up["regressions"])
+    assert set(push_up["regressions"]) == {"push_up_incline"}
+    assert get_exercise("wall_push_up") is None
     assert "push_up_decline" in push_up["progressions"]
     assert "push_up_incline" in {item["id"] for item in get_exercises(equipment={"bodyweight", "household_support"})}
     assert "push_up_decline" in {item["id"] for item in get_exercises(equipment={"bodyweight", "household_support"})}
@@ -264,7 +266,6 @@ def test_unloaded_hinge_uses_neutral_back_forward_bend_user_facing_name():
 def test_hip_hinge_catalogue_names_use_neutral_spine_language_consistently():
     expected = {
         "bodyweight_hip_hinge": "Predklon z nevtralno hrbtenico (lastna teža)",
-        "wall_hip_hinge": "Predklon z nevtralno hrbtenico ob steni",
         "supported_single_leg_rdl": "Podprti enonožni predklon z nevtralno hrbtenico",
     }
     for exercise_id, name in expected.items():
@@ -367,13 +368,13 @@ def test_reaching_squat_is_not_eligible_as_a_hypertrophy_stimulus_by_purpose():
 
 def test_everyday_movement_regressions_are_catalogued_with_required_supports():
     chair = get_exercise("chair_sit_to_stand")
-    wall_hinge = get_exercise("wall_hip_hinge")
+    hinge_methods = {item["id"] for item in PATTERN_DEFINITIONS["hinge"]["learning_methods"]}
     assert chair["pattern"] == "squat"
     assert chair["level"] == "beginner"
     assert "chair" in chair["equipment_any"] or "household_support" in chair["equipment_any"]
-    assert wall_hinge["pattern"] == "hinge"
-    assert wall_hinge["level"] == "beginner"
-    assert "wall" in wall_hinge["equipment_any"]
+    assert get_exercise("wall_hip_hinge") is None
+    assert hinge_methods == {"dowel_four_point"}
+    assert PATTERN_DEFINITIONS["hinge"]["learning_methods"][0]["learning_only"] is True
 
 
 def test_verified_progression_paths_are_machine_readable_and_same_pattern():
@@ -408,8 +409,8 @@ def test_knee_flexion_alternative_is_not_mislabeled_as_hip_extension_progression
 def test_foundational_exercises_have_structured_slovenian_range_of_motion_guidance():
     required = {
         "air_squat", "squat_goblet", "supported_squat", "chair_sit_to_stand", "single_leg_box_squat", "loaded_deep_squat", "cossack_squat",
-        "wall_hip_hinge", "bodyweight_hip_hinge", "romanian_deadlift", "supported_single_leg_rdl", "single_leg_rdl",
-        "kettlebell_lateral_deadlift", "push_up", "push_up_incline", "wall_push_up", "push_up_decline", "dumbbell_bench_press",
+        "bodyweight_hip_hinge", "romanian_deadlift", "supported_single_leg_rdl", "single_leg_rdl",
+        "kettlebell_lateral_deadlift", "push_up", "push_up_incline", "push_up_decline", "dumbbell_bench_press",
         "band_row", "one_arm_row", "trx_row", "inverted_row_table", "kettlebell_one_arm_row", "ring_row", "overhead_press", "pike_push_up",
         "split_squat", "supported_split_squat", "reverse_lunge", "forward_lunge", "rear_foot_elevated_split_squat", "atg_split_squat", "walking_lunge", "lateral_lunge",
     }
