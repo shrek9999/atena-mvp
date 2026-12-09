@@ -91,13 +91,17 @@ def test_supported_lunge_method_links_to_real_catalogue_exercise():
     assert "opora" in method["description"].lower()
 
 
-def test_bent_over_row_is_directly_checked_with_light_load_and_targeted_support():
+def test_bent_over_row_learning_starts_with_a_dowel_or_broomstick_for_every_profile():
     row = get_pattern_coaching("horizontal_pull")
     assert row["task_id"] == "bent_over_row"
     assert "predklon" in row["task"]
-    assert "zelo lahkim bremenom" in row["task"]
-    assert "stabilen kot trupa" in row["task"]
+    assert "palico ali metlo" in row["task"]
+    assert "brez dodatne obremenitve" in row["task"]
     methods = {item["id"]: item for item in row["learning_methods"]}
+    stick_method = methods["dowel_bent_over_row"]
+    assert stick_method["learning_only"] is True
+    assert stick_method["exercise_id"] is None
+    assert "trtica" in stick_method["description"]
     assert "light_one_arm_hinge_row" in methods
     assert "scapular_coordination" in methods
     assert "samo, če" in methods["scapular_coordination"]["description"]
