@@ -476,7 +476,10 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
                 reps = prescription.get("reps", "")
                 parts = [int(value) for value in str(reps).split("–") if value.isdigit()]
                 if len(parts) == 2 and parts[0] < parts[1]:
-                    prescription["reps"] = f"{parts[0] + 1}–{parts[1]}"
+                    # Simple three-step rep ladder: about 10 -> 12 -> 15,
+                    # then add the smallest safe load and restart near 10.
+                    next_min = 12 if parts[0] < 12 else parts[1]
+                    prescription["reps"] = f"{next_min}–{parts[1]}"
             elif decision == "reduce_dose":
                 reps = prescription.get("reps", "")
                 parts = [int(value) for value in str(reps).split("–") if value.isdigit()]
