@@ -236,6 +236,42 @@ def test_weekly_volume_audit_reports_primary_secondary_and_pattern_balance():
 
 
 
+@pytest.mark.parametrize("sessions_per_week", [2, 3, 4])
+@pytest.mark.parametrize("goal", ["strength_hypertrophy", "functional", "fat_loss"])
+def test_weekly_volume_audit_reconciles_session_and_weekly_totals(goal, sessions_per_week):
+    from collections import Counter
+
+    plan = generate_program({
+        "goal": goal,
+        "experience": "intermediate",
+        "sessions_per_week": sessions_per_week,
+        "session_minutes": 60,
+        "equipment": _complete_equipment_set(),
+    })
+    audit = plan["weekly_summary"]["weekly_volume_audit"]
+    per_session = audit["per_session"]
+    assert len(per_session) == sessions_per_week
+
+    primary = Counter()
+    secondary = Counter()
+    patterns = Counter()
+    for session, session_audit in zip(plan["sessions"], per_session):
+        assert session_audit["session"] == session["session"]
+        assert session_audit["total_work_sets"] == session["work_sets"]
+        assert session_audit["total_work_sets"] > 0
+        primary.update(session_audit["primary_muscle_sets"])
+        secondary.update(session_audit["secondary_muscle_sets"])
+        patterns.update(session_audit["pattern_work_sets"])
+        assert session_audit["push_pull"]["total_push_sets"] >= 0
+        assert session_audit["push_pull"]["total_pull_sets"] >= 0
+        assert session_audit["knee_hip_dominance"]["knee_dominant_sets"] >= 0
+        assert session_audit["knee_hip_dominance"]["hip_dominant_sets"] >= 0
+
+    assert dict(primary) == audit["primary_muscle_sets"]
+    assert dict(secondary) == audit["secondary_muscle_sets"]
+    assert dict(patterns) == plan["weekly_summary"]["pattern_work_sets"]
+
+
 def test_automatic_progression_graph_only_moves_forward_and_has_no_cycles():
     catalogue = load_catalogue()
     by_id = {item["id"]: item for item in catalogue}
