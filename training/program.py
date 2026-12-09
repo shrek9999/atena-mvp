@@ -288,20 +288,20 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
             patterns.append("accessory")
         return patterns
     if goal == "functional":
-        # Two balanced templates retain the core strength patterns and include a
-        # simple, repeatable conditioning block in every functional session.
-        if session_index % 2 == 0:
-            patterns = [
-                *(["trunk_stability"] if include_stability else ["vertical_push"]),
-                "squat", "hinge", "horizontal_push", "horizontal_pull",
-                "conditioning",
-            ]
-        else:
-            patterns = [
-                *(["trunk_stability"] if include_stability else []),
-                "squat", "hinge", "horizontal_push", "vertical_pull",
-                *(["lunge", "locomotion"] if not include_stability else ["locomotion"]),
-            ]
+        # Functional work rotates balanced strength emphases rather than repeating
+        # the same four patterns three or four times every week. Each session
+        # retains a simple conditioning block; the mobility block is added later.
+        functional_a = ["squat", "hinge", "horizontal_push", "horizontal_pull", "conditioning"]
+        functional_b = ["lunge", "hip_extension", "vertical_push", "vertical_pull", "conditioning"]
+        functional_c = ["squat", "hinge", "horizontal_push", "vertical_pull", "conditioning"]
+        templates = {
+            2: [functional_a, functional_b],
+            3: [functional_a, functional_b, functional_c],
+            4: [functional_a, functional_b, functional_a, functional_b],
+        }
+        patterns = list(templates[sessions][session_index])
+        if include_stability:
+            patterns.insert(0, "trunk_stability")
         # Experience is not a landing-readiness screen: no default jumps.
         return patterns
     if goal == "endurance":
@@ -320,30 +320,40 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
         if include_stability:
             patterns = ["trunk_stability"] + patterns[:-1]
         return patterns
-    if sessions == 2 and goal in {"strength", "hypertrophy", "strength_hypertrophy"}:
-        # Distinct A/B full-body emphasis: retain only two shared patterns
-        # (lunge and horizontal push), with different preferred variants.
-        # Day A prioritizes squat/hinge and horizontal pulling; day B prioritizes
-        # hip extension and vertical pushing/pulling where equipment allows.
-        if session_index == 0:
-            patterns = ["squat", "hinge", "horizontal_push", "horizontal_pull", "lunge"]
-        else:
-            patterns = ["lunge", "hip_extension", "vertical_push", "horizontal_push"]
-            if session_minutes >= 45:
-                patterns.append("vertical_pull")
+    if goal in {"strength", "hypertrophy", "strength_hypertrophy"}:
+        # Balanced A/B/C distribution. Across the week, knee- and hip-dominant
+        # lower-body work and horizontal/vertical push-pull exposures are shared
+        # without repeating every foundational pattern in every session.
+        strength_a = ["squat", "hinge", "horizontal_push", "horizontal_pull"]
+        strength_b = ["lunge", "hip_extension", "vertical_push", "vertical_pull"]
+        strength_c = ["squat", "hinge", "vertical_push", "vertical_pull"]
+        templates = {
+            2: [strength_a, strength_b],
+            3: [strength_a, strength_b, strength_c],
+            4: [strength_a, strength_b, strength_a, strength_b],
+        }
+        patterns = list(templates[sessions][session_index])
         if include_stability:
             patterns.insert(0, "trunk_stability")
-        if include_accessories and session_minutes >= 60 and len(patterns) < 6:
-            patterns.append("accessory")
+        if include_accessories and session_minutes >= 60:
+            if sessions == 2 or session_index == 1:
+                if len(patterns) < 6:
+                    patterns.append("accessory")
         return patterns
 
-    base = ["squat", "hinge", "horizontal_push", "horizontal_pull"]
     if goal == "fat_loss":
-        # Keep both resistance sessions full-body, but cap the main exercise
-        # list at six. Alternate the unilateral knee-dominant pattern and
-        # vertical pull; conditioning remains present in both sessions.
-        patterns = base + (["vertical_pull"] if session_index == 0 else ["lunge"]) + ["conditioning"]
-        if include_stability:
+        # Two resistance sessions preserve foundational strength and include
+        # a short, simple conditioning block. Additional weekly sessions are
+        # predominantly aerobic (Z2) rather than repeating the same lifting dose.
+        fat_loss_a = ["squat", "hinge", "horizontal_push", "horizontal_pull", "conditioning"]
+        fat_loss_b = ["lunge", "hip_extension", "vertical_push", "vertical_pull", "conditioning"]
+        templates = {
+            2: [fat_loss_a, fat_loss_b],
+            3: [fat_loss_a, fat_loss_b, ["locomotion"]],
+            4: [fat_loss_a, fat_loss_b, ["locomotion"], ["locomotion"]],
+        }
+        patterns = list(templates[sessions][session_index])
+        if include_stability and session_index < 2:
             patterns.insert(0, "trunk_stability")
         return patterns
     if sessions == 2:
@@ -378,8 +388,6 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
             if include_stability and "horizontal_push" in patterns:
                 patterns.remove("horizontal_push")
             patterns.append("hip_extension")
-    if goal == "fat_loss":
-        patterns.append("conditioning")
     if include_stability:
         patterns.insert(0, "trunk_stability")
     if goal == "power":
