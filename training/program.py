@@ -2134,6 +2134,51 @@ def generate_program(
                 pattern_session_frequency[item["pattern"]] += 1
                 session_patterns_seen.add(item["pattern"])
             pattern_work_sets[item["pattern"]] += item["prescription"]["sets"]
+    # Weekly muscle exposure is reported separately for direct (primary) and
+    # assisting (secondary) muscles. Secondary exposure is weighted at 0.5
+    # for transparent monitoring only; it is not a validated hypertrophy-set
+    # equivalent and does not drive automatic volume changes.
+    primary_muscle_sets: Counter[str] = Counter()
+    secondary_muscle_sets: Counter[str] = Counter()
+    for item in all_selected:
+        sets = item["prescription"]["sets"]
+        for muscle in item.get("primary_muscles", []):
+            primary_muscle_sets[muscle] += sets
+        for muscle in item.get("secondary_muscles", []):
+            secondary_muscle_sets[muscle] += sets
+    estimated_muscle_exposure = {
+        muscle: round(primary_muscle_sets[muscle] + 0.5 * secondary_muscle_sets[muscle], 1)
+        for muscle in sorted(set(primary_muscle_sets) | set(secondary_muscle_sets))
+    }
+    horizontal_push_sets = pattern_work_sets["horizontal_push"]
+    vertical_push_sets = pattern_work_sets["vertical_push"]
+    horizontal_pull_sets = pattern_work_sets["horizontal_pull"]
+    vertical_pull_sets = pattern_work_sets["vertical_pull"]
+    total_push_sets = horizontal_push_sets + vertical_push_sets
+    total_pull_sets = horizontal_pull_sets + vertical_pull_sets
+    knee_dominant_sets = pattern_work_sets["squat"] + pattern_work_sets["lunge"]
+    hip_dominant_sets = pattern_work_sets["hinge"] + pattern_work_sets["hip_extension"]
+    weekly_volume_audit = {
+        "primary_muscle_sets": dict(primary_muscle_sets),
+        "secondary_muscle_sets": dict(secondary_muscle_sets),
+        "estimated_muscle_exposure": estimated_muscle_exposure,
+        "secondary_set_weight": 0.5,
+        "interpretation": "Sekundarna izpostavljenost je informativna ocena, ne enakovredna neposredni delovni seriji. Podatki so namenjeni pregledu razporeditve, ne samodejnemu določanju optimalnega volumna.",
+        "push_pull": {
+            "horizontal_push_sets": horizontal_push_sets,
+            "vertical_push_sets": vertical_push_sets,
+            "horizontal_pull_sets": horizontal_pull_sets,
+            "vertical_pull_sets": vertical_pull_sets,
+            "total_push_sets": total_push_sets,
+            "total_pull_sets": total_pull_sets,
+            "push_to_pull_ratio": round(total_push_sets / total_pull_sets, 2) if total_pull_sets else None,
+        },
+        "knee_hip_dominance": {
+            "knee_dominant_sets": knee_dominant_sets,
+            "hip_dominant_sets": hip_dominant_sets,
+            "knee_to_hip_ratio": round(knee_dominant_sets / hip_dominant_sets, 2) if hip_dominant_sets else None,
+        },
+    }
     canonical_goal = normalize_goal(p["goal"])
     return {
         "program_version": "3.1.0",
@@ -2198,9 +2243,18 @@ def generate_program(
             "total_work_sets": total_sets,
             "exercise_frequency": dict(used_counts),
             "primary_muscle_set_exposure": (
-                {key: value for key, value in exposure.items() if value > 0}
+                dict(primary_muscle_sets)
                 if planning_goal in {"hypertrophy", "strength", "strength_hypertrophy", "fat_loss"} else {}
             ),
+            "secondary_muscle_set_exposure": (
+                dict(secondary_muscle_sets)
+                if planning_goal in {"hypertrophy", "strength", "strength_hypertrophy", "fat_loss"} else {}
+            ),
+            "estimated_muscle_exposure": (
+                estimated_muscle_exposure
+                if planning_goal in {"hypertrophy", "strength", "strength_hypertrophy", "fat_loss"} else {}
+            ),
+            "weekly_volume_audit": weekly_volume_audit,
             "time_based_work_seconds": timed_work_seconds,
             "endurance_type_work_seconds": dict(endurance_work_seconds),
             "pattern_session_frequency": dict(pattern_session_frequency),
