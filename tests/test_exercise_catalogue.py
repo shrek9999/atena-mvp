@@ -428,3 +428,17 @@ def test_foundational_exercises_have_structured_slovenian_range_of_motion_guidan
             isinstance(value, str) and value.strip()
             for value in guidance.values()
         ), exercise_id
+
+
+
+def test_every_main_exercise_has_specific_range_of_motion_guidance():
+    for item in load_catalogue():
+        if item.get("training_role") != "main":
+            continue
+        assert item.get("range_of_motion", "").strip(), item["id"]
+        guidance = item.get("range_of_motion_guidance_sl")
+        assert isinstance(guidance, dict), item["id"]
+        assert all(
+            isinstance(guidance.get(field), str) and guidance[field].strip()
+            for field in ("start_position", "target_range", "control_criteria", "adjustment")
+        ), item["id"]
