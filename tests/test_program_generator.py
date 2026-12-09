@@ -719,7 +719,7 @@ def test_mobility_goal_includes_active_mobility_and_loaded_range_options():
     assert all(exercise["prescription"]["sets"] == 2 for exercise in mobility_strength)
     assert all(exercise["prescription"]["reps"] == "8–12" for exercise in mobility_strength)
     assert all(exercise["prescription"]["rir"] == 3 for exercise in mobility_strength)
-    assert all(exercise["prescription"]["tempo"] == "3–1–2–0" for exercise in mobility_strength)
+    assert all(exercise["prescription"]["tempo"] == "2–1–1–0" for exercise in mobility_strength)
     assert plan["weekly_summary"]["pattern_session_frequency"]["mobility"] == 2
     assert plan["weekly_summary"]["pattern_session_frequency"]["mobility_stretch"] == 2
     timed_stretches = [exercise for exercise in exercises if exercise["pattern"] == "mobility_stretch"]
