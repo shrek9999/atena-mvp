@@ -187,3 +187,25 @@ def test_non_advanced_strength_mass_uses_complementary_supersets_but_advanced_st
         for session in advanced["sessions"]
         for exercise in session["exercises"]
     )
+
+
+
+@pytest.mark.parametrize("experience", LEVELS)
+def test_functional_metcon_prioritizes_simple_repeatable_conditioning_exercises(experience):
+    plan = generate_program({
+        "goal": "functional",
+        "experience": experience,
+        "sessions_per_week": 2,
+        "session_minutes": 45,
+        "equipment": all_equipment(),
+        "include_accessories": False,
+    })
+    conditioning = [
+        exercise
+        for session in plan["sessions"]
+        for exercise in session["exercises"]
+        if exercise["pattern"] == "conditioning"
+    ]
+    assert conditioning
+    assert all(item["exercise_id"] in {"mountain_climber", "step_up_intervals"} for item in conditioning)
+    assert all(item["exercise_id"] not in {"burpee", "shuttle_run"} for item in conditioning)
