@@ -52,6 +52,8 @@ Privzeta predpostavka je splošna populacija z malo ali nekaj izkušnjami s fitn
 
 ## Tedenski volumen in ravnovesje
 - Program mora spremljati število delovnih serij po mišicah in gibalnih vzorcih, frekvenco izpostavitve ter razporeditev po posameznih treningih.
+- Tedenski pregled mora prikazati tudi razčlenitev po vsakem treningu, tako da se dnevni seštevki ujemajo s tedenskimi.
+- Serije za moč/odpor, kondicijski intervali, aerobni bloki in eksplozivno delo se poročajo ločeno; interval ali aerobni blok ni enakovreden delovni seriji za hipertrofijo.
 - Primarne mišice in sekundarne mišice se poročajo ločeno. Sekundarna izpostavljenost se lahko uporablja kot informativna ocena, ne kot enakovredna neposredna serija.
 - Preveri agonist–antagonist ravnovesje (horizontalni/vertikalni potisk in poteg), levo–desno ravnovesje ter razmerje med dominantnimi vzorci kolena in kolka.
 - Krožni oziroma MetCon del ne sme zaporedoma obremenjevati istih mišičnih skupin do prezgodnje lokalne odpovedi.
