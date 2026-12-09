@@ -2314,6 +2314,30 @@ def generate_program(
     total_pull_sets = horizontal_pull_sets + vertical_pull_sets
     knee_dominant_sets = pattern_work_sets["squat"] + pattern_work_sets["lunge"]
     hip_dominant_sets = pattern_work_sets["hinge"] + pattern_work_sets["hip_extension"]
+    # Timed conditioning, aerobic locomotion, mobility and power work are
+    # tracked separately; they are not interchangeable with resistance sets.
+    non_resistance_patterns = {
+        "conditioning", "locomotion", "mobility", "mobility_stretch",
+        "balance", "coordination", "jump", "hinge_power",
+    }
+    resistance_items = [item for item in all_selected if item["pattern"] not in non_resistance_patterns]
+    resistance_primary_sets: Counter[str] = Counter()
+    resistance_secondary_sets: Counter[str] = Counter()
+    for item in resistance_items:
+        sets = item["prescription"]["sets"]
+        resistance_primary_sets.update({muscle: sets for muscle in item.get("primary_muscles", [])})
+        resistance_secondary_sets.update({muscle: sets for muscle in item.get("secondary_muscles", [])})
+    resistance_work_sets = sum(item["prescription"]["sets"] for item in resistance_items)
+    conditioning_interval_sets = sum(
+        item["prescription"]["sets"] for item in all_selected if item["pattern"] == "conditioning"
+    )
+    aerobic_work_blocks = sum(
+        item["prescription"]["sets"] for item in all_selected if item["pattern"] == "locomotion"
+    )
+    power_work_sets = sum(
+        item["prescription"]["sets"] for item in all_selected if item["pattern"] in {"jump", "hinge_power"}
+    )
+
     # Keep the weekly totals auditable at session level. This supports
     # subsequent recovery-spacing checks without assuming that sessions are
     # scheduled on specific weekdays.
@@ -2322,9 +2346,28 @@ def generate_program(
         session_primary: Counter[str] = Counter()
         session_secondary: Counter[str] = Counter()
         session_patterns: Counter[str] = Counter()
+        session_resistance_primary: Counter[str] = Counter()
+        session_resistance_secondary: Counter[str] = Counter()
+        session_resistance_sets = 0
+        session_conditioning_sets = 0
+        session_aerobic_blocks = 0
+        session_power_sets = 0
         for item in session["exercises"]:
             sets = item["prescription"]["sets"]
-            session_patterns[item["pattern"]] += sets
+            pattern = item["pattern"]
+            session_patterns[pattern] += sets
+            if pattern not in non_resistance_patterns:
+                session_resistance_sets += sets
+                for muscle in item.get("primary_muscles", []):
+                    session_resistance_primary[muscle] += sets
+                for muscle in item.get("secondary_muscles", []):
+                    session_resistance_secondary[muscle] += sets
+            elif pattern == "conditioning":
+                session_conditioning_sets += sets
+            elif pattern == "locomotion":
+                session_aerobic_blocks += sets
+            elif pattern in {"jump", "hinge_power"}:
+                session_power_sets += sets
             for muscle in item.get("primary_muscles", []):
                 session_primary[muscle] += sets
             for muscle in item.get("secondary_muscles", []):
@@ -2338,6 +2381,12 @@ def generate_program(
         per_session_volume.append({
             "session": session["session"],
             "total_work_sets": sum(item["prescription"]["sets"] for item in session["exercises"]),
+            "resistance_work_sets": session_resistance_sets,
+            "conditioning_interval_sets": session_conditioning_sets,
+            "aerobic_work_blocks": session_aerobic_blocks,
+            "power_work_sets": session_power_sets,
+            "resistance_primary_muscle_sets": dict(session_resistance_primary),
+            "resistance_secondary_muscle_sets": dict(session_resistance_secondary),
             "primary_muscle_sets": dict(session_primary),
             "secondary_muscle_sets": dict(session_secondary),
             "pattern_work_sets": dict(session_patterns),
@@ -2359,6 +2408,12 @@ def generate_program(
         "secondary_muscle_sets": dict(secondary_muscle_sets),
         "estimated_muscle_exposure": estimated_muscle_exposure,
         "secondary_set_weight": 0.5,
+        "resistance_work_sets": resistance_work_sets,
+        "conditioning_interval_sets": conditioning_interval_sets,
+        "aerobic_work_blocks": aerobic_work_blocks,
+        "power_work_sets": power_work_sets,
+        "resistance_primary_muscle_sets": dict(resistance_primary_sets),
+        "resistance_secondary_muscle_sets": dict(resistance_secondary_sets),
         "per_session": per_session_volume,
         "interpretation": "Sekundarna izpostavljenost je informativna ocena, ne enakovredna neposredni delovni seriji. Podatki so namenjeni pregledu razporeditve, ne samodejnemu določanju optimalnega volumna.",
         "push_pull": {
