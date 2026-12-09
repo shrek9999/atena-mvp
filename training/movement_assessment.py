@@ -7,12 +7,12 @@ from __future__ import annotations
 
 ASSESSMENT_VERSION = "1.3"
 MOVEMENT_TASKS = {
-    "squat": "vstajanje s stola",
-    "hinge": "pobiranje lahkega predmeta s tal",
+    "squat": "prosti počep z lastno težo",
+    "hinge": "predklon s palico ali metlo",
     "lunge": "izpadni korak",
-    "push": "potisk",
-    "pull": "poteg",
-    "overhead": "doseganje nad višino ramen",
+    "push": "skleca na stabilni povišani opori",
+    "pull": "veslanje v predklonu s palico ali metlo",
+    "overhead": "potisk nad glavo z zelo lahkim bremenom",
     "ankle_dorsiflexion": "pomik kolena naprej nad stopalo ob peti na tleh",
     "hip_mobility": "aktivni upogib kolka v leže (koleno proti prsnemu košu)",
     "shoulder_mobility": "dvig rok nad glavo brez siljenja",
