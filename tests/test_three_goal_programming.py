@@ -257,11 +257,13 @@ def test_advanced_hypertrophy_uses_three_straight_sets_for_every_main_lift_and_b
             assert "superset_group" not in item
 
     frequency = plan["weekly_summary"]["pattern_session_frequency"]
-    for pattern in (
-        "squat", "hinge", "lunge", "hip_extension",
-        "horizontal_push", "horizontal_pull", "vertical_push", "vertical_pull",
-    ):
+    # Upper-body movement patterns are each exposed twice. The lower-body
+    # week alternates knee-dominant (squat + lunge) and hip-dominant
+    # (hinge + hip extension) patterns, giving each chain two exposures.
+    for pattern in ("horizontal_push", "horizontal_pull", "vertical_push", "vertical_pull"):
         assert frequency.get(pattern, 0) == 2, (pattern, frequency)
+    assert frequency.get("squat", 0) + frequency.get("lunge", 0) == 2
+    assert frequency.get("hinge", 0) + frequency.get("hip_extension", 0) == 2
 
     balance = plan["weekly_summary"]["weekly_volume_audit"]["push_pull"]
     assert balance["total_push_sets"] == balance["total_pull_sets"]
