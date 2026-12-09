@@ -291,9 +291,9 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
         # Functional work rotates balanced strength emphases rather than repeating
         # the same four patterns three or four times every week. Each session
         # includes active mobility/full-ROM work and a simple conditioning block.
-        functional_a = ["squat", "hinge", "horizontal_push", "horizontal_pull", "mobility", "conditioning"]
-        functional_b = ["lunge", "hip_extension", "vertical_push", "vertical_pull", "mobility", "conditioning"]
-        functional_c = ["squat", "hinge", "horizontal_push", "vertical_pull", "mobility", "conditioning"]
+        functional_a = ["squat", "hinge", "horizontal_push", "horizontal_pull", "conditioning"]
+        functional_b = ["lunge", "hip_extension", "vertical_push", "vertical_pull", "conditioning"]
+        functional_c = ["squat", "hinge", "horizontal_push", "vertical_pull", "conditioning"]
         templates = {
             2: [functional_a, functional_b],
             3: [functional_a, functional_b, functional_c],
@@ -346,7 +346,7 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
         # a short, simple conditioning block. Additional weekly sessions are
         # predominantly aerobic (Z2) rather than repeating the same lifting dose.
         fat_loss_a = ["squat", "hinge", "horizontal_push", "horizontal_pull", "conditioning"]
-        fat_loss_b = ["lunge", "hip_extension", "vertical_push", "vertical_pull", "conditioning"]
+        fat_loss_b = ["squat", "hinge", "vertical_push", "vertical_pull", "conditioning"]
         templates = {
             2: [fat_loss_a, fat_loss_b],
             3: [fat_loss_a, fat_loss_b, ["locomotion"]],
@@ -622,7 +622,7 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         and not advanced_strength_specialist
     ):
         sets, reps = 3, "10–15"
-        rest = 120 if pattern in {"squat", "hinge"} else 90
+        rest = 120 if (pattern in {"squat", "hinge"} or (goal == "hypertrophy" and level == "advanced")) else 90
 
     if pattern == "mobility_stretch":
         tempo, tempo_description, tempo_seconds = "zadržanje", "Zadrži blag do zmeren razteg, dihaj sproščeno in ne sili v končni položaj.", 0
@@ -634,7 +634,7 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         )
     elif goal == "mobility" or pattern == "mobility":
         tempo, tempo_description, tempo_seconds = "kontrolirano", "Aktivno raziskuj razpoložljivo amplitudo brez sunkov in prisiljevanja.", 4
-    elif goal == "endurance" or (goal == "fat_loss" and pattern in {"locomotion", "conditioning"}):
+    elif (goal == "endurance" and pattern in {"locomotion", "conditioning"}) or (goal == "fat_loss" and pattern in {"locomotion", "conditioning"}):
         tempo, tempo_description, tempo_seconds = "ritmično", "Ohrani enakomeren ritem in intenzivnost, ki ustreza predpisanemu cilju.", 0
     elif is_power:
         tempo, tempo_description, tempo_seconds = "kontrolirano", "Gib začni iz stabilnega položaja. Izvedi ga eksplozivno oziroma z namero hitrega premika, vendar ohrani učinkovito mehaniko, ravnotežje in nadzor doskoka oziroma zaključka.", 0
@@ -1424,10 +1424,11 @@ def generate_program(
                 continue
             candidates = by_pattern.get(pattern, [])
             if pattern == "squat":
-                # Heel elevation is a valid technical adaptation or quad-biased
-                # progression when its purpose is explicitly selected and justified.
-                # It is never inferred from equipment availability alone.
-                pass
+                # Keep heel elevation out of default selection. It is included
+                # only when the user explicitly selects it with a justified purpose.
+                decision_record = movement_decisions_by_pattern.get("squat", {})
+                if decision_record.get("selected_exercise_id") != "heel_elevated_squat":
+                    candidates = [item for item in candidates if item["id"] != "heel_elevated_squat"]
             if pattern == "horizontal_push":
                 # ATENA's coaching standard excludes wall push-ups; use floor or
                 # stable elevated support variations only.
