@@ -851,6 +851,23 @@ def generate_program(
             if not isinstance(user_report, dict):
                 raise ProgramValidationError(f"Uporabnikovo poročilo za {pattern} mora biti objekt.")
             report_status = user_report.get("status")
+            if target_id == "heel_elevated_squat":
+                movement_control = user_report.get("movement_control")
+                heel_reason = (
+                    movement_control.get("heel_elevation_reason")
+                    if isinstance(movement_control, dict) else None
+                )
+                if (
+                    decision != "REGRESS"
+                    or report_status != "needs_support"
+                    or not isinstance(movement_control, dict)
+                    or movement_control.get("heel_elevation_indicated") is not True
+                    or heel_reason not in {"excessive_forward_lean", "balance_issue"}
+                ):
+                    raise ProgramValidationError(
+                        "Podpora pod petami je dovoljena samo kot začasna regresija ob izrecno "
+                        "zabeleženem prekomernem predklonu trupa ali težavah z ravnotežjem."
+                    )
             omission_reason = None
             if decision == "REGRESS" and report_status == "symptoms_reported" and not target_id:
                 raise ProgramValidationError(
