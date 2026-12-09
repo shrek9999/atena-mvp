@@ -41,10 +41,11 @@ def test_needs_support_selects_a_verified_simpler_squat_variant_and_reduces_dose
 def test_needs_support_hinge_uses_bodyweight_learning_variant_not_loaded_rdl():
     plan = generate_program(BASE, movement_assessment={"hinge": "needs_support"})
     hinges = _exercises(plan, "hinge")
-    assert hinges
-    assert all(exercise["exercise_id"] == "wall_hip_hinge" for exercise in hinges)
-    assert all(exercise["name"] == "Predklon z nevtralno hrbtenico ob steni" for exercise in hinges)
-    assert all(exercise["prescription"]["sets"] <= 2 for exercise in hinges)
+    assert not hinges
+    hinge_events = [event for event in plan["movement_adaptation"]["events"] if event["pattern"] == "hinge"]
+    assert hinge_events
+    assert any(event["action"] == "unloaded_learning_task_only" for event in hinge_events)
+    assert all("palico ali metlo" in event["message"] for event in hinge_events)
 
 
 def test_easy_feedback_does_not_progress_a_pattern_marked_needs_support():
