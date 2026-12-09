@@ -331,9 +331,9 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
         # lower-body work and horizontal/vertical push-pull exposures are shared
         # without repeating every foundational pattern in every session.
         strength_a = ["squat", "hinge", "horizontal_push", "horizontal_pull"]
-        if sessions == 2 and goal in {"strength", "hypertrophy"}:
-            # Two-day strength and hypertrophy plans retain a unilateral
-            # knee-dominant exposure on both days; direct hip extension remains on day B.
+        if sessions == 2 and goal in {"strength", "hypertrophy"} and session_minutes <= 45:
+            # Compact two-day plans add a unilateral knee-dominant exposure;
+            # longer sessions distribute squat and lunge work across the week.
             strength_a = ["squat", "hinge", "lunge", "horizontal_push", "horizontal_pull"]
         strength_b = ["lunge", "hip_extension", "vertical_push", "vertical_pull"]
         strength_c = ["squat", "hinge", "vertical_push", "vertical_pull"]
@@ -428,7 +428,7 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
     elif goal == "fat_loss" and pattern == "locomotion":
         # Additional fat-loss sessions are aerobic Z2 exposures, not short
         # token intervals; reserve five minutes for warm-up and transitions.
-        duration = f"{max(15, session_minutes - 10)} min"
+        duration = f"{max(15, session_minutes - 15)} min"
         sets, reps, rir, rest = 1, duration, None, 0
     elif goal == "fat_loss" and pattern == "conditioning":
         kind = exercise.get("endurance_type")
@@ -692,7 +692,7 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
 
     if goal == "fat_loss" and pattern == "locomotion":
         prescription.update({
-            "work_seconds": max(900, (session_minutes - 10) * 60),
+            "work_seconds": max(900, (session_minutes - 15) * 60),
             "time_label": "aerobnega dela",
         })
     if session_minutes <= 30 and pattern in {
@@ -711,7 +711,7 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         prescription.update({"work_seconds": 12, "time_label": "koordinacijskega intervala"})
     if goal == "fat_loss" and pattern == "locomotion":
         prescription.update({
-            "work_seconds": max(900, (session_minutes - 10) * 60),
+            "work_seconds": max(900, (session_minutes - 15) * 60),
             "time_label": "aerobnega dela v območju Z2",
             "effort_target": "Enakomeren pogovorni tempo; dihanje je pospešeno, vendar lahko govoriš v stavkih.",
         })
@@ -1727,7 +1727,7 @@ def generate_program(
             used_counts[candidate["id"]] += 1
             prescription = _prescription(planning_goal, p["experience"], effective_pattern, candidate, p["session_minutes"])
             if (
-                planning_goal == "strength_hypertrophy"
+                p["goal"] == "strength_hypertrophy"
                 and p["experience"] == "advanced"
                 and p.get("training_emphasis") == "hypertrophy"
                 and effective_pattern in {"squat", "hinge"}
