@@ -110,7 +110,7 @@ def test_bent_over_row_learning_starts_with_a_dowel_or_broomstick_for_every_prof
 
 def test_equipment_filter_does_not_offer_barbell_row_without_barbell():
     options = get_exercise_options(
-        "horizontal_pull", equipment=["resistance_band"], experience="beginner"
+        "horizontal_pull", equipment=["resistance_band", "anchor_point"], experience="beginner"
     )
     ids = {item["id"] for item in options}
     assert "band_row" in ids
@@ -168,3 +168,11 @@ def test_horizontal_push_options_exclude_wall_push_up():
     assert "wall_push_up" not in option_ids
     assert "incline_push_up" in method_ids
     assert "push_up_incline" in option_ids
+
+
+
+def test_band_row_is_not_offered_without_a_safe_anchor_point():
+    options = get_exercise_options(
+        "horizontal_pull", equipment=["resistance_band"], experience="beginner"
+    )
+    assert "band_row" not in {item["id"] for item in options}
