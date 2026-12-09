@@ -216,13 +216,13 @@ def _c4_movement_decisions(profile):
         decisions["hinge"] = build_movement_decision(
             "hinge", "LEARN",
             user_report={"status": "needs_support"},
-            selected_learning_method="wall_hip_hinge",
+            selected_learning_method="dowel_four_point",
             decision_reason="Najprej utrdi koordinacijo predklona; brez zunanjega bremena ne predpisuj delovne serije predklona.",
         )
         decisions["horizontal_pull"] = build_movement_decision(
             "horizontal_pull", "UNASSESSABLE",
             user_report={"status": "not_assessed"},
-            selected_learning_method="scapular_coordination",
+            selected_learning_method="dowel_bent_over_row",
             decision_reason="Brez potrjene varne opore ali pripomočka ne izmišljaj možnosti za veslanje.",
         )
         decisions["vertical_push"] = build_movement_decision(
