@@ -65,6 +65,31 @@ def _learning_task_videos(pattern: str, method_id: str | None, exercise_id: str 
     ]
     return generic
 
+def _exercise_demonstrations(exercise_id: str) -> list[dict]:
+    """Return only approved videos linked to this exact exercise ID."""
+    videos = get_video_demonstrations(exercise_id=exercise_id)
+    return [
+        {
+            "video_id": video["video_id"],
+            "title": video.get("title") or video.get("source_title") or "Demonstracija vaje",
+            "language": video.get("language", "en"),
+            "provider": video.get("provider", "youtube"),
+            "source_url": video["source_url"],
+            "embed_url": video["embed_url"],
+            "content_scope": video.get("content_scope"),
+        }
+        for video in videos
+        if video.get("active") is True
+        and video.get("review_status") == "owner_approved"
+        and video.get("rights_status") in {"owner_approved", "youtube_platform_embed_only"}
+        and video.get("embed_allowed") is True
+        and isinstance(video.get("source_url"), str)
+        and video["source_url"].startswith("https://")
+        and isinstance(video.get("embed_url"), str)
+        and video["embed_url"].startswith("https://")
+    ]
+
+
 SUPPORTED_GOALS = {"hypertrophy", "strength", "strength_hypertrophy", "fat_loss", "general_fitness", "functional", "power", "endurance", "mobility"}
 SUPPORTED_LEVELS = {"beginner", "intermediate", "advanced"}
 SUPPORTED_SESSIONS = {2, 3, 4}
@@ -1714,6 +1739,12 @@ def generate_program(
                 "cues": candidate["cues"],
                 "cues_en": candidate.get("cues_en", []),
                 "cues_sl": candidate["cues"],
+                "execution_instructions_sl": candidate["cues"],
+                "execution_instructions_en": candidate.get("cues_en", []),
+                "common_errors": candidate["common_errors"],
+                "common_errors_sl": candidate["common_errors"],
+                "common_errors_en": candidate.get("common_errors_en", []),
+                "demonstrations": _exercise_demonstrations(candidate["id"]),
                 "range_of_motion": candidate.get("range_of_motion") or "",
                 "range_of_motion_en": candidate.get("range_of_motion_en") or "",
                 "range_of_motion_sl": candidate.get("range_of_motion") or "",
