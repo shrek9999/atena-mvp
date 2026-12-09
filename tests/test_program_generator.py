@@ -198,7 +198,8 @@ def test_unloaded_hinge_learning_tasks_are_not_programme_work_exercises():
 
     learning_catalogue = get_exercises(include_accessories=True, include_learning=True)
     learning_ids = {item["id"] for item in learning_catalogue}
-    assert {"bodyweight_hip_hinge", "wall_hip_hinge"}.issubset(learning_ids)
+    assert "bodyweight_hip_hinge" in learning_ids
+    assert "wall_hip_hinge" not in learning_ids
 
     plan = generate_program(BASE)
     selected_ids = {
@@ -833,7 +834,8 @@ def test_push_up_program_displays_available_height_regressions_and_progressions(
     exercises = [exercise for session in plan["sessions"] for exercise in session["exercises"]]
     push_up = next(exercise for exercise in exercises if exercise["exercise_id"] == "push_up")
     assert "Skleca z rokami na povišani opori" in push_up["regressions"]
-    assert "Skleca ob steni" in push_up["regressions"]
+    assert "Skleca ob steni" not in push_up["regressions"]
+    assert "wall_push_up" not in push_up["regressions"]
     assert "Skleca z nogami na povišani opori" in push_up["progressions"]
 
 
