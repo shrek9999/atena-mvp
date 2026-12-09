@@ -310,6 +310,8 @@ def test_weekly_resistance_and_conditioning_volume_scales_by_training_frequency(
         assert audit["resistance_work_sets"] == expected_resistance[index]
         assert audit["conditioning_interval_sets"] == expected_conditioning[index]
         assert audit["aerobic_work_blocks"] == expected_aerobic[index]
+        assert audit["push_pull"]["total_push_sets"] == audit["push_pull"]["total_pull_sets"]
+        assert audit["knee_hip_dominance"]["knee_dominant_sets"] == audit["knee_hip_dominance"]["hip_dominant_sets"]
         if goal == "functional":
             aerobic_items = [
                 item for session in plan["sessions"] for item in session["exercises"]
