@@ -425,6 +425,10 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
             sets, reps, rir, rest = 2, "6–10", None, 30
         else:
             sets, reps, rir, rest = 3, "6–10", None, 45
+    elif goal == "functional" and pattern == "locomotion":
+        # Functional sessions use one short aerobic preparation block, not
+        # three nominal resistance sets without a meaningful time prescription.
+        sets, reps, rir, rest = 1, "10 min", None, 0
     elif goal == "fat_loss" and pattern == "locomotion":
         # Additional fat-loss sessions are aerobic Z2 exposures, not short
         # token intervals; reserve five minutes for warm-up and transitions.
@@ -650,7 +654,7 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         )
     elif goal == "mobility" or pattern == "mobility":
         tempo, tempo_description, tempo_seconds = "kontrolirano", "Aktivno raziskuj razpoložljivo amplitudo brez sunkov in prisiljevanja.", 4
-    elif (goal == "endurance" and pattern in {"locomotion", "conditioning"}) or (goal == "fat_loss" and pattern in {"locomotion", "conditioning"}):
+    elif (goal in {"endurance", "fat_loss", "functional"} and pattern in {"locomotion", "conditioning"}):
         tempo, tempo_description, tempo_seconds = "ritmično", "Ohrani enakomeren ritem in intenzivnost, ki ustreza predpisanemu cilju.", 0
     elif is_power:
         tempo, tempo_description, tempo_seconds = "kontrolirano", "Gib začni iz stabilnega položaja. Izvedi ga eksplozivno oziroma z namero hitrega premika, vendar ohrani učinkovito mehaniko, ravnotežje in nadzor doskoka oziroma zaključka.", 0
@@ -690,6 +694,12 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
     ):
         prescription["reps"] = "12–20"
 
+    if goal == "functional" and pattern == "locomotion":
+        prescription.update({
+            "work_seconds": 600,
+            "time_label": "aerobne priprave",
+            "effort_target": "Enakomeren lahek do zmeren tempo; lahko govoriš v celih stavkih.",
+        })
     if goal == "fat_loss" and pattern == "locomotion":
         prescription.update({
             "work_seconds": max(900, (session_minutes - 15) * 60),
