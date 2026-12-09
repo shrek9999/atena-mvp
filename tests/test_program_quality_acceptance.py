@@ -276,6 +276,15 @@ def test_c4_actual_programmes_cover_bodyweight_and_kettlebell_profiles(capsys):
         all_exercises = []
         for session in plan["sessions"]:
             exercises = session["exercises"]
+            assert session["session_focus"] in {"full_body", "targeted", "movement_learning"}, (persona, session)
+            assert session["covered_patterns"], (persona, session)
+            assert set(session["covered_patterns"]) == (
+                {item["pattern"] for item in exercises}
+                | {
+                    task["movement_pattern"]
+                    for task in session.get("learning_tasks", [])
+                }
+            ), (persona, session)
             assert 3 <= len(exercises) <= 6, (persona, session)
             ids = [item["exercise_id"] for item in exercises]
             assert len(ids) == len(set(ids)), (persona, ids)
