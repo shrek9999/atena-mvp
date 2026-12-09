@@ -552,7 +552,12 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         elif level == "advanced" and pattern in {"horizontal_pull", "vertical_pull"}:
             sets, reps, rir, rest = 3, "6–8", 2, 90
         elif pattern in {"squat", "hinge"}:
-            sets, reps, rir, rest = (4, "3–6", 2, 210) if level == "advanced" else (3, "5–8", 2, 180)
+            if level == "beginner":
+                sets, reps, rir, rest = 3, "8–12", 3, 120
+            elif level == "intermediate":
+                sets, reps, rir, rest = 3, "6–10", 2, 180
+            else:
+                sets, reps, rir, rest = 4, "3–6", 2, 210
         elif is_stability:
             sets, reps, rir, rest = 2, "10–15", 3, 60
         elif pattern in {"carry", "hip_extension"}:
@@ -593,7 +598,7 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
             sets, reps, rir, rest = 2, "10–15", 3, 60
     elif goal in {"hypertrophy", "fat_loss"}:
         if pattern in {"squat", "hinge"}:
-            sets, reps, rir, rest = 3, "6–10", (2 if level != "beginner" else 3), 120 if level == "advanced" else 90
+            sets, reps, rir, rest = 3, ("8–12" if level == "beginner" else "6–10"), (3 if level == "beginner" else 2), 90 if level == "beginner" else 120
         elif pattern == "lunge" or unilateral:
             sets, reps, rir, rest = 2, "8–10", (2 if level != "beginner" else 3), 90
         elif pattern in {"vertical_push", "vertical_pull"}:
