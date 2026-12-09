@@ -14,11 +14,11 @@ def test_all_ten_user_supplied_fzs_videos_are_registered():
         "dxHdegoDGPM": ("squat", "squat_goblet"),
         "rHUOqAQE_WE": ("squat", "heel_elevated_squat"),
         "he_fE0HwGNw": ("hinge", None),
-        "D5RhXg7ahfI": ("vertical_push", None),
+        "D5RhXg7ahfI": ("vertical_push", "barbell_overhead_press"),
         "GrcA2Xh06x8": ("vertical_push", "plate_overhead_press"),
         "f6LSIpaDdSA": ("squat", "reaching_squat"),
         "4SXniOAEU5U": ("horizontal_push", "push_up"),
-        "2QuHyICgWPU": ("horizontal_pull", None),
+        "2QuHyICgWPU": ("horizontal_pull", "barbell_bent_over_row"),
     }
     for video_id, (pattern, exercise_id) in expected.items():
         video = next(v for v in VIDEO_DEMONSTRATIONS.values() if v["video_id"] == video_id)
@@ -32,9 +32,7 @@ def test_all_ten_user_supplied_fzs_videos_are_registered():
 def test_exact_exercise_videos_are_returned_for_their_exercise():
     assert get_video_demonstrations(exercise_id="reverse_lunge")[0]["video_id"] == "MYg8xEdmTGk"
     assert get_video_demonstrations(exercise_id="squat_goblet")[0]["video_id"] == "iFEJIbE0oz8"
-    # This clip is approved for the dowel learning method, not for the
-    # loaded barbell-row exercise itself.
-    assert get_video_demonstrations(exercise_id="barbell_bent_over_row") == []
+    assert get_video_demonstrations(exercise_id="barbell_bent_over_row")[0]["video_id"] == "2QuHyICgWPU"
     assert [v["video_id"] for v in get_video_demonstrations(learning_method_id="dowel_bent_over_row")] == ["MSV-lzGszlA"]
     assert get_video_demonstrations(exercise_id="plate_overhead_press")[0]["video_id"] == "TNiOG70LdxI"
     assert [v["video_id"] for v in get_video_demonstrations(learning_method_id="light_overhead_press")] == ["TNiOG70LdxI"]
@@ -96,13 +94,13 @@ def test_all_pending_catalogue_mapping_scopes_have_been_resolved():
     assert VIDEO_DEMONSTRATIONS["fzs_plate_overhead_press_grcaxh06x8"]["exercise_id"] == "plate_overhead_press"
 
 
-def test_generic_row_and_overhead_demos_are_not_mapped_to_equipment_specific_exercises():
+def test_confirmed_barbell_row_and_overhead_demos_map_to_exact_exercises():
     row = next(v for v in VIDEO_DEMONSTRATIONS.values() if v["video_id"] == "2QuHyICgWPU")
     overhead = next(v for v in VIDEO_DEMONSTRATIONS.values() if v["video_id"] == "D5RhXg7ahfI")
-    assert row["exercise_id"] is None
-    assert row["content_scope"] == "general_horizontal_pull_demonstration"
-    assert overhead["exercise_id"] is None
-    assert overhead["content_scope"] == "general_vertical_push_demonstration"
+    assert row["exercise_id"] == "barbell_bent_over_row"
+    assert row["content_scope"] == "exact_exercise_demonstration"
+    assert overhead["exercise_id"] == "barbell_overhead_press"
+    assert overhead["content_scope"] == "exact_exercise_demonstration"
 
 
 def test_source_titles_are_recorded_separately_from_content_approval():
