@@ -2444,6 +2444,72 @@ def generate_program(
             },
         })
 
+    # Phase 4: expose recovery-relevant overlap between the generated session
+    # templates. Session order is not a calendar: without chosen weekdays the
+    # generator must not claim that a particular number of hours has elapsed.
+    high_fatigue_patterns = {
+        "squat", "lunge", "hinge", "hip_extension", "jump", "hinge_power",
+    }
+    for session in per_session_volume:
+        session["recovery_profile"] = {
+            "primary_muscles": sorted(session["primary_muscle_sets"]),
+            "secondary_muscles": sorted(session["secondary_muscle_sets"]),
+            "high_fatigue_patterns": sorted(
+                pattern for pattern in high_fatigue_patterns
+                if session["pattern_work_sets"].get(pattern, 0) > 0
+            ),
+            "conditioning_interval_sets": session["conditioning_interval_sets"],
+            "aerobic_work_blocks": session["aerobic_work_blocks"],
+            "power_work_sets": session["power_work_sets"],
+        }
+
+    between_session_recovery = []
+    for previous, following in zip(per_session_volume, per_session_volume[1:]):
+        previous_profile = previous["recovery_profile"]
+        following_profile = following["recovery_profile"]
+        shared_primary = sorted(
+            set(previous_profile["primary_muscles"])
+            & set(following_profile["primary_muscles"])
+        )
+        shared_secondary = sorted(
+            set(previous_profile["secondary_muscles"])
+            & set(following_profile["secondary_muscles"])
+        )
+        shared_high_fatigue_patterns = sorted(
+            set(previous_profile["high_fatigue_patterns"])
+            & set(following_profile["high_fatigue_patterns"])
+        )
+        conditioning_adjacent_to_resistance = bool(
+            (previous["conditioning_interval_sets"] and following["resistance_work_sets"])
+            or (following["conditioning_interval_sets"] and previous["resistance_work_sets"])
+        )
+        if len(shared_primary) >= 2 or len(shared_high_fatigue_patterns) >= 2:
+            overlap_level = "high"
+        elif shared_primary or shared_secondary or shared_high_fatigue_patterns or conditioning_adjacent_to_resistance:
+            overlap_level = "moderate"
+        else:
+            overlap_level = "low"
+        guidance = (
+            "Med tema treningoma načrtuj ustrezno regeneracijo prekrivajočih se mišičnih skupin; "
+            "po potrebi vstavi dan počitka ali lahko aktivno regeneracijo."
+            if overlap_level == "high" else
+            "Preveri počutje in kakovost izvedbe; če je naslednja enota blizu ali so mišice še utrujene, "
+            "zmanjšaj obremenitev ali vstavi lažji dan."
+            if overlap_level == "moderate" else
+            "Prekrivanje je majhno; razporeditev je praviloma primerna za nadaljnje preverjanje."
+        )
+        between_session_recovery.append({
+            "previous_session": previous["session"],
+            "next_session": following["session"],
+            "overlap_level": overlap_level,
+            "shared_primary_muscles": shared_primary,
+            "shared_secondary_muscles": shared_secondary,
+            "shared_high_fatigue_patterns": shared_high_fatigue_patterns,
+            "conditioning_adjacent_to_resistance": conditioning_adjacent_to_resistance,
+            "calendar_gap_known": False,
+            "guidance": guidance,
+        })
+
     weekly_volume_audit = {
         "primary_muscle_sets": dict(primary_muscle_sets),
         "secondary_muscle_sets": dict(secondary_muscle_sets),
