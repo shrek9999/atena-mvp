@@ -2300,18 +2300,28 @@ def generate_program(
                 pattern_session_frequency[item["pattern"]] += 1
                 session_patterns_seen.add(item["pattern"])
             pattern_work_sets[item["pattern"]] += item["prescription"]["sets"]
-    # Weekly muscle exposure is reported separately for direct (primary) and
-    # assisting (secondary) muscles. Secondary exposure is weighted at 0.5
-    # for transparent monitoring only; it is not a validated hypertrophy-set
-    # equivalent and does not drive automatic volume changes.
+    # Timed conditioning, aerobic locomotion, mobility and power work are
+    # tracked separately; they are not interchangeable with resistance sets.
+    non_resistance_patterns = {
+        "conditioning", "locomotion", "mobility", "mobility_stretch",
+        "balance", "coordination", "jump", "hinge_power",
+    }
+    # Muscle-set exposure for strength/hypertrophy reporting includes resistance
+    # work only. Keep all-work exposure separately for transparency.
     primary_muscle_sets: Counter[str] = Counter()
     secondary_muscle_sets: Counter[str] = Counter()
+    all_work_primary_muscle_sets: Counter[str] = Counter()
+    all_work_secondary_muscle_sets: Counter[str] = Counter()
     for item in all_selected:
         sets = item["prescription"]["sets"]
         for muscle in item.get("primary_muscles", []):
-            primary_muscle_sets[muscle] += sets
+            all_work_primary_muscle_sets[muscle] += sets
+            if item["pattern"] not in non_resistance_patterns:
+                primary_muscle_sets[muscle] += sets
         for muscle in item.get("secondary_muscles", []):
-            secondary_muscle_sets[muscle] += sets
+            all_work_secondary_muscle_sets[muscle] += sets
+            if item["pattern"] not in non_resistance_patterns:
+                secondary_muscle_sets[muscle] += sets
     estimated_muscle_exposure = {
         muscle: round(primary_muscle_sets[muscle] + 0.5 * secondary_muscle_sets[muscle], 1)
         for muscle in sorted(set(primary_muscle_sets) | set(secondary_muscle_sets))
@@ -2324,12 +2334,6 @@ def generate_program(
     total_pull_sets = horizontal_pull_sets + vertical_pull_sets
     knee_dominant_sets = pattern_work_sets["squat"] + pattern_work_sets["lunge"]
     hip_dominant_sets = pattern_work_sets["hinge"] + pattern_work_sets["hip_extension"]
-    # Timed conditioning, aerobic locomotion, mobility and power work are
-    # tracked separately; they are not interchangeable with resistance sets.
-    non_resistance_patterns = {
-        "conditioning", "locomotion", "mobility", "mobility_stretch",
-        "balance", "coordination", "jump", "hinge_power",
-    }
     resistance_items = [item for item in all_selected if item["pattern"] not in non_resistance_patterns]
     resistance_primary_sets: Counter[str] = Counter()
     resistance_secondary_sets: Counter[str] = Counter()
@@ -2365,6 +2369,8 @@ def generate_program(
     for session in plans:
         session_primary: Counter[str] = Counter()
         session_secondary: Counter[str] = Counter()
+        session_all_work_primary: Counter[str] = Counter()
+        session_all_work_secondary: Counter[str] = Counter()
         session_patterns: Counter[str] = Counter()
         session_resistance_primary: Counter[str] = Counter()
         session_resistance_secondary: Counter[str] = Counter()
@@ -2378,11 +2384,17 @@ def generate_program(
             sets = item["prescription"]["sets"]
             pattern = item["pattern"]
             session_patterns[pattern] += sets
+            for muscle in item.get("primary_muscles", []):
+                session_all_work_primary[muscle] += sets
+            for muscle in item.get("secondary_muscles", []):
+                session_all_work_secondary[muscle] += sets
             if pattern not in non_resistance_patterns:
                 session_resistance_sets += sets
                 for muscle in item.get("primary_muscles", []):
+                    session_primary[muscle] += sets
                     session_resistance_primary[muscle] += sets
                 for muscle in item.get("secondary_muscles", []):
+                    session_secondary[muscle] += sets
                     session_resistance_secondary[muscle] += sets
             elif pattern == "conditioning":
                 session_conditioning_sets += sets
@@ -2396,10 +2408,6 @@ def generate_program(
                 )
             elif pattern in {"jump", "hinge_power"}:
                 session_power_sets += sets
-            for muscle in item.get("primary_muscles", []):
-                session_primary[muscle] += sets
-            for muscle in item.get("secondary_muscles", []):
-                session_secondary[muscle] += sets
         session_hp = session_patterns["horizontal_push"]
         session_vp = session_patterns["vertical_push"]
         session_hpull = session_patterns["horizontal_pull"]
@@ -2419,6 +2427,8 @@ def generate_program(
             "resistance_secondary_muscle_sets": dict(session_resistance_secondary),
             "primary_muscle_sets": dict(session_primary),
             "secondary_muscle_sets": dict(session_secondary),
+            "all_work_primary_muscle_sets": dict(session_all_work_primary),
+            "all_work_secondary_muscle_sets": dict(session_all_work_secondary),
             "pattern_work_sets": dict(session_patterns),
             "push_pull": {
                 "total_push_sets": session_hp + session_vp,
@@ -2446,6 +2456,8 @@ def generate_program(
         "power_work_sets": power_work_sets,
         "resistance_primary_muscle_sets": dict(resistance_primary_sets),
         "resistance_secondary_muscle_sets": dict(resistance_secondary_sets),
+        "all_work_primary_muscle_sets": dict(all_work_primary_muscle_sets),
+        "all_work_secondary_muscle_sets": dict(all_work_secondary_muscle_sets),
         "per_session": per_session_volume,
         "interpretation": "Sekundarna izpostavljenost je informativna ocena, ne enakovredna neposredni delovni seriji. Podatki so namenjeni pregledu razporeditve, ne samodejnemu določanju optimalnega volumna.",
         "push_pull": {
