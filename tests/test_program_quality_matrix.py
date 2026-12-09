@@ -9,7 +9,7 @@ import pytest
 
 from training.catalogue import get_exercise, load_catalogue
 from training.movement_assessment import MOVEMENT_TASKS
-from training.program import ProgramSafetyBlock, _prescription, generate_program
+from training.program import ProgramSafetyBlock, ProgramValidationError, _prescription, generate_program
 
 
 def _complete_equipment_set():
@@ -301,7 +301,7 @@ def test_heel_elevation_requires_the_explicit_reason_not_only_the_equipment():
         user_report={"status": "needs_support"},
         decision_reason="Preverjanje brez navedbe razloga za podlaganje pet.",
     )
-    with pytest.raises(ProgramSafetyBlock):
+    with pytest.raises(ProgramValidationError, match="Podpora pod petami"):
         generate_program({
             "goal": "strength",
             "experience": "beginner",
