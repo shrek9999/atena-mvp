@@ -247,18 +247,18 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
         advanced_strength_templates = {
             2: [
                 ["squat", "horizontal_push", "horizontal_pull"],
-                ["hinge", "vertical_push", "vertical_pull"],
+                ["hinge", "vertical_push", "vertical_pull", "horizontal_pull"],
             ],
             3: [
                 ["squat", "horizontal_push", "horizontal_pull"],
                 ["hinge", "vertical_push", "vertical_pull"],
-                ["lunge", "hip_extension", "horizontal_push", "horizontal_pull"],
+                ["lunge", "hip_extension", "horizontal_push", "horizontal_pull", "vertical_pull"],
             ],
             4: [
                 ["squat", "horizontal_push", "horizontal_pull"],
                 ["hinge", "vertical_push", "vertical_pull"],
-                ["squat", "hip_extension", "horizontal_push", "horizontal_pull"],
-                ["hinge", "lunge", "vertical_push", "vertical_pull"],
+                ["squat", "hip_extension", "horizontal_push", "horizontal_pull", "vertical_pull"],
+                ["hinge", "lunge", "vertical_push", "vertical_pull", "horizontal_pull"],
             ],
         }
         return list(advanced_strength_templates[sessions][session_index])
