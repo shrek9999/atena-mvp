@@ -652,7 +652,7 @@ def test_load_increase_recommendation_is_applied_as_guidance_without_inventing_a
     assert "20 kg" in prescription["load_guidance"]
     assert "najmanjši razpoložljivi dvig" in prescription["load_guidance"]
     assert prescription["sets"] == 3
-    assert prescription["reps"] == "8–12"
+    assert prescription["reps"] == "10–12"
     assert prescription["exercise_progression"]["automatic_load_change"] is False
 
 
