@@ -497,14 +497,22 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
                     if isinstance(current_load, (int, float)) and not isinstance(current_load, bool)
                     else "Zgornjo mejo ponovitev si dosegel/-la v dveh zaporednih kakovostnih izpostavitvah. "
                 )
+                parts = [int(value) for value in str(prescription.get("reps", "")).split("–") if value.isdigit()]
+                if len(parts) == 2:
+                    # After a load increase, restart near ten reps and build
+                    # back toward the top of the range before the next increase.
+                    high = parts[1]
+                    low = min(10, max(1, high - 2))
+                    prescription["reps"] = f"{low}–{high}"
                 _set_localized_field(
                     prescription, "load_guidance",
                     load_text
-                    + "Naslednjič poskusi najmanjši razpoložljivi dvig bremena, serije in ciljne ponovitve ohrani. "
-                    + "Če je najmanjši skok prevelik ali poruši vsaj 3 RIR, obdrži trenutno breme. ATENA kilogramov ne spreminja samodejno.",
+                    + "Naslednjič začni približno pri 10 ponovitvah v vsaki seriji in postopno gradi proti 15. "
+                    + "Uporabi najmanjši razpoložljivi dvig bremena; ATENA kilogramov ne določa ali spreminja samodejno. "
+                    + "Če bi najmanjši skok porušil tehniko ali predpisano rezervo, obdrži trenutno breme.",
                     "You reached the top of the rep range in two consecutive high-quality exposures. "
-                    + "Next time, try the smallest available load increase and keep the same sets and target reps. "
-                    + "If the smallest jump is too large or reduces reserve below 3 RIR, keep the current load. ATENA does not change kilograms automatically.",
+                    + "After the smallest available load increase, restart at about 10 reps per set and build back toward 15. "
+                    + "ATENA does not invent or automatically change kilograms. Keep the current load if the smallest jump compromises technique or the prescribed reserve.",
                 )
                 prescription["adjustment_note"] = (
                     (prescription.get("adjustment_note", "") + " ") + prescription["load_guidance"]
