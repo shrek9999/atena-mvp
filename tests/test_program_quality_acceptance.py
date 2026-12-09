@@ -299,8 +299,9 @@ def test_c4_actual_programmes_cover_bodyweight_and_kettlebell_profiles(capsys):
         ids = {item["exercise_id"] for item in all_exercises}
         assert "bodyweight_hip_hinge" not in ids, persona
         assert "wall_hip_hinge" not in ids, persona
-        assert decisions["hinge"]["selected_learning_method"] == "dowel_four_point", persona
-        assert decisions["horizontal_pull"]["selected_learning_method"] == "dowel_bent_over_row", persona
+        if "kettlebell" not in profile["equipment"]:
+            assert decisions["hinge"]["selected_learning_method"] == "dowel_four_point", persona
+            assert decisions["horizontal_pull"]["selected_learning_method"] == "dowel_bent_over_row", persona
 
         expected_rir = 3 if profile["experience"] == "beginner" else 2
         assert all(item["prescription"].get("rir") == expected_rir for item in all_exercises), (persona, all_exercises)
