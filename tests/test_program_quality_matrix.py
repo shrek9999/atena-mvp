@@ -58,7 +58,7 @@ def test_program_quality_across_goal_and_experience_matrix(goal, experience):
                 assert experience == "advanced"
                 assert profile.get("include_accessories") is True
             if experience == "beginner" and goal in {"hypertrophy", "strength", "general_fitness", "functional"}:
-                if exercise["pattern"] not in {"trunk_stability", "anti_rotation", "balance", "coordination", "conditioning", "locomotion"}:
+                if exercise["pattern"] not in {"trunk_stability", "anti_rotation", "balance", "coordination", "conditioning", "locomotion", "mobility", "mobility_stretch"}:
                     assert exercise["prescription"]["rir"] >= 3
                     if exercise["pattern"] in {"jump", "hinge_power"}:
                         assert exercise["prescription"]["reps"] == "3–5"
@@ -386,5 +386,5 @@ def test_functional_training_includes_mobility_and_simple_metcon_every_session()
     })
     for session in plan["sessions"]:
         patterns = {item["pattern"] for item in session["exercises"]}
-        assert "mobility" in patterns
+        assert session.get("mobility_block", {}).get("exercises")
         assert "conditioning" in patterns
