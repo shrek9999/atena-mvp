@@ -309,3 +309,36 @@ def test_heel_elevation_requires_the_explicit_reason_not_only_the_equipment():
             "session_minutes": 60,
             "equipment": ["bodyweight", "weight_plate"],
         }, movement_decisions={"squat": decision})
+
+
+
+def test_general_strength_and_hypertrophy_use_three_sets_and_rep_first_range():
+    squat = get_exercise("air_squat")
+    for goal in ("strength", "hypertrophy", "strength_hypertrophy"):
+        prescription = _prescription(goal, "beginner", "squat", squat)
+        assert prescription["sets"] == 3
+        assert prescription["reps"] == "10–15"
+        assert prescription["tempo"] == "2–1–1–0"
+
+
+def test_muscular_endurance_uses_simple_one_zero_one_tempo():
+    lunge = get_exercise("split_squat")
+    prescription = _prescription("endurance", "intermediate", "lunge", lunge)
+    assert prescription["reps"] == "12–20"
+    assert prescription["tempo"] == "1–0–1–0"
+
+
+def test_explosive_movements_have_no_numeric_tempo():
+    jump = get_exercise("box_jump")
+    prescription = _prescription("power", "intermediate", "jump", jump)
+    assert prescription["tempo"] == "kontrolirano"
+    assert prescription["tempo_seconds_per_rep"] == 0
+
+
+def test_advanced_strength_specialist_keeps_the_approved_five_by_five():
+    squat = get_exercise("back_squat")
+    prescription = _prescription("strength", "advanced", "squat", squat)
+    assert prescription["sets"] == 5
+    assert prescription["reps"] == "5"
+    assert prescription["rest_seconds"] == 300
+    assert prescription["tempo"] == "2–1–1–0"
