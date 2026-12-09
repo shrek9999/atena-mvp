@@ -44,7 +44,7 @@ def test_needs_support_hinge_uses_bodyweight_learning_variant_not_loaded_rdl():
     assert not hinges
     hinge_events = [event for event in plan["movement_adaptation"]["events"] if event["pattern"] == "hinge"]
     assert hinge_events
-    assert any(event["action"] == "unloaded_learning_task_only" for event in hinge_events)
+    assert any(event["action"] == "omitted_no_verified_supported_variant" for event in hinge_events)
     assert all("palico ali metlo" in event["message"] for event in hinge_events)
 
 
