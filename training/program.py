@@ -242,14 +242,14 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
         # add a short aerobic/conditioning session rather than more lifting volume.
         return ["locomotion", "lunge", "conditioning"]
     if goal == "functional":
-        # Two balanced full-body templates cover the six learning patterns,
-        # locomotion and conditioning without stacking seven exercises.
+        # Two balanced templates retain the core strength patterns and include a
+        # simple, repeatable conditioning block in every functional session.
         if session_index % 2 == 0:
             patterns = [
                 *(["trunk_stability"] if include_stability else []),
                 "squat", "hinge", "horizontal_push", "horizontal_pull",
-                "vertical_push",
                 *(["lunge"] if not include_stability else []),
+                "conditioning",
             ]
         else:
             patterns = [
