@@ -1782,6 +1782,20 @@
     "stability_role": "incidental",
     "stability_focus": [
       "trunk_control"
+    ],
+    "execution_steps_sl": [
+      "Izberi stabilen zaboj primerne višine, na katerega lahko skočiš brez pretiranega dviga kolen.",
+      "Postavi se pred zaboj, stopala približno v širini kolkov.",
+      "Rahlo pokrči kolke in kolena ter z zamahom rok skoči na zaboj.",
+      "Pristani tiho na obeh stopalih, pokrči kolena in ohrani stabilen položaj.",
+      "Vzravnaj se, nato sestopi z zaboja korak za korakom. Z zaboja ne skači dol."
+    ],
+    "execution_steps_en": [
+      "Choose a stable box height you can reach without excessive knee tuck.",
+      "Stand in front of the box with your feet about hip-width apart.",
+      "Hinge slightly at the hips, bend your knees and jump onto the box using an arm swing.",
+      "Land quietly on both feet, bend your knees and maintain a stable position.",
+      "Stand tall, then step down one foot at a time. Do not jump down."
     ]
   },
   {
@@ -4524,6 +4538,20 @@
     "stability_role": "incidental",
     "stability_focus": [
       "trunk_control"
+    ],
+    "execution_steps_sl": [
+      "Začni stoje, stopala približno v širini kolkov.",
+      "Spusti se v počep in položi dlani na tla pred stopali.",
+      "Stopi ali skoči z nogama nazaj v stabilen položaj opore; po potrebi uporabi povišano oporo in izpusti skleco.",
+      "Stopi ali skoči z nogama nazaj proti dlanem.",
+      "Vstani nadzorovano; poskok dodaj le, če ga lahko izvedeš mehko in brez izgube nadzora."
+    ],
+    "execution_steps_en": [
+      "Start standing with your feet about hip-width apart.",
+      "Squat down and place your hands on the floor in front of your feet.",
+      "Step or jump both feet back to a stable plank; use an elevated support and omit the push-up if needed.",
+      "Step or jump both feet forward towards your hands.",
+      "Stand up under control; add a jump only if you can land softly and maintain control."
     ]
   },
   {
