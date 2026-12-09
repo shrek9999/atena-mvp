@@ -172,7 +172,10 @@ def test_non_advanced_strength_mass_uses_complementary_supersets_but_advanced_st
             assert len(items) == 2
             assert [item["superset_order"] for item in items] == [1, 2]
             assert items[0]["prescription"]["sets"] == items[1]["prescription"]["sets"]
-            groups.append({item["pattern"] for item in items})
+            patterns = {item["pattern"] for item in items}
+            if patterns == {"hinge", "horizontal_push"}:
+                assert any(item["exercise_id"] == "push_up" for item in items)
+            groups.append(patterns)
     assert groups
     assert any({"squat", "horizontal_pull"} == group for group in groups)
     assert any({"hinge", "horizontal_push"} == group for group in groups)
