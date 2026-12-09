@@ -561,7 +561,7 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
             sets, reps, rir, rest = 5, "5", 2, 300
         elif level == "advanced" and pattern in {"horizontal_pull", "vertical_pull"}:
             # Slightly more pulling volume offsets the heavier 5x5 press work.
-            sets, reps, rir, rest = 4, "6–8", 2, 120
+            sets, reps, rir, rest = 4, "6–8", 2, 90
         elif pattern in {"squat", "hinge"}:
             if level == "beginner":
                 sets, reps, rir, rest = 3, "8–12", 3, 120
