@@ -287,6 +287,31 @@ def test_weekly_volume_audit_reconciles_session_and_weekly_totals(goal, sessions
     assert dict(resistance_secondary) == audit["resistance_secondary_muscle_sets"]
 
 
+@pytest.mark.parametrize(
+    "goal,expected_resistance,expected_conditioning,expected_aerobic",
+    [
+        ("strength_hypertrophy", [24, 36, 48], [0, 0, 0], [0, 0, 0]),
+        ("functional", [24, 36, 48], [6, 9, 12], [1, 1, 2]),
+        ("fat_loss", [24, 24, 24], [6, 6, 6], [0, 1, 2]),
+    ],
+)
+def test_weekly_resistance_and_conditioning_volume_scales_by_training_frequency(
+    goal, expected_resistance, expected_conditioning, expected_aerobic
+):
+    for index, sessions_per_week in enumerate((2, 3, 4)):
+        plan = generate_program({
+            "goal": goal,
+            "experience": "intermediate",
+            "sessions_per_week": sessions_per_week,
+            "session_minutes": 90,
+            "equipment": _complete_equipment_set(),
+        })
+        audit = plan["weekly_summary"]["weekly_volume_audit"]
+        assert audit["resistance_work_sets"] == expected_resistance[index]
+        assert audit["conditioning_interval_sets"] == expected_conditioning[index]
+        assert audit["aerobic_work_blocks"] == expected_aerobic[index]
+
+
 def test_automatic_progression_graph_only_moves_forward_and_has_no_cycles():
     catalogue = load_catalogue()
     by_id = {item["id"]: item for item in catalogue}
