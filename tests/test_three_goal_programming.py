@@ -143,7 +143,7 @@ def test_advanced_hypertrophy_uses_straight_set_dosing_without_strength_speciali
     squat = get_exercise("back_squat")
     dose = _prescription("hypertrophy", "advanced", "squat", squat, 120)
     assert dose["sets"] == 3
-    assert dose["reps"] == "6–10"
+    assert dose["reps"] == "10–15"
     assert dose["rest_seconds"] == 120
 
 
