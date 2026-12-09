@@ -108,6 +108,11 @@ def test_exact_exercise_demonstrations_are_attached_only_to_the_matching_exercis
 
     assert any(video["video_id"] == "bSDVD3HkYj8" for video in burpee)
     assert any(video["video_id"] == "Fmon15EtYjw" for video in box_jump)
+    from training.catalogue import get_exercise
+    for exercise_id in ("burpee", "box_jump"):
+        exercise = get_exercise(exercise_id)
+        assert len(exercise["execution_steps_sl"]) >= 4
+        assert len(exercise["execution_steps_en"]) == len(exercise["execution_steps_sl"])
     assert all(video["video_id"] != "4cQ3A5vP_uk" for video in burpee)
     assert all(video["video_id"] != "4cQ3A5vP_uk" for video in box_jump)
     # The current thruster clip is registered as a generic multi-pattern video,
