@@ -672,7 +672,7 @@ def test_no_load_progression_returns_a_small_variation_step_without_automatic_ex
     assert exercise_item["exercise_id"] == "push_up"
     assert "Naslednja različica še ni potrjena za tvojo opremo in pripravljenost." in exercise_item["prescription"]["variation_progression_guidance"]
     assert "Skleca z nižjo oporo" not in exercise_item["prescription"]["variation_progression_guidance"]
-    assert "samo eno glavno spremenljivko" in exercise_item["prescription"]["variation_progression_guidance"]
+    assert "Ne dodajaj ponovitev v nedogled" in exercise_item["prescription"]["variation_progression_guidance"]
     assert exercise_item["prescription"]["variation_progression_guidance_sl"] == exercise_item["prescription"]["variation_progression_guidance"]
     assert exercise_item["prescription"]["variation_progression_guidance_en"]
 
