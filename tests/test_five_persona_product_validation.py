@@ -124,8 +124,11 @@ def test_mobility_limited_user_gets_supported_variants_and_no_automatic_progress
     assert by_pattern["squat"]
     assert all(item["exercise_id"] in {"supported_squat", "chair_sit_to_stand", "reaching_squat", "air_squat"}
                for item in by_pattern["squat"])
-    assert by_pattern["hinge"]
-    assert all(item["exercise_id"] == "wall_hip_hinge" for item in by_pattern["hinge"])
+    assert not by_pattern["hinge"]
+    hinge_events = [event for event in plan["movement_adaptation"]["events"] if event["pattern"] == "hinge"]
+    assert hinge_events
+    assert any(event["action"] == "unloaded_learning_task_only" for event in hinge_events)
+    assert all("palico ali metlo" in event["message"] for event in hinge_events)
     assert by_pattern["lunge"]
     assert all(item["exercise_id"] == "supported_split_squat" for item in by_pattern["lunge"])
     assert plan["movement_adaptation"]["automatic_progression"] == (
