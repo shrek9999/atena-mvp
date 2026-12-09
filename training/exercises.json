@@ -8783,8 +8783,8 @@
       "triceps"
     ],
     "secondary_muscles": [
-      "trunk",
-      "upper_back"
+      "trapezius",
+      "abdominals"
     ],
     "cues": [
       "Začni z drogom v stabilnem sprednjem položaju.",
@@ -8826,7 +8826,8 @@
     "training_purposes": [
       "functional_fitness",
       "general_fitness",
-      "power"
+      "power",
+      "stability"
     ],
     "stability_role": "supporting",
     "stability_focus": [
