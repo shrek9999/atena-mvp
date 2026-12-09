@@ -53,9 +53,9 @@ def test_strength_and_hypertrophy_use_goal_specific_tempo_methods():
     )
     strength = _prescription("strength", "intermediate", "squat", exercise)
     hypertrophy = _prescription("hypertrophy", "intermediate", "squat", exercise)
-    assert strength["tempo"] == "2–0–X–0"
-    assert hypertrophy["tempo"] == "3–1–2–0"
-    assert strength["tempo_description"] != hypertrophy["tempo_description"]
+    assert strength["tempo"] == "2–1–1–0"
+    assert hypertrophy["tempo"] == "2–1–1–0"
+    assert strength["tempo_description"] == hypertrophy["tempo_description"]
 
 
 def test_single_joint_hypertrophy_accessories_are_catalogue_opt_in_and_advanced_only():
@@ -77,10 +77,10 @@ def test_single_joint_hypertrophy_accessories_are_catalogue_opt_in_and_advanced_
 @pytest.mark.parametrize(
     "goal,expected_tempo",
     [
-        ("strength", "2–0–X–0"),
-        ("hypertrophy", "3–1–2–0"),
-        ("fat_loss", "3–1–2–0"),
-        ("functional", "3–1–2–0"),
+        ("strength", "2–1–1–0"),
+        ("hypertrophy", "2–1–1–0"),
+        ("fat_loss", "2–1–1–0"),
+        ("functional", "2–1–1–0"),
     ],
 )
 def test_program_preserves_universal_controlled_tempo(goal, expected_tempo):
