@@ -32,6 +32,14 @@ def _next_progression_variant(exercise_id, profile, ready_patterns=None):
     current = get_exercise(exercise_id)
     if not isinstance(current, dict) or not isinstance(profile, dict):
         return None
+    # Heel elevation can be a necessary ankle-mobility accommodation or an
+    # intentional quadriceps-bias choice. Never remove it automatically unless
+    # the user explicitly confirms that the support is no longer needed.
+    if (
+        exercise_id == "heel_elevated_squat"
+        and profile.get("heel_elevation_no_longer_needed") is not True
+    ):
+        return None
     equipment_value = profile.get("equipment")
     available = set(equipment_value) if isinstance(equipment_value, (list, tuple, set)) else set()
     available.add("bodyweight")
