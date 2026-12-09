@@ -256,6 +256,8 @@ def test_weekly_volume_audit_reconciles_session_and_weekly_totals(goal, sessions
     secondary = Counter()
     resistance_primary = Counter()
     resistance_secondary = Counter()
+    all_work_primary = Counter()
+    all_work_secondary = Counter()
     patterns = Counter()
     resistance_sets = conditioning_sets = aerobic_blocks = power_sets = 0
     aerobic_seconds = conditioning_seconds = 0
@@ -267,6 +269,8 @@ def test_weekly_volume_audit_reconciles_session_and_weekly_totals(goal, sessions
         secondary.update(session_audit["secondary_muscle_sets"])
         resistance_primary.update(session_audit["resistance_primary_muscle_sets"])
         resistance_secondary.update(session_audit["resistance_secondary_muscle_sets"])
+        all_work_primary.update(session_audit["all_work_primary_muscle_sets"])
+        all_work_secondary.update(session_audit["all_work_secondary_muscle_sets"])
         patterns.update(session_audit["pattern_work_sets"])
         resistance_sets += session_audit["resistance_work_sets"]
         conditioning_sets += session_audit["conditioning_interval_sets"]
@@ -290,6 +294,8 @@ def test_weekly_volume_audit_reconciles_session_and_weekly_totals(goal, sessions
     assert power_sets == audit["power_work_sets"]
     assert dict(resistance_primary) == audit["resistance_primary_muscle_sets"]
     assert dict(resistance_secondary) == audit["resistance_secondary_muscle_sets"]
+    assert dict(all_work_primary) == audit["all_work_primary_muscle_sets"]
+    assert dict(all_work_secondary) == audit["all_work_secondary_muscle_sets"]
 
 
 @pytest.mark.parametrize("sessions_per_week", [2, 3, 4])
