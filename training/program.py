@@ -1741,6 +1741,8 @@ def generate_program(
                 "cues_sl": candidate["cues"],
                 "execution_instructions_sl": candidate["cues"],
                 "execution_instructions_en": candidate.get("cues_en", []),
+                "execution_steps_sl": candidate.get("execution_steps_sl", []),
+                "execution_steps_en": candidate.get("execution_steps_en", []),
                 "common_errors": candidate["common_errors"],
                 "common_errors_sl": candidate["common_errors"],
                 "common_errors_en": candidate.get("common_errors_en", []),
