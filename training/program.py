@@ -258,7 +258,7 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
                 ["squat", "horizontal_push", "horizontal_pull"],
                 ["hinge", "vertical_push", "vertical_pull"],
                 ["squat", "hip_extension", "horizontal_push", "horizontal_pull", "vertical_pull"],
-                ["hinge", "lunge", "vertical_push", "vertical_pull", "horizontal_pull"],
+                ["hinge", "lunge", "vertical_push", "horizontal_pull"],
             ],
         }
         return list(advanced_strength_templates[sessions][session_index])
@@ -560,7 +560,8 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
             # sets, 5x5, with a full five-minute recovery for main compound lifts.
             sets, reps, rir, rest = 5, "5", 2, 300
         elif level == "advanced" and pattern in {"horizontal_pull", "vertical_pull"}:
-            sets, reps, rir, rest = 3, "6–8", 2, 90
+            # Slightly more pulling volume offsets the heavier 5x5 press work.
+            sets, reps, rir, rest = 4, "6–8", 2, 120
         elif pattern in {"squat", "hinge"}:
             if level == "beginner":
                 sets, reps, rir, rest = 3, "8–12", 3, 120
