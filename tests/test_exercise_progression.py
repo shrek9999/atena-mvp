@@ -415,7 +415,7 @@ def test_progress_variation_without_equipment_uses_tempo_not_invented_load_or_ge
         "name": "Počep z lastno težo (air squat)",
         "pattern": "squat",
         "equipment": ["bodyweight"],
-        "prescription": {"sets": 3, "reps": "12–20", "tempo": "3–1–1–0", "rir": 3},
+        "prescription": {"sets": 3, "reps": "12–20", "tempo": "2–1–1–0", "rir": 3},
     }]}]}
     result = apply_exercise_progression(
         program,
