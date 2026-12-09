@@ -595,6 +595,14 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         tempo, tempo_description, tempo_seconds = "kontrolirano", "Najprej kakovost in nadzor; hitrost ali doseg povečuj šele, ko je izvedba ponovljiva.", 0
     elif is_stability:
         tempo, tempo_description, tempo_seconds = "2–1–2–1", "2 s izteg oziroma odmik · 1 s nadzor · 2 s vrnitev · 1 s ponastavitev.", 6
+    elif goal in {"strength", "power"} and level != "beginner":
+        # Strength follows the manual's 2-0-X intent: controlled lowering,
+        # then maximal concentric intent without sacrificing technique.
+        tempo, tempo_description, tempo_seconds = (
+            "2–0–X–0",
+            "2 s nadzorovan spust · brez dodatnega premora · dvig z namero čim hitrejše izvedbe ob ohranjeni tehniki · brez sunkov ali izgube položaja.",
+            2,
+        )
     elif level == "beginner":
         # Confirmed ATENA beginner default: controlled 3-1-1-0 on basic dynamic work.
         tempo, tempo_description, tempo_seconds = (
@@ -603,8 +611,9 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
             5,
         )
     else:
-        # Regular and advanced users retain the slower 3-1-2-0 default;
-        # experience never authorizes uncontrolled or ballistic execution.
+        # Hypertrophy and mixed functional work retain a controlled eccentric
+        # and deliberate concentric phase; the exact learning tasks keep their
+        # own pattern-specific tempos.
         tempo, tempo_description, tempo_seconds = (
             "3–1–2–0",
             "3 s nadzorovan spust oziroma ekscentrična faza · 1 s miren nadzor v izbranem položaju · 2 s nadzorovana vrnitev oziroma koncentrična faza · brez sunkov in brez izgube položaja.",
@@ -2224,7 +2233,7 @@ def generate_program(
                 "Intermediate: uporablja bolj specifične razpone glede na cilj; pri glavnih počepih in predklonih za moč ter kombinacijo moči in mišične mase je običajen razpon 6–10 ponovitev, pri drugih vajah večinoma 8–12. Advanced: pri glavnih vajah za moč lahko uporablja 3–6 ponovitev, ob večji obremenitvi pa zahteva ustrezno tehniko, regeneracijo in daljše odmore."
             ),
             "tempo": (
-                "Pri osnovnih dinamičnih vajah je začetniški privzeti tempo 3–1–1–0 (3 s spust, 1 s nadzor v izbranem položaju, 1 s vrnitev). Pri redno treniranih in naprednih ostane privzeti tempo 3–1–2–0, kadar je primeren za konkretno vajo. Posebne učne naloge imajo svoj potrjeni tempo (npr. počep in predklon 3–1–1, skleca 3–0–1, veslanje s palico 1–1–2, potisk nad glavo 2–0–2). Cilj ali oznaka izkušenosti nikoli ne upravičujeta izgube nadzora. Aerobne, izometrične, mobilnostne in koordinacijske naloge ohranijo tempo, primeren njihovi naravi."
+                "Tempo določa vadbeni cilj in konkretna vaja. Začetniške osnovne dinamične vaje uporabljajo nadzorovan tempo 3–1–1–0. Pri redno treniranih in naprednih za jakost uporabljamo 2–0–X–0 (nadzorovan spust in namera čim hitrejšega dviga), za hipertrofijo pa 3–1–2–0. Moč/eksplozivnost uporablja 1–0–X–0, mišična vzdržljivost pa tekoč tempo približno 1–0–1–0. Učne naloge šestih vzorcev imajo svoj potrjeni tempo: počep in predklon 3–1–1, skleca 3–0–1, veslanje s palico 1–1–2, potisk nad glavo 2–0–2. Pri vseh metodah ima tehnični nadzor prednost pred hitrostjo ali številom ponovitev."
             ),
             "range_of_motion": "Pri vsaki vaji uporabi največjo amplitudo, ki jo omogočata gibljivost in nadzor. Amplitudo postopno razvijaj; ne žrtvuj položaja, stabilnosti ali neboleče izvedbe. Pri mobilnosti kombiniraj aktivno gibanje in moč skozi razpoložljivo amplitudo.",
             "progression": ("Pri aerobni vzdržljivosti postopno povečuj trajanje ali obseg, nato po potrebi intenzivnost; pri intervalih spreminjaj le eno spremenljivko naenkrat. Ohraniti moraš ponovljivo tehniko in regeneracijo."
