@@ -75,3 +75,10 @@ Privzeta predpostavka je splošna populacija z malo ali nekaj izkušnjami s fitn
 - Splošnih opisov amplitude in gibalnega vzorca ne ponavljaj pri vsaki vaji.
 - Opozorila, regresije in alternative ostanejo v razširljivem razdelku, kadar obstajajo.
 - Ne trdi, da je ATENA objektivno ocenila biomehaniko brez videoposnetka ali drugega ustreznega vira. Beleži le uporabnikovo samooceno nadzora, tempa in občutkov.
+
+
+## Phase 4 – regeneracija in prekrivanje obremenitev
+
+Tedenska revizija zdaj za vsako enoto prikaže primarne in sekundarne mišične izpostavitve, ponavljajoče se zahtevnejše gibalne vzorce, kondicijske intervale, aerobne bloke in eksplozivno delo. Med zaporednimi enotami v predlogi primerja skupne mišične skupine in vzorce ter označi prekrivanje kot nizko, zmerno ali visoko.
+
+To je opozorilni pregled predloge, ne medicinska ocena in ne trditev o dejanskem času regeneracije. Generator pozna število enot na teden, ne pa uporabnikovih izbranih dni. Zato ne predpostavlja 24-, 48- ali 72-urnih presledkov. Pri velikem prekrivanju svetuje ustrezno regeneracijo, po potrebi dan počitka ali lahko aktivno regeneracijo; pri zmernem prekrivanju svetuje spremljanje počutja, kakovosti izvedbe in prilagoditev obremenitve.
