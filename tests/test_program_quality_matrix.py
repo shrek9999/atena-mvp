@@ -287,6 +287,30 @@ def test_weekly_volume_audit_reconciles_session_and_weekly_totals(goal, sessions
     assert dict(resistance_secondary) == audit["resistance_secondary_muscle_sets"]
 
 
+@pytest.mark.parametrize("goal", ["strength_hypertrophy", "functional", "endurance", "fat_loss"])
+@pytest.mark.parametrize("experience", ["beginner", "intermediate", "advanced"])
+@pytest.mark.parametrize("sessions_per_week", [2, 3, 4])
+def test_phase3_volume_audit_covers_all_core_goals_levels_and_frequencies(
+    goal, experience, sessions_per_week
+):
+    plan = generate_program({
+        "goal": goal,
+        "experience": experience,
+        "sessions_per_week": sessions_per_week,
+        "session_minutes": 90,
+        "equipment": _complete_equipment_set(),
+    })
+    audit = plan["weekly_summary"]["weekly_volume_audit"]
+    assert len(plan["sessions"]) == sessions_per_week
+    assert len(audit["per_session"]) == sessions_per_week
+    assert audit["resistance_work_sets"] >= 0
+    assert audit["conditioning_interval_sets"] >= 0
+    assert audit["aerobic_work_blocks"] >= 0
+    assert all(session["total_work_sets"] == plan_session["work_sets"]
+               for session, plan_session in zip(audit["per_session"], plan["sessions"]))
+    assert all(plan_session["estimated_minutes"] <= 90 for plan_session in plan["sessions"])
+
+
 @pytest.mark.parametrize(
     "goal,expected_resistance,expected_conditioning,expected_aerobic",
     [
