@@ -232,3 +232,57 @@ def test_weekly_volume_audit_reports_primary_secondary_and_pattern_balance():
         for session in plan["sessions"]
         for item in session["exercises"]
     )
+
+
+
+def test_automatic_progression_graph_only_moves_forward_and_has_no_cycles():
+    catalogue = load_catalogue()
+    by_id = {item["id"]: item for item in catalogue}
+    rank = {"beginner": 0, "intermediate": 1, "advanced": 2}
+    for exercise in catalogue:
+        for target_id in exercise.get("progression_ids", []):
+            target = by_id[target_id]
+            assert target["pattern"] == exercise["pattern"]
+            assert rank[target["level"]] >= rank[exercise["level"]]
+
+    state = {}
+    def visit(exercise_id):
+        assert state.get(exercise_id) != 1, f"Progression cycle at {exercise_id}"
+        if state.get(exercise_id) == 2:
+            return
+        state[exercise_id] = 1
+        for target_id in by_id[exercise_id].get("progression_ids", []):
+            visit(target_id)
+        state[exercise_id] = 2
+
+    for exercise_id in by_id:
+        visit(exercise_id)
+
+    assert "heel_elevated_squat" not in by_id["air_squat"].get("progression_ids", [])
+    assert by_id["single_leg_rdl"].get("progression_ids", []) == []
+
+
+def test_available_heel_wedge_does_not_make_heel_elevated_squat_an_automatic_progression():
+    from training.exercise_progression import apply_exercise_progression
+
+    program = {"sessions": [{"exercises": [{
+        "exercise_id": "air_squat",
+        "name": "Počep z lastno težo",
+        "pattern": "squat",
+        "equipment": ["bodyweight"],
+        "prescription": {"sets": 3, "reps": "12–20", "tempo": "3–1–1–0", "rir": 3},
+    }]}]}
+    result = apply_exercise_progression(
+        program,
+        [{
+            "exercise_id": "air_squat",
+            "pattern": "squat",
+            "decision": "progress_variation",
+            "reason": "Dve kakovostni izpostavitvi.",
+            "recent_load_kg": None,
+        }],
+        profile={"goal": "hypertrophy", "experience": "beginner", "equipment": ["bodyweight", "heel_wedge"]},
+        capacity_ready_patterns={"squat"},
+    )
+    exercise_result = result["sessions"][0]["exercises"][0]
+    assert exercise_result["exercise_id"] != "heel_elevated_squat"
