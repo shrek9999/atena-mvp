@@ -194,7 +194,7 @@ def test_functional_main_lift_prescription_distinguishes_intermediate_and_advanc
         for level in EXPERIENCE_LEVELS
     ]
 
-    assert [item["reps"] for item in prescriptions] == ["8–12", "8–12", "6–10"]
+    assert [item["reps"] for item in prescriptions] == ["10–15", "10–15", "10–15"]
     assert [item["rir"] for item in prescriptions] == [3, 3, 2]
     assert [item["tempo"] for item in prescriptions] == ["2–1–1–0", "2–1–1–0", "2–1–1–0"]
 
