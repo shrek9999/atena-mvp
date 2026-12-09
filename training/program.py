@@ -291,7 +291,7 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
         # Functional work rotates balanced strength emphases rather than repeating
         # the same four patterns three or four times every week. Each session
         # includes active mobility/full-ROM work and a simple conditioning block.
-        functional_a = ["squat", "hinge", "horizontal_push", "horizontal_pull", "conditioning"]
+        functional_a = ["squat", "hinge", "horizontal_push", "horizontal_pull", "locomotion", "conditioning"]
         functional_b = ["lunge", "hip_extension", "vertical_push", "vertical_pull", "conditioning"]
         functional_c = ["squat", "hinge", "horizontal_push", "vertical_pull", "conditioning"]
         templates = {
