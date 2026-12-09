@@ -101,7 +101,7 @@ def test_bent_over_row_learning_starts_with_a_dowel_or_broomstick_for_every_prof
     stick_method = methods["dowel_bent_over_row"]
     assert stick_method["learning_only"] is True
     assert stick_method["exercise_id"] is None
-    assert "trtica" in stick_method["description"]
+    assert "trtico" in stick_method["description"]
     assert "light_one_arm_hinge_row" in methods
     assert "scapular_coordination" in methods
     assert "samo, če" in methods["scapular_coordination"]["description"]
