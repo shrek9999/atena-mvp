@@ -68,7 +68,8 @@
     "progression_ids": [
       "front_squat",
       "dumbbell_squat_front_rack",
-      "loaded_deep_squat"
+      "loaded_deep_squat",
+      "heel_elevated_squat"
     ],
     "range_of_motion_guidance_sl": {
       "start_position": "Začni stoje, breme drži blizu prsnega koša, stopala v udobni širini.",
@@ -2649,7 +2650,8 @@
     ],
     "progression_ids": [
       "squat_goblet",
-      "single_leg_box_squat"
+      "single_leg_box_squat",
+      "heel_elevated_squat"
     ],
     "range_of_motion_guidance_sl": {
       "start_position": "Začni stoje s stopali v stabilni, udobni širini.",
@@ -7971,8 +7973,8 @@
       "Siljenje v globino kljub izgubi nadzora."
     ],
     "regressions": [
-      "squat_goblet",
-      "air_squat"
+      "Počep z lastno težo",
+      "Goblet počep"
     ],
     "progressions": [
       "Sprednji počep",
@@ -8013,12 +8015,12 @@
       "front_squat",
       "back_squat"
     ],
-    "range_of_motion": "Počep izvedi do najnižje nadzorovane globine, pri kateri ostanejo stopala stabilna in trup ter medenica pod nadzorom. Podpora pod petami ne pomeni, da moraš počepniti globlje.",
+    "range_of_motion": "Podprti peti omogočita stabilnejši počep pri omejeni dorzalni fleksiji ali poudarita delo kvadricepsov. Spusti se do nadzorovane globine, pri dvigu ohrani pokončen trup in ne dodajaj predklona.",
     "range_of_motion_guidance_sl": {
-      "start_position": "Podpri peti na stabilni, nedrseči podlagi samo po izrecni ugotovitvi prekomernega predklona trupa ali težave z ravnotežjem.",
-      "target_range": "Spusti se do globine, pri kateri ohraniš stik sprednjega dela stopala, nadzor kolen in stabilen trup.",
-      "control_criteria": "Podpora je enaka pod obema petama, stopala ne drsijo, kolena sledijo stopalom in hrbtenica ostane stabilna.",
-      "adjustment": "Če težava ni več prisotna, postopno opusti podlago. Ne uporabljaj je kot samodejno rešitev za omejeno gibljivost gležnja."
+      "start_position": "Podpri obe peti na enaki, stabilni in nedrseči podlagi. Uporabi jo bodisi kot tehnično prilagoditev pri omejeni dorzalni fleksiji oziroma težavah z ravnotežjem bodisi kot zavestno izbrano različico za večji poudarek na kvadricepsih.",
+      "target_range": "Spusti se do najnižje globine, pri kateri ostanejo stopala stabilna, kolena sledijo smeri stopal in trup ostane pokončen ter nadzorovan. Globine ne sili.",
+      "control_criteria": "Pritisk ostane stabilen prek sprednjega dela stopala, kolena sledijo stopalom, trup ostane pokončen. Pri dvigu ne dodajaj predklona; izteg izvedi predvsem s koleni in kolki.",
+      "adjustment": "Za tehnično prilagoditev postopno preverjaj, ali lahko enako stabilno počepneš brez podlage. Za poudarek kvadricepsov izberi primerno višino podlage in breme, pri katerem ohraniš pokončen trup ter nadzor."
     }
   },
   {
