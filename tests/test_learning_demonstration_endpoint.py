@@ -42,9 +42,9 @@ def test_learning_demonstrations_endpoint_returns_only_registry_publishable_reco
             for video in body["demonstrations"][pattern]
         ), pattern
 
-    # The current row video demonstrates a loaded barbell row, not the required
-    # dowel/broomstick C1 learning task; do not show it for that module.
-    assert body["demonstrations"]["horizontal_pull"] == []
+    # The trainer approved this video specifically for the dowel/broomstick
+    # bent-over-row learning task. It is not an exercise-load prescription.
+    assert [video["video_id"] for video in body["demonstrations"]["horizontal_pull"]] == ["MSV-lzGszlA"]
     for pattern in ("squat", "hinge", "horizontal_push", "vertical_push", "lunge"):
         assert body["demonstrations"][pattern]
         assert all(video["channel_name"] == "ATENA" for video in body["demonstrations"][pattern])
