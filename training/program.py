@@ -263,6 +263,30 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
             ],
         }
         return list(advanced_strength_templates[sessions][session_index])
+    if goal == "hypertrophy" and experience == "advanced":
+        # Advanced hypertrophy uses focused straight-set sessions with room for
+        # direct accessory work instead of a crowded full-body exercise list.
+        advanced_hypertrophy_templates = {
+            2: [
+                ["squat", "horizontal_push", "horizontal_pull"],
+                ["hinge", "vertical_push", "vertical_pull"],
+            ],
+            3: [
+                ["squat", "horizontal_push", "horizontal_pull"],
+                ["hinge", "vertical_push", "vertical_pull"],
+                ["lunge", "horizontal_push", "horizontal_pull"],
+            ],
+            4: [
+                ["squat", "horizontal_push", "horizontal_pull"],
+                ["hinge", "vertical_push", "vertical_pull"],
+                ["lunge", "horizontal_push", "horizontal_pull"],
+                ["hip_extension", "vertical_push", "horizontal_pull"],
+            ],
+        }
+        patterns = list(advanced_hypertrophy_templates[sessions][session_index])
+        if include_accessories:
+            patterns.append("accessory")
+        return patterns
     if goal == "functional":
         # Two balanced templates retain the core strength patterns and include a
         # simple, repeatable conditioning block in every functional session.
