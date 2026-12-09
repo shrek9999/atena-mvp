@@ -987,6 +987,21 @@ def test_advanced_hypertrophy_emphasis_uses_hypertrophy_specific_main_lift_dose(
     assert main and all(item["prescription"]["reps"] == "6–10" for item in main)
 
 
+def test_advanced_hypertrophy_keeps_targeted_accessories_at_sixty_minutes_and_uses_straight_sets():
+    result = generate_program({
+        "goal": "strength_hypertrophy",
+        "experience": "advanced",
+        "training_emphasis": "hypertrophy",
+        "sessions_per_week": 2,
+        "session_minutes": 60,
+        "equipment": ["barbell", "rack", "weight_plate", "dumbbell", "bench", "pull_up_bar"],
+    })
+    exercises = [item for session in result["sessions"] for item in session["exercises"]]
+    assert any(item["training_role"] == "accessory" for item in exercises)
+    assert all("superset_group" not in item for item in exercises)
+    assert all(item["prescription"]["rest_seconds"] >= 90 for item in exercises if item["training_role"] == "main")
+
+
 def test_beginner_foundational_exercises_use_learning_tempo_for_strength():
     plan = generate_program({
         **BASE,
