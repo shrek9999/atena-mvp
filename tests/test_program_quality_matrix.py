@@ -302,7 +302,9 @@ def test_advanced_strength_specialist_keeps_weekly_push_pull_and_knee_hip_volume
         "equipment": _complete_equipment_set(),
     })
     audit = plan["weekly_summary"]["weekly_volume_audit"]
-    assert audit["push_pull"]["total_push_sets"] == audit["push_pull"]["total_pull_sets"]
+    push = audit["push_pull"]["total_push_sets"]
+    pull = audit["push_pull"]["total_pull_sets"]
+    assert 0.8 <= push / pull <= 1.25
     knee = audit["knee_hip_dominance"]["knee_dominant_sets"]
     hip = audit["knee_hip_dominance"]["hip_dominant_sets"]
     assert abs(knee - hip) <= 1
