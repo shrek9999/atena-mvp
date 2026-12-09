@@ -547,10 +547,10 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
                         prescription, "variation_progression_guidance",
                         "Dve kakovostni izpostavitvi sta pokazali možnost napredovanja. "
                         + (f"Možna naslednja različica, ki ustreza tvoji opremi: {next_step_sl}. " if next_step_sl else "Naslednja različica še ni potrjena za tvojo opremo in pripravljenost. ")
-                        + "Spremeni samo eno glavno spremenljivko. Samodejna sprememba počaka, dokler niso potrjeni vsi kriteriji.",
+                        + "Ne dodajaj ponovitev v nedogled; tempo ostane nespremenjen. Spremeni samo eno glavno spremenljivko. Samodejna sprememba počaka, dokler niso potrjeni vsi kriteriji.",
                         "Two quality exposures suggest that progression may be appropriate. "
                         + (f"A possible next variation matching your equipment is: {next_step_en}. " if next_step_en else "A suitable next variation is not yet confirmed for your equipment and readiness. ")
-                        + "Change only one main variable. Automatic changes wait until all criteria are confirmed.",
+                        + "Do not add repetitions indefinitely; change only one main variable. Automatic changes wait until all criteria are confirmed.",
                     )
                 elif next_variant is not None:
                     selected_variant_id = next_variant["id"]
