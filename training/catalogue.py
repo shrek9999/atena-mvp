@@ -132,6 +132,31 @@ def validate_catalogue(exercises: object) -> None:
                 raise CatalogueValidationError(
                     f"{exercise['id']}: progresija {target_id} ni združljiva z gibalnim vzorcem in vlogo vaje."
                 )
+            level_rank = {"beginner": 0, "intermediate": 1, "advanced": 2}
+            if level_rank[target["level"]] < level_rank[exercise["level"]]:
+                raise CatalogueValidationError(
+                    f"{exercise['id']}: avtomatska progresija {target_id} znižuje zahtevnost; "
+                    "takšna različica sodi med regresije ali alternative."
+                )
+
+    # Automatic progression links must form a directed acyclic graph. A cycle
+    # can make the coach alternate between two variations instead of progressing.
+    visit_state: dict[str, int] = {}
+    def visit_progression(exercise_id: str) -> None:
+        state = visit_state.get(exercise_id, 0)
+        if state == 1:
+            raise CatalogueValidationError(
+                f"Katalog vsebuje cikel v avtomatskih progresijah pri vaji {exercise_id}."
+            )
+        if state == 2:
+            return
+        visit_state[exercise_id] = 1
+        for target_id in by_id[exercise_id].get("progression_ids", []):
+            visit_progression(target_id)
+        visit_state[exercise_id] = 2
+
+    for exercise_id in by_id:
+        visit_progression(exercise_id)
 
 
 def get_exercises(
