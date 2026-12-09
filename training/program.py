@@ -1243,6 +1243,14 @@ def generate_program(
             p["experience"], p["session_minutes"]
         )
         if (
+            movement_decisions_by_pattern.get("horizontal_push", {}).get("decision") == "READY"
+            and "horizontal_push" not in patterns
+            and "horizontal_push" not in p["excluded_patterns"]
+        ):
+            # Preserve a confirmed horizontal press on a session where vertical
+            # pressing is unassessable (common in bodyweight-only C4 profiles).
+            patterns.append("horizontal_push")
+        if (
             planning_goal in {"hypertrophy", "strength_hypertrophy"}
             and movement_decisions_by_pattern.get("hinge", {}).get("decision") == "LEARN"
             and not ({"barbell", "dumbbell", "kettlebell"} & set(p["equipment"]))
