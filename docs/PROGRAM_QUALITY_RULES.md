@@ -82,3 +82,14 @@ Privzeta predpostavka je splošna populacija z malo ali nekaj izkušnjami s fitn
 Tedenska revizija zdaj za vsako enoto prikaže primarne in sekundarne mišične izpostavitve, ponavljajoče se zahtevnejše gibalne vzorce, kondicijske intervale, aerobne bloke in eksplozivno delo. Med zaporednimi enotami v predlogi primerja skupne mišične skupine in vzorce ter označi prekrivanje kot nizko, zmerno ali visoko.
 
 To je opozorilni pregled predloge, ne medicinska ocena in ne trditev o dejanskem času regeneracije. Generator pozna število enot na teden, ne pa uporabnikovih izbranih dni. Zato ne predpostavlja 24-, 48- ali 72-urnih presledkov. Pri velikem prekrivanju svetuje ustrezno regeneracijo, po potrebi dan počitka ali lahko aktivno regeneracijo; pri zmernem prekrivanju svetuje spremljanje počutja, kakovosti izvedbe in prilagoditev obremenitve.
+
+
+## Phase 5 – preverjanje štirih uporabniških profilov
+
+Kakovostni preizkus sestavi dva zaporedna treninga za štiri realistične kombinacije:
+- začetnik brez opreme;
+- redni rekreativec z lastno težo in stabilno gospodinjsko oporo;
+- začetnik samo s kettlebellom;
+- redni rekreativec samo s kettlebellom.
+
+Pri vsakem preveri število in različnost vaj med treningoma, skladnost z dejansko opremo, veljavnost predpisanih serij, ponovitev oziroma trajanja, tempa in odmora ter omejitev trajanja treninga na 60 minut. Pri kettlebell profilih mora biti v tedenskem načrtu izvedljiv horizontalni poteg. Pri profilih brez zunanjega bremena ali potrjenega sidrišča generator ne sme izmišljati varnega horizontalnega potega; odsotnost take vaje se jasno razlikuje od napake v izbiri opreme.
