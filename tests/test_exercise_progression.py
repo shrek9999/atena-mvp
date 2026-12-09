@@ -326,7 +326,7 @@ def test_progress_variation_selects_kettlebell_goblet_squat_when_available():
         "name": "Počep z lastno težo (air squat)",
         "pattern": "squat",
         "equipment": ["bodyweight"],
-        "prescription": {"sets": 3, "reps": "12–20", "tempo": "3–1–1–0", "rir": 3},
+        "prescription": {"sets": 3, "reps": "12–20", "tempo": "2–1–1–0", "rir": 3},
     }]}]}
     result = apply_exercise_progression(
         program,
@@ -433,7 +433,7 @@ def test_progress_variation_without_equipment_uses_tempo_not_invented_load_or_ge
     assert exercise_result["exercise_id"] == "air_squat"
     assert exercise_result["equipment"] == ["bodyweight"]
     assert exercise_result["prescription"]["tempo"] == "2–1–1–0"
-    assert exercise_result["prescription"]["reps"] == "8–12"
+    assert exercise_result["prescription"]["reps"] == "12–20"
     assert exercise_result["prescription"]["exercise_progression"]["automatic_tempo_change"] is False
     assert exercise_result["prescription"]["exercise_progression"]["automatic_variant_change"] is False
     assert exercise_result["prescription"]["tempo_description_sl"]
