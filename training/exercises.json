@@ -67,7 +67,8 @@
     ],
     "progression_ids": [
       "front_squat",
-      "dumbbell_squat_front_rack"
+      "dumbbell_squat_front_rack",
+      "loaded_deep_squat"
     ],
     "range_of_motion_guidance_sl": {
       "start_position": "Začni stoje, breme drži blizu prsnega koša, stopala v udobni širini.",
@@ -1258,7 +1259,9 @@
     "stability_focus": [
       "trunk_control"
     ],
-    "progression_ids": []
+    "progression_ids": [
+      "chin_up"
+    ]
   },
   {
     "id": "one_arm_row",
@@ -2367,7 +2370,9 @@
       "Gibanje predvsem s počepanjem kolen.",
       "Izguba nevtralnega položaja hrbtenice pri spuščanju."
     ],
-    "regressions": [],
+    "regressions": [
+      "Predklon s palico ali metlo v krajši amplitudi – ohrani tri stične točke in nevtralno hrbtenico."
+    ],
     "progressions": [
       "Mrtvi dvig z ročkama",
       "Romunski mrtvi dvig"
