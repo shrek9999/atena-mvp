@@ -1120,12 +1120,12 @@ def generate_program(
         if (
             planning_goal == "strength"
             and p["experience"] == "advanced"
-            and "horizontal_pull" in patterns
-            and not ({"dumbbell", "kettlebell", "barbell", "resistance_band", "suspension_trainer", "gymnastic_rings"} & set(p["equipment"]))
+            and any(pattern in {"horizontal_pull", "vertical_pull"} for pattern in patterns)
+            and not ({"dumbbell", "kettlebell", "barbell", "resistance_band", "suspension_trainer", "gymnastic_rings", "pull_up_bar"} & set(p["equipment"]))
         ):
-            # Do not invent a bodyweight row when the profile has no safe pull
-            # implement; retain a valid unilateral lower-body pattern instead.
-            patterns = ["lunge" if pattern == "horizontal_pull" else pattern for pattern in patterns]
+            # Do not invent a bodyweight row or pull-up when the profile has no
+            # safe pulling implement; retain a valid unilateral lower-body pattern.
+            patterns = ["lunge" if pattern in {"horizontal_pull", "vertical_pull"} else pattern for pattern in patterns]
         # Keep each session compact. Drop optional accessories/pull variations
         # before removing a pattern explicitly requested for stability work.
         for optional_pattern in ("accessory", "carry", "vertical_pull", "anti_rotation"):
