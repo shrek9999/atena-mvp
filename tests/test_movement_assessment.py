@@ -109,9 +109,12 @@ def test_public_task_labels_match_everyday_activities_in_the_user_interface():
     from training.movement_assessment import MOVEMENT_TASKS
 
     assert MOVEMENT_TASKS["locomotion"] == "hoja po ravni podlagi"
-    assert MOVEMENT_TASKS["squat"] == "vstajanje s stola"
-    assert MOVEMENT_TASKS["hinge"] == "pobiranje lahkega predmeta s tal"
-    assert MOVEMENT_TASKS["overhead"] == "doseganje nad višino ramen"
+    assert MOVEMENT_TASKS["squat"] == "prosti počep z lastno težo"
+    assert MOVEMENT_TASKS["hinge"] == "predklon s palico ali metlo"
+    assert MOVEMENT_TASKS["lunge"] == "vzvratni izpadni korak"
+    assert MOVEMENT_TASKS["push"] == "skleca na stabilni povišani opori"
+    assert MOVEMENT_TASKS["pull"] == "veslanje v predklonu s palico ali metlo"
+    assert MOVEMENT_TASKS["overhead"] == "dvig rok nad glavo"
     assert MOVEMENT_TASKS["ankle_dorsiflexion"] == "pomik kolena naprej nad stopalo ob peti na tleh"
 
 
