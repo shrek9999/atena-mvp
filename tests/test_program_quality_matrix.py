@@ -312,12 +312,17 @@ def test_heel_elevation_requires_the_explicit_reason_not_only_the_equipment():
 
 
 
-def test_general_strength_and_hypertrophy_use_three_sets_and_rep_first_range():
+def test_general_strength_and_hypertrophy_keep_goal_specific_three_set_ranges():
     squat = get_exercise("air_squat")
-    for goal in ("strength", "hypertrophy", "strength_hypertrophy"):
+    expected_ranges = {
+        "strength": "8–12",
+        "hypertrophy": "8–12",
+        "strength_hypertrophy": "5–8",
+    }
+    for goal, expected_reps in expected_ranges.items():
         prescription = _prescription(goal, "beginner", "squat", squat)
         assert prescription["sets"] == 3
-        assert prescription["reps"] == "10–15"
+        assert prescription["reps"] == expected_reps
         assert prescription["tempo"] == "2–1–1–0"
 
 
