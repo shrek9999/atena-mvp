@@ -422,7 +422,9 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         else:
             sets, reps, rir, rest = 3, "6–10", None, 45
     elif goal == "fat_loss" and pattern == "locomotion":
-        duration = {"beginner": "6 min", "intermediate": "8 min", "advanced": "10 min"}[level]
+        # Additional fat-loss sessions are aerobic Z2 exposures, not short
+        # token intervals; reserve five minutes for warm-up and transitions.
+        duration = f"{max(15, session_minutes - 10)} min"
         sets, reps, rir, rest = 1, duration, None, 0
     elif goal == "fat_loss" and pattern == "conditioning":
         kind = exercise.get("endurance_type")
@@ -618,6 +620,22 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
             sets, reps, rir, rest = 3, "8–12", 3, 90
         else:
             sets, reps, rir, rest = 3, "6–10", 2, 120
+    # Main work in the three user-facing pathways uses the approved three-set,
+    # rep-first progression. Advanced strength's dedicated 5x5 remains exempt.
+    advanced_strength_specialist = (
+        goal == "strength" and level == "advanced"
+        and exercise.get("training_role") == "main"
+    )
+    if (
+        goal in {"strength", "hypertrophy", "strength_hypertrophy", "functional", "fat_loss"}
+        and exercise.get("training_role") == "main"
+        and pattern in {"squat", "hinge", "lunge", "horizontal_push", "horizontal_pull", "vertical_push", "vertical_pull", "hip_extension"}
+        and not is_power
+        and not advanced_strength_specialist
+    ):
+        sets, reps = 3, "10–15"
+        rest = 120 if pattern in {"squat", "hinge"} or (level == "advanced" and goal in {"hypertrophy", "strength_hypertrophy"}) else 90
+
     if pattern == "mobility_stretch":
         tempo, tempo_description, tempo_seconds = "zadržanje", "Zadrži blag do zmeren razteg, dihaj sproščeno in ne sili v končni položaj.", 0
     elif goal == "mobility" and exercise.get("mobility_strength"):
@@ -2119,7 +2137,9 @@ def generate_program(
             work_pattern_count = sum(not record.get("learning_task_only", False) for record in eligible_records)
             learning_task_count = sum(record.get("learning_task_only", False) for record in eligible_records)
         else:
-            work_pattern_count, learning_task_count = 3, 0
+            work_pattern_count, learning_task_count = (
+                (1, 0) if planning_goal == "fat_loss" and session_index >= 2 else (3, 0)
+            )
         # A session containing only explicit learning tasks is valid; it must not
         # invent a work-set exercise merely to satisfy the exercise-count floor.
         minimum_selected_exercises = min(3, max(1, work_pattern_count)) if work_pattern_count else 0
