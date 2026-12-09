@@ -310,6 +310,14 @@ def test_weekly_resistance_and_conditioning_volume_scales_by_training_frequency(
         assert audit["resistance_work_sets"] == expected_resistance[index]
         assert audit["conditioning_interval_sets"] == expected_conditioning[index]
         assert audit["aerobic_work_blocks"] == expected_aerobic[index]
+        if goal == "functional":
+            aerobic_items = [
+                item for session in plan["sessions"] for item in session["exercises"]
+                if item["pattern"] == "locomotion"
+            ]
+            assert all(item["prescription"]["sets"] == 1 for item in aerobic_items)
+            assert all(item["prescription"]["work_seconds"] == 600 for item in aerobic_items)
+            assert all(item["prescription"]["tempo"] == "ritmično" for item in aerobic_items)
 
 
 def test_automatic_progression_graph_only_moves_forward_and_has_no_cycles():
