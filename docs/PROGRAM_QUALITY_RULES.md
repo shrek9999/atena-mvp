@@ -27,6 +27,16 @@ Privzeta predpostavka je splošna populacija z malo ali nekaj izkušnjami s fitn
 
 
 
+
+## Posebna pravila za osnovne gibalne vzorce
+- Počep se preverja kot prosti počep z lastno težo, ne kot vstajanje s stola.
+- Podpora pod petami ni privzeta regresija ali progresija. Dovoljena je samo začasno, če je izrecno zabeležen prekomeren predklon trupa ali težava z ravnotežjem. Sama razpoložljivost utežnega koluta ali podlage ni razlog.
+- Predklon se uči s palico ali metlo, s kontroliranimi stičnimi točkami in nevtralno hrbtenico. Predklon ob steni ni dovoljena učna različica.
+- Skleca se uči na stabilni povišani opori (miza, stol, kavč ali ustrezna fitnes oprema), nikoli ob steni.
+- Horizontalni poteg se uči z veslanjem v predklonu s palico ali metlo. To je učna naloga, ne nadomestilo za obremenjeno vajo za hrbet.
+- Veslanje z elastiko zahteva elastiko in izrecno potrjeno varno sidrišče.
+- Preverjanje nad glavo je dvig rok nad glavo; potisk nad glavo z bremenom je ločena delovna vaja.
+
 ## Napredna hipertrofija
 - Glavne večsklepne vaje: **3 klasične delovne serije**, praviloma 6–10 ponovitev pri počepu in predklonu, 8–12 pri potiskih/potegih ter ustrezen razpon pri enostranskih in kolčno-dominantnih vajah.
 - Odmor pri glavnih vajah: **120 sekund**; brez superserij.
