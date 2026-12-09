@@ -241,6 +241,28 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
         # Two resistance-focused full-body days remain the foundation. Additional days
         # add a short aerobic/conditioning session rather than more lifting volume.
         return ["locomotion", "lunge", "conditioning"]
+    if goal == "strength" and experience == "advanced":
+        # Advanced strength uses focused straight-set sessions so 5x5 main lifts
+        # can retain their full five-minute recovery instead of being trimmed by
+        # a crowded full-body template.
+        advanced_strength_templates = {
+            2: [
+                ["squat", "horizontal_push", "horizontal_pull"],
+                ["hinge", "vertical_push", "vertical_pull"],
+            ],
+            3: [
+                ["squat", "horizontal_push", "horizontal_pull"],
+                ["hinge", "vertical_push", "vertical_pull"],
+                ["squat", "horizontal_push", "lunge"],
+            ],
+            4: [
+                ["squat", "horizontal_push", "horizontal_pull"],
+                ["hinge", "vertical_push", "vertical_pull"],
+                ["squat", "horizontal_push", "lunge"],
+                ["hinge", "vertical_push", "horizontal_pull"],
+            ],
+        }
+        return list(advanced_strength_templates[sessions][session_index])
     if goal == "functional":
         # Two balanced templates retain the core strength patterns and include a
         # simple, repeatable conditioning block in every functional session.
