@@ -2075,7 +2075,8 @@
       "functional"
     ],
     "equipment": [
-      "resistance_band"
+      "resistance_band",
+      "anchor_point"
     ],
     "level": "beginner",
     "primary_muscles": [
