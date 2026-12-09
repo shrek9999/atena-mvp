@@ -1221,6 +1221,15 @@ def generate_program(
             p["experience"], p["session_minutes"]
         )
         if (
+            planning_goal in {"hypertrophy", "strength_hypertrophy"}
+            and movement_decisions_by_pattern.get("hinge", {}).get("decision") == "LEARN"
+            and not ({"barbell", "dumbbell", "kettlebell"} & set(p["equipment"]))
+            and "hip_extension" not in patterns
+        ):
+            # Keep a trainable posterior-chain pattern in the work programme
+            # while the unloaded hinge remains a separate learning task.
+            patterns.append("hip_extension")
+        if (
             planning_goal in {"strength", "hypertrophy"}
             and p["experience"] == "advanced"
             and any(pattern in {"horizontal_pull", "vertical_pull"} for pattern in patterns)
