@@ -207,3 +207,13 @@ def test_approved_generic_pattern_demo_is_used_only_for_its_matching_learning_ta
     monkeypatch.setattr(program, "get_video_demonstrations", lambda **kwargs: [record])
     assert program._learning_task_videos("jump", None, None) == [record]
     assert program._learning_task_videos("squat", None, None) == []
+
+
+
+def test_step_up_interval_conditioning_uses_the_approved_step_up_video():
+    videos = get_video_demonstrations(exercise_id="step_up_intervals")
+    assert len(videos) == 1
+    assert videos[0]["video_id"] == "UdzT3ilGn5U"
+    assert videos[0]["content_scope"] == "exact_exercise_demonstration"
+    assert videos[0]["review_status"] == "owner_approved"
+    assert videos[0]["embed_allowed"] is True
