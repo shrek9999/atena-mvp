@@ -607,6 +607,23 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
             sets, reps, rir, rest = 3, "8–12", 3, 90
         else:
             sets, reps, rir, rest = 3, "6–10", 2, 120
+    # General strength and muscle-building work uses a simple double-progression
+    # range: keep three sets and build repetitions before increasing load.
+    # The established advanced-strength 5x5 specialization remains unchanged.
+    advanced_strength_specialist = (
+        goal == "strength" and level == "advanced"
+        and exercise.get("training_role") == "main"
+    )
+    if (
+        goal in {"strength", "hypertrophy", "strength_hypertrophy", "fat_loss"}
+        and exercise.get("training_role") == "main"
+        and pattern in {"squat", "hinge", "lunge", "horizontal_push", "horizontal_pull", "vertical_push", "vertical_pull", "hip_extension"}
+        and not is_power
+        and not advanced_strength_specialist
+    ):
+        sets, reps = 3, "10–15"
+        rest = 120 if pattern in {"squat", "hinge"} else 90
+
     if pattern == "mobility_stretch":
         tempo, tempo_description, tempo_seconds = "zadržanje", "Zadrži blag do zmeren razteg, dihaj sproščeno in ne sili v končni položaj.", 0
     elif goal == "mobility" and exercise.get("mobility_strength"):
@@ -620,34 +637,22 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
     elif goal == "endurance" or (goal == "fat_loss" and pattern in {"locomotion", "conditioning"}):
         tempo, tempo_description, tempo_seconds = "ritmično", "Ohrani enakomeren ritem in intenzivnost, ki ustreza predpisanemu cilju.", 0
     elif is_power:
-        tempo, tempo_description, tempo_seconds = "1–0–X–0", "Nadzorovan začetni položaj; dvig oziroma odriv izvedi hitro in tehnično čisto; med ponovitvami se ponastavi.", 3
+        tempo, tempo_description, tempo_seconds = "kontrolirano", "Gib začni iz stabilnega položaja. Izvedi ga eksplozivno oziroma z namero hitrega premika, vendar ohrani učinkovito mehaniko, ravnotežje in nadzor doskoka oziroma zaključka.", 0
     elif pattern in {"balance", "coordination"}:
         tempo, tempo_description, tempo_seconds = "kontrolirano", "Najprej kakovost in nadzor; hitrost ali doseg povečuj šele, ko je izvedba ponovljiva.", 0
     elif is_stability:
         tempo, tempo_description, tempo_seconds = "2–1–2–1", "2 s izteg oziroma odmik · 1 s nadzor · 2 s vrnitev · 1 s ponastavitev.", 6
-    elif goal in {"strength", "power"} and level != "beginner":
-        # Strength follows the manual's 2-0-X intent: controlled lowering,
-        # then maximal concentric intent without sacrificing technique.
+    elif goal == "endurance" and pattern not in {"locomotion", "conditioning"}:
         tempo, tempo_description, tempo_seconds = (
-            "2–0–X–0",
-            "2 s nadzorovan spust · brez dodatnega premora · dvig z namero čim hitrejše izvedbe ob ohranjeni tehniki · brez sunkov ali izgube položaja.",
+            "1–0–1–0",
+            "1 s nadzorovana ekscentrična faza · brez dodatnega premora · 1 s nadzorovana koncentrična faza · ritem ostane tekoč, brez sunkov.",
             2,
         )
-    elif level == "beginner":
-        # Confirmed ATENA beginner default: controlled 3-1-1-0 on basic dynamic work.
-        tempo, tempo_description, tempo_seconds = (
-            "3–1–1–0",
-            "3 s nadzorovan spust · 1 s miren nadzor v izbranem položaju · 1 s nadzorovana vrnitev · brez sunkov in brez izgube položaja.",
-            5,
-        )
     else:
-        # Hypertrophy and mixed functional work retain a controlled eccentric
-        # and deliberate concentric phase; the exact learning tasks keep their
-        # own pattern-specific tempos.
         tempo, tempo_description, tempo_seconds = (
-            "3–1–2–0",
-            "3 s nadzorovan spust oziroma ekscentrična faza · 1 s miren nadzor v izbranem položaju · 2 s nadzorovana vrnitev oziroma koncentrična faza · brez sunkov in brez izgube položaja.",
-            6,
+            "2–1–1–0",
+            "2 s nadzorovan spust oziroma ekscentrična faza · 1 s stabilen nadzor · 1 s nadzorovana vrnitev oziroma dvig · brez sunkov in brez izgube položaja.",
+            4,
         )
     prescription = {
         "sets": sets,
@@ -866,16 +871,26 @@ def generate_program(
                     movement_control.get("heel_elevation_reason")
                     if isinstance(movement_control, dict) else None
                 )
+                technical_adaptation = (
+                    decision == "REGRESS"
+                    and report_status == "needs_support"
+                    and heel_reason in {"limited_dorsiflexion", "excessive_forward_lean", "balance_issue"}
+                )
+                quad_bias_progression = (
+                    decision == "READY"
+                    and report_status == "ready"
+                    and heel_reason == "quad_bias"
+                    and planning_goal in {"strength", "hypertrophy", "strength_hypertrophy"}
+                )
                 if (
-                    decision != "REGRESS"
-                    or report_status != "needs_support"
-                    or not isinstance(movement_control, dict)
+                    not isinstance(movement_control, dict)
                     or movement_control.get("heel_elevation_indicated") is not True
-                    or heel_reason not in {"excessive_forward_lean", "balance_issue"}
+                    or not (technical_adaptation or quad_bias_progression)
                 ):
                     raise ProgramValidationError(
-                        "Podpora pod petami je dovoljena samo kot začasna regresija ob izrecno "
-                        "zabeleženem prekomernem predklonu trupa ali težavah z ravnotežjem."
+                        "Podpora pod petami zahteva jasno določen namen: tehnična prilagoditev "
+                        "zaradi omejene dorzalne fleksije, ravnotežja ali prekomernega predklona; "
+                        "ali progresija za poudarek kvadricepsov pri cilju moči oziroma mišične mase."
                     )
             omission_reason = None
             if decision == "REGRESS" and report_status == "symptoms_reported" and not target_id:
@@ -1409,10 +1424,9 @@ def generate_program(
                 continue
             candidates = by_pattern.get(pattern, [])
             if pattern == "squat":
-                # Heel elevation is reserved for the explicit temporary adaptation
-                # described in the squat learning module. Equipment availability
-                # alone is not evidence that the user needs it.
-                candidates = [item for item in candidates if item["id"] != "heel_elevated_squat"]
+                # Heel elevation is a valid technical adaptation or quad-biased
+                # progression when its purpose is explicitly selected and justified.
+                # It is never inferred from equipment availability alone.
             if pattern == "horizontal_push":
                 # ATENA's coaching standard excludes wall push-ups; use floor or
                 # stable elevated support variations only.
@@ -1547,9 +1561,8 @@ def generate_program(
                         return -15
                     if item["id"] in {"back_squat", "front_squat"} and {"barbell", "rack"}.issubset(available_equipment):
                         return -10 if planning_goal == "strength" else -5
-                    # Heel elevation is not selected automatically from equipment.
-                    if item["id"] == "heel_elevated_squat":
-                        return 50
+                    # Heel elevation remains an explicit choice: technical support
+                    # or quad bias must be recorded in the movement decision.
                     if item["id"] in {"dumbbell_squat_front_rack", "squat_goblet"} and {"dumbbell", "kettlebell"} & available_equipment:
                         return -10
                     if item["id"] in {"dumbbell_squat_side", "two_dumbbell_squat"}:
