@@ -57,6 +57,8 @@ Privzeta predpostavka je splošna populacija z malo ali nekaj izkušnjami s fitn
 - Primarne mišice in sekundarne mišice se poročajo ločeno. Sekundarna izpostavljenost se lahko uporablja kot informativna ocena, ne kot enakovredna neposredna serija.
 - Preveri agonist–antagonist ravnovesje (horizontalni/vertikalni potisk in poteg), levo–desno ravnovesje ter razmerje med dominantnimi vzorci kolena in kolka.
 - Krožni oziroma MetCon del ne sme zaporedoma obremenjevati istih mišičnih skupin do prezgodnje lokalne odpovedi.
+- Pri funkcionalnem treningu je lokomocija, kadar je vključena, en 10-minutni lahek do zmeren aerobni blok; ne šteje kot serija za razvoj mišične mase. MetCon ostane ločen, kratek in nadzorovan.
+- Pri napredni specializaciji moči se 3- in 4-dnevna razporeditev preveri tudi po serijah za kolensko/kolčno dominantne vzorce ter horizontalne/vertikalne potiske in potege; več dodatnih treningov ne sme samodejno podvojiti istega lokalnega dražljaja.
 - Volumen, intenzivnost in frekvenca se prilagajajo cilju, izkušnjam in regeneraciji. Ne uporabljaj ene univerzalne tedenske kvote za vse profile.
 - Trenutni tedenski pregled prikazuje izpostavljenost in razmerja; samodejne optimalne meje še niso določene. Te bodo dodane šele po preverjanju izhodnih programov za različne profile.
 
