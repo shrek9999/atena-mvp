@@ -292,6 +292,22 @@ def test_weekly_volume_audit_reconciles_session_and_weekly_totals(goal, sessions
     assert dict(resistance_secondary) == audit["resistance_secondary_muscle_sets"]
 
 
+@pytest.mark.parametrize("sessions_per_week", [2, 3, 4])
+def test_advanced_strength_specialist_keeps_weekly_push_pull_and_knee_hip_volume_balanced(sessions_per_week):
+    plan = generate_program({
+        "goal": "strength",
+        "experience": "advanced",
+        "sessions_per_week": sessions_per_week,
+        "session_minutes": 90,
+        "equipment": _complete_equipment_set(),
+    })
+    audit = plan["weekly_summary"]["weekly_volume_audit"]
+    assert audit["push_pull"]["total_push_sets"] == audit["push_pull"]["total_pull_sets"]
+    knee = audit["knee_hip_dominance"]["knee_dominant_sets"]
+    hip = audit["knee_hip_dominance"]["hip_dominant_sets"]
+    assert abs(knee - hip) <= 1
+
+
 @pytest.mark.parametrize("goal", ["strength_hypertrophy", "functional", "endurance", "fat_loss"])
 @pytest.mark.parametrize("experience", ["beginner", "intermediate", "advanced"])
 @pytest.mark.parametrize("sessions_per_week", [2, 3, 4])
