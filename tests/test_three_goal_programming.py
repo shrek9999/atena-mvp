@@ -209,3 +209,26 @@ def test_functional_metcon_prioritizes_simple_repeatable_conditioning_exercises(
     assert conditioning
     assert all(item["exercise_id"] in {"mountain_climber", "step_up_intervals"} for item in conditioning)
     assert all(item["exercise_id"] not in {"burpee", "shuttle_run"} for item in conditioning)
+
+
+
+def test_five_programming_directions_produce_two_distinct_consecutive_workouts():
+    profiles = [
+        {"goal": "strength_hypertrophy", "experience": "intermediate", "training_emphasis": "balanced"},
+        {"goal": "strength_hypertrophy", "experience": "advanced", "training_emphasis": "strength"},
+        {"goal": "strength_hypertrophy", "experience": "advanced", "training_emphasis": "hypertrophy"},
+        {"goal": "functional", "experience": "intermediate"},
+        {"goal": "fat_loss", "experience": "intermediate"},
+    ]
+    for item in profiles:
+        plan = generate_program({
+            **item,
+            "sessions_per_week": 2,
+            "session_minutes": 60,
+            "equipment": all_equipment(),
+        })
+        assert len(plan["sessions"]) == 2, item
+        first = [exercise["exercise_id"] for exercise in plan["sessions"][0]["exercises"]]
+        second = [exercise["exercise_id"] for exercise in plan["sessions"][1]["exercises"]]
+        assert first and second, item
+        assert first != second, item
