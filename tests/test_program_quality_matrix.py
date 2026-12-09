@@ -544,3 +544,55 @@ def test_functional_training_includes_mobility_and_simple_metcon_every_session()
         patterns = {item["pattern"] for item in session["exercises"]}
         assert session.get("mobility_block", {}).get("exercises")
         assert "conditioning" in patterns
+
+
+def test_phase4_recovery_audit_exposes_session_profiles_and_adjacent_overlap():
+    plan = generate_program({
+        "goal": "strength",
+        "experience": "intermediate",
+        "equipment": ["bodyweight", "dumbbell", "bench", "resistance_band"],
+        "sessions_per_week": 3,
+        "session_minutes": 60,
+    })
+    audit = plan["weekly_summary"]["weekly_volume_audit"]
+    sessions = audit["per_session"]
+    transitions = audit["between_session_recovery"]
+
+    assert len(sessions) == 3
+    assert len(transitions) == 2
+    for session in sessions:
+        profile = session["recovery_profile"]
+        assert isinstance(profile["primary_muscles"], list)
+        assert isinstance(profile["secondary_muscles"], list)
+        assert isinstance(profile["high_fatigue_patterns"], list)
+        assert profile["conditioning_interval_sets"] == session["conditioning_interval_sets"]
+        assert profile["aerobic_work_blocks"] == session["aerobic_work_blocks"]
+    for index, transition in enumerate(transitions, start=1):
+        assert transition["previous_session"] == index
+        assert transition["next_session"] == index + 1
+        assert transition["overlap_level"] in {"low", "moderate", "high"}
+        assert transition["shared_primary_muscles"] == sorted(set(
+            sessions[index - 1]["recovery_profile"]["primary_muscles"]
+        ) & set(sessions[index]["recovery_profile"]["primary_muscles"]))
+        assert transition["calendar_gap_known"] is False
+        assert transition["guidance"]
+
+
+def test_phase4_recovery_audit_does_not_invent_calendar_spacing():
+    plan = generate_program({
+        "goal": "functional",
+        "experience": "beginner",
+        "equipment": ["bodyweight", "chair", "household_support"],
+        "sessions_per_week": 4,
+        "session_minutes": 45,
+    })
+    audit = plan["weekly_summary"]["weekly_volume_audit"]
+    assert len(audit["between_session_recovery"]) == 3
+    assert all(
+        item["calendar_gap_known"] is False
+        for item in audit["between_session_recovery"]
+    )
+    assert all(
+        item["previous_session"] + 1 == item["next_session"]
+        for item in audit["between_session_recovery"]
+    )
