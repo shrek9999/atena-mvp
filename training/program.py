@@ -268,19 +268,19 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
         # direct accessory work instead of a crowded full-body exercise list.
         advanced_hypertrophy_templates = {
             2: [
-                ["squat", "horizontal_push", "horizontal_pull"],
-                ["hinge", "vertical_push", "vertical_pull"],
+                ["squat", "hinge", "horizontal_push", "horizontal_pull"],
+                ["squat", "hinge", "vertical_push", "vertical_pull"],
             ],
             3: [
                 ["squat", "horizontal_push", "horizontal_pull"],
                 ["hinge", "vertical_push", "vertical_pull"],
-                ["lunge", "horizontal_push", "horizontal_pull"],
+                ["lunge", "hip_extension", "horizontal_push", "horizontal_pull"],
             ],
             4: [
                 ["squat", "horizontal_push", "horizontal_pull"],
                 ["hinge", "vertical_push", "vertical_pull"],
                 ["lunge", "horizontal_push", "horizontal_pull"],
-                ["hip_extension", "vertical_push", "horizontal_pull"],
+                ["hip_extension", "vertical_push", "vertical_pull"],
             ],
         }
         patterns = list(advanced_hypertrophy_templates[sessions][session_index])
@@ -555,6 +555,27 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
             sets, reps, rir, rest = 2, "10–15", 2, 75
         else:
             sets, reps, rir, rest = 2, "10–15", 2, 75
+    elif goal == "hypertrophy" and level == "advanced":
+        if is_stability:
+            sets, reps, rir, rest = 2, "10–15", 3, 60
+        elif exercise.get("training_role") == "main":
+            # Advanced hypertrophy follows straight sets: three work sets for
+            # every main exercise, with two minutes of recovery.
+            if pattern in {"squat", "hinge"}:
+                sets, reps = 3, "6–10"
+            elif pattern == "lunge" or unilateral:
+                sets, reps = 3, "8–10"
+            elif pattern in {"vertical_push", "vertical_pull"}:
+                sets, reps = 3, "8–12"
+            elif pattern in {"hip_extension", "carry"}:
+                sets, reps = 3, "10–15"
+            else:
+                sets, reps = 3, "8–12"
+            rir, rest = 2, 120
+        elif exercise.get("training_role") == "accessory":
+            sets, reps, rir, rest = 3, "10–15", 2, 90
+        else:
+            sets, reps, rir, rest = 2, "10–15", 3, 60
     elif goal in {"hypertrophy", "fat_loss"}:
         if pattern in {"squat", "hinge"}:
             sets, reps, rir, rest = 3, "6–10", (2 if level != "beginner" else 3), 120 if level == "advanced" else 90
