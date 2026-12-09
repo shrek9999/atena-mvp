@@ -653,8 +653,13 @@ def test_phase5_four_realistic_profiles_receive_two_distinct_equipment_safe_work
     assert session_ids[0] - session_ids[1] or session_ids[1] - session_ids[0]
 
     if expects_horizontal_pull:
-        assert "horizontal_pull" in weekly_patterns, (profile_name, weekly_patterns)
+        assert {"squat", "hinge", "horizontal_push", "horizontal_pull"}.issubset(
+            weekly_patterns
+        ), (profile_name, weekly_patterns)
     else:
+        assert {"squat", "lunge", "horizontal_push", "hip_extension"}.issubset(
+            weekly_patterns
+        ), (profile_name, weekly_patterns)
         # No safe horizontal pulling implement is assumed from bodyweight,
         # a chair or generic household support alone.
         assert "horizontal_pull" not in weekly_patterns, (profile_name, weekly_patterns)
