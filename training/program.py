@@ -1281,7 +1281,11 @@ def generate_program(
                     movement_adaptation_events.append({
                         "pattern": pattern, "tasks": affected_tasks,
                         "action": "omitted_no_verified_supported_variant",
-                        "message": "Za ta gibalni vzorec ni na voljo preverjene lažje različice z izbrano opremo. Vzorec je zato izpuščen, namesto da bi ATENA ugibala.",
+                        "message": (
+                            "Predklon najprej utrdi kot učno nalogo s palico ali metlo. Dokler nadzor ni potrjen, ATENA ne predpiše delovne serije."
+                            if pattern == "hinge" else
+                            "Za ta gibalni vzorec ni na voljo preverjene lažje različice z izbrano opremo. Vzorec je zato izpuščen, namesto da bi ATENA ugibala."
+                        ),
                     })
                     continue
             structured_decision = movement_decisions_by_pattern.get(pattern)
