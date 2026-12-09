@@ -944,8 +944,7 @@
       "Skrajšan obseg zaradi izgube kontrole."
     ],
     "regressions": [
-      "push_up_incline",
-      "wall_push_up"
+      "push_up_incline"
     ],
     "progressions": [
       "push_up_decline"
@@ -6724,9 +6723,7 @@
       "Ugrezanje bokov.",
       "Izguba nadzora v spodnjem položaju."
     ],
-    "regressions": [
-      "wall_push_up"
-    ],
+    "regressions": [],
     "progressions": [
       "Skleca",
       "Skleca z nogami na povišani opori"
@@ -6764,78 +6761,6 @@
       "adjustment": "Za lažjo izvedbo izberi višjo oporo; nižjo oporo uporabi šele, ko lahko vse ponovitve izvedeš brez kompenzacij."
     },
     "range_of_motion": "Spusti prsni koš proti robu opore do točke, ko ohraniš položaj trupa in nadzor ramen. Komolci se upogibajo nadzorovano; boki ne padejo in glava ne sega naprej proti opori."
-  },
-  {
-    "id": "wall_push_up",
-    "name": "Skleca ob steni",
-    "name_en": "Wall push-up",
-    "pattern": "horizontal_push",
-    "joint_type": "multi_joint",
-    "goals": [
-      "hypertrophy",
-      "strength",
-      "general_fitness"
-    ],
-    "equipment": [
-      "wall"
-    ],
-    "equipment_any": [],
-    "level": "beginner",
-    "primary_muscles": [
-      "pectorals",
-      "triceps"
-    ],
-    "secondary_muscles": [
-      "anterior_deltoids",
-      "trunk"
-    ],
-    "cues": [
-      "Dlani postavi na steno v višini prsi.",
-      "Telo nagni proti steni kot celoto.",
-      "Oddaljenost stopal prilagodi zahtevnosti."
-    ],
-    "common_errors": [
-      "Upogibanje v kolkih namesto nagiba telesa kot celote.",
-      "Prehiter spust."
-    ],
-    "regressions": [
-      "Skleca ob steni z manjšo nagnjenostjo telesa"
-    ],
-    "progressions": [
-      "Skleca z rokami na povišani opori"
-    ],
-    "alternatives": [],
-    "warnings": [
-      "Gib izvedi v nebolečem obsegu."
-    ],
-    "single_joint": false,
-    "training_role": "main",
-    "loading_potential": "low",
-    "time_based": false,
-    "movement_family": "upper_push",
-    "loading_mode": "bodyweight_or_fixed_environment",
-    "mobility_strength": false,
-    "functional_components": [],
-    "movement_pattern": "push",
-    "training_purposes": [
-      "hypertrophy",
-      "strength",
-      "general_fitness"
-    ],
-    "stability_role": "incidental",
-    "stability_focus": [
-      "trunk_control"
-    ],
-    "progression_ids": [
-      "push_up_incline"
-    ],
-    "range_of_motion_guidance_sl": {
-      "start_position": "Začni stoje obrnjeno proti steni, dlani v višini prsnega koša in nekoliko širše od ramen.",
-      "target_range": "Upogni komolce in približaj prsni koš steni, nato se odrini nazaj do iztega rok.",
-      "control_criteria": "Telo se premika kot celota; ne prepogibaj se v kolkih in ne potiskaj glave naprej.",
-      "adjustment": "Stopala približaj steni za lažjo izvedbo ali jih odmakni za zahtevnejšo; spreminjaj le toliko, da ohraniš nadzor."
-    },
-    "range_of_motion": "Upogni komolce in približaj prsni koš steni, nato se odrini nazaj do iztega rok. Telo se premika kot celota; ne prepogibaj se v kolkih in ne potiskaj glave naprej."
   },
   {
     "id": "push_up_decline",
