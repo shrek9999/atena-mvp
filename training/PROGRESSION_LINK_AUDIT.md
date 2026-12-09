@@ -14,16 +14,16 @@
 
 - 127 total catalogue entries.
 - 62 entries with training_role=main.
-- 25 of those 62 main exercises have at least one explicit progression_id.
-- 38 explicit progression links exist across 27 source exercises.
+- 26 of those 62 main exercises have at least one explicit progression_id.
+- 40 explicit progression links exist across 28 source exercises.
 - All links resolve to an existing record, preserve movement pattern and compatible role, never move to a lower experience level, and form an acyclic graph.
-- 37 main exercises have no progression_id. This is not automatically a defect: many remaining notes describe load, tempo, range, assistance or leverage changes within the same exercise and are reserved for C2.
+- 36 main exercises have no progression_id. This is not automatically a defect: many remaining notes describe load, tempo, range, assistance or leverage changes within the same exercise and are reserved for C2.
 
 ## Explicitly verified links added in C1
 
 | Source | Current automatic target(s) |
 |---|---|
-| squat_goblet | front_squat, dumbbell_squat_front_rack |
+| squat_goblet | front_squat, dumbbell_squat_front_rack, loaded_deep_squat |
 | split_squat | rear_foot_elevated_split_squat |
 | supported_split_squat | split_squat, reverse_lunge |
 | romanian_deadlift | single_leg_rdl, deadlift |
@@ -41,7 +41,8 @@
 | band_overhead_press | plate_overhead_press, barbell_overhead_press |
 | long_lever_glute_bridge | elevated_heel_hip_lift |
 | single_leg_box_squat | pistol_squat |
-| band_assisted_pull_up | pull_up |
+| band_assisted_pull_up | pull_up | chin_up |
+| pull_up |
 | band_assisted_parallel_bar_dip | parallel_bar_dip |
 | push_up_incline | push_up, push_up_decline |
 | heel_elevated_squat | front_squat, back_squat |
