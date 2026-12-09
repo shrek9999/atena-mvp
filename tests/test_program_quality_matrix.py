@@ -305,6 +305,20 @@ def test_advanced_strength_specialist_keeps_weekly_push_pull_and_knee_hip_volume
     push = audit["push_pull"]["total_push_sets"]
     pull = audit["push_pull"]["total_pull_sets"]
     assert 0.8 <= push / pull <= 1.25
+    main_lifts = [
+        item for session in plan["sessions"] for item in session["exercises"]
+        if item["training_role"] == "main"
+        and (item["pattern"] in {"squat", "hinge"} or item["exercise_id"] in {
+            "barbell_bench_press", "overhead_press", "barbell_overhead_press"
+        })
+    ]
+    assert main_lifts
+    assert all(
+        item["prescription"]["sets"] == 5
+        and item["prescription"]["reps"] == "5"
+        and item["prescription"]["rest_seconds"] == 300
+        for item in main_lifts
+    )
     knee = audit["knee_hip_dominance"]["knee_dominant_sets"]
     hip = audit["knee_hip_dominance"]["hip_dominant_sets"]
     assert abs(knee - hip) <= 1
