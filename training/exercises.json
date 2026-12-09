@@ -8758,5 +8758,80 @@
       "adjustment": "Globino ali pomoč opore prilagodi tako, da je vsaka ponovitev nadzorovana; ob stopnjevanju bolečine prekini."
     },
     "range_of_motion": "Spusti se do globine, pri kateri lahko ohraniš stabilna stopala, nadzor kolen in miren povratek. Ne vleci se z rokami navzgor in ne dovoli, da opora nadomesti nadzor nog."
+  },
+  {
+    "id": "barbell_thruster",
+    "name": "Thruster z olimpijsko palico",
+    "name_en": "Barbell thruster",
+    "pattern": "multi_pattern",
+    "joint_type": "multi_joint",
+    "goals": [
+      "functional",
+      "general_fitness",
+      "power"
+    ],
+    "equipment": [
+      "barbell",
+      "rack"
+    ],
+    "equipment_any": [],
+    "level": "advanced",
+    "primary_muscles": [
+      "quadriceps",
+      "gluteus_maximus",
+      "deltoids",
+      "triceps"
+    ],
+    "secondary_muscles": [
+      "trunk",
+      "upper_back"
+    ],
+    "cues": [
+      "Začni z drogom v stabilnem sprednjem položaju.",
+      "Izvedi kontroliran sprednji počep.",
+      "Iz spodnjega položaja se tekoče dvigni in nadaljuj v potisk nad glavo.",
+      "Ohrani nadzor trupa in stabilen položaj nad glavo."
+    ],
+    "common_errors": [
+      "Prekinjen prenos sile med počepom in potiskom.",
+      "Pretiran usločen položaj ledvenega dela.",
+      "Prevelika obremenitev, ki poslabša tehniko."
+    ],
+    "regressions": [
+      "Goblet squat in ločen potisk nad glavo z lažjim bremenom"
+    ],
+    "progressions": [
+      "Thruster z večjo obremenitvijo ob ohranjeni tehniki"
+    ],
+    "alternatives": [
+      "Goblet squat",
+      "Potisk nad glavo"
+    ],
+    "warnings": [
+      "Napredna kompleksna vaja. Uporabi le, če sta sprednji počep in potisk nad glavo že varno usvojena; ne uporabljaj je kot začetni metcon izbor."
+    ],
+    "single_joint": false,
+    "loading_potential": "high",
+    "training_role": "power",
+    "time_based": false,
+    "movement_family": "squat_to_press",
+    "loading_mode": "external_load",
+    "mobility_strength": false,
+    "functional_components": [
+      "strength",
+      "power",
+      "conditioning"
+    ],
+    "movement_pattern": "conditioning",
+    "training_purposes": [
+      "functional_fitness",
+      "general_fitness",
+      "power"
+    ],
+    "stability_role": "supporting",
+    "stability_focus": [
+      "trunk_control",
+      "coordination"
+    ]
   }
 ]
