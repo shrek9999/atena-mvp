@@ -595,9 +595,16 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         tempo, tempo_description, tempo_seconds = "kontrolirano", "Najprej kakovost in nadzor; hitrost ali doseg povečuj šele, ko je izvedba ponovljiva.", 0
     elif is_stability:
         tempo, tempo_description, tempo_seconds = "2–1–2–1", "2 s izteg oziroma odmik · 1 s nadzor · 2 s vrnitev · 1 s ponastavitev.", 6
+    elif level == "beginner":
+        # Confirmed ATENA beginner default: controlled 3-1-1-0 on basic dynamic work.
+        tempo, tempo_description, tempo_seconds = (
+            "3–1–1–0",
+            "3 s nadzorovan spust · 1 s miren nadzor v izbranem položaju · 1 s nadzorovana vrnitev · brez sunkov in brez izgube položaja.",
+            5,
+        )
     else:
-        # Universal motor-learning default across strength, hypertrophy, functional
-        # and fat-loss goals. Training age and goal do not prove movement mastery.
+        # Regular and advanced users retain the slower 3-1-2-0 default;
+        # experience never authorizes uncontrolled or ballistic execution.
         tempo, tempo_description, tempo_seconds = (
             "3–1–2–0",
             "3 s nadzorovan spust oziroma ekscentrična faza · 1 s miren nadzor v izbranem položaju · 2 s nadzorovana vrnitev oziroma koncentrična faza · brez sunkov in brez izgube položaja.",
@@ -1343,6 +1350,11 @@ def generate_program(
                 })
                 continue
             candidates = by_pattern.get(pattern, [])
+            if pattern == "squat":
+                # Heel elevation is reserved for the explicit temporary adaptation
+                # described in the squat learning module. Equipment availability
+                # alone is not evidence that the user needs it.
+                candidates = [item for item in candidates if item["id"] != "heel_elevated_squat"]
             if pattern == "horizontal_push":
                 # ATENA's coaching standard excludes wall push-ups; use floor or
                 # stable elevated support variations only.
@@ -1477,8 +1489,9 @@ def generate_program(
                         return -15
                     if item["id"] in {"back_squat", "front_squat"} and {"barbell", "rack"}.issubset(available_equipment):
                         return -10 if planning_goal == "strength" else -5
-                    if item["id"] == "heel_elevated_squat" and {"weight_plate", "heel_wedge", "slant_board"} & available_equipment:
-                        return -8
+                    # Heel elevation is not selected automatically from equipment.
+                    if item["id"] == "heel_elevated_squat":
+                        return 50
                     if item["id"] in {"dumbbell_squat_front_rack", "squat_goblet"} and {"dumbbell", "kettlebell"} & available_equipment:
                         return -10
                     if item["id"] in {"dumbbell_squat_side", "two_dumbbell_squat"}:
@@ -2165,7 +2178,7 @@ def generate_program(
                 "Intermediate: uporablja bolj specifične razpone glede na cilj; pri glavnih počepih in predklonih za moč ter kombinacijo moči in mišične mase je običajen razpon 6–10 ponovitev, pri drugih vajah večinoma 8–12. Advanced: pri glavnih vajah za moč lahko uporablja 3–6 ponovitev, ob večji obremenitvi pa zahteva ustrezno tehniko, regeneracijo in daljše odmore."
             ),
             "tempo": (
-                "Univerzalno načelo ATENE za moč + mišično maso, funkcionalnost in izgubo maščobe: najprej počasna, nadzorovana izvedba skozi največjo trenutno obvladano amplitudo. Privzeti učni tempo pri dinamičnih vajah za moč je 3–1–2–0 (3 s nadzorovan spust, 1 s nadzor v izbranem položaju, 2 s nadzorovana vrnitev). Cilj treninga ali oznaka izkušenosti sama po sebi ne dovoljujeta hitrejše izvedbe. Aerobne, izometrične, mobilnostne in koordinacijske naloge ohranijo tempo, primeren njihovi naravi, vendar vedno brez izgube nadzora."
+                "Pri osnovnih dinamičnih vajah je začetniški privzeti tempo 3–1–1–0 (3 s spust, 1 s nadzor v izbranem položaju, 1 s vrnitev). Pri redno treniranih in naprednih ostane privzeti tempo 3–1–2–0, kadar je primeren za konkretno vajo. Posebne učne naloge imajo svoj potrjeni tempo (npr. počep in predklon 3–1–1, skleca 3–0–1, veslanje s palico 1–1–2, potisk nad glavo 2–0–2). Cilj ali oznaka izkušenosti nikoli ne upravičujeta izgube nadzora. Aerobne, izometrične, mobilnostne in koordinacijske naloge ohranijo tempo, primeren njihovi naravi."
             ),
             "range_of_motion": "Pri vsaki vaji uporabi največjo amplitudo, ki jo omogočata gibljivost in nadzor. Amplitudo postopno razvijaj; ne žrtvuj položaja, stabilnosti ali neboleče izvedbe. Pri mobilnosti kombiniraj aktivno gibanje in moč skozi razpoložljivo amplitudo.",
             "progression": ("Pri aerobni vzdržljivosti postopno povečuj trajanje ali obseg, nato po potrebi intenzivnost; pri intervalih spreminjaj le eno spremenljivko naenkrat. Ohraniti moraš ponovljivo tehniko in regeneracijo."
