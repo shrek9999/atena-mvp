@@ -335,7 +335,7 @@ def test_saved_needs_support_self_report_resolves_to_dowel_hinge_learning_task()
     assert tasks
     assert all(task["method_id"] == "dowel_four_point" for task in tasks)
     assert all(task["method"] == "Predklon s palico – tri stične točke" for task in tasks)
-    assert all("pomik bokov nazaj" in task["description"] for task in tasks)
+    assert all("Boke pomikaj nazaj" in task["description"] for task in tasks)
 
 
 def test_needs_support_without_compatible_equipment_omits_only_that_pattern():
