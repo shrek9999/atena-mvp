@@ -7,7 +7,7 @@
 - progression_ids is the only machine-readable path for changing to another catalogue exercise.
 - A target must exist, remain in the same detailed movement pattern and have a compatible training role.
 - A free-text progressions entry is coaching guidance only. It must not be interpreted as permission for an automatic exercise swap.
-- Load, repetitions, tempo, range, leverage and assistance changes within the same exercise are dose/variation parameters for C2, not missing exercise IDs.
+- Rep progression comes first: build through the prescribed range (normally 10–15 for general strength and muscle-building work), then increase external load by the smallest safe increment and restart near 10 reps. If load is unavailable, choose a verified variation. Tempo is not used as a progression variable.
 - If a genuinely distinct variation is not in the catalogue, ATENA must not invent its ID or silently substitute a different movement.
 
 ## Verified catalogue state
@@ -69,7 +69,7 @@ The existing elevated_heel_hip_lift text also mentions a sliding leg curl. That 
 
 ## C2 hand-off
 
-Implement load/repetition/tempo/range/leverage progression on the same exercise only when the recorded history and quality gates support it. Use the explicit progression_ids above only for verified exercise-variation changes. Do not convert the remaining free-text notes into automatic swaps.
+Implement rep-first progression on the same exercise: add repetitions within the range, then provide guidance for a small load increase and reset near 10 reps. Use explicit progression_ids only for verified exercise-variation changes. Do not manipulate tempo to manufacture progression or convert free-text notes into automatic swaps.
 
 
 ## Coaching-content completeness findings
