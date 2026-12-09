@@ -287,3 +287,25 @@ def test_available_heel_wedge_does_not_make_heel_elevated_squat_an_automatic_pro
     )
     exercise_result = result["sessions"][0]["exercises"][0]
     assert exercise_result["exercise_id"] != "heel_elevated_squat"
+
+
+
+def test_heel_elevation_requires_the_explicit_reason_not_only_the_equipment():
+    from training.movement_coaching import build_movement_decision
+
+    decision = build_movement_decision(
+        "squat",
+        "REGRESS",
+        equipment=["weight_plate"],
+        selected_exercise_id="heel_elevated_squat",
+        user_report={"status": "needs_support"},
+        decision_reason="Preverjanje brez navedbe razloga za podlaganje pet.",
+    )
+    with pytest.raises(ProgramSafetyBlock):
+        generate_program({
+            "goal": "strength",
+            "experience": "beginner",
+            "sessions_per_week": 2,
+            "session_minutes": 60,
+            "equipment": ["bodyweight", "weight_plate"],
+        }, movement_decisions={"squat": decision})
