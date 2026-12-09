@@ -75,6 +75,6 @@ Implement load/repetition/tempo/range/leverage progression on the same exercise 
 ## Coaching-content completeness findings
 
 - All 127 entries currently contain Slovenian cues and warnings.
-- 33 of 127 entries contain a dedicated range_of_motion field and 32 contain structured range_of_motion_guidance_sl. The remaining entries need an exercise-specific amplitude audit before the catalogue can be called complete for ROM guidance.
+- 63 of 127 entries contain a dedicated range_of_motion field and structured range_of_motion_guidance_sl. **All 62 main exercises now have both fields**, with start position, target range, control criteria and adjustment. The remaining 64 non-main entries still need an exercise-specific amplitude audit before the entire catalogue can be called complete.
 - No current catalogue entry has the explicit English cues_en, warnings_en or range_of_motion_en fields. The English programme gate therefore correctly fails closed; do not weaken it to publish incomplete coaching instructions.
 - C1 must prioritize exercise-specific range guidance for the six foundational patterns and the no-equipment/kettlebell pilot set. English localization is a separate content-completion requirement before English programme generation is enabled.
