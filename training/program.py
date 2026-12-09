@@ -248,14 +248,14 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
             patterns = [
                 *(["trunk_stability"] if include_stability else []),
                 "squat", "hinge", "horizontal_push", "horizontal_pull",
-                *(["lunge"] if not include_stability else []),
+                *(["vertical_push"] if not include_stability else []),
                 "conditioning",
             ]
         else:
             patterns = [
                 *(["trunk_stability"] if include_stability else []),
                 "squat", "hinge", "horizontal_push", "vertical_pull",
-                *(["locomotion"] if not include_stability else []),
+                *(["lunge"] if not include_stability else ["locomotion"]),
                 "conditioning",
             ]
         # Experience is not a landing-readiness screen: no default jumps.
