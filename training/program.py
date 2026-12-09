@@ -622,7 +622,7 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         and not advanced_strength_specialist
     ):
         sets, reps = 3, "10–15"
-        rest = 120 if (pattern in {"squat", "hinge"} or (goal == "hypertrophy" and level == "advanced")) else 90
+        rest = 120 if (pattern in {"squat", "hinge"} or (level == "advanced" and goal in {"hypertrophy", "strength_hypertrophy"})) else 90
 
     if pattern == "mobility_stretch":
         tempo, tempo_description, tempo_seconds = "zadržanje", "Zadrži blag do zmeren razteg, dihaj sproščeno in ne sili v končni položaj.", 0
