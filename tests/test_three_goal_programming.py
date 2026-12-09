@@ -235,3 +235,33 @@ def test_five_programming_directions_produce_two_distinct_consecutive_workouts()
         second = [exercise["exercise_id"] for exercise in plan["sessions"][1]["exercises"]]
         assert first and second, item
         assert first != second, item
+
+
+
+def test_advanced_hypertrophy_uses_three_straight_sets_for_every_main_lift_and_balanced_four_day_split():
+    plan = generate_program({
+        "goal": "strength_hypertrophy",
+        "experience": "advanced",
+        "training_emphasis": "hypertrophy",
+        "sessions_per_week": 4,
+        "session_minutes": 75,
+        "equipment": all_equipment(),
+        "include_accessories": True,
+    })
+    assert len(plan["sessions"]) == 4
+    for session in plan["sessions"]:
+        for item in session["exercises"]:
+            if item.get("training_role") == "main":
+                assert item["prescription"]["sets"] == 3, item
+                assert item["prescription"]["rest_seconds"] == 120, item
+            assert "superset_group" not in item
+
+    frequency = plan["weekly_summary"]["pattern_session_frequency"]
+    for pattern in (
+        "squat", "hinge", "lunge", "hip_extension",
+        "horizontal_push", "horizontal_pull", "vertical_push", "vertical_pull",
+    ):
+        assert frequency.get(pattern, 0) == 2, (pattern, frequency)
+
+    balance = plan["weekly_summary"]["weekly_volume_audit"]["push_pull"]
+    assert balance["total_push_sets"] == balance["total_pull_sets"]
