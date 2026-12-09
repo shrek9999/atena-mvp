@@ -71,8 +71,9 @@ def test_squat_uses_three_repetitions_and_approved_heel_support_rule():
     assert "Tri ponovitve" in next(
         item["description"] for item in squat["learning_methods"] if item["id"] == "bodyweight_squat"
     )
-    assert "predklon trupa prekomeren ali imaš težave z ravnotežjem" in protocol["adaptations"]["heel_lift"]
-    assert "ni samodejni ukrep" in protocol["adaptations"]["heel_lift"]
+    assert "omejena dorzalna fleksija" in protocol["adaptations"]["heel_lift"]
+    assert "zavestna progresija" in protocol["adaptations"]["heel_lift"]
+    assert "ne dodajaj predklona" in protocol["adaptations"]["heel_lift"]
     assert "začasno podloži pete" in protocol["adaptations"]["balance"]
 
 
