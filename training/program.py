@@ -1492,9 +1492,9 @@ def generate_program(
                     if item["id"] == "barbell_bench_press":
                         if planning_goal == "strength" and p["experience"] == "advanced":
                             return -20
-                        if planning_goal in {"strength", "strength_hypertrophy"} and p["experience"] != "beginner":
-                            # Preserve a strength-specific barbell exposure, then rotate a
-                            # suitable bodyweight push variation into the next session.
+                        if planning_goal == "strength_hypertrophy" and p["experience"] != "advanced":
+                            return 10
+                        if planning_goal == "strength" and p["experience"] != "beginner":
                             return -10 if session_index % 2 == 0 else 5
                         return 5
                     if item["id"] == "dumbbell_bench_press" and planning_goal in {"hypertrophy", "strength_hypertrophy"}:
@@ -1510,6 +1510,8 @@ def generate_program(
                     if item["id"] == "dumbbell_bench_press":
                         return 0 if {"dumbbell", "bench"}.issubset(available_equipment) else 5
                     if item["id"] == "push_up":
+                        if planning_goal == "strength_hypertrophy" and p["experience"] != "advanced":
+                            return -20
                         # Bodyweight work is a deliberate part of mixed-equipment plans,
                         # not something discarded merely because weights are available.
                         return -5 if session_index % 2 == 1 else 0
