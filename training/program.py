@@ -878,7 +878,7 @@ def generate_program(
                 )
                 quad_bias_progression = (
                     decision == "READY"
-                    and report_status == "ready"
+                    and report_status == "movement_controlled"
                     and heel_reason == "quad_bias"
                     and planning_goal in {"strength", "hypertrophy", "strength_hypertrophy"}
                 )
@@ -1470,6 +1470,20 @@ def generate_program(
                     })
                     continue
             structured_decision = movement_decisions_by_pattern.get(pattern)
+            if structured_decision and structured_decision["decision"] == "READY" and structured_decision.get("selected_exercise_id"):
+                # An explicit READY selection is a deliberate exercise choice,
+                # not an inferred default. Keep the chosen catalogue item.
+                target = next(
+                    (item for item in reference_catalogue
+                     if item["id"] == structured_decision["selected_exercise_id"]),
+                    None,
+                )
+                if target is None or target["pattern"] != pattern:
+                    raise ProgramValidationError(
+                        f"Izbrana vaja {structured_decision['selected_exercise_id']} za {pattern} ni v potrjenem katalogu."
+                    )
+                candidates = [target]
+
             if structured_decision and structured_decision["decision"] in {"LEARN", "REGRESS"}:
                 target_id = structured_decision.get("resolved_exercise_id")
                 method = next(
