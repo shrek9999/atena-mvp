@@ -559,9 +559,11 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
             # Coach-approved advanced strength prescription: traditional straight
             # sets, 5x5, with a full five-minute recovery for main compound lifts.
             sets, reps, rir, rest = 5, "5", 2, 300
-        elif level == "advanced" and pattern in {"horizontal_pull", "vertical_pull"}:
-            # Slightly more pulling volume offsets the heavier 5x5 press work.
-            sets, reps, rir, rest = 4, "6–8", 2, 90
+        elif level == "advanced" and pattern == "horizontal_pull":
+            # More horizontal pulling balances the heavy 5x5 bench/press work.
+            sets, reps, rir, rest = 5, "6–8", 2, 60
+        elif level == "advanced" and pattern == "vertical_pull":
+            sets, reps, rir, rest = 3, "6–8", 2, 60
         elif pattern in {"squat", "hinge"}:
             if level == "beginner":
                 sets, reps, rir, rest = 3, "8–12", 3, 120
