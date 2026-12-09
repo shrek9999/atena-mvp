@@ -1562,8 +1562,11 @@ def generate_program(
                         return -15
                     if item["id"] in {"back_squat", "front_squat"} and {"barbell", "rack"}.issubset(available_equipment):
                         return -10 if planning_goal == "strength" else -5
-                    # Heel elevation remains an explicit choice: technical support
-                    # or quad bias must be recorded in the movement decision.
+                    # Keep heel elevation out of the default choice; explicit
+                    # movement decisions may still select it for technical support
+                    # or quad bias.
+                    if item["id"] == "heel_elevated_squat":
+                        return 50
                     if item["id"] in {"dumbbell_squat_front_rack", "squat_goblet"} and {"dumbbell", "kettlebell"} & available_equipment:
                         return -10
                     if item["id"] in {"dumbbell_squat_side", "two_dumbbell_squat"}:
