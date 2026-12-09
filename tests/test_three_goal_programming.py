@@ -207,7 +207,7 @@ def test_functional_metcon_prioritizes_simple_repeatable_conditioning_exercises(
         if exercise["pattern"] == "conditioning"
     ]
     assert conditioning
-    assert all(item["exercise_id"] in {"mountain_climber", "step_up_intervals"} for item in conditioning)
+    assert all(item["exercise_id"] == "step_up_intervals" for item in conditioning)
     assert all(item["exercise_id"] not in {"burpee", "shuttle_run"} for item in conditioning)
 
 
