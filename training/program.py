@@ -1306,7 +1306,7 @@ def generate_program(
                         "pattern": pattern,
                         "tasks": affected_tasks,
                         "action": "unloaded_learning_task_only",
-                        "message": "Predklon z nevtralno hrbtenico najprej utrdi kot učno nalogo. Predklon ob steni je namenjen učenju koordinacije, ne delovni seriji.",
+                        "message": "Predklon z nevtralno hrbtenico najprej utrdi kot učno nalogo s palico ali metlo. Učna naloga ne šteje kot delovna serija.",
                     })
                     continue
                 if target is None or target["pattern"] != pattern:
