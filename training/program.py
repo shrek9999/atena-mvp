@@ -2314,11 +2314,52 @@ def generate_program(
     total_pull_sets = horizontal_pull_sets + vertical_pull_sets
     knee_dominant_sets = pattern_work_sets["squat"] + pattern_work_sets["lunge"]
     hip_dominant_sets = pattern_work_sets["hinge"] + pattern_work_sets["hip_extension"]
+    # Keep the weekly totals auditable at session level. This supports
+    # subsequent recovery-spacing checks without assuming that sessions are
+    # scheduled on specific weekdays.
+    per_session_volume = []
+    for session in plans:
+        session_primary: Counter[str] = Counter()
+        session_secondary: Counter[str] = Counter()
+        session_patterns: Counter[str] = Counter()
+        for item in session["exercises"]:
+            sets = item["prescription"]["sets"]
+            session_patterns[item["pattern"]] += sets
+            for muscle in item.get("primary_muscles", []):
+                session_primary[muscle] += sets
+            for muscle in item.get("secondary_muscles", []):
+                session_secondary[muscle] += sets
+        session_hp = session_patterns["horizontal_push"]
+        session_vp = session_patterns["vertical_push"]
+        session_hpull = session_patterns["horizontal_pull"]
+        session_vpull = session_patterns["vertical_pull"]
+        session_knee = session_patterns["squat"] + session_patterns["lunge"]
+        session_hip = session_patterns["hinge"] + session_patterns["hip_extension"]
+        per_session_volume.append({
+            "session": session["session"],
+            "total_work_sets": sum(item["prescription"]["sets"] for item in session["exercises"]),
+            "primary_muscle_sets": dict(session_primary),
+            "secondary_muscle_sets": dict(session_secondary),
+            "pattern_work_sets": dict(session_patterns),
+            "push_pull": {
+                "total_push_sets": session_hp + session_vp,
+                "total_pull_sets": session_hpull + session_vpull,
+                "push_to_pull_ratio": round((session_hp + session_vp) / (session_hpull + session_vpull), 2)
+                    if session_hpull + session_vpull else None,
+            },
+            "knee_hip_dominance": {
+                "knee_dominant_sets": session_knee,
+                "hip_dominant_sets": session_hip,
+                "knee_to_hip_ratio": round(session_knee / session_hip, 2) if session_hip else None,
+            },
+        })
+
     weekly_volume_audit = {
         "primary_muscle_sets": dict(primary_muscle_sets),
         "secondary_muscle_sets": dict(secondary_muscle_sets),
         "estimated_muscle_exposure": estimated_muscle_exposure,
         "secondary_set_weight": 0.5,
+        "per_session": per_session_volume,
         "interpretation": "Sekundarna izpostavljenost je informativna ocena, ne enakovredna neposredni delovni seriji. Podatki so namenjeni pregledu razporeditve, ne samodejnemu določanju optimalnega volumna.",
         "push_pull": {
             "horizontal_push_sets": horizontal_push_sets,
