@@ -238,9 +238,8 @@ def validate_profile(profile: object) -> dict:
 def _session_patterns(session_index: int, sessions: int, goal: str, include_accessories: bool = False, include_stability: bool = False, experience: str = "intermediate", session_minutes: int = 60) -> list[str]:
     """Compact full-body templates; trunk-control work is added only when feedback supports it."""
     if goal == "fat_loss" and sessions >= 3 and session_index >= 2:
-        # Two resistance-focused full-body days remain the foundation. Additional days
-        # add a short aerobic/conditioning session rather than more lifting volume.
-        return ["locomotion", "lunge", "conditioning"]
+        # Additional days are aerobic Z2 exposures, not extra resistance/MetCon volume.
+        return ["locomotion"]
     if goal == "strength" and experience == "advanced":
         # Advanced strength uses focused straight-set sessions so 5x5 main lifts
         # can retain their full five-minute recovery instead of being trimmed by
@@ -291,9 +290,16 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
         # Functional work rotates balanced strength emphases rather than repeating
         # the same four patterns three or four times every week. Each session
         # includes active mobility/full-ROM work and a simple conditioning block.
-        functional_a = ["squat", "hinge", "horizontal_push", "horizontal_pull", "locomotion", "conditioning"]
-        functional_b = ["lunge", "hip_extension", "vertical_push", "vertical_pull", "conditioning"]
-        functional_c = ["squat", "hinge", "horizontal_push", "vertical_pull", "conditioning"]
+        if session_minutes <= 30:
+            # Short sessions retain a lower-body pattern, a balanced upper-body
+            # push/pull pair and a brief conditioning task. Rotate emphasis weekly.
+            functional_a = ["squat", "horizontal_push", "horizontal_pull", "conditioning"]
+            functional_b = ["hinge", "vertical_push", "vertical_pull", "conditioning"]
+            functional_c = ["lunge", "horizontal_push", "horizontal_pull", "conditioning"]
+        else:
+            functional_a = ["squat", "hinge", "horizontal_push", "horizontal_pull", "locomotion", "conditioning"]
+            functional_b = ["lunge", "hip_extension", "vertical_push", "vertical_pull", "conditioning"]
+            functional_c = ["squat", "hinge", "horizontal_push", "vertical_pull", "conditioning"]
         templates = {
             2: [functional_a, functional_b],
             3: [functional_a, functional_b, functional_c],
@@ -607,23 +613,6 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
             sets, reps, rir, rest = 3, "8–12", 3, 90
         else:
             sets, reps, rir, rest = 3, "6–10", 2, 120
-    # General strength and muscle-building work uses a simple double-progression
-    # range: keep three sets and build repetitions before increasing load.
-    # The established advanced-strength 5x5 specialization remains unchanged.
-    advanced_strength_specialist = (
-        goal == "strength" and level == "advanced"
-        and exercise.get("training_role") == "main"
-    )
-    if (
-        goal in {"strength", "hypertrophy", "strength_hypertrophy", "functional", "fat_loss"}
-        and exercise.get("training_role") == "main"
-        and pattern in {"squat", "hinge", "lunge", "horizontal_push", "horizontal_pull", "vertical_push", "vertical_pull", "hip_extension"}
-        and not is_power
-        and not advanced_strength_specialist
-    ):
-        sets, reps = 3, "10–15"
-        rest = 120 if (pattern in {"squat", "hinge"} or (level == "advanced" and goal in {"hypertrophy", "strength_hypertrophy"})) else 90
-
     if pattern == "mobility_stretch":
         tempo, tempo_description, tempo_seconds = "zadržanje", "Zadrži blag do zmeren razteg, dihaj sproščeno in ne sili v končni položaj.", 0
     elif goal == "mobility" and exercise.get("mobility_strength"):
