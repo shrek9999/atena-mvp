@@ -1872,8 +1872,33 @@ def generate_program(
             raise ProgramValidationError(
                 "Za izbrane gibalne vzorce in razpoložljivo opremo ni dovolj preverjenih vaj."
             )
+        # The frontend renders the session heading from these explicit fields.
+        # Derive coverage from exercises actually selected for this session plus
+        # visible learning tasks; never send an empty "movement focus" fallback.
+        visible_learning_patterns = [
+            pattern_key
+            for pattern_key, record in movement_decisions_by_pattern.items()
+            if pattern_key in patterns
+            and record.get("decision") in {"LEARN", "REGRESS"}
+            and record.get("learning_task_visible", False)
+        ]
+        covered_patterns = sorted({
+            item["pattern"] for item in selected
+        } | set(visible_learning_patterns))
+        foundational_patterns = {
+            "squat", "hinge", "horizontal_push", "horizontal_pull",
+            "vertical_push", "lunge",
+        }
+        covered_foundational = foundational_patterns.intersection(covered_patterns)
+        session_focus = (
+            "movement_learning" if not selected and visible_learning_patterns
+            else "full_body" if len(covered_foundational) >= 4
+            else "targeted"
+        )
         plans.append({
             "session": session_index + 1,
+            "session_focus": session_focus,
+            "covered_patterns": covered_patterns,
             "title": (f"Trening {session_index + 1} – vzdržljivost" if planning_goal == "endurance" else f"Trening {session_index + 1} – mobilnost in gibljivost" if planning_goal == "mobility" else f"Trening {session_index + 1} – funkcionalna pripravljenost" if planning_goal == "functional" else f"Trening {session_index + 1} – aerobna in kondicijska priprava" if planning_goal == "fat_loss" and session_index >= 2 else f"Trening {session_index + 1} – celotno telo"),
             "warm_up_minutes": warm_up_minutes,
             "warm_up_range": "5–7 min" if p["session_minutes"] <= 30 else "5–10 min",
