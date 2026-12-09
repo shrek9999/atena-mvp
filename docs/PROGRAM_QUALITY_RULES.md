@@ -18,7 +18,7 @@ Privzeta predpostavka je splošna populacija z malo ali nekaj izkušnjami s fitn
 
 ## Progresija moči in mišične mase
 - Pri večini osnovnih vaj najprej napredujejo ponovitve, šele nato zunanje breme ali zahtevnost različice.
-- Osnovni okvir: **3 delovne serije po 10–15 ponovitev**. Vadeči postopno povečuje ponovitve ob enaki tehniki, amplitudi in nadzoru.
+- Osnovni okvir: **3 delovne serije**. Ponovitve napredujejo po preprostih korakih **10 → 12 → 15** (oziroma po ustreznem območju vaje), ob enaki tehniki, amplitudi in nadzoru.
 - Ko v vseh treh serijah doseže zgornjo mejo kakovostno in z ustrezno rezervo, poveča breme ali izbere ustrezno zahtevnejšo različico; ponovitve se vrnejo približno na 10.
 - Breme se povečuje z najmanjšim razpoložljivim korakom. Če tehnika, amplituda ali regeneracija niso ustrezne, se odmerek ohrani ali zmanjša.
 - Napredna specializacija za moč z dogovorjenim protokolom 5×5 ostane ločena izjema.
