@@ -33,7 +33,7 @@ def test_learning_demonstrations_endpoint_returns_only_registry_publishable_reco
         "squat": "vGu9T3FFjmc",
         "hinge": "8KhEVCDOkRk",
         "horizontal_push": "86n5otUHfMQ",
-        "vertical_push": "_J1G7--TRus",
+        "vertical_push": "TNiOG70LdxI",
         "lunge": "MYg8xEdmTGk",
     }
     for pattern, video_id in expected.items():
@@ -48,7 +48,7 @@ def test_learning_demonstrations_endpoint_returns_only_registry_publishable_reco
     for pattern in ("squat", "hinge", "horizontal_push", "vertical_push", "lunge"):
         assert body["demonstrations"][pattern]
         assert all(video["channel_name"] == "ATENA" for video in body["demonstrations"][pattern])
-    assert {video["video_id"] for video in body["demonstrations"]["vertical_push"]} == {"_J1G7--TRus", "TNiOG70LdxI"}
+    assert [video["video_id"] for video in body["demonstrations"]["vertical_push"]] == ["TNiOG70LdxI"]
 
 
 def test_learning_demonstrations_endpoint_rejects_unknown_patterns(monkeypatch):
