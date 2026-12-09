@@ -443,7 +443,8 @@ def test_bodyweight_squat_learning_task_exposes_three_reps_and_six_internal_crit
     assert {item["id"] for item in protocol["criteria"]} == {
         "tempo", "balance", "foot_stability", "knee_control", "trunk_control", "tolerated_rom",
     }
-    assert "predklon trupa prekomeren ali imaš težave z ravnotežjem" in protocol["adaptations"]["heel_lift"]
+    assert "omejena dorzalna fleksija" in protocol["adaptations"]["heel_lift"]
+    assert "zavestna progresija" in protocol["adaptations"]["heel_lift"]
     assert "ni samodejni ukrep" in protocol["adaptations"]["heel_lift"]
     assert "ne podlagaj pet" in protocol["adaptations"]["forefoot_lift"]
     assert "začasno podloži pete" in protocol["adaptations"]["excessive_forward_lean"]
