@@ -162,12 +162,26 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
     "horizontal_pull": {
         "label": "Horizontalni poteg – veslanje",
         "task_id": "bent_over_row",
-        "task": "Izvedi 3 ponovitve veslanja v predklonu z zelo lahkim bremenom v tempu 1–1–2. Ohrani stabilen kot trupa, brez guganja ali uporabe zagona. TRX oziroma inverzno veslanje in veslanje z elastiko sta ločeni različici horizontalnega potega, ne regresiji veslanja v predklonu.",
+        "task": "Izvedi 3 ponovitve veslanja v predklonu s palico ali metlo v tempu 1–1–2. Najprej vzpostavi predklon s tremi stičnimi točkami palice; nato z njo vadi pot komolcev in nadzor lopatic. Trup ostane stabilen. Palica je učni pripomoček brez dodatne obremenitve. TRX oziroma inverzno veslanje in veslanje z elastiko sta ločeni različici horizontalnega potega.",
         "exercise_ids": [
             "band_row", "trx_row", "ring_row", "one_arm_row",
             "kettlebell_one_arm_row", "dumbbell_bent_over_row", "barbell_bent_over_row",
         ],
         "learning_methods": [
+            {
+                "id": "dowel_bent_over_row",
+                "learning_only": True,
+                "label": "Veslanje v predklonu s palico ali metlo",
+                "description": (
+                    "Najprej s palico ob hrbtu utrdi predklon in tri stične točke: zatilje, "
+                    "zgornji del hrbta ter trtico oziroma križnico. Nato palico primi z obema "
+                    "rokama in izvedi tri nadzorovane ponovitve gibalne poti veslanja v tempu "
+                    "1–1–2. Komolce vodi nazaj, lopatici nadzorovano približaj in ju pri "
+                    "vračanju razmakni. Trup ostane v istem položaju. Palica ali metla je "
+                    "učni pripomoček brez dodatne obremenitve."
+                ),
+                "exercise_id": None,
+            },
             {
                 "id": "light_one_arm_hinge_row",
                 "label": "Veslanje v predklonu z zelo lahkim bremenom",

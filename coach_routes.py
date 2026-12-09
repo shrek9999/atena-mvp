@@ -70,27 +70,18 @@ DEFAULT_LEARNING_METHODS = {
     "squat": "bodyweight_squat",
     "hinge": "dowel_four_point",
     "horizontal_push": "incline_push_up",
-    "horizontal_pull": "light_one_arm_hinge_row",
+    "horizontal_pull": "dowel_bent_over_row",
     "vertical_push": "light_overhead_press",
     "lunge": "supported_split_squat",
 }
 
 def _default_learning_methods_for_profile(profile: dict) -> dict:
-    """Choose a row method that matches the saved profile's actual equipment."""
-    methods = dict(DEFAULT_LEARNING_METHODS)
-    equipment = set(profile.get("equipment") or [])
-    if {"dumbbell", "kettlebell"} & equipment:
-        methods["horizontal_pull"] = "light_one_arm_hinge_row"
-    elif "barbell" in equipment:
-        methods["horizontal_pull"] = "light_barbell_row"
-    elif "resistance_band" in equipment:
-        # Band row is a separate horizontal-pull exercise, not a regression
-        # of the bent-over-row test.
-        methods["horizontal_pull"] = "band_row"
-    else:
-        # No external pulling load: keep the module as an unloaded learning task.
-        methods["horizontal_pull"] = "scapular_coordination"
-    return methods
+    """Use the same stick-based C1 learning task for every equipment profile.
+
+    Equipment changes the later programme exercise, not the movement pattern
+    or teaching method used to learn the bent-over-row mechanics.
+    """
+    return dict(DEFAULT_LEARNING_METHODS)
 
 # Six internal criterion IDs are retained for progress validation. The C1 UI
 # groups them into four visible checkpoints; do not display these as six fields.
@@ -2993,7 +2984,7 @@ def coach_learning_demonstrations():
         "squat": ("bodyweight_squat", "air_squat"),
         "hinge": ("dowel_four_point", None),
         "horizontal_push": ("incline_push_up", "push_up_incline"),
-        "horizontal_pull": ("light_barbell_row", "barbell_bent_over_row"),
+        "horizontal_pull": ("dowel_bent_over_row", None),
         "vertical_push": ("light_overhead_press", None),
         "lunge": (None, "reverse_lunge"),
     }

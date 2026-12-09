@@ -28,10 +28,13 @@ def test_saved_profile_rejects_non_boolean_pistol_squat_competency():
         _validate_profile({**BASE, "pistol_squat_capable": "yes"})
 
 
-def test_saved_profile_horizontal_pull_method_matches_available_equipment():
-    assert _default_learning_methods_for_profile({"equipment": ["bodyweight"]})["horizontal_pull"] == "scapular_coordination"
-    assert _default_learning_methods_for_profile({"equipment": ["dumbbell"]})["horizontal_pull"] == "light_one_arm_hinge_row"
-    assert _default_learning_methods_for_profile({"equipment": ["kettlebell"]})["horizontal_pull"] == "light_one_arm_hinge_row"
-    assert _default_learning_methods_for_profile({"equipment": ["barbell"]})["horizontal_pull"] == "light_barbell_row"
-    assert _default_learning_methods_for_profile({"equipment": ["resistance_band"]})["horizontal_pull"] == "band_row"
-    assert _default_learning_methods_for_profile({"equipment": ["dumbbell", "resistance_band"]})["horizontal_pull"] == "light_one_arm_hinge_row"
+def test_saved_profile_uses_the_same_stick_based_horizontal_pull_learning_method_for_every_equipment_profile():
+    for equipment in (
+        ["bodyweight"],
+        ["dumbbell"],
+        ["kettlebell"],
+        ["barbell"],
+        ["resistance_band"],
+        ["dumbbell", "resistance_band"],
+    ):
+        assert _default_learning_methods_for_profile({"equipment": equipment})["horizontal_pull"] == "dowel_bent_over_row"

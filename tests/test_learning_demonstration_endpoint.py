@@ -33,7 +33,6 @@ def test_learning_demonstrations_endpoint_returns_only_registry_publishable_reco
         "squat": "vGu9T3FFjmc",
         "hinge": "8KhEVCDOkRk",
         "horizontal_push": "86n5otUHfMQ",
-        "horizontal_pull": "MSV-lzGszlA",
         "vertical_push": "_J1G7--TRus",
         "lunge": "MYg8xEdmTGk",
     }
@@ -43,8 +42,10 @@ def test_learning_demonstrations_endpoint_returns_only_registry_publishable_reco
             for video in body["demonstrations"][pattern]
         ), pattern
 
-    # All six C1 patterns now resolve to coach-approved ATENA footage.
-    for pattern in ("squat", "hinge", "horizontal_push", "horizontal_pull", "vertical_push", "lunge"):
+    # The current row video demonstrates a loaded barbell row, not the required
+    # dowel/broomstick C1 learning task; do not show it for that module.
+    assert body["demonstrations"]["horizontal_pull"] == []
+    for pattern in ("squat", "hinge", "horizontal_push", "vertical_push", "lunge"):
         assert body["demonstrations"][pattern]
         assert all(video["channel_name"] == "ATENA" for video in body["demonstrations"][pattern])
     assert {video["video_id"] for video in body["demonstrations"]["vertical_push"]} == {"_J1G7--TRus", "TNiOG70LdxI"}
@@ -97,7 +98,7 @@ def test_learning_demonstrations_endpoint_returns_public_fields_only(monkeypatch
     assert set(body["demonstrations"]) == {"squat"}
 
 
-def test_horizontal_pull_demo_uses_the_light_bent_over_row_learning_method(monkeypatch):
+def test_horizontal_pull_demo_does_not_substitute_the_loaded_barbell_row_for_stick_learning(monkeypatch):
     client = _client(monkeypatch)
     calls = []
     monkeypatch.setattr(
@@ -110,7 +111,7 @@ def test_horizontal_pull_demo_uses_the_light_bent_over_row_learning_method(monke
         headers={"X-Pilot-Token": "test-only-secret"},
     )
     assert response.status_code == 200
-    assert calls == [("horizontal_pull", "light_barbell_row", "barbell_bent_over_row")]
+    assert calls == [("horizontal_pull", "dowel_bent_over_row", None)]
 
 
 def test_lunge_demo_uses_the_reverse_lunge_c1_module(monkeypatch):
