@@ -246,17 +246,15 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
         # simple, repeatable conditioning block in every functional session.
         if session_index % 2 == 0:
             patterns = [
-                *(["trunk_stability"] if include_stability else []),
+                *(["trunk_stability"] if include_stability else ["vertical_push"]),
                 "squat", "hinge", "horizontal_push", "horizontal_pull",
-                *(["vertical_push"] if not include_stability else []),
                 "conditioning",
             ]
         else:
             patterns = [
                 *(["trunk_stability"] if include_stability else []),
                 "squat", "hinge", "horizontal_push", "vertical_pull",
-                *(["lunge"] if not include_stability else ["locomotion"]),
-                "conditioning",
+                *(["lunge", "locomotion"] if not include_stability else ["locomotion"]),
             ]
         # Experience is not a landing-readiness screen: no default jumps.
         return patterns
