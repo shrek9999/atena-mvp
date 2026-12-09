@@ -962,7 +962,8 @@ def test_advanced_strength_emphasis_uses_strength_specific_main_lift_dose():
     }
     result = generate_program(profile)
     main = [item for session in result["sessions"] for item in session["exercises"]
-            if item["pattern"] in {"squat", "hinge"}]
+            if item["pattern"] in {"squat", "hinge", "horizontal_push", "vertical_push"}
+            and item["training_role"] == "main"]
     assert result["goal"] == "strength_hypertrophy"
     assert result["training_emphasis"] == "strength"
     assert main and all(
