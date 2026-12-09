@@ -331,9 +331,9 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
         # lower-body work and horizontal/vertical push-pull exposures are shared
         # without repeating every foundational pattern in every session.
         strength_a = ["squat", "hinge", "horizontal_push", "horizontal_pull"]
-        if sessions == 2 and session_minutes <= 45:
-            # Short two-day plans retain a unilateral knee-dominant exposure
-            # on both days while reserving direct hip extension for day B.
+        if sessions == 2:
+            # Two-day plans retain a unilateral knee-dominant exposure on both
+            # days; direct hip extension remains an additional emphasis on day B.
             strength_a = ["squat", "hinge", "lunge", "horizontal_push", "horizontal_pull"]
         strength_b = ["lunge", "hip_extension", "vertical_push", "vertical_pull"]
         strength_c = ["squat", "hinge", "vertical_push", "vertical_pull"]
@@ -690,6 +690,11 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
     ):
         prescription["reps"] = "12–20"
 
+    if goal == "fat_loss" and pattern == "locomotion":
+        prescription.update({
+            "work_seconds": max(900, (session_minutes - 10) * 60),
+            "time_label": "aerobnega dela",
+        })
     if session_minutes <= 30 and pattern in {
         "squat", "hinge", "lunge", "horizontal_push", "horizontal_pull",
         "vertical_push", "vertical_pull", "hip_extension",
