@@ -958,7 +958,7 @@ def test_advanced_strength_emphasis_uses_strength_specific_main_lift_dose():
     profile = {
         "goal": "strength_hypertrophy", "experience": "advanced",
         "training_emphasis": "strength", "sessions_per_week": 2,
-        "session_minutes": 90, "equipment": ["barbell", "rack", "weight_plate", "dumbbell", "bench", "pull_up_bar"],
+        "session_minutes": 60, "equipment": ["barbell", "rack", "weight_plate", "dumbbell", "bench", "pull_up_bar"],
     }
     result = generate_program(profile)
     main = [item for session in result["sessions"] for item in session["exercises"]
