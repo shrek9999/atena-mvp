@@ -8,7 +8,8 @@ from itertools import product
 import pytest
 
 from training.catalogue import get_exercise, load_catalogue
-from training.program import ProgramSafetyBlock, generate_program
+from training.movement_assessment import MOVEMENT_TASKS
+from training.program import ProgramSafetyBlock, _prescription, generate_program
 
 
 def _complete_equipment_set():
@@ -159,3 +160,70 @@ def test_catalogue_does_not_recommend_table_rows_as_a_regression_for_other_rows(
     catalogue = {item["id"]: item for item in load_catalogue()}
     for exercise_id in ["trx_row", "ring_row", "barbell_bent_over_row"]:
         assert "inverted_row_table" not in catalogue[exercise_id]["regressions"]
+
+
+
+def test_beginner_dynamic_strength_work_uses_confirmed_311_tempo():
+    squat = get_exercise("air_squat")
+    beginner = _prescription("strength_hypertrophy", "beginner", "squat", squat, 60)
+    regular = _prescription("strength_hypertrophy", "intermediate", "squat", squat, 60)
+
+    assert beginner["tempo"] == "3–1–1–0"
+    assert beginner["tempo_seconds_per_rep"] == 5
+    assert regular["tempo"] == "3–1–2–0"
+    assert regular["tempo_seconds_per_rep"] == 6
+
+
+def test_heel_elevated_squat_is_not_selected_from_equipment_availability_alone():
+    plan = generate_program({
+        "goal": "strength_hypertrophy",
+        "experience": "beginner",
+        "sessions_per_week": 2,
+        "session_minutes": 60,
+        "equipment": ["bodyweight", "weight_plate", "heel_wedge"],
+    })
+    selected_ids = {
+        item["exercise_id"]
+        for session in plan["sessions"]
+        for item in session["exercises"]
+    }
+    assert "heel_elevated_squat" not in selected_ids
+
+
+def test_bodyweight_hinge_has_no_wall_based_regression():
+    hinge = get_exercise("bodyweight_hip_hinge")
+    assert hinge is not None
+    assert hinge["regressions"] == []
+    assert all("steni" not in item.lower() and "wall" not in item.lower() for item in hinge["regressions"])
+
+
+def test_legacy_movement_assessment_labels_match_approved_tasks():
+    assert MOVEMENT_TASKS["squat"] == "prosti počep z lastno težo"
+    assert MOVEMENT_TASKS["hinge"] == "predklon s palico ali metlo"
+    assert MOVEMENT_TASKS["push"] == "skleca na stabilni povišani opori"
+    assert MOVEMENT_TASKS["pull"] == "veslanje v predklonu s palico ali metlo"
+
+
+def test_weekly_volume_audit_reports_primary_secondary_and_pattern_balance():
+    plan = generate_program({
+        "goal": "strength_hypertrophy",
+        "experience": "intermediate",
+        "sessions_per_week": 2,
+        "session_minutes": 60,
+        "equipment": _complete_equipment_set(),
+    })
+    audit = plan["weekly_summary"]["weekly_volume_audit"]
+
+    assert audit["primary_muscle_sets"]
+    assert audit["secondary_muscle_sets"]
+    assert audit["estimated_muscle_exposure"]
+    assert audit["secondary_set_weight"] == 0.5
+    assert audit["push_pull"]["total_push_sets"] > 0
+    assert audit["push_pull"]["total_pull_sets"] > 0
+    assert audit["knee_hip_dominance"]["knee_dominant_sets"] > 0
+    assert audit["knee_hip_dominance"]["hip_dominant_sets"] > 0
+    assert all(
+        "secondary_muscles" in item
+        for session in plan["sessions"]
+        for item in session["exercises"]
+    )
