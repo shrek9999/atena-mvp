@@ -67,7 +67,7 @@ SUPPORTED_VARIANTS = {
 # This is deliberately narrower than the general supported-variant registry.
 SYMPTOM_REGRESSION_VARIANTS = {
     "squat": ("supported_squat", "chair_sit_to_stand", "reaching_squat", "air_squat"),
-    "hinge": ("wall_hip_hinge", "bodyweight_hip_hinge"),
+    "hinge": ("bodyweight_hip_hinge",),
     "horizontal_push": ("push_up_incline",),
     "vertical_push": (),
     "horizontal_pull": (),
