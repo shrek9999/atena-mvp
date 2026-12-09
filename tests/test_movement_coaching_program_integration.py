@@ -313,7 +313,7 @@ def test_band_row_learning_does_not_require_bent_over_hinge_readiness():
     assert _pattern_exercises(plan, "horizontal_pull")
 
 
-def test_saved_needs_support_self_report_resolves_to_wall_hinge_learning_task():
+def test_saved_needs_support_self_report_resolves_to_dowel_hinge_learning_task():
     profile = {
         **BASE,
         "experience": "beginner",
@@ -322,6 +322,7 @@ def test_saved_needs_support_self_report_resolves_to_wall_hinge_learning_task():
     decision = build_movement_decision(
         "hinge", "LEARN",
         user_report={"status": "needs_support"},
+        selected_learning_method="dowel_four_point",
         decision_reason="Uporabnik potrebuje lažjo učno različico predklona.",
     )
     plan = generate_program(profile, movement_decisions={"hinge": decision})
@@ -332,8 +333,8 @@ def test_saved_needs_support_self_report_resolves_to_wall_hinge_learning_task():
         if task["movement_pattern"] == "hinge"
     ]
     assert tasks
-    assert all(task["method_id"] == "wall_hip_hinge" for task in tasks)
-    assert all(task["method"] == "Predklon ob steni" for task in tasks)
+    assert all(task["method_id"] == "dowel_four_point" for task in tasks)
+    assert all(task["method"] == "Predklon s palico – tri stične točke" for task in tasks)
     assert all("pomik bokov nazaj" in task["description"] for task in tasks)
 
 
