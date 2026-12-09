@@ -258,6 +258,7 @@ def test_weekly_volume_audit_reconciles_session_and_weekly_totals(goal, sessions
     resistance_secondary = Counter()
     patterns = Counter()
     resistance_sets = conditioning_sets = aerobic_blocks = power_sets = 0
+    aerobic_seconds = conditioning_seconds = 0
     for session, session_audit in zip(plan["sessions"], per_session):
         assert session_audit["session"] == session["session"]
         assert session_audit["total_work_sets"] == session["work_sets"]
@@ -270,6 +271,8 @@ def test_weekly_volume_audit_reconciles_session_and_weekly_totals(goal, sessions
         resistance_sets += session_audit["resistance_work_sets"]
         conditioning_sets += session_audit["conditioning_interval_sets"]
         aerobic_blocks += session_audit["aerobic_work_blocks"]
+        aerobic_seconds += session_audit["aerobic_work_seconds"]
+        conditioning_seconds += session_audit["conditioning_work_seconds"]
         power_sets += session_audit["power_work_sets"]
         assert session_audit["push_pull"]["total_push_sets"] >= 0
         assert session_audit["push_pull"]["total_pull_sets"] >= 0
@@ -282,6 +285,8 @@ def test_weekly_volume_audit_reconciles_session_and_weekly_totals(goal, sessions
     assert resistance_sets == audit["resistance_work_sets"]
     assert conditioning_sets == audit["conditioning_interval_sets"]
     assert aerobic_blocks == audit["aerobic_work_blocks"]
+    assert aerobic_seconds == audit["aerobic_work_seconds"]
+    assert conditioning_seconds == audit["conditioning_work_seconds"]
     assert power_sets == audit["power_work_sets"]
     assert dict(resistance_primary) == audit["resistance_primary_muscle_sets"]
     assert dict(resistance_secondary) == audit["resistance_secondary_muscle_sets"]
@@ -334,6 +339,8 @@ def test_weekly_resistance_and_conditioning_volume_scales_by_training_frequency(
         assert audit["resistance_work_sets"] == expected_resistance[index]
         assert audit["conditioning_interval_sets"] == expected_conditioning[index]
         assert audit["aerobic_work_blocks"] == expected_aerobic[index]
+        expected_aerobic_seconds = expected_aerobic[index] * (600 if goal == "functional" else 4500 if goal == "fat_loss" else 0)
+        assert audit["aerobic_work_seconds"] == expected_aerobic_seconds
         assert audit["push_pull"]["total_push_sets"] == audit["push_pull"]["total_pull_sets"]
         assert audit["knee_hip_dominance"]["knee_dominant_sets"] == audit["knee_hip_dominance"]["hip_dominant_sets"]
         if goal == "functional":
