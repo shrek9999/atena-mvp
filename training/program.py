@@ -476,7 +476,15 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
                 sets, reps, rir, rest = 3, "8–12", 3, 90
         rir_range = "2–3"
     elif goal == "strength":
-        if pattern in {"squat", "hinge"}:
+        advanced_main_lifts = {
+            "back_squat", "front_squat", "deadlift", "romanian_deadlift",
+            "barbell_bench_press", "overhead_press", "barbell_overhead_press",
+        }
+        if level == "advanced" and exercise.get("id") in advanced_main_lifts:
+            # Coach-approved advanced strength prescription: traditional straight
+            # sets, 5x5, with a full five-minute recovery for the main barbell lifts.
+            sets, reps, rir, rest = 5, "5", 2, 300
+        elif pattern in {"squat", "hinge"}:
             sets, reps, rir, rest = (4, "3–6", 2, 210) if level == "advanced" else (3, "5–8", 2, 180)
         elif is_stability:
             sets, reps, rir, rest = 2, "10–15", 3, 60
