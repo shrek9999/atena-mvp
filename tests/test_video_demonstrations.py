@@ -132,7 +132,7 @@ def test_c1_uses_only_exact_atena_demos_and_never_falls_back_to_fzs():
 
     # Coach confirmed the required stick/barbell and light learning loads.
     assert any(v["video_id"] == "8KhEVCDOkRk" for v in _learning_task_videos("hinge", "dowel_four_point", None))
-    assert any(v["video_id"] == "MSV-lzGszlA" for v in _learning_task_videos("horizontal_pull", "light_barbell_row", "barbell_bent_over_row"))
+    assert any(v["video_id"] == "MSV-lzGszlA" for v in _learning_task_videos("horizontal_pull", "dowel_bent_over_row", None))
     overhead = _learning_task_videos("vertical_push", "light_overhead_press", None)
     assert [v["video_id"] for v in overhead] == ["TNiOG70LdxI"]
 
