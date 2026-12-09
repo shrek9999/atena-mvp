@@ -415,10 +415,13 @@ def test_chair_sit_to_stand_is_registered_as_a_squat_learning_option():
     assert "chair_sit_to_stand" in {exercise["id"] for exercise in options}
 
 
-def test_wall_push_up_is_not_a_valid_exercise_or_regression():
+def test_wall_based_push_and_hinge_tasks_are_not_valid_exercises_or_regressions():
     from training.catalogue import load_catalogue
 
     assert get_exercise("wall_push_up") is None
+    assert get_exercise("wall_hip_hinge") is None
+    hinge_methods = {item["id"] for item in __import__("training.movement_coaching", fromlist=["PATTERN_DEFINITIONS"]).PATTERN_DEFINITIONS["hinge"]["learning_methods"]}
+    assert hinge_methods == {"dowel_four_point"}
     assert all(
         "wall_push_up" not in exercise.get("regressions", [])
         and "wall_push_up" not in exercise.get("progressions", [])
