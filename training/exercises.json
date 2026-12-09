@@ -67,8 +67,7 @@
     ],
     "progression_ids": [
       "front_squat",
-      "dumbbell_squat_front_rack",
-      "loaded_deep_squat"
+      "dumbbell_squat_front_rack"
     ],
     "range_of_motion_guidance_sl": {
       "start_position": "Začni stoje, breme drži blizu prsnega koša, stopala v udobni širini.",
@@ -1259,9 +1258,7 @@
     "stability_focus": [
       "trunk_control"
     ],
-    "progression_ids": [
-      "chin_up"
-    ]
+    "progression_ids": []
   },
   {
     "id": "one_arm_row",
@@ -2564,7 +2561,6 @@
     ],
     "progression_ids": [
       "squat_goblet",
-      "heel_elevated_squat",
       "single_leg_box_squat"
     ],
     "range_of_motion_guidance_sl": {
@@ -3364,9 +3360,7 @@
     "stability_focus": [
       "trunk_control"
     ],
-    "progression_ids": [
-      "trx_row"
-    ],
+    "progression_ids": [],
     "range_of_motion_guidance_sl": {
       "start_position": "Začni pod preverjeno stabilno mizo, z rokami na robu in telesom v ravni liniji.",
       "target_range": "Potegni prsni koš proti robu mize do točke, ko lopatici nadzorovano potegneta nazaj.",
@@ -3786,10 +3780,7 @@
       "trunk_control",
       "balance"
     ],
-    "progression_ids": [
-      "romanian_deadlift",
-      "dumbbell_deadlift"
-    ],
+    "progression_ids": [],
     "range_of_motion_guidance_sl": {
       "start_position": "Začni stoje na eni nogi, drugo nogo rahlo odmakni od tal; po potrebi uporabi prstno oporo.",
       "target_range": "Pomakni boke nazaj in prosto nogo iztegni za telo do globine, pri kateri ostajata medenica in trup stabilna.",
@@ -5339,9 +5330,7 @@
     "stability_focus": [
       "trunk_control"
     ],
-    "progression_ids": [
-      "squat_goblet"
-    ],
+    "progression_ids": [],
     "range_of_motion_guidance_sl": {
       "start_position": "Začni stoje z lahkim kettlebellom ali ročko blizu prsnega koša, stopala v udobni širini.",
       "target_range": "Spusti se v najgloblji počep, pri katerem ohraniš stabilna stopala, nadzor kolen in udoben položaj trupa.",
@@ -5821,8 +5810,7 @@
       "trunk_control"
     ],
     "progression_ids": [
-      "pull_up",
-      "chin_up"
+      "pull_up"
     ]
   },
   {
