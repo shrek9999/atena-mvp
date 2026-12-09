@@ -413,3 +413,15 @@ def test_chair_sit_to_stand_is_registered_as_a_squat_learning_option():
         goal=None,
     )
     assert "chair_sit_to_stand" in {exercise["id"] for exercise in options}
+
+
+def test_wall_push_up_is_not_a_valid_exercise_or_regression():
+    from training.catalogue import load_catalogue
+
+    assert get_exercise("wall_push_up") is None
+    assert all(
+        "wall_push_up" not in exercise.get("regressions", [])
+        and "wall_push_up" not in exercise.get("progressions", [])
+        and "wall_push_up" not in exercise.get("alternatives", [])
+        for exercise in load_catalogue()
+    )
