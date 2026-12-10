@@ -138,7 +138,7 @@ def test_ready_decision_starts_conservatively_without_automatic_progression():
     )
 
 
-def test_horizontal_pull_and_light_overhead_press_learning_use_real_catalogue_exercises_when_equipment_exists():
+def test_horizontal_pull_and_overhead_arm_raise_learning_use_real_catalogue_exercises_when_equipment_exists():
     pull = build_movement_decision(
         "horizontal_pull", "LEARN",
         selected_learning_method="light_one_arm_hinge_row",
@@ -148,9 +148,9 @@ def test_horizontal_pull_and_light_overhead_press_learning_use_real_catalogue_ex
     )
     overhead = build_movement_decision(
         "vertical_push", "LEARN",
-        selected_learning_method="light_overhead_press",
+        selected_learning_method="overhead_arm_raise",
         user_report={"status": "comfortable"},
-        decision_reason="Uči se dejanskega potiska nad glavo z zelo lahkim bremenom in nadzorovano amplitudo.",
+        decision_reason="Uči se dviga rok nad glavo brez bremena; potisk z bremenom je ločena delovna vaja.",
     )
     # Simulate the currently deployed Pages mapper's legacy method ID.
     overhead["selected_learning_method"] = "light_implement_press"
@@ -167,7 +167,7 @@ def test_horizontal_pull_and_light_overhead_press_learning_use_real_catalogue_ex
     method_ids = {task["method_id"] for task in tasks}
     assert "light_one_arm_hinge_row" in method_ids
     assert "scapular_coordination" not in method_ids
-    assert "light_overhead_press" in method_ids
+    assert "overhead_arm_raise" in method_ids
     assert all(
         "veslanje v predklonu z zelo lahkim bremenom" in (
             item.get("movement_adaptation_note", "")
@@ -176,7 +176,7 @@ def test_horizontal_pull_and_light_overhead_press_learning_use_real_catalogue_ex
         for item in pulls
     )
     assert all(
-        "učni korak za vzorec potisk nad glavo" in (
+        "učni korak za vzorec dvig rok nad glavo brez bremena" in (
             item.get("movement_adaptation_note", "")
             + " " + item["prescription"].get("adjustment_note", "")
         ).lower()
