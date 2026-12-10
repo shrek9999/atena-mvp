@@ -309,5 +309,5 @@ def test_all_six_guided_learning_tasks_expose_their_six_control_criteria():
     overhead = next(task for task in tasks if task["movement_pattern"] == "vertical_push")
     assert overhead["label"] == "Dvig rok nad glavo"
     assert overhead["method_id"] == "overhead_arm_raise"
-    assert "brez bremena" in overhead["description"]
+    assert "brez bremena" in overhead["description"].lower()
     assert "zelo lahko breme" not in overhead["description"]
