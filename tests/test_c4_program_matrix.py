@@ -126,6 +126,13 @@ def test_c4_four_profiles_generate_two_distinct_guided_workouts():
         maximum_level = level_rank[profile["experience"]]
         for session in (first, second):
             assert session["estimated_minutes"] <= profile["session_minutes"], profile["case"]
+            assert session["covered_patterns"], profile["case"]
+            assert all(isinstance(pattern, str) and pattern for pattern in session["covered_patterns"]), profile["case"]
+            assert session["session_focus"] in {"full_body", "targeted", "movement_learning"}, profile["case"]
+            assert session["exercise_count"] == len(session["exercises"]), profile["case"]
+            assert session["work_sets"] == sum(
+                item["prescription"]["sets"] for item in session["exercises"]
+            ), profile["case"]
             for item in session["exercises"]:
                 catalogue_item = get_exercise(item["exercise_id"])
                 assert catalogue_item is not None, (profile["case"], item["exercise_id"])
@@ -165,9 +172,24 @@ def test_c4_bodyweight_beginner_keeps_stick_learning_tasks_and_omits_unloaded_pu
     assert any(item["exercise_id"] == "push_up_incline" for item in exercises)
     assert all(item["pattern"] != "horizontal_pull" for item in exercises)
     assert all(item["pattern"] != "vertical_push" for item in exercises)
+    assert {"hinge", "hip_extension"}.intersection({item["pattern"] for item in exercises})
+
+    for session in plan["sessions"]:
+        assert 3 <= len(session["exercises"]) <= 4
+        assert session["work_sets"] >= 7
+        assert 15 <= session["estimated_minutes"] <= 30
+        assert session["covered_patterns"]
 
     learning = [
         task for session in plan["sessions"] for task in session["learning_tasks"]
     ]
     methods = {task["method_id"] for task in learning}
     assert {"dowel_four_point", "dowel_bent_over_row", "light_overhead_press"}.issubset(methods)
+    expected_videos = {
+        "dowel_four_point": "8KhEVCDOkRk",
+        "dowel_bent_over_row": "MSV-lzGszlA",
+        "light_overhead_press": "TNiOG70LdxI",
+    }
+    for method_id, video_id in expected_videos.items():
+        task = next(task for task in learning if task["method_id"] == method_id)
+        assert [video["video_id"] for video in task["demonstration_videos"]] == [video_id]
