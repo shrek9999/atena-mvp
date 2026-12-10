@@ -2208,16 +2208,26 @@ def generate_program(
                 f"Z razpoložljivim časom {p['session_minutes']} min ni mogoče sestaviti uravnoteženega treninga. Povečaj čas ali zmanjša zahtevnost cilja."
             )
         if movement_decisions is not None:
-            all_learning_records = [
+            base_learning_records = [
                 (pattern_key, record)
                 for pattern_key, record in movement_decisions_by_pattern.items()
-                if record["decision"] in {"LEARN", "REGRESS"}
+                if pattern_key in patterns
+                and record["decision"] in {"LEARN", "REGRESS"}
                 and record.get("learning_task_visible", False)
             ]
-            session_learning_records = [
-                item for index, item in enumerate(all_learning_records)
-                if index % max(1, p["sessions_per_week"]) == session_index
-            ][:4]
+            equipment_free_learning_records = [
+                (pattern_key, record)
+                for pattern_key, record in movement_decisions_by_pattern.items()
+                if pattern_key == "vertical_push"
+                and pattern_key not in patterns
+                and record.get("selected_learning_method") == "overhead_arm_raise"
+                and record.get("learning_task_visible", False)
+                and session_index == 0
+            ]
+            session_learning_records = (
+                base_learning_records[: max(0, 4 - len(equipment_free_learning_records))]
+                + equipment_free_learning_records
+            )[:4]
             eligible_records = [
                 record for pattern_key, record in movement_decisions_by_pattern.items()
                 if pattern_key in patterns and record.get("decision") in {"READY", "LEARN", "REGRESS"}
