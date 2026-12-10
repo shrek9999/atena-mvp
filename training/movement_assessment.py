@@ -55,7 +55,7 @@ SUPPORTED_VARIANTS = {
     "squat": ("supported_squat", "chair_sit_to_stand", "reaching_squat", "air_squat"),
     "hinge": (),
     "horizontal_push": ("push_up_incline",),
-    "vertical_push": ("band_overhead_press",),
+    "vertical_push": (),
     "horizontal_pull": (),
     "vertical_pull": ("band_assisted_pull_up", "foot_assisted_pull_up", "band_lat_pulldown"),
     "lunge": ("supported_split_squat",),
