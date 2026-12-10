@@ -33,7 +33,6 @@ def test_learning_demonstrations_endpoint_returns_only_registry_publishable_reco
         "squat": "vGu9T3FFjmc",
         "hinge": "8KhEVCDOkRk",
         "horizontal_push": "86n5otUHfMQ",
-        "vertical_push": "TNiOG70LdxI",
         "lunge": "MYg8xEdmTGk",
     }
     for pattern, video_id in expected.items():
@@ -45,10 +44,10 @@ def test_learning_demonstrations_endpoint_returns_only_registry_publishable_reco
     # The trainer approved this video specifically for the dowel/broomstick
     # bent-over-row learning task. It is not an exercise-load prescription.
     assert [video["video_id"] for video in body["demonstrations"]["horizontal_pull"]] == ["MSV-lzGszlA"]
-    for pattern in ("squat", "hinge", "horizontal_push", "vertical_push", "lunge"):
+    for pattern in ("squat", "hinge", "horizontal_push", "lunge"):
         assert body["demonstrations"][pattern]
         assert all(video["channel_name"] == "ATENA" for video in body["demonstrations"][pattern])
-    assert [video["video_id"] for video in body["demonstrations"]["vertical_push"]] == ["TNiOG70LdxI"]
+    assert body["demonstrations"]["vertical_push"] == []
 
 
 def test_learning_demonstrations_endpoint_rejects_unknown_patterns(monkeypatch):

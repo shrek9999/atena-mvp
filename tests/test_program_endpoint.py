@@ -23,7 +23,7 @@ def _six_pattern_decisions():
         "hinge": "dowel_four_point",
         "horizontal_push": "incline_push_up",
         "horizontal_pull": "scapular_coordination",
-        "vertical_push": "light_overhead_press",
+        "vertical_push": "overhead_arm_raise",
         "lunge": "supported_split_squat",
     }
     return {
@@ -709,7 +709,7 @@ def test_learn_decision_creates_learning_task_not_a_loaded_work_set(monkeypatch)
         assert squat_tasks[0]["exercise_id"] in safe_squat_starters
         assert squat_tasks[0]["decision"] == "LEARN"
 
-def test_unavailable_pull_and_overhead_press_are_omitted_without_inventing_equipment():
+def test_unavailable_pull_is_omitted_but_unloaded_arm_raise_learning_needs_no_equipment():
     from training.program import generate_program
     from training.movement_coaching import PATTERN_DEFINITIONS, build_movement_decision
 
@@ -718,7 +718,7 @@ def test_unavailable_pull_and_overhead_press_are_omitted_without_inventing_equip
         "hinge": "dowel_four_point",
         "horizontal_push": "incline_push_up",
         "horizontal_pull": "scapular_coordination",
-        "vertical_push": "light_overhead_press",
+        "vertical_push": "overhead_arm_raise",
         "lunge": "supported_split_squat",
     }
     decisions = {
@@ -753,16 +753,15 @@ def test_unavailable_pull_and_overhead_press_are_omitted_without_inventing_equip
             exercise["pattern"] not in {"horizontal_pull", "vertical_push"}
             for exercise in session["exercises"]
         )
-    assert {"horizontal_pull", "vertical_push"}.issubset(
-        set(program["weekly_summary"]["unfilled_patterns"])
-    )
+    assert "horizontal_pull" in set(program["weekly_summary"]["unfilled_patterns"])
+    assert "vertical_push" not in set(program["weekly_summary"]["unfilled_patterns"])
     omission_events = {
         event["pattern"]: event["action"]
         for event in program["movement_adaptation"]["events"]
         if event["action"] == "omitted_no_equipment_compatible_learning_variant"
     }
     assert omission_events["horizontal_pull"] == "omitted_no_equipment_compatible_learning_variant"
-    assert omission_events["vertical_push"] == "omitted_no_equipment_compatible_learning_variant"
+    assert any(task["movement_pattern"] == "vertical_push" and task["method_id"] == "overhead_arm_raise" for session in program["sessions"] for task in session["learning_tasks"])
 
 
 

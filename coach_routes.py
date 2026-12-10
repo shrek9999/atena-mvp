@@ -61,7 +61,7 @@ LEARNING_CONTROL_CRITERIA = {
     "lunge": {"tempo", "balance", "foot_knee_control", "pelvis_control", "trunk_control", "tolerated_rom"},
     "horizontal_push": {"tempo", "trunk_control", "shoulder_elbow_control", "scapular_control", "wrist_hand_support", "tolerated_rom"},
     "horizontal_pull": {"tempo", "base_stability", "trunk_position", "elbow_path", "scapular_arm_control", "tolerated_rom"},
-    "vertical_push": {"tempo", "press_path", "scapular_control", "trunk_control", "bilateral_control", "tolerated_load_rom"},
+    "vertical_push": {"tempo", "arm_path", "scapular_control", "trunk_control", "bilateral_control", "tolerated_rom"},
 }
 
 LEARNING_EXCLUSION_REASONS = {"pain", "limitation", "uncertain", "deferred"}
@@ -71,7 +71,7 @@ DEFAULT_LEARNING_METHODS = {
     "hinge": "dowel_four_point",
     "horizontal_push": "incline_push_up",
     "horizontal_pull": "dowel_bent_over_row",
-    "vertical_push": "light_overhead_press",
+    "vertical_push": "overhead_arm_raise",
     "lunge": "supported_split_squat",
 }
 
@@ -111,12 +111,12 @@ LEARNING_CRITERIA_PRESENTATION = {
         ("tolerated_rom", "Amplituda", "Poteg poteka brez siljenja v obseg."),
     ],
     "vertical_push": [
-        ("tempo", "Nadzorovan tempo", "Potisk in vračanje potekata nadzorovano."),
-        ("press_path", "Pot bremena", "Zapestji ostajata približno nad komolcema; breme se giblje po nadzorovani poti."),
+        ("tempo", "Nadzorovan tempo", "Roki dvigujem in spuščam nadzorovano."),
+        ("arm_path", "Pot rok", "Roki sledita gladki, ponovljivi poti brez zagona."),
         ("scapular_control", "Nadzor ramen", "Ramen ne dvigujem proti ušesom."),
         ("trunk_control", "Nadzor trupa", "Rebra ostanejo nad medenico; ne nagibam se nazaj ali usločam ledvenega dela."),
         ("bilateral_control", "Usklajenost rok", "Obe roki se gibljeta usklajeno."),
-        ("tolerated_load_rom", "Breme in amplituda", "Breme in amplituda ostaneta nadzorovana; položaja nad glavo ne silim."),
+        ("tolerated_rom", "Amplituda", "Uporabim udobno, ponovljivo amplitudo brez siljenja v končni položaj."),
     ],
     "lunge": [
         ("tempo", "Nadzorovan tempo", "Spust in dvig sta nadzorovana."),
@@ -2602,7 +2602,7 @@ This standard is mandatory for every individual programme. Apply it as an intern
 4. BODYWEIGHT EXERCISES CAN BE THE MAIN STIMULUS
 - Squat family: reaching/supported squat → air squat → controlled pause/tempo or increased range when appropriate → supported single-leg squat or another catalogue progression → external load only when available and useful. Do not assume every user needs a single-leg squat.
 - Lunge family: supported split squat → split squat/forward or reverse lunge → walking lunge or Bulgarian split squat only when balance, range and stable support are appropriate → loaded version when equipment is confirmed. These are options, not a mandatory linear ladder.
-- Push family: wall push-up → incline push-up (higher support is easier) → floor push-up → decline or another catalogue progression. Lower the support gradually and preserve full controlled range.
+- Push family: stable elevated support (table, sturdy chair, sofa or fixed gym support) → floor push-up → decline or another catalogue progression. Never use a wall push-up or knee push-up as a regression. Lower the support gradually and preserve full controlled range.
 - Hip extension/posterior chain: glute bridge → long-lever bridge → elevated heel hip lift or another catalogue progression when appropriate. A mat-based knee-flexion option may be used only when its setup is safe. Do not claim an unloaded hinge is equivalent to a loaded RDL.
 - Trunk/back: use appropriate mat-based patterns from the catalogue, with regressions and progressions based on control and tolerance. Superman-type work is optional and must be selected only if present in the verified catalogue; do not invent catalogue exercises.
 - A 3 × 8 bodyweight squat, split squat or push-up may be an effective dose for a general-population beginner when the chosen variation is sufficiently challenging and the person finishes with the intended reserve. Do not force extra complexity or volume.
@@ -2985,7 +2985,7 @@ def coach_learning_demonstrations():
         "hinge": ("dowel_four_point", None),
         "horizontal_push": ("incline_push_up", "push_up_incline"),
         "horizontal_pull": ("dowel_bent_over_row", None),
-        "vertical_push": ("light_overhead_press", None),
+        "vertical_push": ("overhead_arm_raise", None),
         "lunge": (None, "reverse_lunge"),
     }
     requested = request.args.get("pattern")
