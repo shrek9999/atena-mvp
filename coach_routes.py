@@ -72,7 +72,7 @@ DEFAULT_LEARNING_METHODS = {
     "horizontal_push": "incline_push_up",
     "horizontal_pull": "dowel_bent_over_row",
     "vertical_push": "light_overhead_press",
-    "lunge": "supported_split_squat",
+    "lunge": "reverse_lunge",
 }
 
 def _default_learning_methods_for_profile(profile: dict) -> dict:
@@ -2985,7 +2985,7 @@ def coach_learning_demonstrations():
         "hinge": ("dowel_four_point", None),
         "horizontal_push": ("incline_push_up", "push_up_incline"),
         "horizontal_pull": ("dowel_bent_over_row", None),
-        "vertical_push": ("overhead_arm_raise", None),
+        "vertical_push": ("light_overhead_press", None),
         "lunge": (None, "reverse_lunge"),
     }
     requested = request.args.get("pattern")
