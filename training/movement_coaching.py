@@ -230,6 +230,7 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
             {
                 "id": "overhead_arm_raise",
                 "learning_only": True,
+                "equipment_free": True,
                 "label": "Dvig rok nad glavo brez bremena",
                 "description": "Stoj vzravnano, roki naj bosta ob telesu. Brez bremena dvigni obe iztegnjeni roki nad glavo v udobnem, nadzorovanem obsegu in ju počasi spusti. Uporabi tempo 2–0–2. Rebra ohrani nad medenico, ne nagibaj se nazaj in ramen ne dviguj proti ušesom. Ne sili v navpični položaj; ob bolečini, nestabilnosti ali izgubi nadzora prekini.",
                 "exercise_id": None,
