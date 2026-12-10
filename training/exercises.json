@@ -111,9 +111,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -135,7 +135,10 @@
     },
     "safety_guidance_en": [
       "Adjust range of motion and load to your current ability."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "back_squat",
@@ -244,9 +247,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -268,7 +271,10 @@
     },
     "safety_guidance_en": [
       "Requires appropriate technique, a squat rack and safety arms or pins."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "front_squat",
@@ -374,9 +380,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -396,7 +402,10 @@
     },
     "safety_guidance_en": [
       "Adjust the range and grip position to your wrist and shoulder mobility."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "split_squat",
@@ -513,9 +522,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -537,7 +546,10 @@
     },
     "safety_guidance_en": [
       "Start with a range you can control."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "supported_split_squat",
@@ -657,9 +669,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -682,7 +694,10 @@
     "safety_guidance_en": [
       "Use only a stable, immovable support that cannot tip or slide.",
       "Stop if pain or discomfort appears; support does not make it appropriate to move through symptoms."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "reverse_lunge",
@@ -794,9 +809,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -818,7 +833,10 @@
     },
     "safety_guidance_en": [
       "Adjust step length and depth to your current control."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "forward_lunge",
@@ -930,9 +948,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -954,7 +972,10 @@
     },
     "safety_guidance_en": [
       "Requires more control during deceleration than a reverse lunge."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "rear_foot_elevated_split_squat",
@@ -1067,9 +1088,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -1091,7 +1112,10 @@
     },
     "safety_guidance_en": [
       "Place the rear foot on a stable, immovable support of suitable height, such as a bench or sturdy chair. Adjust the height to the individual."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "atg_split_squat",
@@ -1205,9 +1229,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -1229,7 +1253,10 @@
     },
     "safety_guidance_en": [
       "A large range of motion is not mandatory. Do not move through increasing pain."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "romanian_deadlift",
@@ -1352,9 +1379,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -1376,7 +1403,10 @@
     },
     "safety_guidance_en": [
       "Choose a load that allows a secure grip and all prescribed repetitions. If grip fails before the target muscles, adjust the load or choose another variation."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "deadlift",
@@ -1488,9 +1518,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -1512,7 +1542,10 @@
     },
     "safety_guidance_en": [
       "Requires learning the setup and developing control of the load."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "hip_thrust",
@@ -1616,9 +1649,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -1640,7 +1673,10 @@
     },
     "safety_guidance_en": [
       "The back support must be stable."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "push_up",
@@ -1752,9 +1788,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -1778,7 +1814,10 @@
     },
     "safety_guidance_en": [
       "Adjust the support height to your ability."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "dumbbell_bench_press",
@@ -1883,9 +1922,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -1907,7 +1946,10 @@
     },
     "safety_guidance_en": [
       "Use a load you can safely bring into position and put down."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "barbell_bench_press",
@@ -2019,9 +2061,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -2046,7 +2088,10 @@
     "safety_guidance_en": [
       "Set the safety arms correctly before the set or use a competent spotter.",
       "Choose a load that allows a controlled bar path and stable position."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "overhead_press",
@@ -2158,9 +2203,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -2182,7 +2227,10 @@
     },
     "safety_guidance_en": [
       "Adjust the range and variation to your shoulder mobility and tolerance."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "pull_up",
@@ -2288,9 +2336,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -2312,7 +2360,10 @@
     },
     "safety_guidance_en": [
       "Adjust the range and assistance to your current ability."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "one_arm_row",
@@ -2421,9 +2472,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -2445,7 +2496,10 @@
     },
     "safety_guidance_en": [
       "If you use a chair or bench for support, check that it is stable and on a non-slip surface."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "farmer_carry",
@@ -2553,9 +2607,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -2578,7 +2632,10 @@
     "safety_guidance_en": [
       "Include carries only when they serve a clear purpose in the programme; they are not essential in every programme.",
       "Use a clear, non-slip walking path."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "pallof_press",
@@ -2685,9 +2742,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -2709,7 +2766,10 @@
     },
     "safety_guidance_en": [
       "Choose a resistance that allows full control."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "dead_bug",
@@ -2809,9 +2869,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -2833,7 +2893,10 @@
     },
     "safety_guidance_en": [
       "Reduce the range of motion if you lose control."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "lateral_raise",
@@ -2923,9 +2986,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -2947,7 +3010,10 @@
     },
     "safety_guidance_en": [
       "Adjust the range of motion to your shoulder tolerance."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "biceps_curl",
@@ -3038,9 +3104,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -3062,7 +3128,10 @@
     },
     "safety_guidance_en": [
       "Choose a load that allows you to maintain control."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "triceps_pressdown",
@@ -3150,9 +3219,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -3174,7 +3243,10 @@
     },
     "safety_guidance_en": [
       "Adjust the load to your elbow comfort."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "box_jump",
@@ -3290,9 +3362,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "technique_guidance_en": {
@@ -3309,7 +3381,10 @@
     },
     "safety_guidance_en": [
       "Use only when adequately prepared and in a safe area. Step down from the box; do not jump down."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "kettlebell_swing",
@@ -3415,9 +3490,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -3439,7 +3514,10 @@
     },
     "safety_guidance_en": [
       "First demonstrate control of the hip hinge with a neutral spine and the deadlift."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "two_dumbbell_squat",
@@ -3542,9 +3620,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -3566,7 +3644,10 @@
     },
     "safety_guidance_en": [
       "Choose a load you can safely position and put down."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "glute_bridge",
@@ -3675,9 +3756,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -3699,7 +3780,10 @@
     },
     "safety_guidance_en": [
       "Position the load securely and use a mat."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "dumbbell_floor_press",
@@ -3805,9 +3889,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -3829,7 +3913,10 @@
     },
     "safety_guidance_en": [
       "Put the dumbbells down under control and choose a load you can handle safely."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "band_row",
@@ -3940,9 +4027,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -3964,7 +4051,10 @@
     },
     "safety_guidance_en": [
       "Check the band for wear and make sure its anchor is secure before training."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "dumbbell_bent_over_row",
@@ -4073,9 +4163,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -4098,7 +4188,10 @@
     },
     "safety_guidance_en": [
       "Choose a load that lets you maintain a stable hip-hinged position throughout."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "band_lat_pulldown",
@@ -4205,9 +4298,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -4230,7 +4323,10 @@
     },
     "safety_guidance_en": [
       "Check the anchor point and the condition of the band before starting."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "dumbbell_deadlift",
@@ -4338,9 +4434,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -4363,7 +4459,10 @@
     "safety_guidance_en": [
       "This is not the default main strength or muscle-building exercise: heavier dumbbells may make grip the limiting factor, and the starting position can be awkward.",
       "For posterior-chain development, a dumbbell Romanian deadlift is generally the preferred option."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "bodyweight_hip_hinge",
@@ -4474,9 +4573,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -4498,7 +4597,10 @@
     },
     "safety_guidance_en": [
       "This drill teaches the movement pattern. Progress gradually to external resistance when suitable equipment is available."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "supported_single_leg_rdl",
@@ -4621,9 +4723,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -4650,7 +4752,10 @@
     "safety_guidance_en": [
       "Use the support for balance, not to pull yourself upwards.",
       "If you cannot control your pelvis and spine, choose an easier variation."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "air_squat",
@@ -4764,9 +4869,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -4788,7 +4893,10 @@
     },
     "safety_guidance_en": [
       "This may be too easy for hypertrophy in more advanced trainees; choose a harder variation when the prescribed reps in reserve are no longer appropriate."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "reaching_squat",
@@ -4908,9 +5016,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -4937,7 +5045,10 @@
     },
     "safety_guidance_en": [
       "The light plate is a counterbalance to help organise the position, not a load to compete with. Do not force depth or an arm position that causes pain."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "dumbbell_squat_side",
@@ -5038,9 +5149,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -5061,7 +5172,10 @@
     "safety_guidance_en": [
       "This is not the default main strength or muscle-building squat. A goblet squat or dumbbell front-rack squat is generally preferred.",
       "Choose a load you can safely put down."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "dumbbell_squat_front_rack",
@@ -5182,9 +5296,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -5208,7 +5322,10 @@
     },
     "safety_guidance_en": [
       "Adjust the dumbbell position to your shoulder and wrist mobility; do not force your elbows into an uncomfortable position."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "walking_lunge",
@@ -5318,9 +5435,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -5340,7 +5457,10 @@
     },
     "safety_guidance_en": [
       "Choose a safe, level path with enough room to turn."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "lateral_lunge",
@@ -5449,9 +5569,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -5471,7 +5591,10 @@
     },
     "safety_guidance_en": [
       "Adjust depth to your current hip and ankle mobility."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "step_up",
@@ -5581,9 +5704,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -5603,7 +5726,10 @@
     },
     "safety_guidance_en": [
       "The support must be stable, non-slip and an appropriate height."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "bench_dip",
@@ -5692,9 +5818,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -5714,7 +5840,10 @@
     },
     "safety_guidance_en": [
       "This variation requires substantial shoulder extension and is not the default choice for people with sensitivity at the front of the shoulder."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "parallel_bar_dip",
@@ -5818,9 +5947,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -5842,7 +5971,10 @@
     },
     "safety_guidance_en": [
       "This exercise requires strength and shoulder-girdle tolerance. Stop if pain occurs."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "trx_row",
@@ -5953,9 +6085,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -5975,7 +6107,10 @@
     },
     "safety_guidance_en": [
       "The anchor and straps must be purpose-built and securely attached."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "ring_row",
@@ -6081,9 +6216,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -6103,7 +6238,10 @@
     },
     "safety_guidance_en": [
       "The rings and their anchor point must be installed correctly and securely."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "inverted_row_table",
@@ -6206,9 +6344,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -6228,7 +6366,10 @@
     },
     "safety_guidance_en": [
       "Use only under a solid, immovable structure. If you cannot confirm that it is safe, do not perform the exercise."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "kettlebell_one_arm_row",
@@ -6331,9 +6472,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -6353,7 +6494,10 @@
     },
     "safety_guidance_en": [
       "The support surface must be stable."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "chin_up",
@@ -6454,9 +6598,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -6476,7 +6620,10 @@
     },
     "safety_guidance_en": [
       "The bar must be securely fixed; adjust your grip to your shoulder and wrist comfort."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "foot_assisted_pull_up",
@@ -6600,9 +6747,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -6633,7 +6780,10 @@
       "Use only a bar that is securely and stably fixed in the rack.",
       "Keep your feet on a non-slip surface; assistance from your legs should be gradual and controlled.",
       "If your trunk leans backwards, adjust your foot position and bar height to maintain a vertical pull."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "barbell_overhead_press",
@@ -6736,9 +6886,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -6758,7 +6908,10 @@
     },
     "safety_guidance_en": [
       "Ensure that you can safely get the bar into the starting position and return it to the rack."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "band_overhead_press",
@@ -6860,9 +7013,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -6882,7 +7035,10 @@
     },
     "safety_guidance_en": [
       "Do not use a damaged band or position it so it could snap back towards your face."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "single_leg_rdl",
@@ -6997,9 +7153,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -7021,7 +7177,10 @@
     },
     "safety_guidance_en": [
       "Balance should not compromise safe execution; use support when needed."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "long_lever_glute_bridge",
@@ -7126,9 +7285,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -7148,7 +7307,10 @@
     },
     "safety_guidance_en": [
       "Shorten the lever if you lose control or experience cramping."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "elevated_heel_hip_lift",
@@ -7256,9 +7418,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -7280,7 +7442,10 @@
     },
     "safety_guidance_en": [
       "The chair or support must be stable, placed against a wall and unable to move."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "slider_leg_curl",
@@ -7382,9 +7547,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -7404,7 +7569,10 @@
     },
     "safety_guidance_en": [
       "Use a smooth, non-slip surface and a towel or slider that actually glides."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "nordic_hamstring_curl",
@@ -7501,9 +7669,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -7523,7 +7691,10 @@
     },
     "safety_guidance_en": [
       "Secure your feet properly; do not use an improvised anchor."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "farmer_carry_bodyweight",
@@ -7627,9 +7798,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -7649,7 +7820,10 @@
     },
     "safety_guidance_en": [
       "The load must be enclosed, stable and securely fastened."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "suitcase_carry",
@@ -7750,9 +7924,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -7772,7 +7946,10 @@
     },
     "safety_guidance_en": [
       "Make sure the load can be gripped securely."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "running_easy",
@@ -7871,9 +8048,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -7893,7 +8070,10 @@
     },
     "safety_guidance_en": [
       "Increase volume gradually and adapt to the surface and your current readiness."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "brisk_walking",
@@ -7990,9 +8170,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -8011,7 +8191,10 @@
     },
     "safety_guidance_en": [
       "Choose a safe route and suitable footwear."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "cycling",
@@ -8104,9 +8287,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -8125,7 +8308,10 @@
     },
     "safety_guidance_en": [
       "Check the bike setup, brakes and traffic conditions."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "jump_rope",
@@ -8224,9 +8410,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -8246,7 +8432,10 @@
     },
     "safety_guidance_en": [
       "Use a suitable surface and footwear. If you have foot or calf issues, choose an alternative."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "burpee",
@@ -8364,9 +8553,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "technique_guidance_en": {
@@ -8382,7 +8571,10 @@
     },
     "safety_guidance_en": [
       "This is a high-intensity exercise; adjust the pace and variation to your capacity."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "sled_push",
@@ -8482,9 +8674,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -8504,7 +8696,10 @@
     },
     "safety_guidance_en": [
       "Use a suitable surface and ensure the path is clear."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "rower_intervals",
@@ -8599,9 +8794,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -8620,7 +8815,10 @@
     },
     "safety_guidance_en": [
       "Learn the technique before increasing intensity."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "mountain_climber",
@@ -8720,9 +8918,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -8742,7 +8940,10 @@
     },
     "safety_guidance_en": [
       "Reduce speed if you lose trunk stability."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "deep_squat_hold",
@@ -8840,9 +9041,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -8862,7 +9063,10 @@
     },
     "safety_guidance_en": [
       "Do not force depth; allow your knees and ankles to adapt gradually."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "ankle_knee_to_wall",
@@ -8951,9 +9155,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -8973,7 +9177,10 @@
     },
     "safety_guidance_en": [
       "Keep the movement pain-free and controlled."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "cossack_squat",
@@ -9082,9 +9289,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -9104,7 +9311,10 @@
     },
     "safety_guidance_en": [
       "Increase range of motion gradually and without pain."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "pistol_squat",
@@ -9230,9 +9440,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -9259,7 +9469,10 @@
     "safety_guidance_en": [
       "This is a very demanding single-leg variation. It is suitable only for advanced trainees with sufficient strength, balance and mobility.",
       "Choose an easier variation if control is lost; do not perform through pain."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "hip_90_90_switch",
@@ -9350,9 +9563,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -9372,7 +9585,10 @@
     },
     "safety_guidance_en": [
       "Adjust the range of motion to your current hip tolerance."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "shinbox_getup",
@@ -9464,9 +9680,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -9485,7 +9701,10 @@
     },
     "safety_guidance_en": [
       "Start with a small range of motion on a stable surface."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "thoracic_rotation_quadruped",
@@ -9576,9 +9795,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -9597,7 +9816,10 @@
     },
     "safety_guidance_en": [
       "Keep the movement controlled and pain-free."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "shoulder_car",
@@ -9686,9 +9908,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -9707,7 +9929,10 @@
     },
     "safety_guidance_en": [
       "Do not move through pain or force the end range."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "loaded_deep_squat",
@@ -9806,9 +10031,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -9827,7 +10052,10 @@
     },
     "safety_guidance_en": [
       "Full range means the greatest range you can control; it does not mean a universal squat depth."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "calf_raise_full_rom",
@@ -9920,9 +10148,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -9942,7 +10170,10 @@
     },
     "safety_guidance_en": [
       "Use a stable support for balance."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "tibialis_raise",
@@ -10031,9 +10262,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -10052,7 +10283,10 @@
     },
     "safety_guidance_en": [
       "Adjust your distance from the wall to match your ability."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "copenhagen_plank",
@@ -10153,9 +10387,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -10175,7 +10409,10 @@
     },
     "safety_guidance_en": [
       "This places a high demand on the hip adductors; progress gradually."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "dead_bug_band",
@@ -10271,9 +10508,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -10292,7 +10529,10 @@
     },
     "safety_guidance_en": [
       "Make sure the band anchor is securely fixed."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "single_leg_box_squat",
@@ -10402,9 +10642,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -10424,7 +10664,10 @@
     },
     "safety_guidance_en": [
       "The chair or bench must be stable and unable to move."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "pike_push_up",
@@ -10528,9 +10771,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -10550,7 +10793,10 @@
     },
     "safety_guidance_en": [
       "This places a high demand on the shoulders; adjust the angle and range of motion."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "band_assisted_pull_up",
@@ -10654,9 +10900,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -10676,7 +10922,10 @@
     },
     "safety_guidance_en": [
       "Check the condition of the band and the stability of the pull-up bar."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "barbell_bent_over_row",
@@ -10775,9 +11024,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -10797,7 +11046,10 @@
     },
     "safety_guidance_en": [
       "Adjust the load to your ability to maintain your trunk position."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "shoulder_pass_through_stick",
@@ -10888,9 +11140,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -10910,7 +11162,10 @@
     },
     "safety_guidance_en": [
       "Do not move through pain; use a light, undamaged stick."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "wall_slide",
@@ -11002,9 +11257,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -11024,7 +11279,10 @@
     },
     "safety_guidance_en": [
       "Adjust the range of motion to your shoulder tolerance."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "ski_erg_intervals",
@@ -11124,9 +11382,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -11146,7 +11404,10 @@
     },
     "safety_guidance_en": [
       "Progress technique and intensity gradually."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "air_bike_intervals",
@@ -11246,9 +11507,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -11267,7 +11528,10 @@
     },
     "safety_guidance_en": [
       "Maintain repeatable technique throughout the intervals."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "shuttle_run",
@@ -11365,9 +11629,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -11387,7 +11651,10 @@
     },
     "safety_guidance_en": [
       "Use a flat, non-slip surface with enough space."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "bear_crawl",
@@ -11487,9 +11754,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -11509,7 +11776,10 @@
     },
     "safety_guidance_en": [
       "Choose a clean, non-slip surface."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "step_up_intervals",
@@ -11609,9 +11879,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -11631,7 +11901,10 @@
     },
     "safety_guidance_en": [
       "The step must be stable and non-slip."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "band_assisted_parallel_bar_dip",
@@ -11735,9 +12008,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -11759,7 +12032,10 @@
     },
     "safety_guidance_en": [
       "Use a purpose-made, undamaged band and stable parallel bars. Stop if shoulder pain occurs."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "box_jump_intervals",
@@ -11860,9 +12136,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -11884,7 +12160,10 @@
     },
     "safety_guidance_en": [
       "This is an advanced, high-impact interval option; do not use it as default aerobic training. Stop when landing quality deteriorates."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "couch_stretch",
@@ -11975,9 +12254,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -11999,7 +12278,10 @@
     },
     "safety_guidance_en": [
       "The couch or support must be stable; use a soft pad under your knee. Choose an easier variation if the position feels too intense."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "supine_hamstring_stretch",
@@ -12089,9 +12371,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -12113,7 +12395,10 @@
     },
     "safety_guidance_en": [
       "Do not pull into pain or tingling. Stop if nerve-related symptoms occur."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "doorway_pec_stretch",
@@ -12203,9 +12488,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -12227,7 +12512,10 @@
     },
     "safety_guidance_en": [
       "Do not stretch through pain or a feeling of shoulder instability."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "calf_wall_stretch",
@@ -12318,9 +12606,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -12342,7 +12630,10 @@
     },
     "safety_guidance_en": [
       "Keep the movement pain-free; reduce the range if you have Achilles tendon symptoms."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "push_up_incline",
@@ -12449,9 +12740,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -12473,7 +12764,10 @@
     },
     "safety_guidance_en": [
       "Check the support before every set."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "push_up_decline",
@@ -12576,9 +12870,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -12600,7 +12894,10 @@
     },
     "safety_guidance_en": [
       "Check the support before every set."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "dead_hang",
@@ -12692,9 +12989,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -12716,7 +13013,10 @@
     },
     "safety_guidance_en": [
       "The bar must be securely fixed. Do not use this exercise in a painful or unstable shoulder position."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "hip_90_90_ir_isometric",
@@ -12809,9 +13109,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -12833,7 +13133,10 @@
     },
     "safety_guidance_en": [
       "Adjust the range and effort to your hip tolerance."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "crab_reach",
@@ -12930,9 +13233,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -12954,7 +13257,10 @@
     },
     "safety_guidance_en": [
       "Do not perform through wrist or shoulder pain."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "elevated_pigeon_hinge",
@@ -13050,9 +13356,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -13074,7 +13380,10 @@
     },
     "safety_guidance_en": [
       "The support must be stable. If the position stresses your knee, choose a different hip mobility exercise."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "straight_leg_hip_hinge",
@@ -13169,9 +13478,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -13193,7 +13502,10 @@
     },
     "safety_guidance_en": [
       "This is an active mobility and hip-hinge learning exercise, not a primary hypertrophy exercise without external load."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "wall_butterfly",
@@ -13288,9 +13600,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -13312,7 +13624,10 @@
     },
     "safety_guidance_en": [
       "Do not press your arms into a position that causes shoulder pain."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "patrick_step",
@@ -13430,9 +13745,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -13455,7 +13770,10 @@
     },
     "safety_guidance_en": [
       "Start with a low step and build tolerance gradually. Do not force the knee into pain."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "reverse_nordic_curl",
@@ -13549,9 +13867,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -13573,7 +13891,10 @@
     },
     "safety_guidance_en": [
       "This is a demanding quadriceps exercise in a lengthened position; introduce it gradually and without pain."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "sled_backward_drag",
@@ -13679,9 +14000,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -13703,7 +14024,10 @@
     },
     "safety_guidance_en": [
       "Use a suitable surface and a clear path; do not increase resistance at the expense of technique."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "front_rack_carry",
@@ -13813,9 +14137,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -13837,7 +14161,10 @@
     },
     "safety_guidance_en": [
       "Make sure the load can be gripped securely and keep the walking path clear."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "overhead_carry",
@@ -13948,9 +14275,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -13972,7 +14299,10 @@
     },
     "safety_guidance_en": [
       "Requires adequate shoulder mobility and stability. Do not perform through pain or loss of control."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "squat_jump",
@@ -14071,9 +14401,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -14095,7 +14425,10 @@
     },
     "safety_guidance_en": [
       "Start with low volume and stop when landing quality deteriorates."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "standing_broad_jump",
@@ -14194,9 +14527,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -14218,7 +14551,10 @@
     },
     "safety_guidance_en": [
       "Use a non-slip surface with enough space. Do not chase distance at the expense of landing quality."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "heel_elevated_squat",
@@ -14350,9 +14686,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -14380,7 +14716,10 @@
     "safety_guidance_en": [
       "Use only a stable purpose-made slant board or securely fixed weight plates; do not use unstable objects.",
       "Adjust heel elevation to the individual. 5–10 cm is a guide, not a mandatory height."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "sissy_squat",
@@ -14479,9 +14818,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -14503,7 +14842,10 @@
     },
     "safety_guidance_en": [
       "This is an advanced, quadriceps-focused exercise. It requires good knee tolerance and gradual introduction; do not perform it through pain."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "l_sit",
@@ -14611,9 +14953,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -14636,7 +14978,10 @@
     },
     "safety_guidance_en": [
       "This is an advanced gymnastics skill. Check the support, shoulder strength and active hip compression. Do not expect beginners to perform the full variation."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "single_leg_balance_reach",
@@ -14744,9 +15089,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -14769,7 +15114,10 @@
     },
     "safety_guidance_en": [
       "Choose a safe area with a stable support nearby. Do not use unstable equipment as an automatic progression."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "lateral_shuffle",
@@ -14876,9 +15224,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -14901,7 +15249,10 @@
     },
     "safety_guidance_en": [
       "Ensure enough space and a non-slip surface. Adjust speed to your control and current joint tolerance."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "pattern": "trunk_stability",
@@ -15003,9 +15354,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -15027,7 +15378,10 @@
     },
     "safety_guidance_en": [
       "Keep the effort within a controlled muscular range; adjust the range if pain occurs."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "pattern": "trunk_stability",
@@ -15131,9 +15485,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -15155,7 +15509,10 @@
     },
     "safety_guidance_en": [
       "Requires good wrist and shoulder tolerance. Use a stable surface or suitable parallettes."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "pattern": "trunk_stability",
@@ -15254,9 +15611,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -15278,7 +15635,10 @@
     },
     "safety_guidance_en": [
       "If your lower back lifts off the floor, shorten the lever or choose an easier variation."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "controlled_lateral_step",
@@ -15386,9 +15746,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -15411,7 +15771,10 @@
     },
     "safety_guidance_en": [
       "Perform on a level, non-slip surface. If you lose balance, shorten the step or return to supported weight shifts."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "chair_sit_to_stand",
@@ -15528,9 +15891,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -15557,7 +15920,10 @@
     },
     "safety_guidance_en": [
       "This is an adaptable starting variation for practising standing up. If another person must assist you or pain occurs, an individual assessment is needed."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "superman",
@@ -15660,9 +16026,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -15686,7 +16052,10 @@
     "safety_guidance_en": [
       "Use this exercise only if lying face down is comfortable and pain-free.",
       "Stop if back pain or increasing discomfort occurs and reassess your response."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "kettlebell_lateral_deadlift",
@@ -15805,9 +16174,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -15830,7 +16199,10 @@
     "safety_guidance_en": [
       "Start with a light load and check that the kettlebell position and grip are suitable for the individual.",
       "If the exercise requires trunk rotation or side bending that you cannot control, choose another variation."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "plate_overhead_press",
@@ -15942,9 +16314,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -15967,7 +16339,10 @@
     "safety_guidance_en": [
       "Use a light plate that you can grip and control safely throughout the full movement.",
       "Do not perform through pain or a feeling of shoulder instability."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "supported_squat",
@@ -16096,9 +16471,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -16129,7 +16504,10 @@
       "Use only a stable, securely attached support. A resistance band requires a purpose-built anchor; a rack bar must be secured in the rack.",
       "Stop the test if pain increases, becomes sharp, changes your movement, or if acute swelling or spasm occurs.",
       "A supported variation is not permission to move through acute or worsening pain."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   },
   {
     "id": "barbell_thruster",
@@ -16241,9 +16619,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
-        "reviewed_at": "2026-12-10",
-        "review_method": "existing_slovenian_copy_checked_against_canonical_english"
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
       }
     },
     "execution_steps_en": [
@@ -16268,6 +16646,9 @@
     },
     "safety_guidance_en": [
       "This is an advanced, complex exercise. Use it only after the front squat and overhead press have been learned safely; do not use it as a beginner MetCon exercise."
-    ]
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review"
   }
 ]
