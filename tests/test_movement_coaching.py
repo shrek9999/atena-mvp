@@ -77,12 +77,13 @@ def test_squat_uses_three_repetitions_and_approved_heel_support_rule():
     assert "začasno podloži pete" in protocol["adaptations"]["balance"]
 
 
-def test_overhead_press_uses_only_the_simple_shoulder_elevation_cue():
-    press = get_pattern_coaching("vertical_push")
-    method = next(item for item in press["learning_methods"] if item["id"] == "light_overhead_press")
-    assert "Ramen ne dviguj proti ušesom" in method["description"]
-    assert "rotirajo navzgor" not in method["description"]
-    assert "lopatice" not in method["description"]
+def test_vertical_push_learning_is_an_unloaded_overhead_arm_raise():
+    pattern = get_pattern_coaching("vertical_push")
+    method = next(item for item in pattern["learning_methods"] if item["id"] == "overhead_arm_raise")
+    assert "brez bremena" in method["description"].lower()
+    assert "dvigni obe iztegnjeni roki" in method["description"].lower()
+    assert "rebra ohrani nad medenico" in method["description"].lower()
+    assert "zelo lahko breme" not in method["description"].lower()
 
 
 def test_supported_lunge_method_links_to_real_catalogue_exercise():
