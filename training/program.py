@@ -1504,10 +1504,6 @@ def generate_program(
                 # ATENA's coaching standard excludes wall push-ups; use floor or
                 # stable elevated support variations only.
                 candidates = [item for item in candidates if item["id"] != "wall_push_up"]
-            if pattern == "vertical_push" and p["experience"] == "beginner":
-                # A pike push-up is an intermediate bodyweight press, not a
-                # beginner substitute for the unloaded overhead-arm-raise lesson.
-                candidates = [item for item in candidates if item["id"] != "pike_push_up"]
             if planning_goal in {"endurance", "fat_loss"} and pattern == "locomotion":
                 candidates = [item for item in candidates if item.get("endurance_type") == "aerobic"]
             if pattern == "horizontal_pull":
