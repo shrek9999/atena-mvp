@@ -47,7 +47,8 @@ def test_learning_demonstrations_endpoint_returns_only_registry_publishable_reco
     for pattern in ("squat", "hinge", "horizontal_push", "lunge"):
         assert body["demonstrations"][pattern]
         assert all(video["channel_name"] == "ATENA" for video in body["demonstrations"][pattern])
-    assert body["demonstrations"]["vertical_push"] == []
+    assert [video["video_id"] for video in body["demonstrations"]["vertical_push"]] == ["TNiOG70LdxI"]
+    assert body["demonstrations"]["vertical_push"][0]["learning_method_id"] == "light_overhead_press"
 
 
 def test_learning_demonstrations_endpoint_rejects_unknown_patterns(monkeypatch):
