@@ -1494,15 +1494,6 @@ def generate_program(
                 })
                 continue
             candidates = by_pattern.get(pattern, [])
-            # Default generation must never select an exercise above the user's
-            # declared experience level. Movement-decision selections have already
-            # passed the same equipment/experience gate during input validation.
-            experience_rank = {"beginner": 0, "intermediate": 1, "advanced": 2}
-            maximum_level = experience_rank[p["experience"]]
-            candidates = [
-                item for item in candidates
-                if experience_rank.get(item.get("level"), 99) <= maximum_level
-            ]
             if pattern == "squat":
                 # Keep heel elevation out of default selection. It is included
                 # only when the user explicitly selects it with a justified purpose.
@@ -1513,6 +1504,10 @@ def generate_program(
                 # ATENA's coaching standard excludes wall push-ups; use floor or
                 # stable elevated support variations only.
                 candidates = [item for item in candidates if item["id"] != "wall_push_up"]
+            if pattern == "vertical_push" and p["experience"] == "beginner":
+                # A pike push-up is an intermediate bodyweight press, not a
+                # beginner substitute for the unloaded overhead-arm-raise lesson.
+                candidates = [item for item in candidates if item["id"] != "pike_push_up"]
             if planning_goal in {"endurance", "fat_loss"} and pattern == "locomotion":
                 candidates = [item for item in candidates if item.get("endurance_type") == "aerobic"]
             if pattern == "horizontal_pull":
