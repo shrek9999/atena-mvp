@@ -160,7 +160,8 @@ def test_horizontal_pull_and_overhead_arm_raise_learning_use_real_catalogue_exer
     pulls = _pattern_exercises(plan, "horizontal_pull")
     presses = _pattern_exercises(plan, "vertical_push")
     assert pulls and all(item["exercise_id"] == "one_arm_row" for item in pulls)
-    assert presses and all(item["exercise_id"] in {"band_overhead_press", "plate_overhead_press", "overhead_press"} for item in presses)
+    assert presses == []
+    assert any(task["movement_pattern"] == "vertical_push" and task["method_id"] == "overhead_arm_raise" for session in plan["sessions"] for task in session["learning_tasks"])
     assert all(item["prescription"]["sets"] <= 2 for item in pulls + presses)
     assert all(item["prescription"]["rir"] >= 3 for item in pulls + presses)
     tasks = [task for session in plan["sessions"] for task in session["learning_tasks"]]
