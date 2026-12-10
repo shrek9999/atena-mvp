@@ -35,7 +35,7 @@ def test_exact_exercise_videos_are_returned_for_their_exercise():
     assert get_video_demonstrations(exercise_id="barbell_bent_over_row")[0]["video_id"] == "2QuHyICgWPU"
     assert [v["video_id"] for v in get_video_demonstrations(learning_method_id="dowel_bent_over_row")] == ["MSV-lzGszlA"]
     assert get_video_demonstrations(exercise_id="plate_overhead_press")[0]["video_id"] == "TNiOG70LdxI"
-    assert get_video_demonstrations(learning_method_id="light_overhead_press") == []
+    assert [v["video_id"] for v in get_video_demonstrations(learning_method_id="light_overhead_press")] == ["TNiOG70LdxI"]
     assert get_video_demonstrations(exercise_id="push_up")[0]["video_id"] == "fAMAAO21OC0"
 
 
@@ -134,8 +134,9 @@ def test_c1_uses_only_exact_atena_demos_and_never_falls_back_to_fzs():
     # Coach confirmed the required stick/barbell and light learning loads.
     assert any(v["video_id"] == "8KhEVCDOkRk" for v in _learning_task_videos("hinge", "dowel_four_point", None))
     assert any(v["video_id"] == "MSV-lzGszlA" for v in _learning_task_videos("horizontal_pull", "dowel_bent_over_row", None))
-    overhead = _learning_task_videos("vertical_push", "overhead_arm_raise", None)
-    assert overhead == []
+    overhead = _learning_task_videos("vertical_push", "light_overhead_press", None)
+    assert any(video["video_id"] == "TNiOG70LdxI" for video in overhead)
+    assert all(video["channel_name"] == "ATENA" for video in overhead)
 
 
 def test_c1_never_returns_fzs_or_third_party_video_fallbacks(monkeypatch):

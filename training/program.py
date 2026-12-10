@@ -874,11 +874,11 @@ def generate_program(
             if decision not in VALID_DECISIONS:
                 raise ProgramValidationError(f"Neveljavna odločitev za {pattern}.")
             method_id = record.get("selected_learning_method")
-            # Compatibility bridge: older clients may still send either legacy
-            # loaded-press method ID. Both now resolve to the unloaded C1 arm raise;
-            # loaded presses remain separate work-set exercises.
-            if pattern == "vertical_push" and method_id in {"light_implement_press", "light_overhead_press"}:
-                method_id = "overhead_arm_raise"
+            # Compatibility bridge for the current Pages mapper. The canonical
+            # registry ID is light_overhead_press; retire this alias once the
+            # frontend and its proxy allow-list send that canonical ID.
+            if pattern == "vertical_push" and method_id == "light_implement_press":
+                method_id = "light_overhead_press"
             method_options = PATTERN_DEFINITIONS[pattern]["learning_methods"]
             method = next((item for item in method_options if item["id"] == method_id), None)
             if method_id is not None and method is None:
@@ -947,8 +947,8 @@ def generate_program(
                 )
             if decision in {"LEARN", "REGRESS"} and not target_id and report_status != "symptoms_reported":
                 if method and method.get("equipment_free") is True:
-                    # Keep an explicitly equipment-free learning task such as the unloaded
-                    # overhead arm raise; it is not a substitute for a loaded work-set exercise.
+                    # A very light household object (e.g. a small water bottle) is enough
+                    # for this learning check; it is not a loaded work-set exercise.
                     pass
                 elif not available_options:
                     # Do not invent a no-equipment press or row. Omit only this pattern
@@ -1088,7 +1088,7 @@ def generate_program(
                         target_id is not None
                         and next((item for item in reference_catalogue if item["id"] == target_id), {}).get("training_role") == "skill"
                     )
-                    or method_id == "overhead_arm_raise"
+
                 ),
                 **({"omission_reason": omission_reason} if omission_reason else {}),
             }
@@ -1791,9 +1791,9 @@ def generate_program(
                     completed_learning = (
                         "Učenje koordinacije lopatic je zaključeno. "
                         if method_id == "scapular_coordination"
-                        else "Učni korak za vzorec dvig rok nad glavo brez bremena. "
+                        else "Učni korak za vzorec potisk nad glavo. "
                         if pattern == "vertical_push"
-                        else "Učenje neobremenjenega dviga rok nad glavo je zaključeno. "
+                        else "Učenje potiska nad glavo z zelo lahkim bremenom je zaključeno. "
                     )
                     movement_note = (
                         completed_learning
@@ -2215,19 +2215,7 @@ def generate_program(
                 and record["decision"] in {"LEARN", "REGRESS"}
                 and record.get("learning_task_visible", False)
             ]
-            equipment_free_learning_records = [
-                (pattern_key, record)
-                for pattern_key, record in movement_decisions_by_pattern.items()
-                if pattern_key == "vertical_push"
-                and pattern_key not in patterns
-                and record.get("selected_learning_method") == "overhead_arm_raise"
-                and record.get("learning_task_visible", False)
-                and session_index == 0
-            ]
-            session_learning_records = (
-                base_learning_records[: max(0, 4 - len(equipment_free_learning_records))]
-                + equipment_free_learning_records
-            )[:4]
+            session_learning_records = base_learning_records[:4]
             eligible_records = [
                 record for pattern_key, record in movement_decisions_by_pattern.items()
                 if pattern_key in patterns and record.get("decision") in {"READY", "LEARN", "REGRESS"}

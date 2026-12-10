@@ -222,19 +222,19 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
         ],
     },
     "vertical_push": {
-        "label": "Dvig rok nad glavo",
-        "task_id": "overhead_arm_raise",
-        "task": "Izvedi 3 dvige iztegnjenih rok nad glavo brez bremena v tempu 2–0–2. Rebra ohrani nad medenico, ramen ne dviguj proti ušesom in ne sili v končni položaj.",
+        "label": "Potisk nad glavo",
+        "task_id": "overhead_press",
+        "task": "Izvedi 3 potiske nad glavo z zelo lahkim bremenom v tempu 2–0–2. Ramen ne dviguj proti ušesom. Uporabi nadzorovano amplitudo.",
         "exercise_ids": [
             "overhead_press", "band_overhead_press", "plate_overhead_press", "barbell_overhead_press",
         ],
         "learning_methods": [
             {
-                "id": "overhead_arm_raise",
+                "id": "light_overhead_press",
                 "learning_only": True,
                 "equipment_free": True,
-                "label": "Dvig rok nad glavo brez bremena",
-                "description": "Stoj vzravnano, roki naj bosta ob telesu. Brez bremena dvigni obe iztegnjeni roki nad glavo v udobnem, nadzorovanem obsegu in ju počasi spusti. Uporabi tempo 2–0–2. Rebra ohrani nad medenico, ne nagibaj se nazaj in ramen ne dviguj proti ušesom. Ne sili v navpični položaj; ob bolečini, nestabilnosti ali izgubi nadzora prekini.",
+                "label": "Zelo lahek potisk nad glavo",
+                "description": "Uporabi zelo lahko breme, na primer majhno plastenko vode, ali najlažje razpoložljivo primerno breme. Izvedi tri potiske v tempu 2–0–2. Zapestji naj bosta približno nad komolcema, obe roki naj se gibljeta usklajeno. Ramen ne dviguj proti ušesom. Rebra ohrani nad medenico in uporabi nadzorovano amplitudo. Ob bolečini, nestabilnosti ali izgubi nadzora prekini.",
                 "exercise_id": None,
             },
         ],
