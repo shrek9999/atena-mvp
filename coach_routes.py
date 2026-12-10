@@ -61,7 +61,7 @@ LEARNING_CONTROL_CRITERIA = {
     "lunge": {"tempo", "balance", "foot_knee_control", "pelvis_control", "trunk_control", "tolerated_rom"},
     "horizontal_push": {"tempo", "trunk_control", "shoulder_elbow_control", "scapular_control", "wrist_hand_support", "tolerated_rom"},
     "horizontal_pull": {"tempo", "base_stability", "trunk_position", "elbow_path", "scapular_arm_control", "tolerated_rom"},
-    "vertical_push": {"tempo", "press_path", "scapular_control", "trunk_control", "bilateral_control", "tolerated_load_rom"},
+    "vertical_push": {"tempo", "arm_path", "scapular_control", "trunk_control", "bilateral_control", "tolerated_rom"},
 }
 
 LEARNING_EXCLUSION_REASONS = {"pain", "limitation", "uncertain", "deferred"}
@@ -71,7 +71,7 @@ DEFAULT_LEARNING_METHODS = {
     "hinge": "dowel_four_point",
     "horizontal_push": "incline_push_up",
     "horizontal_pull": "dowel_bent_over_row",
-    "vertical_push": "light_overhead_press",
+    "vertical_push": "overhead_arm_raise",
     "lunge": "supported_split_squat",
 }
 
@@ -111,12 +111,12 @@ LEARNING_CRITERIA_PRESENTATION = {
         ("tolerated_rom", "Amplituda", "Poteg poteka brez siljenja v obseg."),
     ],
     "vertical_push": [
-        ("tempo", "Nadzorovan tempo", "Potisk in vračanje potekata nadzorovano."),
-        ("press_path", "Pot bremena", "Zapestji ostajata približno nad komolcema; breme se giblje po nadzorovani poti."),
-        ("scapular_control", "Nadzor ramen", "Ramen ne dvigujem proti ušesom."),
+        ("tempo", "Nadzorovan tempo", "Roki dvigujem in spuščam nadzorovano."),
+        ("arm_path", "Pot rok", "Roki sledita gladki, ponovljivi poti brez zagona."),
+        ("scapular_control", "Nadzor ramen", "Ramen ne dvigujem proti ušesom in lopatic ne silim navzdol."),
         ("trunk_control", "Nadzor trupa", "Rebra ostanejo nad medenico; ne nagibam se nazaj ali usločam ledvenega dela."),
         ("bilateral_control", "Usklajenost rok", "Obe roki se gibljeta usklajeno."),
-        ("tolerated_load_rom", "Breme in amplituda", "Breme in amplituda ostaneta nadzorovana; položaja nad glavo ne silim."),
+        ("tolerated_rom", "Amplituda", "Uporabim udobno, ponovljivo amplitudo brez siljenja v končni položaj."),
     ],
     "lunge": [
         ("tempo", "Nadzorovan tempo", "Spust in dvig sta nadzorovana."),
@@ -2985,7 +2985,7 @@ def coach_learning_demonstrations():
         "hinge": ("dowel_four_point", None),
         "horizontal_push": ("incline_push_up", "push_up_incline"),
         "horizontal_pull": ("dowel_bent_over_row", None),
-        "vertical_push": ("light_overhead_press", None),
+        "vertical_push": ("overhead_arm_raise", None),
         "lunge": (None, "reverse_lunge"),
     }
     requested = request.args.get("pattern")
