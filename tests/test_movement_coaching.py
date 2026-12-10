@@ -92,6 +92,13 @@ def test_supported_lunge_method_links_to_real_catalogue_exercise():
     assert method["exercise"]["id"] == "supported_split_squat"
     assert "opora" in method["description"].lower()
 
+def test_reverse_lunge_is_the_canonical_lunge_learning_method():
+    lunge = get_pattern_coaching("lunge")
+    method = next(item for item in lunge["learning_methods"] if item["id"] == "reverse_lunge")
+    assert method["exercise"]["id"] == "reverse_lunge"
+    assert "stopi z eno nogo nazaj" in method["description"].lower()
+    assert "3–1–1" in method["description"]
+
 
 def test_bent_over_row_learning_starts_with_a_dowel_or_broomstick_for_every_profile():
     row = get_pattern_coaching("horizontal_pull")
