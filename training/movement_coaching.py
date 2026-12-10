@@ -240,7 +240,7 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
         ],
     },
     "lunge": {
-        "label": "Izpadni korak",
+        "label": "Vzvratni izpadni korak",
         "task_id": "controlled_lunge",
         "task": "Izvedi 3 vzvratne izpadne korake na vsako nogo v tempu 3–1–1. Ohrani stabilno ravnotežje, položaj stopal ter nadzor kolen, medenice in trupa.",
         "exercise_ids": [
