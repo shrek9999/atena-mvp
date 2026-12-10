@@ -23,7 +23,7 @@ def _six_pattern_decisions():
         "hinge": "dowel_four_point",
         "horizontal_push": "incline_push_up",
         "horizontal_pull": "scapular_coordination",
-        "vertical_push": "overhead_arm_raise",
+        "vertical_push": "light_overhead_press",
         "lunge": "supported_split_squat",
     }
     return {
@@ -718,7 +718,7 @@ def test_unavailable_pull_is_omitted_but_unloaded_arm_raise_learning_needs_no_eq
         "hinge": "dowel_four_point",
         "horizontal_push": "incline_push_up",
         "horizontal_pull": "scapular_coordination",
-        "vertical_push": "overhead_arm_raise",
+        "vertical_push": "light_overhead_press",
         "lunge": "supported_split_squat",
     }
     decisions = {
