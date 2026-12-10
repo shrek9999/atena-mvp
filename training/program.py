@@ -874,11 +874,11 @@ def generate_program(
             if decision not in VALID_DECISIONS:
                 raise ProgramValidationError(f"Neveljavna odločitev za {pattern}.")
             method_id = record.get("selected_learning_method")
-            # Compatibility bridge for the current Pages mapper. The canonical
-            # registry ID is light_overhead_press; retire this alias once the
-            # frontend and its proxy allow-list send that canonical ID.
-            if pattern == "vertical_push" and method_id == "light_implement_press":
-                method_id = "light_overhead_press"
+            # Compatibility bridge: older clients may still send either legacy
+            # loaded-press method ID. Both now resolve to the unloaded C1 arm raise;
+            # loaded presses remain separate work-set exercises.
+            if pattern == "vertical_push" and method_id in {"light_implement_press", "light_overhead_press"}:
+                method_id = "overhead_arm_raise"
             method_options = PATTERN_DEFINITIONS[pattern]["learning_methods"]
             method = next((item for item in method_options if item["id"] == method_id), None)
             if method_id is not None and method is None:
@@ -1084,7 +1084,7 @@ def generate_program(
                         target_id is not None
                         and next((item for item in reference_catalogue if item["id"] == target_id), {}).get("training_role") == "skill"
                     )
-                    or method_id == "light_overhead_press"
+                    or method_id == "overhead_arm_raise"
                 ),
                 **({"omission_reason": omission_reason} if omission_reason else {}),
             }
@@ -1787,7 +1787,7 @@ def generate_program(
                     completed_learning = (
                         "Učenje koordinacije lopatic je zaključeno. "
                         if method_id == "scapular_coordination"
-                        else "Učni korak za vzorec potisk nad glavo. "
+                        else "Učni korak za vzorec dvig rok nad glavo brez bremena. "
                         if pattern == "vertical_push"
                         else "Učenje neobremenjenega dviga rok nad glavo je zaključeno. "
                     )
