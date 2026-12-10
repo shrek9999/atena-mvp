@@ -29,7 +29,7 @@ def _decisions(status="selected_for_learning"):
         "hinge": "dowel_four_point",
         "horizontal_push": "incline_push_up",
         "horizontal_pull": "dowel_bent_over_row",
-        "vertical_push": "light_overhead_press",
+        "vertical_push": "overhead_arm_raise",
         "lunge": "supported_split_squat",
     }
     return {
@@ -307,7 +307,7 @@ def test_all_six_guided_learning_tasks_expose_their_six_control_criteria():
         assert all(item["label"].strip() and item["check"].strip() for item in criteria)
 
     overhead = next(task for task in tasks if task["movement_pattern"] == "vertical_push")
-    assert overhead["label"] == "Potisk nad glavo"
-    assert overhead["method_id"] == "light_overhead_press"
-    assert "zelo lahko breme" in overhead["description"]
-    assert "brez bremena" not in overhead["description"]
+    assert overhead["label"] == "Dvig rok nad glavo"
+    assert overhead["method_id"] == "overhead_arm_raise"
+    assert "brez bremena" in overhead["description"]
+    assert "zelo lahko breme" not in overhead["description"]
