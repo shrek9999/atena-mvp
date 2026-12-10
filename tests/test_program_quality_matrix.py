@@ -598,6 +598,7 @@ def test_phase4_recovery_audit_does_not_invent_calendar_spacing():
     )
 
 
+@pytest.mark.parametrize("language", ["en", "sl"])
 @pytest.mark.parametrize(
     "profile_name,experience,equipment,expects_horizontal_pull",
     [
@@ -609,22 +610,23 @@ def test_phase4_recovery_audit_does_not_invent_calendar_spacing():
     ],
 )
 def test_phase5_four_realistic_profiles_receive_two_distinct_equipment_safe_workouts(
-    profile_name, experience, equipment, expects_horizontal_pull
+    profile_name, experience, equipment, expects_horizontal_pull, language
 ):
     plan = generate_program({
         "goal": "strength_hypertrophy",
         "experience": experience,
         "sessions_per_week": 2,
-        "session_minutes": 60,
+        "session_minutes": 30,
         "equipment": equipment,
         "include_accessories": False,
-    })
+    }, language=language)
 
-    assert len(plan["sessions"]) == 2, profile_name
+    assert plan["language"] == language
+    assert len(plan["sessions"]) == 2, (profile_name, language)
     session_ids = []
     weekly_patterns = set()
     for session in plan["sessions"]:
-        assert session["estimated_minutes"] <= 60, (profile_name, session["session"])
+        assert session["estimated_minutes"] <= 30, (profile_name, language, session["session"])
         assert len(session["exercises"]) >= 3, (profile_name, session["session"])
         ids = [item["exercise_id"] for item in session["exercises"]]
         assert len(ids) == len(set(ids)), (profile_name, session["session"], ids)
@@ -639,6 +641,11 @@ def test_phase5_four_realistic_profiles_receive_two_distinct_equipment_safe_work
             assert set(exercise["equipment"]).issubset(available), (
                 profile_name, exercise["exercise_id"], exercise["equipment"]
             )
+            assert exercise["review_status"] == "reviewed", (profile_name, language, exercise["exercise_id"])
+            if language == "en":
+                assert exercise["cues_en"] and exercise["warnings_en"], exercise["exercise_id"]
+            else:
+                assert exercise["cues_sl"] and exercise["warnings_sl"], exercise["exercise_id"]
             prescription = exercise["prescription"]
             assert prescription.get("sets", 0) > 0
             assert prescription.get("reps") or prescription.get("work_seconds")
@@ -649,7 +656,7 @@ def test_phase5_four_realistic_profiles_receive_two_distinct_equipment_safe_work
 
     # Two successive workouts must not be carbon copies. Some foundational
     # movements may repeat, but the exercise selection must meaningfully differ.
-    assert session_ids[0] != session_ids[1], (profile_name, session_ids)
+    assert session_ids[0] != session_ids[1], (profile_name, language, session_ids)
     assert session_ids[0] - session_ids[1] or session_ids[1] - session_ids[0]
 
     if expects_horizontal_pull:
