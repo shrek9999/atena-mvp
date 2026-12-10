@@ -11,9 +11,13 @@ REQUIRED_FIELDS = {
     "movement_pattern", "training_purposes", "stability_role", "stability_focus",
     "level", "primary_muscles", "secondary_muscles", "cues", "common_errors",
     "regressions", "progressions", "alternatives", "warnings", "single_joint",
+    "cues_en", "common_errors_en", "warnings_en", "canonical_language",
+    "review_status", "review_status_en", "review_status_sl", "localization_status",
+    "technique_review_status", "safety_review_status", "guidance_review",
 }
 VALID_JOINT_TYPES = {"multi_joint", "single_joint"}
 VALID_LEVELS = {"beginner", "intermediate", "advanced"}
+VALID_GUIDANCE_REVIEW_STATUSES = {"needs_review", "reviewed", "approved"}
 VALID_LOADING_POTENTIALS = {"low", "moderate", "high"}
 VALID_TRAINING_ROLES = {"main", "accessory", "mobility", "conditioning", "stability", "power", "skill"}
 VALID_ENDURANCE_TYPES = {"aerobic", "anaerobic", "muscular"}
@@ -105,12 +109,35 @@ def validate_catalogue(exercises: object) -> None:
                 raise CatalogueValidationError(f"{exercise_id}: {field} mora biti seznam nepraznih nizov.")
         for field in ("goals", "equipment", "equipment_any", "primary_muscles", "secondary_muscles",
                       "cues", "common_errors", "regressions", "progressions",
-                      "alternatives", "warnings"):
+                      "alternatives", "warnings", "cues_en", "common_errors_en", "warnings_en"):
             value = exercise[field]
             if not isinstance(value, list) or any(not isinstance(item, str) or not item.strip() for item in value):
                 raise CatalogueValidationError(f"{exercise_id}: polje {field} mora biti seznam nepraznih nizov.")
         if not exercise["goals"] or not (exercise["equipment"] or exercise["equipment_any"]) or not exercise["primary_muscles"] or not exercise.get("loading_potential") or not exercise.get("training_role"):
             raise CatalogueValidationError(f"{exercise_id}: goals, vsaj ena zahteva glede opreme in primary_muscles ne smejo biti prazni.")
+        if exercise["canonical_language"] != "en":
+            raise CatalogueValidationError(f"{exercise_id}: angleščina mora biti kanonični jezik kataloga.")
+        for field in ("review_status", "review_status_en", "review_status_sl", "localization_status",
+                      "technique_review_status", "safety_review_status"):
+            if exercise[field] not in VALID_GUIDANCE_REVIEW_STATUSES:
+                raise CatalogueValidationError(f"{exercise_id}: neveljaven {field}.")
+        review = exercise["guidance_review"]
+        if not isinstance(review, dict) or review.get("canonical_language") != "en":
+            raise CatalogueValidationError(f"{exercise_id}: guidance_review mora določati angleščino kot kanonični jezik.")
+        for language in ("en", "sl"):
+            locale_review = review.get(language)
+            if not isinstance(locale_review, dict) or locale_review.get("status") not in VALID_GUIDANCE_REVIEW_STATUSES:
+                raise CatalogueValidationError(f"{exercise_id}: manjka veljaven status pregleda za {language}.")
+        if exercise["review_status"] != exercise["review_status_en"]:
+            raise CatalogueValidationError(f"{exercise_id}: review_status mora slediti kanoničnemu angleškemu statusu.")
+        if exercise["review_status_sl"] != review["sl"]["status"] or exercise["localization_status"] != review["sl"]["status"]:
+            raise CatalogueValidationError(f"{exercise_id}: slovenski status mora slediti statusu pregleda prevoda.")
+        if exercise["review_status"] in {"reviewed", "approved"} and (
+            exercise["technique_review_status"] not in {"reviewed", "approved"}
+            or exercise["safety_review_status"] not in {"reviewed", "approved"}
+            or review["en"]["status"] not in {"reviewed", "approved"}
+        ):
+            raise CatalogueValidationError(f"{exercise_id}: angleški status ni skladen s pregledom tehnike in varnosti.")
 
     by_id = {exercise["id"]: exercise for exercise in exercises}
     for exercise in exercises:
@@ -159,6 +186,25 @@ def validate_catalogue(exercises: object) -> None:
         visit_progression(exercise_id)
 
 
+def has_reviewed_guidance(exercise: dict, language: str) -> bool:
+    """Return true only when the selected locale has complete, explicitly reviewed guidance."""
+    if language not in {"en", "sl"} or not isinstance(exercise, dict):
+        return False
+    review = exercise.get("guidance_review")
+    locale_review = review.get(language) if isinstance(review, dict) else None
+    if not isinstance(locale_review, dict) or locale_review.get("status") not in {"reviewed", "approved"}:
+        return False
+    if language == "en":
+        return all(
+            isinstance(exercise.get(field), list) and bool(exercise[field])
+            for field in ("cues_en", "common_errors_en", "warnings_en")
+        )
+    return all(
+        isinstance(exercise.get(field), list) and bool(exercise[field])
+        for field in ("cues", "common_errors", "warnings")
+    )
+
+
 def get_exercises(
     goal: str | None = None,
     equipment: Iterable[str] | None = None,
@@ -168,12 +214,15 @@ def get_exercises(
     path: Path | str = CATALOGUE_PATH,
     purposes: Iterable[str] | None = None,
     include_learning: bool = False,
+    language: str | None = None,
 ) -> list[dict]:
     """Return deterministic matches; accessory work is opt-in by design.
 
     Equipment is interpreted as available equipment. Bodyweight is treated as
     universally available. No injury or symptom inference is performed here.
     """
+    if language is not None and language not in {"en", "sl"}:
+        raise CatalogueValidationError("language mora biti 'en' ali 'sl'.")
     records = load_catalogue(path)
     available = set(equipment or [])
     wanted_patterns = set(patterns or [])
@@ -181,6 +230,8 @@ def get_exercises(
     result = []
     for exercise in records:
         if exercise.get("training_role") == "skill" and not include_learning:
+            continue
+        if language is not None and not has_reviewed_guidance(exercise, language):
             continue
         if goal and goal not in exercise["goals"]:
             continue

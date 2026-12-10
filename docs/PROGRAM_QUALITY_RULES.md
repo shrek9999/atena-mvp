@@ -93,3 +93,15 @@ Kakovostni preizkus sestavi dva zaporedna treninga za štiri realistične kombin
 - redni rekreativec samo s kettlebellom.
 
 Pri vsakem preveri število in različnost vaj med treningoma, skladnost z dejansko opremo, veljavnost predpisanih serij, ponovitev oziroma trajanja, tempa in odmora ter omejitev trajanja treninga na 60 minut. Pri kettlebell profilih mora biti v tedenskem načrtu izvedljiv horizontalni poteg. Pri profilih brez zunanjega bremena ali potrjenega sidrišča generator ne sme izmišljati varnega horizontalnega potega; odsotnost take vaje se jasno razlikuje od napake v izbiri opreme.
+
+
+## Canonical exercise guidance and language review
+
+- English is the canonical source language for exercise names, technique instructions, common errors and safety warnings.
+- Slovenian fields are the localized version of the English source; they must not be used to generate or overwrite canonical English copy.
+- Every exercise must provide non-empty English technique cues, common errors and safety warnings. English execution steps are exposed explicitly in the programme response.
+- Each exercise carries separate technique and safety review statuses, plus a locale-level review record. English guidance is reviewed and canonical. Slovenian localization remains `needs_review` until it receives an explicit translation review; text presence alone does not approve it.
+- A programme request must specify the selected language; the generator may select only exercises whose technique and safety guidance are reviewed in that language. The current production catalogue therefore supports English generation; Slovenian generation remains blocked until its translation review is completed.
+- Missing or pending guidance is a hard exclusion. The generator must not silently fall back to another language or publish a programme with blank guidance.
+- Review status is explicit metadata, not inferred from the presence of translated text. Any new exercise or material change to technique or safety copy returns the affected locale's review status to `needs_review` until checked.
+- The four realistic user profiles are tested in both supported languages at the 30-minute session duration, including equipment compatibility, prescription completeness and distinct consecutive sessions.
