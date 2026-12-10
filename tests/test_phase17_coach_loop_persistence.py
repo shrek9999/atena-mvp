@@ -639,3 +639,126 @@ def test_two_saved_high_quality_exposures_adapt_the_next_program_without_changin
     assert "smallest available load increase" in prescription["load_guidance_en"]
     assert prescription["exercise_progression"]["automatic_load_change"] is False
     assert result["program_version_id"] != first_version
+
+
+def test_mild_tolerated_symptom_feedback_adapts_next_tempo_load_and_range(monkeypatch, tmp_path):
+    import copy
+    import coach_routes
+    from training.catalogue import get_exercise
+
+    profile = {
+        "goal": "strength_hypertrophy",
+        "experience": "beginner",
+        "equipment": ["bodyweight", "kettlebell", "household_support"],
+        "sessions_per_week": 2,
+        "session_minutes": 30,
+    }
+    client, profile_id, token, _database = _client(
+        monkeypatch, tmp_path, health_consent=True, profile=profile,
+        database_name="symptom_dose_adaptation.sqlite3",
+    )
+    headers = {"X-Profile-Token": token}
+    _save_six_pattern_learning_progress(client, profile_id, token)
+
+    catalogue_item = get_exercise("squat_goblet")
+    planned_exercise = copy.deepcopy(catalogue_item)
+    planned_exercise["exercise_id"] = catalogue_item["id"]
+    planned_exercise["name_sl"] = catalogue_item["name"]
+    planned_exercise["name_en"] = catalogue_item["name_en"]
+    planned_exercise["prescription"] = {
+        "sets": 3,
+        "reps": "8–12",
+        "tempo": "2–1–1–0",
+        "rir": 3,
+        "rest_seconds": 90,
+    }
+    plan_template = {
+        "goal": "strength_hypertrophy",
+        "sessions": [{
+            "session": 1,
+            "session_focus": "targeted",
+            "covered_patterns": ["squat"],
+            "warm_up_minutes": 5,
+            "estimated_minutes": 20,
+            "available_minutes": 30,
+            "exercises": [planned_exercise],
+            "learning_tasks": [],
+        }],
+    }
+    monkeypatch.setattr(
+        coach_routes,
+        "generate_program",
+        lambda _profile, **_kwargs: copy.deepcopy(plan_template),
+    )
+
+    first = client.post(
+        f"/coach/profile/{profile_id}/program",
+        headers=headers,
+        json={"current_safety_confirmation": True},
+    )
+    assert first.status_code == 200, first.get_json()
+    first_version = first.get_json()["program_version_id"]
+
+    logged = client.post(
+        f"/coach/profile/{profile_id}/sessions",
+        headers=headers,
+        json={
+            "session_date": "2026-12-05",
+            "duration_minutes": 25,
+            "difficulty": "moderate",
+            "recovery": "normal",
+            "completed": True,
+            "program_version_id": first_version,
+            "discomfort_reported": True,
+            "discomfort_details": {
+                "exercise_id": "squat_goblet",
+                "pain_during": 3,
+                "worsened": False,
+                "tolerated": True,
+                "acute_warning_signs": [],
+                "modifications_applied": ["reduced_load", "slow_tempo", "reduced_range"],
+            },
+            "exercises": [{
+                "exercise_id": "squat_goblet",
+                "planned_sets": 3,
+                "target_reps_min": 8,
+                "target_reps_max": 12,
+                "execution_quality": "controlled",
+                "tempo_control": "followed",
+                "tempo_target": "4–1–2–0",
+                "range_control": "reduced",
+                "set_results": [
+                    {"reps": 8, "load_kg": 15, "rir": 4},
+                    {"reps": 8, "load_kg": 15, "rir": 4},
+                    {"reps": 8, "load_kg": 15, "rir": 4},
+                ],
+            }],
+        },
+    )
+    assert logged.status_code == 201, logged.get_json()
+
+    second = client.post(
+        f"/coach/profile/{profile_id}/program",
+        headers=headers,
+        json={"current_safety_confirmation": True},
+    )
+    assert second.status_code == 200, second.get_json()
+    result = second.get_json()
+    progression = next(
+        item for item in result["exercise_progressions"]
+        if item["exercise_id"] == "squat_goblet"
+    )
+    assert progression["decision"] == "modify_symptomatic_exposure"
+
+    next_exercise = next(
+        item for item in result["program"]["sessions"][0]["exercises"]
+        if item["exercise_id"] == "squat_goblet"
+    )
+    prescription = next_exercise["prescription"]
+    assert prescription["sets"] == 2
+    assert prescription["rir"] >= 4
+    assert prescription["tempo"] == "4–1–2–0"
+    assert "Reduce the load" in prescription["load_guidance_en"]
+    assert "currently tolerated range" in prescription["symptom_range_guidance_en"]
+    assert "smaller range" in prescription["range_of_motion_guidance_en"]
+    assert prescription["exercise_progression"]["automatic_load_change"] is False
