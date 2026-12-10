@@ -4,8 +4,9 @@ from __future__ import annotations
 from collections import Counter
 from typing import Any
 
-from training.catalogue import get_exercises
+from training.catalogue import get_exercises, has_reviewed_guidance
 from training.goals import CANONICAL_GOALS, normalize_goal
+from training.localization import normalize_language
 from training.movement_assessment import (
     MovementAssessmentError, SUPPORTED_VARIANTS, SYMPTOM_REGRESSION_VARIANTS, TASK_PATTERNS,
     assess_movement_competence,
@@ -813,12 +814,22 @@ def generate_program(
     movement_assessment: object = None,
     movement_decisions: object = None,
     camera_coordination_observed: bool = False,
+    language: str = "en",
 ) -> dict:
     """Generate a repeatable catalogue plan, conservatively adapting to the last session."""
     if not isinstance(camera_coordination_observed, bool):
         raise ProgramValidationError("camera_coordination_observed mora biti true ali false.")
+    language = normalize_language(language)
+    if language is None:
+        raise ProgramValidationError("Jezik programa mora biti 'en' ali 'sl'.")
     p = validate_profile(profile)
-    reference_catalogue = get_exercises(include_accessories=True, include_learning=True)
+    reference_catalogue = get_exercises(
+        include_accessories=True, include_learning=True, language=language
+    )
+    if not reference_catalogue:
+        raise ProgramSafetyBlock(
+            f"No exercises have reviewed technique and safety guidance in the selected language ({language})."
+        )
     planning_goal = p["goal"]
     if p["goal"] == "strength_hypertrophy" and p["experience"] == "advanced":
         if p["training_emphasis"] in {"strength", "hypertrophy"}:
@@ -882,6 +893,7 @@ def generate_program(
                     pattern, equipment=p["equipment"], experience=p["experience"], goal=None
                 )
                 if item["id"] not in p["excluded_exercise_ids"]
+                and has_reviewed_guidance(item, language)
             ]
             available_ids = {item["id"] for item in available_options}
             selected_id = record.get("selected_exercise_id")
@@ -1119,6 +1131,7 @@ def generate_program(
             equipment=p["equipment"],
             include_accessories=p["include_accessories"],
             purposes=allowed_purposes,
+            language=language,
         ):
             catalogue_by_id[exercise["id"]] = exercise
     # Stability is an explicit coaching need, not an automatic accessory.
@@ -1129,6 +1142,7 @@ def generate_program(
             equipment=p["equipment"],
             include_accessories=p["include_accessories"],
             purposes={"stability"},
+            language=language,
         ):
             catalogue_by_id[exercise["id"]] = exercise
     catalogue = list(catalogue_by_id.values())
@@ -1996,7 +2010,14 @@ def generate_program(
                 "execution_instructions_sl": candidate["cues"],
                 "execution_instructions_en": candidate.get("cues_en", []),
                 "execution_steps_sl": candidate.get("execution_steps_sl", []),
-                "execution_steps_en": candidate.get("execution_steps_en", []),
+                "execution_steps_en": candidate.get("execution_steps_en") or candidate.get("cues_en", []),
+                "canonical_language": candidate.get("canonical_language", "en"),
+                "review_status": candidate.get("review_status", "needs_review"),
+                "technique_review_status": candidate.get("technique_review_status", "needs_review"),
+                "safety_review_status": candidate.get("safety_review_status", "needs_review"),
+                "guidance_review": candidate.get("guidance_review", {}),
+                "technique_guidance_en": candidate.get("technique_guidance_en", {}),
+                "safety_guidance_en": candidate.get("safety_guidance_en", []),
                 "common_errors": candidate["common_errors"],
                 "common_errors_sl": candidate["common_errors"],
                 "common_errors_en": candidate.get("common_errors_en", []),
@@ -2546,6 +2567,8 @@ def generate_program(
     canonical_goal = normalize_goal(p["goal"])
     return {
         "program_version": "3.1.0",
+        "language": language,
+        "canonical_language": "en",
         "camera_coordination_add_on_applied": camera_coordination_exercise is not None,
         "goal_framework": CANONICAL_GOALS[canonical_goal],
         "nutrition_guidance": list(CANONICAL_GOALS[canonical_goal].get("nutrition_guidance", [])),
