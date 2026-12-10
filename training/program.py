@@ -1789,7 +1789,7 @@ def generate_program(
                         if method_id == "scapular_coordination"
                         else "Učni korak za vzorec potisk nad glavo. "
                         if pattern == "vertical_push"
-                        else "Učenje neobremenjenega dviga rok nad glavo je zaključeno. "
+                        else "Učenje potiska nad glavo z zelo lahkim bremenom je zaključeno. "
                     )
                     movement_note = (
                         completed_learning
