@@ -594,7 +594,6 @@ def test_two_saved_high_quality_exposures_adapt_the_next_program_without_changin
                 "recovery": "good",
                 "completed": True,
                 "program_version_id": first_version,
-                "discomfort_reported": False,
                 "exercises": [{
                     "exercise_id": "squat_goblet",
                     "planned_sets": 3,
