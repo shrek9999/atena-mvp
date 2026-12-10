@@ -46,7 +46,7 @@ from training.movement_assessment import (
 )
 from training.camera_observations import CameraObservationError, validate_camera_observations
 from training.goals import normalize_goal, public_goal_options
-from training.localization import resolve_response_language, language_instruction, localize_guardrail_reply
+from training.localization import resolve_response_language, language_instruction, localize_guardrail_reply, normalize_language
 from training.movement_coaching import (
     ASSESSMENT_VERSION as SIX_PATTERN_ASSESSMENT_VERSION,
     ACUTE_WARNING_SIGNS, PATTERN_DEFINITIONS, MovementCoachingError, build_movement_decision,
@@ -3178,11 +3178,17 @@ def coach_program():
         and coordination_values.get("alternating_transitions_proxy", 0) >= 2
     )
     try:
+        language = normalize_language(
+            payload.get("language") or (profile.get("language") if isinstance(profile, dict) else None) or "en"
+        )
+        if language is None:
+            return jsonify({"error": "Jezik programa mora biti angleščina (en) ali slovenščina (sl)."}), 400
         result = generate_program(
             profile,
             feedback=feedback,
             movement_decisions=movement_decisions,
             camera_coordination_observed=camera_coordination_observed,
+            language=language,
         )
     except ProgramSafetyBlock as exc:
         return jsonify({"blocked": True, "message": str(exc)}), 409
@@ -4318,9 +4324,13 @@ def coach_profile_program(profile_id):
                 movement_decisions[pattern]["training_phase"] = "movement_learning"
         guided_learning_applied = True
         learning_progress_version = learning_progress.get("version")
+        language = normalize_language(profile["profile"].get("language") or "en")
+        if language is None:
+            return jsonify({"error": "Jezik programa mora biti angleščina (en) ali slovenščina (sl)."}), 400
         result = generate_program(
             profile["profile"],
             movement_decisions=movement_decisions,
+            language=language,
         )
         result = apply_exercise_progression(
             result,
