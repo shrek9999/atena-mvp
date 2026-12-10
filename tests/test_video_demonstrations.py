@@ -46,6 +46,16 @@ def test_exact_exercise_videos_are_returned_for_their_exercise():
     assert get_video_demonstrations(exercise_id="push_up")[0]["video_id"] == "fAMAAO21OC0"
 
 
+def test_generic_overhead_press_video_is_separate_from_the_light_press_learning_method():
+    generic = next(v for v in VIDEO_DEMONSTRATIONS.values() if v["video_id"] == "_J1G7--TRus")
+    assert generic["movement_pattern"] == "vertical_push"
+    assert generic["exercise_id"] is None
+    assert generic["learning_method_id"] is None
+    assert generic["content_scope"] == "general_vertical_push_demonstration"
+    exact = get_video_demonstrations(learning_method_id="light_overhead_press")
+    assert [v["video_id"] for v in exact] == ["TNiOG70LdxI"]
+
+
 def test_reaching_squat_video_is_linked_to_exact_learning_method():
     videos = get_video_demonstrations(learning_method_id="air_squat_counterweight")
     assert any(v["video_id"] == "TsvR35GVG1Q" for v in videos)
