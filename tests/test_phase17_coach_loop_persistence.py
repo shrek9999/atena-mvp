@@ -523,3 +523,119 @@ def test_five_persona_saved_profile_training_feedback_cycle(monkeypatch, tmp_pat
         }
         assert {first_version, second["program_version_id"]}.issubset(version_ids), persona_name
 
+
+
+def test_two_saved_high_quality_exposures_adapt_the_next_program_without_changing_kg_automatically(monkeypatch, tmp_path):
+    import copy
+    import coach_routes
+    from training.catalogue import get_exercise
+
+    profile = {
+        "goal": "strength_hypertrophy",
+        "experience": "beginner",
+        "equipment": ["bodyweight", "kettlebell", "household_support"],
+        "sessions_per_week": 2,
+        "session_minutes": 30,
+    }
+    client, profile_id, token, _database = _client(
+        monkeypatch, tmp_path, health_consent=False, profile=profile,
+        database_name="two_exposure_progression.sqlite3",
+    )
+    headers = {"X-Profile-Token": token}
+    _save_six_pattern_learning_progress(client, profile_id, token)
+
+    catalogue_item = get_exercise("squat_goblet")
+    planned_exercise = copy.deepcopy(catalogue_item)
+    planned_exercise["exercise_id"] = catalogue_item["id"]
+    planned_exercise["name_sl"] = catalogue_item["name"]
+    planned_exercise["name_en"] = catalogue_item["name_en"]
+    planned_exercise["prescription"] = {
+        "sets": 3,
+        "reps": "8–12",
+        "tempo": "2–1–1–0",
+        "rir": 3,
+        "rest_seconds": 90,
+    }
+    plan_template = {
+        "goal": "strength_hypertrophy",
+        "sessions": [{
+            "session": 1,
+            "session_focus": "targeted",
+            "covered_patterns": ["squat"],
+            "warm_up_minutes": 5,
+            "estimated_minutes": 20,
+            "available_minutes": 30,
+            "exercises": [planned_exercise],
+            "learning_tasks": [],
+        }],
+    }
+    monkeypatch.setattr(
+        coach_routes,
+        "generate_program",
+        lambda _profile, **_kwargs: copy.deepcopy(plan_template),
+    )
+
+    first = client.post(
+        f"/coach/profile/{profile_id}/program",
+        headers=headers,
+        json={"current_safety_confirmation": True},
+    )
+    assert first.status_code == 200, first.get_json()
+    first_version = first.get_json()["program_version_id"]
+
+    for session_date in ("2026-12-01", "2026-12-03"):
+        logged = client.post(
+            f"/coach/profile/{profile_id}/sessions",
+            headers=headers,
+            json={
+                "session_date": session_date,
+                "duration_minutes": 25,
+                "difficulty": "easy",
+                "recovery": "good",
+                "completed": True,
+                "program_version_id": first_version,
+                "discomfort_reported": False,
+                "exercises": [{
+                    "exercise_id": "squat_goblet",
+                    "planned_sets": 3,
+                    "target_reps_min": 8,
+                    "target_reps_max": 12,
+                    "execution_quality": "controlled",
+                    "tempo_control": "followed",
+                    "tempo_target": "2–1–1–0",
+                    "range_control": "maintained",
+                    "set_results": [
+                        {"reps": 12, "load_kg": 20, "rir": 4},
+                        {"reps": 12, "load_kg": 20, "rir": 4},
+                        {"reps": 12, "load_kg": 20, "rir": 4},
+                    ],
+                }],
+            },
+        )
+        assert logged.status_code == 201, logged.get_json()
+        assert logged.get_json()["session"]["program_version_id"] == first_version
+
+    second = client.post(
+        f"/coach/profile/{profile_id}/program",
+        headers=headers,
+        json={"current_safety_confirmation": True},
+    )
+    assert second.status_code == 200, second.get_json()
+    result = second.get_json()
+    progression = next(
+        item for item in result["exercise_progressions"]
+        if item["exercise_id"] == "squat_goblet"
+    )
+    assert progression["decision"] == "increase_load"
+    assert progression["exposures_recorded"] == 2
+    assert result["capacity_development_patterns"] == ["squat"]
+
+    next_exercise = next(
+        item for item in result["program"]["sessions"][0]["exercises"]
+        if item["exercise_id"] == "squat_goblet"
+    )
+    prescription = next_exercise["prescription"]
+    assert prescription["reps"] == "10–12"
+    assert "smallest available load increase" in prescription["load_guidance_en"]
+    assert prescription["exercise_progression"]["automatic_load_change"] is False
+    assert result["program_version_id"] != first_version
