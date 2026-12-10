@@ -77,11 +77,11 @@ def test_squat_uses_three_repetitions_and_approved_heel_support_rule():
     assert "začasno podloži pete" in protocol["adaptations"]["balance"]
 
 
-def test_vertical_push_learning_is_an_unloaded_overhead_arm_raise():
+def test_vertical_push_learning_is_a_very_light_overhead_press():
     pattern = get_pattern_coaching("vertical_push")
-    method = next(item for item in pattern["learning_methods"] if item["id"] == "overhead_arm_raise")
-    assert "brez bremena" in method["description"].lower()
-    assert "dvigni obe iztegnjeni roki" in method["description"].lower()
+    method = next(item for item in pattern["learning_methods"] if item["id"] == "light_overhead_press")
+    assert "zelo lahko breme" in method["description"].lower()
+    assert "tri potiske" in method["description"].lower()
     assert "rebra ohrani nad medenico" in method["description"].lower()
     assert "zelo lahko breme" not in method["description"].lower()
 
