@@ -116,7 +116,7 @@ def test_public_task_labels_match_everyday_activities_in_the_user_interface():
     assert MOVEMENT_TASKS["lunge"] == "vzvratni izpadni korak"
     assert MOVEMENT_TASKS["push"] == "skleca na stabilni povišani opori"
     assert MOVEMENT_TASKS["pull"] == "veslanje v predklonu s palico ali metlo"
-    assert MOVEMENT_TASKS["overhead"] == "dvig rok nad glavo"
+    assert MOVEMENT_TASKS["overhead"] == "potisk nad glavo z zelo lahkim bremenom"
     assert MOVEMENT_TASKS["ankle_dorsiflexion"] == "pomik kolena naprej nad stopalo ob peti na tleh"
 
 
