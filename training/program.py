@@ -1494,6 +1494,15 @@ def generate_program(
                 })
                 continue
             candidates = by_pattern.get(pattern, [])
+            # Default generation must never select an exercise above the user's
+            # declared experience level. Movement-decision selections have already
+            # passed the same equipment/experience gate during input validation.
+            experience_rank = {"beginner": 0, "intermediate": 1, "advanced": 2}
+            maximum_level = experience_rank[p["experience"]]
+            candidates = [
+                item for item in candidates
+                if experience_rank.get(item.get("level"), 99) <= maximum_level
+            ]
             if pattern == "squat":
                 # Keep heel elevation out of default selection. It is included
                 # only when the user explicitly selects it with a justified purpose.
