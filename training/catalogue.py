@@ -12,7 +12,8 @@ REQUIRED_FIELDS = {
     "level", "primary_muscles", "secondary_muscles", "cues", "common_errors",
     "regressions", "progressions", "alternatives", "warnings", "single_joint",
     "cues_en", "common_errors_en", "warnings_en", "canonical_language",
-    "review_status", "technique_review_status", "safety_review_status", "guidance_review",
+    "review_status", "review_status_en", "review_status_sl", "localization_status",
+    "technique_review_status", "safety_review_status", "guidance_review",
 }
 VALID_JOINT_TYPES = {"multi_joint", "single_joint"}
 VALID_LEVELS = {"beginner", "intermediate", "advanced"}
@@ -116,12 +117,10 @@ def validate_catalogue(exercises: object) -> None:
             raise CatalogueValidationError(f"{exercise_id}: goals, vsaj ena zahteva glede opreme in primary_muscles ne smejo biti prazni.")
         if exercise["canonical_language"] != "en":
             raise CatalogueValidationError(f"{exercise_id}: angleščina mora biti kanonični jezik kataloga.")
-        if exercise["review_status"] not in VALID_GUIDANCE_REVIEW_STATUSES:
-            raise CatalogueValidationError(f"{exercise_id}: neveljaven review_status.")
-        if exercise["technique_review_status"] not in VALID_GUIDANCE_REVIEW_STATUSES:
-            raise CatalogueValidationError(f"{exercise_id}: neveljaven technique_review_status.")
-        if exercise["safety_review_status"] not in VALID_GUIDANCE_REVIEW_STATUSES:
-            raise CatalogueValidationError(f"{exercise_id}: neveljaven safety_review_status.")
+        for field in ("review_status", "review_status_en", "review_status_sl", "localization_status",
+                      "technique_review_status", "safety_review_status"):
+            if exercise[field] not in VALID_GUIDANCE_REVIEW_STATUSES:
+                raise CatalogueValidationError(f"{exercise_id}: neveljaven {field}.")
         review = exercise["guidance_review"]
         if not isinstance(review, dict) or review.get("canonical_language") != "en":
             raise CatalogueValidationError(f"{exercise_id}: guidance_review mora določati angleščino kot kanonični jezik.")
@@ -129,12 +128,16 @@ def validate_catalogue(exercises: object) -> None:
             locale_review = review.get(language)
             if not isinstance(locale_review, dict) or locale_review.get("status") not in VALID_GUIDANCE_REVIEW_STATUSES:
                 raise CatalogueValidationError(f"{exercise_id}: manjka veljaven status pregleda za {language}.")
+        if exercise["review_status"] != exercise["review_status_en"]:
+            raise CatalogueValidationError(f"{exercise_id}: review_status mora slediti kanoničnemu angleškemu statusu.")
+        if exercise["review_status_sl"] != review["sl"]["status"] or exercise["localization_status"] != review["sl"]["status"]:
+            raise CatalogueValidationError(f"{exercise_id}: slovenski status mora slediti statusu pregleda prevoda.")
         if exercise["review_status"] in {"reviewed", "approved"} and (
             exercise["technique_review_status"] not in {"reviewed", "approved"}
             or exercise["safety_review_status"] not in {"reviewed", "approved"}
-            or any(review[language]["status"] not in {"reviewed", "approved"} for language in ("en", "sl"))
+            or review["en"]["status"] not in {"reviewed", "approved"}
         ):
-            raise CatalogueValidationError(f"{exercise_id}: splošni status pregleda ni skladen s pregledom tehnike in varnosti.")
+            raise CatalogueValidationError(f"{exercise_id}: angleški status ni skladen s pregledom tehnike in varnosti.")
 
     by_id = {exercise["id"]: exercise for exercise in exercises}
     for exercise in exercises:
