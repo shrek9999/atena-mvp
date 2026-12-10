@@ -2217,7 +2217,7 @@ def generate_program(
             session_learning_records = [
                 item for index, item in enumerate(all_learning_records)
                 if index % max(1, p["sessions_per_week"]) == session_index
-            ]
+            ][:4]
             eligible_records = [
                 record for pattern_key, record in movement_decisions_by_pattern.items()
                 if pattern_key in patterns and record.get("decision") in {"READY", "LEARN", "REGRESS"}
