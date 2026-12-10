@@ -3178,18 +3178,20 @@ def coach_program():
         and coordination_values.get("alternating_transitions_proxy", 0) >= 2
     )
     try:
-        language = normalize_language(
-            payload.get("language") or (profile.get("language") if isinstance(profile, dict) else None) or "en"
+        requested_language = payload.get("language") or (
+            profile.get("language") if isinstance(profile, dict) else None
         )
-        if language is None:
+        language = normalize_language(requested_language) if requested_language is not None else None
+        if requested_language is not None and language is None:
             return jsonify({"error": "Jezik programa mora biti angleščina (en) ali slovenščina (sl)."}), 400
-        result = generate_program(
-            profile,
-            feedback=feedback,
-            movement_decisions=movement_decisions,
-            camera_coordination_observed=camera_coordination_observed,
-            language=language,
-        )
+        generation_args = {
+            "feedback": feedback,
+            "movement_decisions": movement_decisions,
+            "camera_coordination_observed": camera_coordination_observed,
+        }
+        if language is not None:
+            generation_args["language"] = language
+        result = generate_program(profile, **generation_args)
     except ProgramSafetyBlock as exc:
         return jsonify({"blocked": True, "message": str(exc)}), 409
     except ProgramValidationError as exc:
@@ -4324,14 +4326,14 @@ def coach_profile_program(profile_id):
                 movement_decisions[pattern]["training_phase"] = "movement_learning"
         guided_learning_applied = True
         learning_progress_version = learning_progress.get("version")
-        language = normalize_language(profile["profile"].get("language") or "en")
-        if language is None:
+        requested_language = profile["profile"].get("language")
+        language = normalize_language(requested_language) if requested_language is not None else None
+        if requested_language is not None and language is None:
             return jsonify({"error": "Jezik programa mora biti angleščina (en) ali slovenščina (sl)."}), 400
-        result = generate_program(
-            profile["profile"],
-            movement_decisions=movement_decisions,
-            language=language,
-        )
+        generation_args = {"movement_decisions": movement_decisions}
+        if language is not None:
+            generation_args["language"] = language
+        result = generate_program(profile["profile"], **generation_args)
         result = apply_exercise_progression(
             result,
             exercise_progressions,
