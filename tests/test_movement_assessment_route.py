@@ -30,7 +30,7 @@ def _decisions(status="selected_for_learning"):
         "horizontal_push": "incline_push_up",
         "horizontal_pull": "dowel_bent_over_row",
         "vertical_push": "light_overhead_press",
-        "lunge": "supported_split_squat",
+        "lunge": "reverse_lunge",
     }
     return {
         pattern: build_movement_decision(
@@ -311,3 +311,25 @@ def test_all_six_guided_learning_tasks_expose_their_six_control_criteria():
     assert overhead["method_id"] == "light_overhead_press"
     assert "zelo lahko breme" in overhead["description"].lower()
     assert "dvige rok nad glavo" not in overhead["description"].lower()
+    lunge = next(task for task in tasks if task["movement_pattern"] == "lunge")
+    assert lunge["method_id"] == "reverse_lunge"
+    assert lunge["label"] == "Vzvratni izpadni korak"
+
+
+def test_learning_demonstration_route_returns_exact_owner_approved_overhead_press_and_reverse_lunge(client):
+    headers = {"X-Pilot-Token": "test-only-token"}
+    overhead = client.get(
+        "/coach/learning-demonstrations?pattern=vertical_push", headers=headers
+    )
+    assert overhead.status_code == 200
+    overhead_videos = overhead.get_json()["demonstrations"]["vertical_push"]
+    assert [video["video_id"] for video in overhead_videos] == ["TNiOG70LdxI"]
+    assert overhead_videos[0]["learning_method_id"] == "light_overhead_press"
+
+    lunge = client.get(
+        "/coach/learning-demonstrations?pattern=lunge", headers=headers
+    )
+    assert lunge.status_code == 200
+    lunge_videos = lunge.get_json()["demonstrations"]["lunge"]
+    assert [video["video_id"] for video in lunge_videos] == ["MYg8xKMZSkE"]
+    assert lunge_videos[0]["exercise_id"] == "reverse_lunge"
