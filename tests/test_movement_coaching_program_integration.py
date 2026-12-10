@@ -177,7 +177,7 @@ def test_horizontal_pull_and_overhead_press_learning_use_real_catalogue_exercise
         for item in pulls
     )
     assert all(
-        "učni korak za vzorec dvig rok nad glavo brez bremena" in (
+        "učni korak za vzorec potisk nad glavo" in (
             item.get("movement_adaptation_note", "")
             + " " + item["prescription"].get("adjustment_note", "")
         ).lower()
