@@ -754,7 +754,7 @@ def test_unavailable_pull_is_omitted_but_unloaded_arm_raise_learning_needs_no_eq
             for exercise in session["exercises"]
         )
     assert "horizontal_pull" in set(program["weekly_summary"]["unfilled_patterns"])
-    assert {"horizontal_pull", "vertical_push"}.issubset(set(program["weekly_summary"]["unfilled_patterns"]))
+    assert "vertical_push" not in set(program["weekly_summary"]["unfilled_patterns"])
     omission_events = {
         event["pattern"]: event["action"]
         for event in program["movement_adaptation"]["events"]
