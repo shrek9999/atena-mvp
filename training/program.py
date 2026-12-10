@@ -2299,7 +2299,7 @@ def generate_program(
                     "decision": record["decision"],
                 }
                 for pattern_key, record in movement_decisions_by_pattern.items()
-                if (pattern_key in patterns or record.get("learning_task_only") is True)
+                if (pattern_key in patterns or record.get("learning_task_visible") is True)
                 and record["decision"] in {"LEARN", "REGRESS"}
                 and record.get("learning_task_visible", False)
             ],
