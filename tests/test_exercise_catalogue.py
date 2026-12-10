@@ -38,6 +38,21 @@ def test_every_exercise_has_required_coaching_and_progression_metadata():
         assert item["progressions"], item["id"]
         assert item["warnings"], item["id"]
 
+def test_air_squat_has_distinct_range_guidance_and_a_real_safety_warning():
+    item = get_exercise("air_squat")
+    assert "too easy for hypertrophy" not in " ".join(item["warnings_en"]).lower()
+    assert "stop if you feel pain or lose balance" in " ".join(item["warnings_en"]).lower()
+    assert "stop before your heels lift" in item["range_of_motion_en"].lower()
+    assert "keep the whole foot in contact" not in item["range_of_motion_en"].lower()
+
+
+def test_unloaded_glute_bridge_safety_does_not_refer_to_external_load():
+    item = get_exercise("glute_bridge")
+    warning = " ".join(item["warnings_en"]).lower()
+    assert "load securely" not in warning
+    assert "non-slip surface" in warning
+    assert item["warnings_en"] == item["safety_guidance_en"]
+
 
 def test_duplicate_ids_are_rejected():
     item = load_catalogue()[0]
