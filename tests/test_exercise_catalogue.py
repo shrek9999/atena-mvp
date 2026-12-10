@@ -445,10 +445,13 @@ def test_every_main_exercise_has_specific_range_of_motion_guidance():
         ), item["id"]
 
 
-def test_every_exercise_has_complete_reviewed_canonical_english_and_slovenian_guidance():
+def test_every_exercise_has_reviewed_canonical_english_and_explicit_pending_slovenian_translation():
     for item in load_catalogue():
         assert item["canonical_language"] == "en", item["id"]
         assert item["review_status"] == "reviewed", item["id"]
+        assert item["review_status_en"] == "reviewed", item["id"]
+        assert item["review_status_sl"] == "needs_review", item["id"]
+        assert item["localization_status"] == "needs_review", item["id"]
         assert item["technique_review_status"] == "reviewed", item["id"]
         assert item["safety_review_status"] == "reviewed", item["id"]
         assert item["cues_en"], item["id"]
@@ -458,15 +461,16 @@ def test_every_exercise_has_complete_reviewed_canonical_english_and_slovenian_gu
         assert item["technique_guidance_en"]["instructions"], item["id"]
         assert item["safety_guidance_en"], item["id"]
         assert item["guidance_review"]["en"]["status"] == "reviewed", item["id"]
-        assert item["guidance_review"]["sl"]["status"] == "reviewed", item["id"]
+        assert item["guidance_review"]["sl"]["status"] == "needs_review", item["id"]
         assert has_reviewed_guidance(item, "en"), item["id"]
-        assert has_reviewed_guidance(item, "sl"), item["id"]
+        assert not has_reviewed_guidance(item, "sl"), item["id"]
 
 
 def test_language_specific_catalogue_filter_excludes_unreviewed_guidance(tmp_path):
     records = load_catalogue()
     blocked_id = records[0]["id"]
     records[0]["review_status"] = "needs_review"
+    records[0]["review_status_en"] = "needs_review"
     records[0]["guidance_review"]["en"]["status"] = "needs_review"
     path = tmp_path / "exercises.json"
     path.write_text(json.dumps(records, ensure_ascii=False), encoding="utf-8")
@@ -474,4 +478,4 @@ def test_language_specific_catalogue_filter_excludes_unreviewed_guidance(tmp_pat
     english_ids = {item["id"] for item in get_exercises(path=path, language="en")}
     slovenian_ids = {item["id"] for item in get_exercises(path=path, language="sl")}
     assert blocked_id not in english_ids
-    assert blocked_id in slovenian_ids
+    assert not slovenian_ids
