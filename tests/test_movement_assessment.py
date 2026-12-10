@@ -57,6 +57,8 @@ def test_mobility_tasks_are_explicit_and_map_only_to_relevant_patterns():
     assert TASK_PATTERNS["hip_mobility"] == {"squat", "hinge", "lunge"}
     assert MOVEMENT_TASKS["hip_mobility"] == "aktivni upogib kolka v leže (koleno proti prsnemu košu)"
     assert TASK_PATTERNS["shoulder_mobility"] == {"vertical_push"}
+    from training.movement_assessment import SUPPORTED_VARIANTS
+    assert SUPPORTED_VARIANTS["vertical_push"] == ()
 
 
 def test_coordination_is_not_inferred_from_general_training_experience():
