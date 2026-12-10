@@ -331,5 +331,5 @@ def test_learning_demonstration_route_returns_exact_owner_approved_overhead_pres
     )
     assert lunge.status_code == 200
     lunge_videos = lunge.get_json()["demonstrations"]["lunge"]
-    assert [video["video_id"] for video in lunge_videos] == ["MYg8xKMZSkE"]
+    assert [video["video_id"] for video in lunge_videos] == ["MYg8xEdmTGk"]
     assert lunge_videos[0]["exercise_id"] == "reverse_lunge"
