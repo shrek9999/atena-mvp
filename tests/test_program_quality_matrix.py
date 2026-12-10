@@ -635,7 +635,7 @@ def test_phase5_four_realistic_profiles_receive_two_distinct_equipment_safe_work
             return original_get_exercises(*args, **kwargs)
 
         monkeypatch.setattr(program_module, "get_exercises", get_reviewed_test_catalogue)
-        monkeypatch.setattr(movement_module, "get_exercises", get_reviewed_test_catalogue)
+        monkeypatch.setattr(movement_module, "load_catalogue", lambda: records)
 
     plan = generate_program({
         "goal": "strength_hypertrophy",
