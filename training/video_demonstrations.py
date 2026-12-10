@@ -275,7 +275,7 @@ VIDEO_DEMONSTRATIONS: dict[str, dict[str, Any]] = {
         "rights_status": "owner_approved",
         "embed_allowed": True,
         "review_status": "owner_approved",
-        "review_notes": "Trener je potrdil vsebino in pripomoček za potisk nad glavo s kolutom. Video je primeren za prikaz učne naloge potiska z zelo lahkim bremenom; ne predstavlja testa maksimalne moči.",
+        "review_notes": "Trener je potrdil povezavo za učno metodo predklona s palico (dowel_four_point). Vsebina in predvajanje v Preview morata biti preverjena ločeno od odobritve metapodatkov.",
         "active": True,
     },
     "atena_tniog70ldxi": {
