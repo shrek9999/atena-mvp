@@ -29,12 +29,14 @@ def test_less_experienced_strength_and_hypertrophy_share_reps_and_effort_reserve
     strength_squat = next(x for x in exercises(strength) if x["pattern"] == "squat")
     hypertrophy_squat = next(x for x in exercises(hypertrophy) if x["pattern"] == "squat")
 
-    assert strength_squat["prescription"]["reps"] == "8–12"
-    assert hypertrophy_squat["prescription"]["reps"] == "8–12"
+    assert strength_squat["prescription"]["sets"] == 3
+    assert hypertrophy_squat["prescription"]["sets"] == 3
+    assert strength_squat["prescription"]["reps"] == "10–15"
+    assert hypertrophy_squat["prescription"]["reps"] == "10–15"
     assert strength_squat["prescription"]["rir"] == hypertrophy_squat["prescription"]["rir"] == 3
     assert strength_squat["prescription"]["rest_seconds"] == hypertrophy_squat["prescription"]["rest_seconds"]
-    assert strength_squat["prescription"]["tempo"] == "3–1–2–0"
-    assert hypertrophy_squat["prescription"]["tempo"] == "3–1–2–0"
+    assert strength_squat["prescription"]["tempo"] == "2–1–1–0"
+    assert hypertrophy_squat["prescription"]["tempo"] == "2–1–1–0"
 
 
 def test_endurance_is_a_distinct_conditioning_program_not_a_strength_template():
@@ -221,9 +223,26 @@ def test_main_squat_avoids_dumbbells_held_at_sides():
     assert squat["exercise_id"] in {"squat_goblet", "dumbbell_squat_front_rack"}
 
 
-def test_heel_elevated_squat_is_available_when_stable_support_is_selected():
+def test_heel_elevated_squat_requires_an_explicit_trunk_lean_or_balance_reason():
+    from training.movement_coaching import build_movement_decision
+
+    decision = build_movement_decision(
+        "squat",
+        "REGRESS",
+        equipment=["weight_plate"],
+        selected_exercise_id="heel_elevated_squat",
+        user_report={
+            "status": "needs_support",
+            "movement_control": {
+                "heel_elevation_indicated": True,
+                "heel_elevation_reason": "excessive_forward_lean",
+            },
+        },
+        decision_reason="Začasna podpora pod petami zaradi prekomernega predklona trupa.",
+    )
     plan = generate_program(
-        profile("strength", "beginner", equipment=["weight_plate"])
+        profile("strength", "beginner", equipment=["weight_plate"]),
+        movement_decisions={"squat": decision},
     )
     squat = next(x for x in exercises(plan) if x["pattern"] == "squat")
     assert squat["exercise_id"] == "heel_elevated_squat"
@@ -233,3 +252,57 @@ def test_heel_elevated_squat_is_available_when_stable_support_is_selected():
 def test_carries_are_not_inserted_as_default_filler():
     plan = generate_program(profile("strength", "intermediate"))
     assert all(x["pattern"] != "carry" for x in exercises(plan))
+
+
+
+def test_heel_elevated_squat_is_valid_for_limited_dorsiflexion():
+    from training.movement_coaching import build_movement_decision
+
+    decision = build_movement_decision(
+        "squat", "REGRESS", equipment=["weight_plate"],
+        selected_exercise_id="heel_elevated_squat",
+        user_report={
+            "status": "needs_support",
+            "movement_control": {
+                "heel_elevation_indicated": True,
+                "heel_elevation_reason": "limited_dorsiflexion",
+            },
+        },
+        decision_reason="Začasna prilagoditev zaradi omejene dorzalne fleksije.",
+    )
+    plan = generate_program(
+        profile("strength", "beginner", equipment=["weight_plate"]),
+        movement_decisions={"squat": decision},
+    )
+    squat = next(x for x in exercises(plan) if x["pattern"] == "squat")
+    assert squat["exercise_id"] == "heel_elevated_squat"
+
+
+def test_heel_elevated_squat_is_a_quad_bias_progression_for_strength_and_hypertrophy():
+    from training.movement_coaching import build_movement_decision
+
+    decision = build_movement_decision(
+        "squat", "READY", equipment=["weight_plate"],
+        selected_exercise_id="heel_elevated_squat",
+        user_report={
+            "status": "movement_controlled",
+            "movement_control": {
+                "confirmed_by_user": True,
+                "repeatable": True,
+                "criteria": {
+                    "tempo": True, "balance": True, "knee_hip_foot_control": True,
+                    "lumbopelvic_control": True, "tolerated_rom": True,
+                },
+                "heel_elevation_indicated": True,
+                "heel_elevation_reason": "quad_bias",
+            },
+        },
+        decision_reason="Zavestna izbira različice za večji poudarek kvadricepsov.",
+    )
+    decision["training_phase"] = "capacity_development"
+    plan = generate_program(
+        profile("hypertrophy", "intermediate", equipment=["weight_plate"]),
+        movement_decisions={"squat": decision},
+    )
+    squat = next(x for x in exercises(plan) if x["pattern"] == "squat")
+    assert squat["exercise_id"] == "heel_elevated_squat"

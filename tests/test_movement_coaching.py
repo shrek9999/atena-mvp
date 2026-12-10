@@ -71,8 +71,9 @@ def test_squat_uses_three_repetitions_and_approved_heel_support_rule():
     assert "Tri ponovitve" in next(
         item["description"] for item in squat["learning_methods"] if item["id"] == "bodyweight_squat"
     )
-    assert "predklon trupa prekomeren ali imaš težave z ravnotežjem" in protocol["adaptations"]["heel_lift"]
-    assert "ni samodejni ukrep" in protocol["adaptations"]["heel_lift"]
+    assert "omejena dorzalna fleksija" in protocol["adaptations"]["heel_lift"]
+    assert "zavestna progresija" in protocol["adaptations"]["heel_lift"]
+    assert "ne dodajaj predklona" in protocol["adaptations"]["heel_lift"]
     assert "začasno podloži pete" in protocol["adaptations"]["balance"]
 
 
@@ -110,7 +111,7 @@ def test_bent_over_row_learning_starts_with_a_dowel_or_broomstick_for_every_prof
 
 def test_equipment_filter_does_not_offer_barbell_row_without_barbell():
     options = get_exercise_options(
-        "horizontal_pull", equipment=["resistance_band"], experience="beginner"
+        "horizontal_pull", equipment=["resistance_band", "anchor_point"], experience="beginner"
     )
     ids = {item["id"] for item in options}
     assert "band_row" in ids
@@ -168,3 +169,11 @@ def test_horizontal_push_options_exclude_wall_push_up():
     assert "wall_push_up" not in option_ids
     assert "incline_push_up" in method_ids
     assert "push_up_incline" in option_ids
+
+
+
+def test_band_row_is_not_offered_without_a_safe_anchor_point():
+    options = get_exercise_options(
+        "horizontal_pull", equipment=["resistance_band"], experience="beginner"
+    )
+    assert "band_row" not in {item["id"] for item in options}

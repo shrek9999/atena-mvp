@@ -36,9 +36,9 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
                 "Spusti se do globine, pri kateri ohraniš nadzor stopal, kolen, medenice in trupa. Zaželena je globina, pri kateri je zgornja površina stegna približno vzporedna s tlemi ali nekoliko nižje, če položaj ostane nadzorovan. Ne sili v globino, če se medenica spodvije ali se spodnji del hrbta zaokroži."
             ],
             "adaptations": {
-                "heel_lift": "Ob dvigu pete najprej zmanjša globino. Podpora pod petami ni samodejni ukrep; uporabi jo začasno, če je predklon trupa prekomeren ali imaš težave z ravnotežjem.",
+                "heel_lift": "Če omejena dorzalna fleksija preprečuje stabilen počep, lahko začasno podložiš peti. Podpora je lahko tudi zavestna progresija za večji poudarek kvadricepsov; pri dvigu ohrani pokončen trup in ne dodajaj predklona.",
                 "forefoot_lift": "Ob dvigu prstov ne podlagaj pet. Zmanjšaj globino in ponovno vzpostavi stik celotnega stopala s podlago.",
-                "excessive_forward_lean": "Če je predklon trupa prekomeren, začasno podloži pete ali uporabi stabilno oporo. Če se spodnji del hrbta zaokroži, zmanjša globino.",
+                "excessive_forward_lean": "Če je predklon trupa prekomeren, preveri omejitev dorzalne fleksije in ravnotežje. Po potrebi začasno podloži pete ali uporabi stabilno oporo. Če se spodnji del hrbta zaokroži, zmanjša globino.",
                 "balance": "Če imaš težave z ravnotežjem, uporabi stabilno oporo ali začasno podloži pete. Po potrebi zmanjša globino.",
                 "range": "Zmanjšaj globino in uporabi višjo tarčo. Reaching squat uporabi za učenje ravnotežja in stabilnosti."
             },
@@ -82,7 +82,7 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
             ]
         },
         "exercise_ids": [
-            "supported_squat", "chair_sit_to_stand", "reaching_squat", "air_squat", "squat_goblet", "loaded_deep_squat",
+            "supported_squat", "chair_sit_to_stand", "reaching_squat", "air_squat", "heel_elevated_squat", "squat_goblet", "loaded_deep_squat",
             "two_dumbbell_squat", "dumbbell_squat_side",
             "dumbbell_squat_front_rack", "back_squat", "front_squat",
         ],

@@ -304,7 +304,7 @@ def test_loaded_bent_over_row_is_allowed_after_hinge_is_marked_ready():
 def test_band_row_learning_does_not_require_bent_over_hinge_readiness():
     row = build_movement_decision(
         "horizontal_pull", "LEARN",
-        equipment=["resistance_band"],
+        equipment=["resistance_band", "anchor_point"],
         selected_learning_method="band_row",
         selected_exercise_id="band_row",
         decision_reason="Uporabi stabilno pritrjeno elastiko za učenje horizontalnega potega.",
@@ -443,8 +443,29 @@ def test_bodyweight_squat_learning_task_exposes_three_reps_and_six_internal_crit
     assert {item["id"] for item in protocol["criteria"]} == {
         "tempo", "balance", "foot_stability", "knee_control", "trunk_control", "tolerated_rom",
     }
-    assert "predklon trupa prekomeren ali imaš težave z ravnotežjem" in protocol["adaptations"]["heel_lift"]
-    assert "ni samodejni ukrep" in protocol["adaptations"]["heel_lift"]
+    assert "omejena dorzalna fleksija" in protocol["adaptations"]["heel_lift"]
+    assert "zavestna progresija" in protocol["adaptations"]["heel_lift"]
+    assert "zavestna progresija" in protocol["adaptations"]["heel_lift"]
     assert "ne podlagaj pet" in protocol["adaptations"]["forefoot_lift"]
     assert "začasno podloži pete" in protocol["adaptations"]["excessive_forward_lean"]
     assert "začasno podloži pete" in protocol["adaptations"]["balance"]
+
+
+
+def test_band_row_requires_a_confirmed_anchor_point():
+    from training.movement_coaching import get_exercise_options
+
+    without_anchor = get_exercise_options(
+        "horizontal_pull",
+        equipment=["resistance_band"],
+        experience="beginner",
+        goal="functional",
+    )
+    with_anchor = get_exercise_options(
+        "horizontal_pull",
+        equipment=["resistance_band", "anchor_point"],
+        experience="beginner",
+        goal="functional",
+    )
+    assert "band_row" not in {item["id"] for item in without_anchor}
+    assert "band_row" in {item["id"] for item in with_anchor}

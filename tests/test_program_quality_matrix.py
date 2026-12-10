@@ -8,7 +8,8 @@ from itertools import product
 import pytest
 
 from training.catalogue import get_exercise, load_catalogue
-from training.program import ProgramSafetyBlock, generate_program
+from training.movement_assessment import MOVEMENT_TASKS
+from training.program import ProgramSafetyBlock, ProgramValidationError, _prescription, generate_program
 
 
 def _complete_equipment_set():
@@ -57,7 +58,7 @@ def test_program_quality_across_goal_and_experience_matrix(goal, experience):
                 assert experience == "advanced"
                 assert profile.get("include_accessories") is True
             if experience == "beginner" and goal in {"hypertrophy", "strength", "general_fitness", "functional"}:
-                if exercise["pattern"] not in {"trunk_stability", "anti_rotation", "balance", "coordination", "conditioning", "locomotion"}:
+                if exercise["pattern"] not in {"trunk_stability", "anti_rotation", "balance", "coordination", "conditioning", "locomotion", "mobility", "mobility_stretch"}:
                     assert exercise["prescription"]["rir"] >= 3
                     if exercise["pattern"] in {"jump", "hinge_power"}:
                         assert exercise["prescription"]["reps"] == "3–5"
@@ -159,3 +160,506 @@ def test_catalogue_does_not_recommend_table_rows_as_a_regression_for_other_rows(
     catalogue = {item["id"]: item for item in load_catalogue()}
     for exercise_id in ["trx_row", "ring_row", "barbell_bent_over_row"]:
         assert "inverted_row_table" not in catalogue[exercise_id]["regressions"]
+
+
+
+def test_beginner_dynamic_strength_work_uses_confirmed_311_tempo():
+    squat = get_exercise("air_squat")
+    beginner = _prescription("strength_hypertrophy", "beginner", "squat", squat, 60)
+    regular = _prescription("strength_hypertrophy", "intermediate", "squat", squat, 60)
+    strength = _prescription("strength", "intermediate", "squat", squat, 60)
+    advanced_hypertrophy = _prescription("hypertrophy", "advanced", "squat", squat, 60)
+
+    assert beginner["tempo"] == "2–1–1–0"
+    assert beginner["tempo_seconds_per_rep"] == 4
+    assert regular["tempo"] == "2–1–1–0"
+    assert regular["tempo_seconds_per_rep"] == 4
+    assert strength["tempo"] == "2–1–1–0"
+    assert strength["tempo_seconds_per_rep"] == 4
+    assert advanced_hypertrophy["tempo"] == "2–1–1–0"
+
+
+def test_heel_elevated_squat_is_not_selected_from_equipment_availability_alone():
+    plan = generate_program({
+        "goal": "strength_hypertrophy",
+        "experience": "beginner",
+        "sessions_per_week": 2,
+        "session_minutes": 60,
+        "equipment": ["bodyweight", "weight_plate", "heel_wedge"],
+    })
+    selected_ids = {
+        item["exercise_id"]
+        for session in plan["sessions"]
+        for item in session["exercises"]
+    }
+    assert "heel_elevated_squat" not in selected_ids
+
+
+def test_bodyweight_hinge_has_no_wall_based_regression():
+    hinge = get_exercise("bodyweight_hip_hinge")
+    assert hinge is not None
+    assert hinge["regressions"]
+    assert any("palico ali metlo" in item.lower() for item in hinge["regressions"])
+    assert all("steni" not in item.lower() and "wall" not in item.lower() for item in hinge["regressions"])
+
+
+def test_legacy_movement_assessment_labels_match_approved_tasks():
+    assert MOVEMENT_TASKS["squat"] == "prosti počep z lastno težo"
+    assert MOVEMENT_TASKS["hinge"] == "predklon s palico ali metlo"
+    assert MOVEMENT_TASKS["push"] == "skleca na stabilni povišani opori"
+    assert MOVEMENT_TASKS["pull"] == "veslanje v predklonu s palico ali metlo"
+
+
+def test_weekly_volume_audit_reports_primary_secondary_and_pattern_balance():
+    plan = generate_program({
+        "goal": "strength_hypertrophy",
+        "experience": "intermediate",
+        "sessions_per_week": 2,
+        "session_minutes": 60,
+        "equipment": _complete_equipment_set(),
+    })
+    audit = plan["weekly_summary"]["weekly_volume_audit"]
+
+    assert audit["primary_muscle_sets"]
+    assert audit["secondary_muscle_sets"]
+    assert audit["estimated_muscle_exposure"]
+    assert audit["secondary_set_weight"] == 0.5
+    assert audit["push_pull"]["total_push_sets"] > 0
+    assert audit["push_pull"]["total_pull_sets"] > 0
+    assert audit["knee_hip_dominance"]["knee_dominant_sets"] > 0
+    assert audit["knee_hip_dominance"]["hip_dominant_sets"] > 0
+    assert all(
+        "secondary_muscles" in item
+        for session in plan["sessions"]
+        for item in session["exercises"]
+    )
+
+
+
+@pytest.mark.parametrize("sessions_per_week", [2, 3, 4])
+@pytest.mark.parametrize("goal", ["strength_hypertrophy", "functional", "fat_loss"])
+def test_weekly_volume_audit_reconciles_session_and_weekly_totals(goal, sessions_per_week):
+    from collections import Counter
+
+    plan = generate_program({
+        "goal": goal,
+        "experience": "intermediate",
+        "sessions_per_week": sessions_per_week,
+        "session_minutes": 60,
+        "equipment": _complete_equipment_set(),
+    })
+    audit = plan["weekly_summary"]["weekly_volume_audit"]
+    per_session = audit["per_session"]
+    assert len(per_session) == sessions_per_week
+
+    primary = Counter()
+    secondary = Counter()
+    resistance_primary = Counter()
+    resistance_secondary = Counter()
+    all_work_primary = Counter()
+    all_work_secondary = Counter()
+    patterns = Counter()
+    resistance_sets = conditioning_sets = aerobic_blocks = power_sets = 0
+    aerobic_seconds = conditioning_seconds = 0
+    for session, session_audit in zip(plan["sessions"], per_session):
+        assert session_audit["session"] == session["session"]
+        assert session_audit["total_work_sets"] == session["work_sets"]
+        assert session_audit["total_work_sets"] > 0
+        primary.update(session_audit["primary_muscle_sets"])
+        secondary.update(session_audit["secondary_muscle_sets"])
+        resistance_primary.update(session_audit["resistance_primary_muscle_sets"])
+        resistance_secondary.update(session_audit["resistance_secondary_muscle_sets"])
+        all_work_primary.update(session_audit["all_work_primary_muscle_sets"])
+        all_work_secondary.update(session_audit["all_work_secondary_muscle_sets"])
+        patterns.update(session_audit["pattern_work_sets"])
+        resistance_sets += session_audit["resistance_work_sets"]
+        conditioning_sets += session_audit["conditioning_interval_sets"]
+        aerobic_blocks += session_audit["aerobic_work_blocks"]
+        aerobic_seconds += session_audit["aerobic_work_seconds"]
+        conditioning_seconds += session_audit["conditioning_work_seconds"]
+        power_sets += session_audit["power_work_sets"]
+        assert session_audit["push_pull"]["total_push_sets"] >= 0
+        assert session_audit["push_pull"]["total_pull_sets"] >= 0
+        assert session_audit["knee_hip_dominance"]["knee_dominant_sets"] >= 0
+        assert session_audit["knee_hip_dominance"]["hip_dominant_sets"] >= 0
+
+    assert dict(primary) == audit["primary_muscle_sets"]
+    assert dict(secondary) == audit["secondary_muscle_sets"]
+    assert dict(patterns) == plan["weekly_summary"]["pattern_work_sets"]
+    assert resistance_sets == audit["resistance_work_sets"]
+    assert conditioning_sets == audit["conditioning_interval_sets"]
+    assert aerobic_blocks == audit["aerobic_work_blocks"]
+    assert aerobic_seconds == audit["aerobic_work_seconds"]
+    assert conditioning_seconds == audit["conditioning_work_seconds"]
+    assert power_sets == audit["power_work_sets"]
+    assert dict(resistance_primary) == audit["resistance_primary_muscle_sets"]
+    assert dict(resistance_secondary) == audit["resistance_secondary_muscle_sets"]
+    assert dict(all_work_primary) == audit["all_work_primary_muscle_sets"]
+    assert dict(all_work_secondary) == audit["all_work_secondary_muscle_sets"]
+
+
+@pytest.mark.parametrize("sessions_per_week", [2, 3, 4])
+def test_advanced_strength_specialist_keeps_weekly_push_pull_and_knee_hip_volume_balanced(sessions_per_week):
+    plan = generate_program({
+        "goal": "strength",
+        "experience": "advanced",
+        "sessions_per_week": sessions_per_week,
+        "session_minutes": 90,
+        "equipment": _complete_equipment_set(),
+    })
+    audit = plan["weekly_summary"]["weekly_volume_audit"]
+    push = audit["push_pull"]["total_push_sets"]
+    pull = audit["push_pull"]["total_pull_sets"]
+    assert 0.8 <= push / pull <= 1.25
+    main_lifts = [
+        item for session in plan["sessions"] for item in session["exercises"]
+        if item["training_role"] == "main"
+        and (item["pattern"] in {"squat", "hinge"} or item["exercise_id"] in {
+            "barbell_bench_press", "overhead_press", "barbell_overhead_press"
+        })
+    ]
+    assert main_lifts
+    assert all(
+        item["prescription"]["sets"] == 5
+        and item["prescription"]["reps"] == "5"
+        and item["prescription"]["rest_seconds"] == 300
+        for item in main_lifts
+    )
+    knee = audit["knee_hip_dominance"]["knee_dominant_sets"]
+    hip = audit["knee_hip_dominance"]["hip_dominant_sets"]
+    assert abs(knee - hip) <= 1
+
+
+@pytest.mark.parametrize("goal", ["strength_hypertrophy", "functional", "endurance", "fat_loss"])
+@pytest.mark.parametrize("experience", ["beginner", "intermediate", "advanced"])
+@pytest.mark.parametrize("sessions_per_week", [2, 3, 4])
+def test_phase3_volume_audit_covers_all_core_goals_levels_and_frequencies(
+    goal, experience, sessions_per_week
+):
+    plan = generate_program({
+        "goal": goal,
+        "experience": experience,
+        "sessions_per_week": sessions_per_week,
+        "session_minutes": 90,
+        "equipment": _complete_equipment_set(),
+    })
+    audit = plan["weekly_summary"]["weekly_volume_audit"]
+    assert len(plan["sessions"]) == sessions_per_week
+    assert len(audit["per_session"]) == sessions_per_week
+    assert audit["resistance_work_sets"] >= 0
+    assert audit["conditioning_interval_sets"] >= 0
+    assert audit["aerobic_work_blocks"] >= 0
+    assert all(session["total_work_sets"] == plan_session["work_sets"]
+               for session, plan_session in zip(audit["per_session"], plan["sessions"]))
+    assert all(plan_session["estimated_minutes"] <= 90 for plan_session in plan["sessions"])
+
+
+@pytest.mark.parametrize(
+    "goal,expected_resistance,expected_conditioning,expected_aerobic",
+    [
+        ("strength_hypertrophy", [24, 36, 48], [0, 0, 0], [0, 0, 0]),
+        ("functional", [24, 36, 48], [6, 9, 12], [1, 1, 2]),
+        ("fat_loss", [24, 24, 24], [6, 6, 6], [0, 1, 2]),
+    ],
+)
+def test_weekly_resistance_and_conditioning_volume_scales_by_training_frequency(
+    goal, expected_resistance, expected_conditioning, expected_aerobic
+):
+    for index, sessions_per_week in enumerate((2, 3, 4)):
+        plan = generate_program({
+            "goal": goal,
+            "experience": "intermediate",
+            "sessions_per_week": sessions_per_week,
+            "session_minutes": 90,
+            "equipment": _complete_equipment_set(),
+        })
+        audit = plan["weekly_summary"]["weekly_volume_audit"]
+        assert audit["resistance_work_sets"] == expected_resistance[index]
+        assert audit["conditioning_interval_sets"] == expected_conditioning[index]
+        assert audit["aerobic_work_blocks"] == expected_aerobic[index]
+        expected_aerobic_seconds = expected_aerobic[index] * (600 if goal == "functional" else 4500 if goal == "fat_loss" else 0)
+        assert audit["aerobic_work_seconds"] == expected_aerobic_seconds
+        assert audit["push_pull"]["total_push_sets"] == audit["push_pull"]["total_pull_sets"]
+        assert audit["knee_hip_dominance"]["knee_dominant_sets"] == audit["knee_hip_dominance"]["hip_dominant_sets"]
+        if goal == "functional":
+            aerobic_items = [
+                item for session in plan["sessions"] for item in session["exercises"]
+                if item["pattern"] == "locomotion"
+            ]
+            assert all(item["prescription"]["sets"] == 1 for item in aerobic_items)
+            assert all(item["prescription"]["work_seconds"] == 600 for item in aerobic_items)
+            assert all(item["prescription"]["tempo"] == "ritmično" for item in aerobic_items)
+
+
+def test_automatic_progression_graph_only_moves_forward_and_has_no_cycles():
+    catalogue = load_catalogue()
+    by_id = {item["id"]: item for item in catalogue}
+    rank = {"beginner": 0, "intermediate": 1, "advanced": 2}
+    for exercise in catalogue:
+        for target_id in exercise.get("progression_ids", []):
+            target = by_id[target_id]
+            assert target["pattern"] == exercise["pattern"]
+            assert rank[target["level"]] >= rank[exercise["level"]]
+
+    state = {}
+    def visit(exercise_id):
+        assert state.get(exercise_id) != 1, f"Progression cycle at {exercise_id}"
+        if state.get(exercise_id) == 2:
+            return
+        state[exercise_id] = 1
+        for target_id in by_id[exercise_id].get("progression_ids", []):
+            visit(target_id)
+        state[exercise_id] = 2
+
+    for exercise_id in by_id:
+        visit(exercise_id)
+
+    assert "heel_elevated_squat" not in by_id["air_squat"].get("progression_ids", [])
+    assert by_id["single_leg_rdl"].get("progression_ids", []) == []
+
+
+def test_available_heel_wedge_does_not_make_heel_elevated_squat_an_automatic_progression():
+    from training.exercise_progression import apply_exercise_progression
+
+    program = {"sessions": [{"exercises": [{
+        "exercise_id": "air_squat",
+        "name": "Počep z lastno težo",
+        "pattern": "squat",
+        "equipment": ["bodyweight"],
+        "prescription": {"sets": 3, "reps": "12–20", "tempo": "3–1–1–0", "rir": 3},
+    }]}]}
+    result = apply_exercise_progression(
+        program,
+        [{
+            "exercise_id": "air_squat",
+            "pattern": "squat",
+            "decision": "progress_variation",
+            "reason": "Dve kakovostni izpostavitvi.",
+            "recent_load_kg": None,
+        }],
+        profile={"goal": "hypertrophy", "experience": "beginner", "equipment": ["bodyweight", "heel_wedge"]},
+        capacity_ready_patterns={"squat"},
+    )
+    exercise_result = result["sessions"][0]["exercises"][0]
+    assert exercise_result["exercise_id"] != "heel_elevated_squat"
+
+
+
+def test_heel_elevation_requires_the_explicit_reason_not_only_the_equipment():
+    from training.movement_coaching import build_movement_decision
+
+    decision = build_movement_decision(
+        "squat",
+        "REGRESS",
+        equipment=["weight_plate"],
+        selected_exercise_id="heel_elevated_squat",
+        user_report={"status": "needs_support"},
+        decision_reason="Preverjanje brez navedbe razloga za podlaganje pet.",
+    )
+    with pytest.raises(ProgramValidationError, match="Podpora pod petami"):
+        generate_program({
+            "goal": "strength",
+            "experience": "beginner",
+            "sessions_per_week": 2,
+            "session_minutes": 60,
+            "equipment": ["bodyweight", "weight_plate"],
+        }, movement_decisions={"squat": decision})
+
+
+
+def test_general_strength_and_hypertrophy_use_three_sets_and_rep_first_range():
+    squat = get_exercise("air_squat")
+    expected_ranges = {"strength": "10–15", "hypertrophy": "12–20", "strength_hypertrophy": "12–20"}
+    for goal, expected_reps in expected_ranges.items():
+        prescription = _prescription(goal, "beginner", "squat", squat)
+        assert prescription["sets"] == 3
+        assert prescription["reps"] == expected_reps
+        assert prescription["tempo"] == "2–1–1–0"
+
+
+def test_muscular_endurance_uses_simple_one_zero_one_tempo():
+    lunge = get_exercise("split_squat")
+    prescription = _prescription("endurance", "intermediate", "lunge", lunge)
+    assert prescription["reps"] == "12–20"
+    assert prescription["tempo"] == "1–0–1–0"
+
+
+def test_explosive_movements_have_no_numeric_tempo():
+    jump = get_exercise("box_jump")
+    prescription = _prescription("power", "intermediate", "jump", jump)
+    assert prescription["tempo"] == "kontrolirano"
+    assert prescription["tempo_seconds_per_rep"] == 0
+
+
+def test_advanced_strength_specialist_keeps_the_approved_five_by_five():
+    squat = get_exercise("back_squat")
+    prescription = _prescription("strength", "advanced", "squat", squat)
+    assert prescription["sets"] == 5
+    assert prescription["reps"] == "5"
+    assert prescription["rest_seconds"] == 300
+    assert prescription["tempo"] == "2–1–1–0"
+
+
+
+@pytest.mark.parametrize("sessions_per_week", [2, 3, 4])
+def test_strength_hypertrophy_weekly_distribution_balances_movement_families(sessions_per_week):
+    plan = generate_program({
+        "goal": "strength_hypertrophy",
+        "experience": "intermediate",
+        "sessions_per_week": sessions_per_week,
+        "session_minutes": 90,
+        "equipment": _complete_equipment_set(),
+    })
+    exercises = [
+        exercise
+        for session in plan["sessions"]
+        for exercise in session["exercises"]
+    ]
+    patterns = [exercise["pattern"] for exercise in exercises]
+    knee_dominant = patterns.count("squat") + patterns.count("lunge")
+    hip_dominant = patterns.count("hinge") + patterns.count("hip_extension")
+    pushing = patterns.count("horizontal_push") + patterns.count("vertical_push")
+    pulling = patterns.count("horizontal_pull") + patterns.count("vertical_pull")
+
+    assert knee_dominant == hip_dominant
+    assert pushing == pulling
+    assert min(knee_dominant, pushing) >= sessions_per_week
+    assert all(
+        any(item["pattern"] in {"squat", "lunge", "hinge", "hip_extension"} for item in session["exercises"])
+        and any(item["pattern"] in {"horizontal_push", "vertical_push"} for item in session["exercises"])
+        and any(item["pattern"] in {"horizontal_pull", "vertical_pull"} for item in session["exercises"])
+        for session in plan["sessions"]
+    )
+
+
+def test_functional_training_includes_mobility_and_simple_metcon_every_session():
+    plan = generate_program({
+        "goal": "functional",
+        "experience": "intermediate",
+        "sessions_per_week": 2,
+        "session_minutes": 90,
+        "equipment": _complete_equipment_set(),
+    })
+    for session in plan["sessions"]:
+        patterns = {item["pattern"] for item in session["exercises"]}
+        assert session.get("mobility_block", {}).get("exercises")
+        assert "conditioning" in patterns
+
+
+def test_phase4_recovery_audit_exposes_session_profiles_and_adjacent_overlap():
+    plan = generate_program({
+        "goal": "strength",
+        "experience": "intermediate",
+        "equipment": ["bodyweight", "dumbbell", "bench", "resistance_band"],
+        "sessions_per_week": 3,
+        "session_minutes": 60,
+    })
+    audit = plan["weekly_summary"]["weekly_volume_audit"]
+    sessions = audit["per_session"]
+    transitions = audit["between_session_recovery"]
+
+    assert len(sessions) == 3
+    assert len(transitions) == 2
+    for session in sessions:
+        profile = session["recovery_profile"]
+        assert isinstance(profile["primary_muscles"], list)
+        assert isinstance(profile["secondary_muscles"], list)
+        assert isinstance(profile["high_fatigue_patterns"], list)
+        assert profile["conditioning_interval_sets"] == session["conditioning_interval_sets"]
+        assert profile["aerobic_work_blocks"] == session["aerobic_work_blocks"]
+    for index, transition in enumerate(transitions, start=1):
+        assert transition["previous_session"] == index
+        assert transition["next_session"] == index + 1
+        assert transition["overlap_level"] in {"low", "moderate", "high"}
+        assert transition["shared_primary_muscles"] == sorted(set(
+            sessions[index - 1]["recovery_profile"]["primary_muscles"]
+        ) & set(sessions[index]["recovery_profile"]["primary_muscles"]))
+        assert transition["calendar_gap_known"] is False
+        assert transition["guidance"]
+
+
+def test_phase4_recovery_audit_does_not_invent_calendar_spacing():
+    plan = generate_program({
+        "goal": "functional",
+        "experience": "beginner",
+        "equipment": ["bodyweight", "chair", "household_support"],
+        "sessions_per_week": 4,
+        "session_minutes": 45,
+    })
+    audit = plan["weekly_summary"]["weekly_volume_audit"]
+    assert len(audit["between_session_recovery"]) == 3
+    assert all(
+        item["calendar_gap_known"] is False
+        for item in audit["between_session_recovery"]
+    )
+    assert all(
+        item["previous_session"] + 1 == item["next_session"]
+        for item in audit["between_session_recovery"]
+    )
+
+
+@pytest.mark.parametrize(
+    "profile_name,experience,equipment,expects_horizontal_pull",
+    [
+        ("bodyweight_beginner", "beginner", ["bodyweight"], False),
+        ("bodyweight_regular_with_household_support", "intermediate",
+         ["bodyweight", "chair", "household_support"], False),
+        ("kettlebell_only_beginner", "beginner", ["bodyweight", "kettlebell"], True),
+        ("kettlebell_only_regular", "intermediate", ["bodyweight", "kettlebell"], True),
+    ],
+)
+def test_phase5_four_realistic_profiles_receive_two_distinct_equipment_safe_workouts(
+    profile_name, experience, equipment, expects_horizontal_pull
+):
+    plan = generate_program({
+        "goal": "strength_hypertrophy",
+        "experience": experience,
+        "sessions_per_week": 2,
+        "session_minutes": 60,
+        "equipment": equipment,
+        "include_accessories": False,
+    })
+
+    assert len(plan["sessions"]) == 2, profile_name
+    session_ids = []
+    weekly_patterns = set()
+    for session in plan["sessions"]:
+        assert session["estimated_minutes"] <= 60, (profile_name, session["session"])
+        assert len(session["exercises"]) >= 3, (profile_name, session["session"])
+        ids = [item["exercise_id"] for item in session["exercises"]]
+        assert len(ids) == len(set(ids)), (profile_name, session["session"], ids)
+        session_ids.append(set(ids))
+        for exercise in session["exercises"]:
+            source = get_exercise(exercise["exercise_id"])
+            assert source is not None, (profile_name, exercise["exercise_id"])
+            available = set(equipment) | {"bodyweight"}
+            assert set(source["equipment"]).issubset(available), (
+                profile_name, exercise["exercise_id"], source["equipment"]
+            )
+            assert set(exercise["equipment"]).issubset(available), (
+                profile_name, exercise["exercise_id"], exercise["equipment"]
+            )
+            prescription = exercise["prescription"]
+            assert prescription.get("sets", 0) > 0
+            assert prescription.get("reps") or prescription.get("work_seconds")
+            assert prescription.get("tempo")
+            assert prescription.get("tempo_description")
+            assert prescription.get("rest_seconds", 0) >= 0
+            weekly_patterns.add(exercise["pattern"])
+
+    # Two successive workouts must not be carbon copies. Some foundational
+    # movements may repeat, but the exercise selection must meaningfully differ.
+    assert session_ids[0] != session_ids[1], (profile_name, session_ids)
+    assert session_ids[0] - session_ids[1] or session_ids[1] - session_ids[0]
+
+    if expects_horizontal_pull:
+        assert {"squat", "hinge", "horizontal_push", "horizontal_pull"}.issubset(
+            weekly_patterns
+        ), (profile_name, weekly_patterns)
+    else:
+        assert {"squat", "lunge", "horizontal_push", "hip_extension"}.issubset(
+            weekly_patterns
+        ), (profile_name, weekly_patterns)
+        # No safe horizontal pulling implement is assumed from bodyweight,
+        # a chair or generic household support alone.
+        assert "horizontal_pull" not in weekly_patterns, (profile_name, weekly_patterns)

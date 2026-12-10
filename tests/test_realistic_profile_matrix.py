@@ -73,7 +73,8 @@ def test_visible_profiles_work_with_realistic_equipment_and_time_choices(
     available = set(equipment) | {"bodyweight"}
     for session in plan["sessions"]:
         context = (goal, experience, equipment_name, sessions, duration, session["session"])
-        assert 3 <= len(session["exercises"]) <= 6, context
+        aerobic_extra_day = goal == "fat_loss" and session["session"] >= 3
+        assert (1 if aerobic_extra_day else 3) <= len(session["exercises"]) <= 6, context
         assert session["available_minutes"] == duration, context
         assert session["estimated_minutes"] <= duration, context
         for exercise in session["exercises"]:

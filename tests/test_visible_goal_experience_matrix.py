@@ -182,10 +182,10 @@ def test_strength_hypertrophy_main_lift_dose_scales_across_all_three_levels():
         for level in EXPERIENCE_LEVELS
     ]
 
-    assert [item["reps"] for item in prescriptions] == ["8–12", "6–10", "5–8"]
+    assert [item["reps"] for item in prescriptions] == ["10–15", "10–15", "10–15"]
     assert [item["rir"] for item in prescriptions] == [3, 2, 2]
     assert [item["sets"] for item in prescriptions] == [3, 3, 3]
-    assert [item["tempo"] for item in prescriptions] == ["3–1–2–0", "3–1–2–0", "3–1–2–0"]
+    assert [item["tempo"] for item in prescriptions] == ["2–1–1–0", "2–1–1–0", "2–1–1–0"]
 
 
 def test_functional_main_lift_prescription_distinguishes_intermediate_and_advanced():
@@ -194,9 +194,9 @@ def test_functional_main_lift_prescription_distinguishes_intermediate_and_advanc
         for level in EXPERIENCE_LEVELS
     ]
 
-    assert [item["reps"] for item in prescriptions] == ["8–12", "8–12", "6–10"]
+    assert [item["reps"] for item in prescriptions] == ["10–15", "10–15", "10–15"]
     assert [item["rir"] for item in prescriptions] == [3, 3, 2]
-    assert [item["tempo"] for item in prescriptions] == ["3–1–2–0", "3–1–2–0", "3–1–2–0"]
+    assert [item["tempo"] for item in prescriptions] == ["2–1–1–0", "2–1–1–0", "2–1–1–0"]
 
 
 def test_legacy_mobility_work_volume_scales_for_advanced_profiles():
