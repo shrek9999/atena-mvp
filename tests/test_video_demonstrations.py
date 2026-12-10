@@ -29,6 +29,13 @@ def test_all_ten_user_supplied_fzs_videos_are_registered():
         assert video["duration_seconds"] is None
 
 
+def test_dowel_hinge_video_review_note_describes_the_correct_learning_method():
+    record = next(v for v in VIDEO_DEMONSTRATIONS.values() if v["video_id"] == "8KhEVCDOkRk")
+    assert record["learning_method_id"] == "dowel_four_point"
+    assert "predklona s palico" in record["review_notes"].lower()
+    assert "potisk nad glavo" not in record["review_notes"].lower()
+
+
 def test_exact_exercise_videos_are_returned_for_their_exercise():
     assert get_video_demonstrations(exercise_id="reverse_lunge")[0]["video_id"] == "MYg8xEdmTGk"
     assert get_video_demonstrations(exercise_id="squat_goblet")[0]["video_id"] == "iFEJIbE0oz8"
