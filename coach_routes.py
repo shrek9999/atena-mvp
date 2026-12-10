@@ -113,7 +113,7 @@ LEARNING_CRITERIA_PRESENTATION = {
     "vertical_push": [
         ("tempo", "Nadzorovan tempo", "Roki dvigujem in spuščam nadzorovano."),
         ("arm_path", "Pot rok", "Roki sledita gladki, ponovljivi poti brez zagona."),
-        ("scapular_control", "Nadzor ramen", "Ramen ne dvigujem proti ušesom in lopatic ne silim navzdol."),
+        ("scapular_control", "Nadzor ramen", "Ramen ne dvigujem proti ušesom."),
         ("trunk_control", "Nadzor trupa", "Rebra ostanejo nad medenico; ne nagibam se nazaj ali usločam ledvenega dela."),
         ("bilateral_control", "Usklajenost rok", "Obe roki se gibljeta usklajeno."),
         ("tolerated_rom", "Amplituda", "Uporabim udobno, ponovljivo amplitudo brez siljenja v končni položaj."),
