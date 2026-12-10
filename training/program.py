@@ -946,7 +946,11 @@ def generate_program(
                     f"Za simptomatsko regresijo vzorca {pattern} mora biti izbrana točno preizkušena vaja."
                 )
             if decision in {"LEARN", "REGRESS"} and not target_id and report_status != "symptoms_reported":
-                if not available_options:
+                if method and method.get("equipment_free") is True:
+                    # A very light household object (e.g. a small water bottle) is enough
+                    # for this learning check; it is not a loaded work-set exercise.
+                    pass
+                elif not available_options:
                     # Do not invent a no-equipment press or row. Omit only this pattern
                     # and explain the equipment gap rather than pretending a drill is
                     # an effective loaded exercise.
