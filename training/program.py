@@ -2208,13 +2208,24 @@ def generate_program(
                 f"Z razpoložljivim časom {p['session_minutes']} min ni mogoče sestaviti uravnoteženega treninga. Povečaj čas ali zmanjša zahtevnost cilja."
             )
         if movement_decisions is not None:
+            all_learning_records = [
+                (pattern_key, record)
+                for pattern_key, record in movement_decisions_by_pattern.items()
+                if record["decision"] in {"LEARN", "REGRESS"}
+                and record.get("learning_task_visible", False)
+            ]
+            session_learning_records = [
+                item for index, item in enumerate(all_learning_records)
+                if index % max(1, p["sessions_per_week"]) == session_index
+            ]
             eligible_records = [
                 record for pattern_key, record in movement_decisions_by_pattern.items()
                 if pattern_key in patterns and record.get("decision") in {"READY", "LEARN", "REGRESS"}
             ]
             work_pattern_count = sum(not record.get("learning_task_only", False) for record in eligible_records)
-            learning_task_count = sum(record.get("learning_task_only", False) for record in eligible_records)
+            learning_task_count = len(session_learning_records)
         else:
+            session_learning_records = []
             work_pattern_count, learning_task_count = (
                 (1, 0) if planning_goal == "fat_loss" and session_index >= 2 else (3, 0)
             )
@@ -2241,11 +2252,7 @@ def generate_program(
         # Derive coverage from exercises actually selected for this session plus
         # visible learning tasks; never send an empty "movement focus" fallback.
         visible_learning_patterns = [
-            pattern_key
-            for pattern_key, record in movement_decisions_by_pattern.items()
-            if pattern_key in patterns
-            and record.get("decision") in {"LEARN", "REGRESS"}
-            and record.get("learning_task_visible", False)
+            pattern_key for pattern_key, _record in session_learning_records
         ]
         covered_patterns = sorted({
             item["pattern"] for item in selected
@@ -2302,10 +2309,7 @@ def generate_program(
                     ),
                     "decision": record["decision"],
                 }
-                for pattern_key, record in movement_decisions_by_pattern.items()
-                if (pattern_key in patterns or record.get("learning_task_visible") is True)
-                and record["decision"] in {"LEARN", "REGRESS"}
-                and record.get("learning_task_visible", False)
+                for pattern_key, record in session_learning_records
             ],
             "exercises": selected,
         })
