@@ -83,7 +83,7 @@ def test_vertical_push_learning_is_a_very_light_overhead_press():
     assert "zelo lahko breme" in method["description"].lower()
     assert "tri potiske" in method["description"].lower()
     assert "rebra ohrani nad medenico" in method["description"].lower()
-    assert "zelo lahko breme" not in method["description"].lower()
+    assert "dvig rok nad glavo brez bremena" not in method["description"].lower()
 
 
 def test_supported_lunge_method_links_to_real_catalogue_exercise():
