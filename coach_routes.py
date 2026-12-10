@@ -71,7 +71,7 @@ DEFAULT_LEARNING_METHODS = {
     "hinge": "dowel_four_point",
     "horizontal_push": "incline_push_up",
     "horizontal_pull": "dowel_bent_over_row",
-    "vertical_push": "overhead_arm_raise",
+    "vertical_push": "light_overhead_press",
     "lunge": "supported_split_squat",
 }
 
