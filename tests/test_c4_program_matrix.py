@@ -50,7 +50,7 @@ PROFILES = [
 LEARNING_ONLY_METHODS = {
     "hinge": "dowel_four_point",
     "horizontal_pull": "dowel_bent_over_row",
-    "vertical_push": "overhead_arm_raise",
+    "vertical_push": "light_overhead_press",
 }
 
 
@@ -170,4 +170,4 @@ def test_c4_bodyweight_beginner_keeps_stick_learning_tasks_and_omits_unloaded_pu
         task for session in plan["sessions"] for task in session["learning_tasks"]
     ]
     methods = {task["method_id"] for task in learning}
-    assert {"dowel_four_point", "dowel_bent_over_row", "overhead_arm_raise"}.issubset(methods)
+    assert {"dowel_four_point", "dowel_bent_over_row", "light_overhead_press"}.issubset(methods)
