@@ -4,6 +4,7 @@ These tests intentionally use only the deterministic local generator; no API key
 network request, paid model, or production endpoint is involved.
 """
 from itertools import product
+import json
 
 import pytest
 
@@ -610,8 +611,32 @@ def test_phase4_recovery_audit_does_not_invent_calendar_spacing():
     ],
 )
 def test_phase5_four_realistic_profiles_receive_two_distinct_equipment_safe_workouts(
-    profile_name, experience, equipment, expects_horizontal_pull, language
+    profile_name, experience, equipment, expects_horizontal_pull, language, monkeypatch, tmp_path
 ):
+    if language == "sl":
+        # Test fixture only: simulate an explicit human approval of the existing
+        # Slovenian localization. Production catalogue status remains needs_review.
+        import training.catalogue as catalogue_module
+        import training.movement_coaching as movement_module
+        import training.program as program_module
+
+        records = load_catalogue()
+        for item in records:
+            item["review_status_sl"] = "reviewed"
+            item["localization_status"] = "reviewed"
+            item["guidance_review"]["sl"]["status"] = "reviewed"
+            item["guidance_review"]["sl"]["review_method"] = "test_only_explicit_approval_fixture"
+        reviewed_path = tmp_path / "sl_reviewed_exercises.json"
+        reviewed_path.write_text(json.dumps(records, ensure_ascii=False), encoding="utf-8")
+        original_get_exercises = catalogue_module.get_exercises
+
+        def get_reviewed_test_catalogue(*args, **kwargs):
+            kwargs["path"] = reviewed_path
+            return original_get_exercises(*args, **kwargs)
+
+        monkeypatch.setattr(program_module, "get_exercises", get_reviewed_test_catalogue)
+        monkeypatch.setattr(movement_module, "get_exercises", get_reviewed_test_catalogue)
+
     plan = generate_program({
         "goal": "strength_hypertrophy",
         "experience": experience,
@@ -643,8 +668,10 @@ def test_phase5_four_realistic_profiles_receive_two_distinct_equipment_safe_work
             )
             assert exercise["review_status"] == "reviewed", (profile_name, language, exercise["exercise_id"])
             if language == "en":
+                assert exercise["review_status_en"] == "reviewed"
                 assert exercise["cues_en"] and exercise["warnings_en"], exercise["exercise_id"]
             else:
+                assert exercise["review_status_sl"] == "reviewed"
                 assert exercise["cues_sl"] and exercise["warnings_sl"], exercise["exercise_id"]
             prescription = exercise["prescription"]
             assert prescription.get("sets", 0) > 0
@@ -670,3 +697,16 @@ def test_phase5_four_realistic_profiles_receive_two_distinct_equipment_safe_work
         # No safe horizontal pulling implement is assumed from bodyweight,
         # a chair or generic household support alone.
         assert "horizontal_pull" not in weekly_patterns, (profile_name, weekly_patterns)
+
+
+
+def test_slovene_program_generation_is_blocked_until_translation_review():
+    with pytest.raises(ProgramSafetyBlock, match="No exercises have reviewed technique and safety guidance"):
+        generate_program({
+            "goal": "strength_hypertrophy",
+            "experience": "beginner",
+            "sessions_per_week": 2,
+            "session_minutes": 30,
+            "equipment": ["bodyweight"],
+            "include_accessories": False,
+        }, language="sl")
