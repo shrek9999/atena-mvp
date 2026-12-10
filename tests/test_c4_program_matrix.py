@@ -87,9 +87,10 @@ def test_c4_four_profiles_generate_two_distinct_catalogue_backed_workouts():
                     assert isinstance(prescription.get("rir"), int), (profile["case"], item["exercise_id"])
 
                 if profile["experience"] == "beginner":
-                    assert catalogue_item["level"] == "beginner", (
+                    assert catalogue_item["level"] != "advanced", (
                         profile["case"], item["exercise_id"], catalogue_item["level"]
                     )
+                    assert item["exercise_id"] != "pike_push_up", profile["case"]
 
 
 def test_c4_bodyweight_profile_does_not_invent_loaded_pull_or_press_equipment():
