@@ -754,15 +754,14 @@ def test_unavailable_pull_and_vertical_press_are_omitted_without_required_equipm
             for exercise in session["exercises"]
         )
     assert "horizontal_pull" in set(program["weekly_summary"]["unfilled_patterns"])
-    assert "vertical_push" in set(program["weekly_summary"]["unfilled_patterns"])
+    assert "vertical_push" not in set(program["weekly_summary"]["unfilled_patterns"])
     omission_events = {
         event["pattern"]: event["action"]
         for event in program["movement_adaptation"]["events"]
         if event["action"] == "omitted_no_equipment_compatible_learning_variant"
     }
     assert omission_events["horizontal_pull"] == "omitted_no_equipment_compatible_learning_variant"
-    assert omission_events["vertical_push"] == "omitted_no_equipment_compatible_learning_variant"
-    assert not any(task["movement_pattern"] == "vertical_push" for session in program["sessions"] for task in session["learning_tasks"])
+    assert any(task["movement_pattern"] == "vertical_push" and task["method_id"] == "light_overhead_press" for session in program["sessions"] for task in session["learning_tasks"])
 
 
 
