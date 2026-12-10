@@ -249,6 +249,18 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
         ],
         "learning_methods": [
             {
+                "id": "reverse_lunge",
+                "label": "Vzvratni izpadni korak",
+                "description": (
+                    "Začni stoje s stopali v širini bokov. Stopi z eno nogo nazaj, "
+                    "spusti se samo v nadzorovan obseg, nato se vrni v začetni položaj. "
+                    "Sprednje stopalo ostane stabilno, koleno sledi smeri stopala, "
+                    "medenica in trup ostaneta nadzorovana. Izvedi tri ponovitve na "
+                    "vsako stran v tempu 3–1–1."
+                ),
+                "exercise_id": "reverse_lunge",
+            },
+            {
                 "id": "supported_split_squat",
                 "label": "Izpadni počep na mestu z oporo",
                 "description": "Opora je namenjena ravnotežju; posameznik se nanjo ne sme sunkovito vleči navzgor.",
