@@ -234,7 +234,7 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
                 "learning_only": True,
                 "equipment_free": True,
                 "label": "Zelo lahek potisk nad glavo",
-                "description": "Uporabi zelo lahek gospodinjski predmet, na primer majhno plastenko vode, ali najlažje razpoložljivo breme. Izvedi tri potiske v tempu 2–0–2. Zapestji naj bosta približno nad komolcema, obe roki naj se gibljeta usklajeno. Ramen ne dviguj proti ušesom. Rebra ohrani nad medenico in uporabi nadzorovano amplitudo. Ob bolečini, nestabilnosti ali izgubi nadzora prekini.",
+                "description": "Uporabi zelo lahko breme, na primer majhno plastenko vode, ali najlažje razpoložljivo primerno breme. Izvedi tri potiske v tempu 2–0–2. Zapestji naj bosta približno nad komolcema, obe roki naj se gibljeta usklajeno. Ramen ne dviguj proti ušesom. Rebra ohrani nad medenico in uporabi nadzorovano amplitudo. Ob bolečini, nestabilnosti ali izgubi nadzora prekini.",
                 "exercise_id": None,
             },
         ],
