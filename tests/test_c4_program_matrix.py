@@ -1,0 +1,173 @@
+"""C4 profile matrix: verify the guided six-pattern flow across two workouts."""
+
+from coach_routes import CAPACITY_CONTROL_CRITERIA
+from training.catalogue import get_exercise
+from training.movement_coaching import build_movement_decision
+from training.program import generate_program
+
+
+FULL_GYM = [
+    "barbell", "rack", "dumbbell", "bench", "pull_up_bar",
+    "kettlebell", "cable", "resistance_band", "box", "anchor_point",
+    "household_support",
+]
+
+PROFILES = [
+    {
+        "case": "bodyweight_beginner_30",
+        "goal": "strength_hypertrophy",
+        "experience": "beginner",
+        "equipment": ["bodyweight", "household_support"],
+        "sessions_per_week": 2,
+        "session_minutes": 30,
+    },
+    {
+        "case": "kettlebell_beginner_45",
+        "goal": "strength_hypertrophy",
+        "experience": "beginner",
+        "equipment": ["bodyweight", "kettlebell", "household_support"],
+        "sessions_per_week": 2,
+        "session_minutes": 45,
+    },
+    {
+        "case": "gym_beginner_45",
+        "goal": "strength_hypertrophy",
+        "experience": "beginner",
+        "equipment": FULL_GYM,
+        "sessions_per_week": 2,
+        "session_minutes": 45,
+    },
+    {
+        "case": "recreational_intermediate_60",
+        "goal": "strength_hypertrophy",
+        "experience": "intermediate",
+        "equipment": FULL_GYM,
+        "sessions_per_week": 2,
+        "session_minutes": 60,
+    },
+]
+
+LEARNING_ONLY_METHODS = {
+    "hinge": "dowel_four_point",
+    "horizontal_pull": "dowel_bent_over_row",
+    "vertical_push": "overhead_arm_raise",
+}
+
+
+def _movement_decisions(profile):
+    equipment = profile["equipment"]
+    learning_only = profile["case"] == "bodyweight_beginner_30"
+    decisions = {}
+
+    selected_push = {
+        "bodyweight_beginner_30": "push_up_incline",
+        "kettlebell_beginner_45": "push_up_incline",
+        "gym_beginner_45": "dumbbell_bench_press",
+        "recreational_intermediate_60": "barbell_bench_press",
+    }[profile["case"]]
+
+    for pattern in ("squat", "hinge", "lunge", "horizontal_push", "horizontal_pull", "vertical_push"):
+        if learning_only and pattern in LEARNING_ONLY_METHODS:
+            record = build_movement_decision(
+                pattern,
+                "LEARN",
+                equipment=equipment,
+                selected_learning_method=LEARNING_ONLY_METHODS[pattern],
+                user_report={"status": "learning_completed_by_user"},
+                decision_reason="Učna naloga je potrjena; delovna vaja še ni uvedena.",
+            )
+        else:
+            criteria = CAPACITY_CONTROL_CRITERIA[pattern]
+            report = {
+                "status": "movement_controlled",
+                "movement_control": {
+                    "confirmed_by_user": True,
+                    "repeatable": True,
+                    "criteria": {key: True for key in criteria},
+                },
+            }
+            record = build_movement_decision(
+                pattern,
+                "READY",
+                equipment=equipment,
+                selected_exercise_id=selected_push if pattern == "horizontal_push" else None,
+                user_report=report,
+                decision_reason="Dve primerljivi izvedbi sta potrdili začetni nadzor.",
+            )
+            record["training_phase"] = "capacity_development"
+        decisions[pattern] = record
+
+    return decisions
+
+
+def _exercise_ids(session):
+    return [item["exercise_id"] for item in session["exercises"]]
+
+
+def test_c4_four_profiles_generate_two_distinct_guided_workouts():
+    for profile in PROFILES:
+        plan = generate_program(
+            {key: value for key, value in profile.items() if key != "case"},
+            movement_decisions=_movement_decisions(profile),
+        )
+        assert len(plan["sessions"]) == 2, profile["case"]
+
+        first, second = plan["sessions"]
+        first_ids = _exercise_ids(first)
+        second_ids = _exercise_ids(second)
+        assert first_ids, profile["case"]
+        assert second_ids, profile["case"]
+        assert len(first_ids) == len(set(first_ids)), profile["case"]
+        assert len(second_ids) == len(set(second_ids)), profile["case"]
+        assert set(first_ids) != set(second_ids), profile["case"]
+
+        available = set(profile["equipment"]) | {"bodyweight"}
+        level_rank = {"beginner": 0, "intermediate": 1, "advanced": 2}
+        maximum_level = level_rank[profile["experience"]]
+        for session in (first, second):
+            assert session["estimated_minutes"] <= profile["session_minutes"], profile["case"]
+            for item in session["exercises"]:
+                catalogue_item = get_exercise(item["exercise_id"])
+                assert catalogue_item is not None, (profile["case"], item["exercise_id"])
+                assert set(catalogue_item["equipment"]).issubset(available), (
+                    profile["case"], item["exercise_id"], catalogue_item["equipment"]
+                )
+                optional = set(catalogue_item.get("equipment_any", []))
+                assert not optional or optional.intersection(available), (
+                    profile["case"], item["exercise_id"], catalogue_item["equipment_any"]
+                )
+                assert level_rank[catalogue_item["level"]] <= maximum_level, (
+                    profile["case"], item["exercise_id"], catalogue_item["level"]
+                )
+                assert catalogue_item["training_role"] != "accessory", profile["case"]
+                prescription = item["prescription"]
+                assert isinstance(prescription.get("sets"), int), (profile["case"], item["exercise_id"])
+                assert prescription.get("reps") or prescription.get("work_seconds"), (
+                    profile["case"], item["exercise_id"]
+                )
+                if prescription.get("reps"):
+                    assert prescription.get("tempo"), (profile["case"], item["exercise_id"])
+                    assert isinstance(prescription.get("rir"), int), (profile["case"], item["exercise_id"])
+
+
+def test_c4_bodyweight_beginner_keeps_stick_learning_tasks_and_omits_unloaded_pull_and_press_work():
+    profile = next(item for item in PROFILES if item["case"] == "bodyweight_beginner_30")
+    plan = generate_program(
+        {key: value for key, value in profile.items() if key != "case"},
+        movement_decisions=_movement_decisions(profile),
+    )
+
+    exercises = [
+        item for session in plan["sessions"] for item in session["exercises"]
+    ]
+    assert any(item["pattern"] == "squat" for item in exercises)
+    assert any(item["pattern"] == "lunge" for item in exercises)
+    assert any(item["exercise_id"] == "push_up_incline" for item in exercises)
+    assert all(item["pattern"] != "horizontal_pull" for item in exercises)
+    assert all(item["pattern"] != "vertical_push" for item in exercises)
+
+    learning = [
+        task for session in plan["sessions"] for task in session["learning_tasks"]
+    ]
+    methods = {task["method_id"] for task in learning}
+    assert {"dowel_four_point", "dowel_bent_over_row", "overhead_arm_raise"}.issubset(methods)

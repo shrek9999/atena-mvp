@@ -125,6 +125,7 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
             {
                 "id": "dowel_four_point",
                 "learning_only": True,
+                "equipment_free": True,
                 "label": "Predklon s palico – tri stične točke",
                 "description": (
                     "Palica ohranja stik na zadnjem delu glave, prsnem delu hrbtenice in "
@@ -164,6 +165,7 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
             {
                 "id": "dowel_bent_over_row",
                 "learning_only": True,
+                "equipment_free": True,
                 "label": "Veslanje v predklonu s palico ali metlo",
                 "description": (
                     "Najprej s palico ob hrbtu utrdi predklon in tri stične točke: zatilje, "
