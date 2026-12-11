@@ -56,3 +56,49 @@ Pregled zajema vseh 16 zapisov registra, vključno z dvema demonstracijama z upo
 - Po pregledu popraviti preslikave samo tam, kjer jih dejanski posnetek podpira.
 
 **Stanje po reviziji:** metapodatkovni in taksonomski pregled opravljen; vizualni/tehnični pregled kadrov in potrditev pravic ostajata odprta. Dodani sta bili dve prej spregledani ATENA demonstraciji; noben status odobritve ali dovoljenja ni bil spremenjen.
+
+
+## MetCon exercise demonstration coverage (2026-12-11)
+
+The canonical exercise catalogue now marks 10 core and 5 additional movements as eligible for MetCon selection. A video is considered covered only when its registry mapping identifies the same exercise or an explicitly approved learning/general method.
+
+| MetCon movement | Current demonstration | Status |
+|---|---|---|
+| Air squat / goblet squat | AIR SQUAT / GOBLET SQUAT | Covered |
+| Step-up / step-up intervals | STEP UP | Covered; interval dosing reuses the same movement demonstration |
+| Box jump | BOX JUMP; JUMP AND LANDING is only a general landing reference | Covered |
+| Burpee | BURPEE | Covered |
+| Walking lunge | WALKING LUNGES | Covered |
+| Barbell thruster | THRUSTER | Covered; frontend exercise_id reconciled to `barbell_thruster` |
+| Jump rope | None in the approved library | Missing exact demonstration |
+| Sled push | None in the approved library | Missing exact demonstration |
+| Kettlebell swing | None in the approved library | Missing exact demonstration; kettlebell deadlift is not a swing |
+| Farmer carry | None in the approved library | Missing exact demonstration |
+| Mountain climber | None in the approved library | Missing exact demonstration |
+| Shuttle run | None in the approved library | Missing exact demonstration |
+| Squat jump | No exact demonstration; JUMP AND LANDING is general only | Missing exact demonstration |
+| Jumping jacks | None in the approved library | Missing exact demonstration |
+
+Registry reconciliation:
+- The frontend ATENA library remains limited to its 27 user-supplied ATENA videos; FZS supplementary and pending records are not blindly copied into that library.
+- The one frontend-only general OVERHEAD PRESS reference is now present in the backend registry with a general vertical-push scope and no exact exercise mapping.
+- The STEP UP clip remains one video referenced by both the ordinary step-up and interval step-up backend entries.
+- Two pending pull-up references remain pending and are not treated as approved demonstrations.
+
+Owner approval in a registry does not prove that the video still embeds or plays in Preview. Preview playback remains a separate release check.
+
+
+## Sinhronizacija registrov – preverjeno 2026-12-11
+
+Primerjava je bila opravljena med `training/video_demonstrations.py` na backend veji in `knowledge-base/video-library-v1.json` na frontend veji `fix/metcon-video-registry-alignment-20261211`.
+
+- **Frontend:** 27 zapisov, 27 različnih video ID-jev; vsi so `owner_approved` in `embed_allowed=true`.
+- **Backend:** 41 zapisov: 38 `owner_approved`, 2 `pending` in 1 `reference_only`. Med 40 dejanskimi video zapisi je 39 različnih video ID-jev, ker je STEP UP isti posnetek uporabljen za `step_up` in `step_up_intervals`.
+- **Ujemanje:** vseh 27 frontend video ID-jev ima ustrezen backend zapis z združljivo preslikavo vaje oziroma učne metode, obsegom, statusom pregleda in dovoljenjem za vdelavo. Frontend nima video ID-ja, ki bi manjkal v backendu.
+- **Razlika med registri je namerna:** 12 backend video ID-jev ni v frontend knjižnici: 10 dodatnih odobrenih dopolnilnih posnetkov in 2 čakajoča posnetka zgibov. Dopolnilni/FZS in pending posnetki niso samodejno kopirani v ATENA frontend knjižnico.
+- **THRUSTER:** frontend zapis `ATV-001` je zdaj pravilno vezan na `barbell_thruster`, enako kot backend. To je točna preslikava, ne samo splošna oznaka za kondicijo.
+- **Demonstracije novih MetCon vaj:** farmer carry, mountain climber, shuttle run, squat jump in jumping jacks nimajo potrjene natančne demonstracije. Ne pripenjamo jim napačnega videa; ostanejo označene kot manjkajoče do prejema in pregleda ustreznega posnetka.
+
+MetCon katalog ima 15 upravičenih vaj: 10 osnovnih in 5 dodatnih. Pet dodatnih vaj je vključenih v regresijski test; pri hujšanju easy MetCon ostane omejen na izbrani lažji nabor, brez shuttle run in squat jump. MetCon ni del cilja Moč in mišična masa.
+
+**Omejitev preverjanja:** preslikave in metapodatki so primerjani programsko. Predvajanja videov v dejanskem Preview okolju v tem pregledu nisem mogel potrditi; to ostaja ločen tehnični release check.

@@ -216,6 +216,16 @@ def validate_profile(profile: object) -> dict:
     training_emphasis = profile.get("training_emphasis", "balanced")
     if training_emphasis not in {"balanced", "strength", "hypertrophy"}:
         raise ProgramValidationError("training_emphasis mora biti balanced, strength ali hypertrophy.")
+    fat_loss_conditioning = profile.get("fat_loss_conditioning", "z2")
+    if fat_loss_conditioning not in {"z2", "intervals", "easy_metcon"}:
+        raise ProgramValidationError("fat_loss_conditioning mora biti z2, intervals ali easy_metcon.")
+    metcon_format = profile.get("metcon_format", "emom")
+    if metcon_format not in {"emom", "amrap"}:
+        raise ProgramValidationError("metcon_format mora biti emom ali amrap.")
+    if goal != "fat_loss":
+        fat_loss_conditioning = "z2"
+    if goal != "functional" and not (goal == "fat_loss" and fat_loss_conditioning == "easy_metcon"):
+        metcon_format = "emom"
     # Specialisation is available only to advanced users whose primary goal is
     # the combined strength-and-muscle-mass track.
     if level != "advanced" or goal != "strength_hypertrophy":
@@ -233,14 +243,16 @@ def validate_profile(profile: object) -> dict:
         "excluded_patterns": set(excluded_patterns),
         "include_accessories": accessories,
         "training_emphasis": training_emphasis,
+        "fat_loss_conditioning": fat_loss_conditioning,
+        "metcon_format": metcon_format,
     }
 
 
-def _session_patterns(session_index: int, sessions: int, goal: str, include_accessories: bool = False, include_stability: bool = False, experience: str = "intermediate", session_minutes: int = 60) -> list[str]:
+def _session_patterns(session_index: int, sessions: int, goal: str, include_accessories: bool = False, include_stability: bool = False, experience: str = "intermediate", session_minutes: int = 60, fat_loss_conditioning: str = "z2") -> list[str]:
     """Compact full-body templates; trunk-control work is added only when feedback supports it."""
     if goal == "fat_loss" and sessions >= 3 and session_index >= 2:
-        # Additional days are aerobic Z2 exposures, not extra resistance/MetCon volume.
-        return ["locomotion"]
+        # Additional days are Z2 by default; interval choice uses a distinct aerobic interval block.
+        return ["conditioning"] if fat_loss_conditioning == "intervals" else ["locomotion"]
     if goal == "strength" and experience == "advanced":
         # Advanced strength uses focused straight-set sessions so 5x5 main lifts
         # can retain their full five-minute recovery instead of being trimmed by
@@ -294,13 +306,15 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
         if session_minutes <= 30:
             # Short sessions retain a lower-body pattern, a balanced upper-body
             # push/pull pair and a brief conditioning task. Rotate emphasis weekly.
-            functional_a = ["squat", "horizontal_push", "horizontal_pull", "conditioning"]
-            functional_b = ["hinge", "vertical_push", "vertical_pull", "conditioning"]
-            functional_c = ["lunge", "horizontal_push", "horizontal_pull", "conditioning"]
+            functional_a = ["squat", "horizontal_push", "horizontal_pull", "conditioning", "conditioning"]
+            functional_b = ["hinge", "vertical_push", "vertical_pull", "conditioning", "conditioning"]
+            functional_c = ["lunge", "horizontal_push", "horizontal_pull", "conditioning", "conditioning"]
         else:
-            functional_a = ["squat", "hinge", "horizontal_push", "horizontal_pull", "locomotion", "conditioning"]
-            functional_b = ["lunge", "hip_extension", "vertical_push", "vertical_pull", "conditioning"]
-            functional_c = ["squat", "hinge", "horizontal_push", "vertical_pull", "conditioning"]
+            # Each functional session pairs two different global movements in its MetCon block.
+            # Active locomotion remains optional preparation; mobility is delivered in its own block.
+            functional_a = ["squat", "hinge", "horizontal_push", "horizontal_pull", "conditioning", "conditioning"]
+            functional_b = ["lunge", "hip_extension", "vertical_push", "vertical_pull", "conditioning", "conditioning"]
+            functional_c = ["squat", "hinge", "horizontal_push", "vertical_pull", "conditioning", "conditioning"]
         templates = {
             2: [functional_a, functional_b],
             3: [functional_a, functional_b, functional_c],
@@ -353,11 +367,21 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
         return patterns
 
     if goal == "fat_loss":
-        # Two resistance sessions preserve foundational strength and include
-        # a short, simple conditioning block. Additional weekly sessions are
-        # predominantly aerobic (Z2) rather than repeating the same lifting dose.
-        fat_loss_a = ["squat", "hinge", "horizontal_push", "horizontal_pull", "conditioning"]
-        fat_loss_b = ["squat", "hinge", "vertical_push", "vertical_pull", "conditioning"]
+        # Resistance training is the foundation. Conditioning is an explicit choice:
+        # default Z2, aerobic intervals, or an easy MetCon block.
+        optional_conditioning = (
+            ["conditioning"] if fat_loss_conditioning in {"intervals", "easy_metcon"} else []
+        )
+        integrated_z2 = ["locomotion"] if sessions == 2 and fat_loss_conditioning == "z2" else []
+        if sessions == 2 and session_minutes <= 30:
+            # A short two-day plan keeps one lower-body lift, one push and one pull;
+            # the days alternate squat- and hinge-dominant work to protect
+            # the ten-minute default Z2 block without rushing strength sets.
+            fat_loss_a = ["squat", "horizontal_push", "horizontal_pull", *optional_conditioning, *integrated_z2]
+            fat_loss_b = ["hinge", "vertical_push", "vertical_pull", *optional_conditioning, *integrated_z2]
+        else:
+            fat_loss_a = ["squat", "hinge", "horizontal_push", "horizontal_pull", *optional_conditioning, *integrated_z2]
+            fat_loss_b = ["squat", "hinge", "vertical_push", "vertical_pull", *optional_conditioning, *integrated_z2]
         templates = {
             2: [fat_loss_a, fat_loss_b],
             3: [fat_loss_a, fat_loss_b, ["locomotion"]],
@@ -409,7 +433,7 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
     return patterns
 
 
-def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_minutes: int = 60) -> dict:
+def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_minutes: int = 60, integrated_z2: bool = False) -> dict:
     """Prescribe by goal, training age and movement class; beginners build skill first."""
     unilateral = bool(exercise.get("unilateral"))
     is_stability = pattern in {"trunk_stability", "anti_rotation"}
@@ -704,7 +728,7 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         })
     if goal == "fat_loss" and pattern == "locomotion":
         prescription.update({
-            "work_seconds": max(900, (session_minutes - 15) * 60),
+            "work_seconds": max(600, min(1200, session_minutes * 20)) if integrated_z2 else max(900, (session_minutes - 15) * 60),
             "time_label": "aerobnega dela",
         })
     if session_minutes <= 30 and pattern in {
@@ -723,9 +747,11 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         prescription.update({"work_seconds": 12, "time_label": "koordinacijskega intervala"})
     if goal == "fat_loss" and pattern == "locomotion":
         prescription.update({
-            "work_seconds": max(900, (session_minutes - 15) * 60),
+            "work_seconds": max(600, min(1200, session_minutes * 20)) if integrated_z2 else max(900, (session_minutes - 15) * 60),
             "time_label": "aerobnega dela v območju Z2",
-            "effort_target": "Enakomeren pogovorni tempo; dihanje je pospešeno, vendar lahko govoriš v stavkih.",
+            "intensity_zone": "Z2",
+            "effort_target": "Steady conversational effort in Zone 2; breathing is elevated but you can speak in full sentences.",
+            "effort_target_sl": "Enakomeren napor v območju Z2; dihanje je pospešeno, vendar lahko govoriš v celih stavkih.",
         })
     elif goal == "fat_loss" and pattern == "conditioning":
         kind = exercise.get("endurance_type")
@@ -785,11 +811,109 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
     return prescription
 
 
+AMRAP_DOSES = {
+    # Conservative per-round targets. AMRAP means quality rounds inside a time cap,
+    # not a race to failure. All movements in the MetCon-eligible catalogue are mapped.
+    "air_squat": {
+        "beginner": ("6", "6"), "intermediate": ("8", "8"), "advanced": ("10", "10"),
+    },
+    "squat_goblet": {
+        "beginner": ("6", "6"), "intermediate": ("8", "8"), "advanced": ("10", "10"),
+    },
+    "step_up_intervals": {
+        "beginner": ("5 / side", "5 / stran"), "intermediate": ("6 / side", "6 / stran"), "advanced": ("8 / side", "8 / stran"),
+    },
+    "walking_lunge": {
+        "beginner": ("4 / side", "4 / stran"), "intermediate": ("6 / side", "6 / stran"), "advanced": ("8 / side", "8 / stran"),
+    },
+    "farmer_carry": {
+        "beginner": ("15 m", "15 m"), "intermediate": ("20 m", "20 m"), "advanced": ("25 m", "25 m"),
+    },
+    "mountain_climber": {
+        "beginner": ("12 alternating knee drives", "12 izmeničnih pritegov kolen"),
+        "intermediate": ("16 alternating knee drives", "16 izmeničnih pritegov kolen"),
+        "advanced": ("20 alternating knee drives", "20 izmeničnih pritegov kolen"),
+    },
+    "shuttle_run": {
+        "beginner": ("2 controlled shuttles", "2 nadzorovana teka s spremembo smeri"),
+        "intermediate": ("3 controlled shuttles", "3 nadzorovani teki s spremembo smeri"),
+        "advanced": ("4 controlled shuttles", "4 nadzorovani teki s spremembo smeri"),
+    },
+    "squat_jump": {
+        "beginner": ("3 quality jumps", "3 kakovostni skoki"),
+        "intermediate": ("4 quality jumps", "4 kakovostni skoki"),
+        "advanced": ("5 quality jumps", "5 kakovostnih skokov"),
+    },
+    "jumping_jacks": {
+        "beginner": ("10", "10"), "intermediate": ("12", "12"), "advanced": ("15", "15"),
+    },
+    "burpee": {
+        "beginner": ("3", "3"), "intermediate": ("4", "4"), "advanced": ("5", "5"),
+    },
+    "box_jump": {
+        "beginner": ("3 quality jumps", "3 kakovostni skoki"),
+        "intermediate": ("4 quality jumps", "4 kakovostni skoki"),
+        "advanced": ("5 quality jumps", "5 kakovostnih skokov"),
+    },
+    "jump_rope": {
+        "beginner": ("20 single-unders", "20 osnovnih preskokov"),
+        "intermediate": ("30 single-unders", "30 osnovnih preskokov"),
+        "advanced": ("40 single-unders", "40 osnovnih preskokov"),
+    },
+    "sled_push": {
+        "beginner": ("10 m", "10 m"), "intermediate": ("15 m", "15 m"), "advanced": ("20 m", "20 m"),
+    },
+    "kettlebell_swing": {
+        "beginner": ("6", "6"), "intermediate": ("8", "8"), "advanced": ("10", "10"),
+    },
+    "barbell_thruster": {
+        "beginner": ("4", "4"), "intermediate": ("5", "5"), "advanced": ("6", "6"),
+    },
+}
+
+
+def _amrap_time_cap_seconds(level: str, session_minutes: int) -> int:
+    """Short time caps preserve movement quality and fit the available session."""
+    duration_band = "short" if session_minutes <= 30 else ("medium" if session_minutes <= 45 else "long")
+    caps = {
+        "beginner": {"short": 240, "medium": 300, "long": 360},
+        "intermediate": {"short": 300, "medium": 360, "long": 480},
+        "advanced": {"short": 360, "medium": 480, "long": 600},
+    }
+    return caps[level][duration_band]
+
+
+def _amrap_target(exercise_id: str, level: str) -> tuple[str, str]:
+    """Return canonical English and reviewed-working Slovenian per-round doses."""
+    target = AMRAP_DOSES.get(exercise_id, {}).get(level)
+    if target is None:
+        raise ProgramValidationError(
+            f"Vaja {exercise_id} nima določene kakovostne AMRAP doze; izberi EMOM."
+        )
+    return target
+
+
 def _estimated_minutes(exercises: list[dict], warm_up_minutes: int = 7) -> int:
     # Approximation includes flexible 5–10 min warm-up, execution, rests and transitions.
     total_seconds = warm_up_minutes * 60
+    amrap_items = [
+        item for item in exercises
+        if item["prescription"].get("conditioning_format") == "AMRAP"
+    ]
+    if amrap_items:
+        caps = {
+            item["prescription"].get("amrap_time_cap_seconds")
+            for item in amrap_items
+        }
+        caps.discard(None)
+        if len(caps) != 1:
+            raise ProgramValidationError("Vsi gibi v istem AMRAP bloku morajo uporabljati isti časovni limit.")
+        total_seconds += next(iter(caps)) + 45
     for item in exercises:
         prescription = item["prescription"]
+        if prescription.get("conditioning_format") == "AMRAP":
+            # The shared time cap is counted once above, not once per exercise.
+            continue
         sets = prescription["sets"]
         sides = 2 if prescription.get("rep_unit") == "per_side" else 1
         if prescription.get("work_seconds") is not None:
@@ -1240,6 +1364,65 @@ def generate_program(
     for exercise in catalogue:
         by_pattern.setdefault(exercise["pattern"], []).append(exercise)
 
+    def metcon_dependencies_ready(exercise: dict) -> bool:
+        """A conditioning slot must never bypass an explicitly unready or unassessed required pattern."""
+        has_movement_screen = movement_assessment is not None or movement_decisions is not None
+        for dependency in exercise.get("metcon_requires_patterns", []):
+            status = movement_status_by_pattern.get(dependency)
+            if status in {"uncertain", "not_assessed", "needs_support", "symptoms_reported"}:
+                return False
+            decision_record = movement_decisions_by_pattern.get(dependency)
+            if decision_record:
+                # A pattern explicitly omitted from the current screen is not evidence
+                # of readiness for a MetCon variation that uses that pattern.
+                if decision_record.get("omission_reason") == "not_selected_for_current_programme":
+                    return False
+                if decision_record.get("decision") != "READY":
+                    return False
+                report = decision_record.get("user_report", {})
+                if isinstance(report, dict) and report.get("status") in {
+                    "uncertain", "not_assessed", "not_tolerated", "needs_support", "symptoms_reported"
+                }:
+                    return False
+                if decision_record.get("learning_task_only") is True:
+                    return False
+            elif has_movement_screen and status != "comfortable":
+                # A partial legacy screen does not clear an omitted required pattern.
+                return False
+        return True
+
+    if planning_goal == "functional":
+        # MetCon may draw from several biomechanical patterns while preserving
+        # each exercise's native pattern in the returned programme.
+        # Do not infer jump/landing readiness from age or training experience.
+        # Jumping variations remain in the catalogue and AMRAP dose table, but are
+        # not auto-selected until ATENA has an explicit landing-readiness signal.
+        jump_readiness_ids = {"box_jump", "box_jump_intervals", "squat_jump", "standing_broad_jump"}
+        by_pattern["conditioning"] = [
+            item for item in catalogue
+            if item.get("metcon_eligible") is True and item["id"] not in jump_readiness_ids
+        ]
+    elif planning_goal == "fat_loss" and p["fat_loss_conditioning"] == "easy_metcon":
+        easy_metcon_ids = {
+            "air_squat", "step_up_intervals", "walking_lunge",
+            "farmer_carry", "mountain_climber", "jumping_jacks",
+        }
+        by_pattern["conditioning"] = [
+            item for item in catalogue
+            if item.get("metcon_eligible") is True and item["id"] in easy_metcon_ids
+        ]
+    elif planning_goal == "fat_loss" and p["fat_loss_conditioning"] == "intervals":
+        # Aerobic intervals are not MetCon. Keep this pool modality-specific and
+        # do not mix it with strength-oriented or high-impact MetCon exercises.
+        by_pattern["conditioning"] = [
+            item for item in catalogue
+            if item.get("endurance_type") == "aerobic"
+            and (
+                item.get("training_role") == "conditioning"
+                or item["id"] == "brisk_walking"
+            )
+        ]
+
     # A beginner's unsupported bodyweight hinge drill is useful for learning,
     # but it is not a reliable main strength/hypertrophy stimulus. When no external
     # load is available, prefer a mechanically demanding hip-extension / knee-flexion
@@ -1274,7 +1457,7 @@ def generate_program(
                 p["session_minutes"] >= 75
                 or (planning_goal == "hypertrophy" and p["experience"] == "advanced")
             ) and not include_stability, include_stability,
-            p["experience"], p["session_minutes"]
+            p["experience"], p["session_minutes"], p["fat_loss_conditioning"]
         )
         if (
             movement_decisions_by_pattern.get("horizontal_push", {}).get("decision") == "READY"
@@ -1425,7 +1608,12 @@ def generate_program(
         selected = []
         seen_patterns = set()
         for pattern in patterns:
-            if pattern in seen_patterns and planning_goal != "mobility":
+            # Conditioning is intentionally repeatable within a session so the
+            # MetCon block can contain two different global movements. Other
+            # duplicate patterns remain suppressed.
+            if pattern in seen_patterns and not (
+                pattern == "conditioning" and planning_goal == "functional"
+            ) and planning_goal != "mobility":
                 continue
             seen_patterns.add(pattern)
             movement_status = movement_status_by_pattern.get(pattern)
@@ -1490,6 +1678,26 @@ def generate_program(
                 })
                 continue
             candidates = by_pattern.get(pattern, [])
+            if pattern == "conditioning":
+                all_conditioning_candidates = candidates
+                candidates = [
+                    item for item in candidates
+                    if not item.get("metcon_eligible") or metcon_dependencies_ready(item)
+                ]
+                if (
+                    all_conditioning_candidates
+                    and not candidates
+                    and not any(event.get("pattern") == "conditioning" for event in movement_adaptation_events)
+                ):
+                    movement_adaptation_events.append({
+                        "pattern": "conditioning",
+                        "tasks": [],
+                        "action": "omitted_metcon_dependencies_not_ready",
+                        "message": (
+                            "MetCon je izpuščen, ker eden ali več vzorcev, potrebnih za varno izvedbo izbranih vaj, "
+                            "še ni potrjen kot pripravljen. Najprej dokončaj učenje ali ponovno preverjanje teh vzorcev."
+                        ),
+                    })
             if pattern == "squat":
                 # Keep heel elevation out of default selection. It is included
                 # only when the user explicitly selects it with a justified purpose.
@@ -1603,15 +1811,14 @@ def generate_program(
             # an exercise that can be started with a light, individually selected load.
 
             def selection_priority(item: dict) -> int:
-                if pattern == "conditioning" and planning_goal in {"functional", "fat_loss"}:
-                    # Functional and fat-loss MetCon default to simple, repeatable
-                    # drills; higher-complexity burpees and shuttle runs remain optional.
-                    if item["id"] == "step_up_intervals":
-                        return -25
-                    if item["id"] == "mountain_climber":
-                        return -20
-                    if item["id"] in {"burpee", "shuttle_run"}:
-                        return 20
+                if pattern == "conditioning" and planning_goal == "functional" and item.get("metcon_eligible"):
+                    # Build a varied two-movement block: one core movement and one
+                    # additional movement, rotating which tier appears first.
+                    metcon_index = sum(
+                        1 for chosen in selected if chosen.get("program_component") == "metcon"
+                    )
+                    preferred_tier = "core" if (session_index + metcon_index) % 2 == 0 else "additional"
+                    return -5 if item.get("metcon_priority") == preferred_tier else 0
                 if movement_status == "needs_support":
                     preferred = SUPPORTED_VARIANTS.get(pattern, ())
                     if item["id"] in preferred:
@@ -1750,7 +1957,40 @@ def generate_program(
             ))
             effective_pattern = candidate["pattern"]
             used_counts[candidate["id"]] += 1
-            prescription = _prescription(planning_goal, p["experience"], effective_pattern, candidate, p["session_minutes"])
+            prescription_pattern = "conditioning" if pattern == "conditioning" else effective_pattern
+            prescription = _prescription(
+                planning_goal, p["experience"], prescription_pattern, candidate, p["session_minutes"],
+                integrated_z2=(planning_goal == "fat_loss" and p["sessions_per_week"] == 2 and p["fat_loss_conditioning"] == "z2"),
+            )
+            if pattern == "conditioning":
+                is_easy_metcon = planning_goal == "functional" or (
+                    planning_goal == "fat_loss" and p["fat_loss_conditioning"] == "easy_metcon"
+                )
+                program_component = "metcon" if is_easy_metcon else "aerobic_intervals"
+                conditioning_format = p["metcon_format"].upper() if is_easy_metcon else "INTERVALS"
+                prescription["conditioning_format"] = conditioning_format
+                if conditioning_format == "EMOM" and prescription.get("work_seconds") is not None:
+                    # Each round starts on the minute; the remaining time is recovery.
+                    prescription["rest_seconds"] = max(0, 60 - int(prescription["work_seconds"]))
+                elif conditioning_format == "AMRAP":
+                    target_en, target_sl = _amrap_target(candidate["id"], p["experience"])
+                    time_cap_seconds = _amrap_time_cap_seconds(p["experience"], p["session_minutes"])
+                    prescription.update({
+                        "sets": 1,
+                        "reps": target_en,
+                        "amrap_target_sl": target_sl,
+                        "amrap_time_cap_seconds": time_cap_seconds,
+                        "work_seconds": None,
+                        "rest_seconds": None,
+                        "effort_target": "Complete quality repetitions at a repeatable pace. Rest as needed; stop or slow down before technique changes.",
+                        "effort_target_sl": "Ponovitve izvajaj kakovostno in v ponovljivem tempu. Počivaj po potrebi; upočasni ali prekini, še preden se tehnika poslabša.",
+                    })
+            elif effective_pattern == "locomotion":
+                program_component = "aerobic_base"
+                conditioning_format = None
+            else:
+                program_component = "main"
+                conditioning_format = None
             if (
                 p["goal"] == "strength_hypertrophy"
                 and p["experience"] == "advanced"
@@ -1967,7 +2207,8 @@ def generate_program(
                 if value not in regressions
             ]
             exercise_category = (
-                "stability" if effective_pattern in {"trunk_stability", "anti_rotation"}
+                "conditioning" if pattern == "conditioning"
+                else "stability" if effective_pattern in {"trunk_stability", "anti_rotation"}
                 else "mobility" if candidate.get("training_role") == "mobility"
                 else "conditioning" if candidate.get("training_role") == "conditioning"
                 else "hip_extension" if effective_pattern == "hip_extension"
@@ -1977,6 +2218,10 @@ def generate_program(
             selected.append({
                 "exercise_id": candidate["id"],
                 "exercise_category": exercise_category,
+                "program_component": program_component,
+                "metcon_eligible": bool(candidate.get("metcon_eligible")),
+                "metcon_priority": candidate.get("metcon_priority"),
+                "metcon_requires_patterns": candidate.get("metcon_requires_patterns", []),
                 # Canonical product copy is English; Slovenian is a pilot-only
                 # localization. Keep explicit locale fields in the API contract.
                 # Keep the legacy `name` alias Slovenian for existing callers;
@@ -2270,6 +2515,61 @@ def generate_program(
             "estimated_minutes": estimated,
             "available_minutes": p["session_minutes"],
             "volume_adjustments": volume_adjustments,
+            **({
+                "conditioning_block": {
+                    "format": next(
+                        (item["prescription"].get("conditioning_format", "INTERVALS")
+                         for item in selected
+                         if item.get("program_component") in {"metcon", "aerobic_intervals"}),
+                        "EMOM",
+                    ),
+                    "exercise_ids": [
+                        item["exercise_id"] for item in selected
+                        if item.get("program_component") in {"metcon", "aerobic_intervals"}
+                    ],
+                    "time_cap_seconds": max(
+                        (item["prescription"].get("amrap_time_cap_seconds", 0) for item in selected
+                         if item.get("program_component") == "metcon"),
+                        default=0,
+                    ) or None,
+                    "rounds": (
+                        None
+                        if any(item["prescription"].get("conditioning_format") == "AMRAP" for item in selected)
+                        else max(
+                            (item["prescription"]["sets"] for item in selected
+                             if item.get("program_component") in {"metcon", "aerobic_intervals"}),
+                            default=0,
+                        )
+                    ),
+                    "work_seconds": [
+                        item["prescription"].get("work_seconds")
+                        for item in selected
+                        if item.get("program_component") in {"metcon", "aerobic_intervals"}
+                    ],
+                    "rest_seconds": [
+                        item["prescription"].get("rest_seconds")
+                        for item in selected
+                        if item.get("program_component") in {"metcon", "aerobic_intervals"}
+                    ],
+                    "rotation": (
+                        "complete_quality_rounds"
+                        if any(item["prescription"].get("conditioning_format") == "AMRAP" for item in selected)
+                        else "alternate_exercises_each_minute"
+                        if any(item.get("program_component") == "metcon" for item in selected)
+                        and len([item for item in selected if item.get("program_component") == "metcon"]) > 1
+                        else "repeat_same_exercise"
+                    ),
+                    "note": (
+                        "Complete the prescribed repetitions for each movement in sequence, then repeat quality rounds until the time cap. "
+                        "Rest as needed; the goal is controlled, repeatable work, not the highest score."
+                        if any(item["prescription"].get("conditioning_format") == "AMRAP" for item in selected)
+                        else "Alternate the selected movements, one per minute, then repeat the sequence. Keep every interval controlled; "
+                        "movement quality comes before the number of rounds."
+                        if any(item.get("program_component") == "metcon" for item in selected)
+                        else "Perform the selected aerobic modality for the prescribed work and recovery intervals."
+                    ),
+                }
+            } if any(item.get("program_component") in {"metcon", "aerobic_intervals"} for item in selected) else {}),
             "learning_tasks": [
                 {
                     "movement_pattern": pattern_key,
@@ -2309,8 +2609,12 @@ def generate_program(
     all_selected = [item for session in plans for item in session["exercises"]]
     total_sets = sum(item["prescription"]["sets"] for item in all_selected)
     timed_work_seconds = sum(
-        item["prescription"].get("work_seconds", 0) * item["prescription"]["sets"] * (2 if item["prescription"].get("rep_unit") == "per_side" else 1)
+        (item["prescription"].get("work_seconds") or 0) * item["prescription"]["sets"] * (2 if item["prescription"].get("rep_unit") == "per_side" else 1)
         for item in all_selected
+    ) + sum(
+        session.get("conditioning_block", {}).get("time_cap_seconds", 0)
+        for session in plans
+        if session.get("conditioning_block", {}).get("format") == "AMRAP"
     )
     endurance_work_seconds: Counter[str] = Counter()
     for item in all_selected:
@@ -2321,16 +2625,22 @@ def generate_program(
     for session in plans:
         session_patterns_seen: set[str] = set()
         for item in session["exercises"]:
-            if item["pattern"] not in session_patterns_seen:
-                pattern_session_frequency[item["pattern"]] += 1
-                session_patterns_seen.add(item["pattern"])
-            pattern_work_sets[item["pattern"]] += item["prescription"]["sets"]
+            report_pattern = "conditioning" if item.get("program_component") in {"metcon", "aerobic_intervals"} else item["pattern"]
+            if report_pattern not in session_patterns_seen:
+                pattern_session_frequency[report_pattern] += 1
+                session_patterns_seen.add(report_pattern)
+            pattern_work_sets[report_pattern] += item["prescription"]["sets"]
     # Timed conditioning, aerobic locomotion, mobility and power work are
     # tracked separately; they are not interchangeable with resistance sets.
     non_resistance_patterns = {
         "conditioning", "locomotion", "mobility", "mobility_stretch",
         "balance", "coordination", "jump", "hinge_power",
     }
+    def is_resistance_item(item: dict) -> bool:
+        return (
+            item.get("program_component") not in {"metcon", "aerobic_intervals", "aerobic_base"}
+            and item["pattern"] not in non_resistance_patterns
+        )
     # Muscle-set exposure for strength/hypertrophy reporting includes resistance
     # work only. Keep all-work exposure separately for transparency.
     primary_muscle_sets: Counter[str] = Counter()
@@ -2341,11 +2651,11 @@ def generate_program(
         sets = item["prescription"]["sets"]
         for muscle in item.get("primary_muscles", []):
             all_work_primary_muscle_sets[muscle] += sets
-            if item["pattern"] not in non_resistance_patterns:
+            if is_resistance_item(item):
                 primary_muscle_sets[muscle] += sets
         for muscle in item.get("secondary_muscles", []):
             all_work_secondary_muscle_sets[muscle] += sets
-            if item["pattern"] not in non_resistance_patterns:
+            if is_resistance_item(item):
                 secondary_muscle_sets[muscle] += sets
     estimated_muscle_exposure = {
         muscle: round(primary_muscle_sets[muscle] + 0.5 * secondary_muscle_sets[muscle], 1)
@@ -2359,7 +2669,7 @@ def generate_program(
     total_pull_sets = horizontal_pull_sets + vertical_pull_sets
     knee_dominant_sets = pattern_work_sets["squat"] + pattern_work_sets["lunge"]
     hip_dominant_sets = pattern_work_sets["hinge"] + pattern_work_sets["hip_extension"]
-    resistance_items = [item for item in all_selected if item["pattern"] not in non_resistance_patterns]
+    resistance_items = [item for item in all_selected if is_resistance_item(item)]
     resistance_primary_sets: Counter[str] = Counter()
     resistance_secondary_sets: Counter[str] = Counter()
     for item in resistance_items:
@@ -2368,23 +2678,33 @@ def generate_program(
         resistance_secondary_sets.update({muscle: sets for muscle in item.get("secondary_muscles", [])})
     resistance_work_sets = sum(item["prescription"]["sets"] for item in resistance_items)
     conditioning_interval_sets = sum(
-        item["prescription"]["sets"] for item in all_selected if item["pattern"] == "conditioning"
+        item["prescription"]["sets"] for item in all_selected
+        if item.get("program_component") in {"metcon", "aerobic_intervals"} or item["pattern"] == "conditioning"
     )
     aerobic_work_blocks = sum(
-        item["prescription"]["sets"] for item in all_selected if item["pattern"] == "locomotion"
+        item["prescription"]["sets"] for item in all_selected
+        if item["pattern"] == "locomotion" and item.get("program_component") != "aerobic_intervals"
     )
     aerobic_work_seconds = sum(
         item["prescription"].get("work_seconds", 0) * item["prescription"]["sets"]
         * (2 if item["prescription"].get("rep_unit") == "per_side" else 1)
-        for item in all_selected if item["pattern"] == "locomotion"
+        for item in all_selected
+        if item["pattern"] == "locomotion" and item.get("program_component") != "aerobic_intervals"
     )
     conditioning_work_seconds = sum(
         item["prescription"].get("work_seconds", 0) * item["prescription"]["sets"]
         * (2 if item["prescription"].get("rep_unit") == "per_side" else 1)
-        for item in all_selected if item["pattern"] == "conditioning"
+        for item in all_selected
+        if (item.get("program_component") in {"metcon", "aerobic_intervals"} or item["pattern"] == "conditioning")
+        and item["prescription"].get("conditioning_format") != "AMRAP"
+    ) + sum(
+        session.get("conditioning_block", {}).get("time_cap_seconds", 0)
+        for session in plans
+        if session.get("conditioning_block", {}).get("format") == "AMRAP"
     )
     power_work_sets = sum(
-        item["prescription"]["sets"] for item in all_selected if item["pattern"] in {"jump", "hinge_power"}
+        item["prescription"]["sets"] for item in all_selected
+        if item["pattern"] in {"jump", "hinge_power"} and item.get("program_component") != "metcon"
     )
 
     # Keep the weekly totals auditable at session level. This supports
@@ -2408,12 +2728,13 @@ def generate_program(
         for item in session["exercises"]:
             sets = item["prescription"]["sets"]
             pattern = item["pattern"]
-            session_patterns[pattern] += sets
+            report_pattern = "conditioning" if item.get("program_component") in {"metcon", "aerobic_intervals"} else pattern
+            session_patterns[report_pattern] += sets
             for muscle in item.get("primary_muscles", []):
                 session_all_work_primary[muscle] += sets
             for muscle in item.get("secondary_muscles", []):
                 session_all_work_secondary[muscle] += sets
-            if pattern not in non_resistance_patterns:
+            if is_resistance_item(item):
                 session_resistance_sets += sets
                 for muscle in item.get("primary_muscles", []):
                     session_primary[muscle] += sets
@@ -2421,18 +2742,21 @@ def generate_program(
                 for muscle in item.get("secondary_muscles", []):
                     session_secondary[muscle] += sets
                     session_resistance_secondary[muscle] += sets
-            elif pattern == "conditioning":
+            elif item.get("program_component") in {"metcon", "aerobic_intervals"} or pattern == "conditioning":
                 session_conditioning_sets += sets
-                session_conditioning_seconds += item["prescription"].get("work_seconds", 0) * sets * (
-                    2 if item["prescription"].get("rep_unit") == "per_side" else 1
-                )
-            elif pattern == "locomotion":
+                if item["prescription"].get("conditioning_format") != "AMRAP":
+                    session_conditioning_seconds += item["prescription"].get("work_seconds", 0) * sets * (
+                        2 if item["prescription"].get("rep_unit") == "per_side" else 1
+                    )
+            elif pattern == "locomotion" and item.get("program_component") != "aerobic_intervals":
                 session_aerobic_blocks += sets
                 session_aerobic_seconds += item["prescription"].get("work_seconds", 0) * sets * (
                     2 if item["prescription"].get("rep_unit") == "per_side" else 1
                 )
             elif pattern in {"jump", "hinge_power"}:
                 session_power_sets += sets
+        if session.get("conditioning_block", {}).get("format") == "AMRAP":
+            session_conditioning_seconds += session["conditioning_block"].get("time_cap_seconds", 0)
         session_hp = session_patterns["horizontal_push"]
         session_vp = session_patterns["vertical_push"]
         session_hpull = session_patterns["horizontal_pull"]
@@ -2588,6 +2912,7 @@ def generate_program(
         } if movement_summary is not None or movement_decisions_by_pattern else None,
         "goal": p["goal"],
         "training_emphasis": p["training_emphasis"],
+        "metcon_format": p["metcon_format"],
         "experience": p["experience"],
         "sessions_per_week": p["sessions_per_week"],
         "session_minutes": p["session_minutes"],
@@ -2600,7 +2925,7 @@ def generate_program(
             "equipment_policy": "Brez uteži ne pomeni brez običajnih stabilnih gospodinjskih opor. Stol, kavč, miza, stopnica, brisača ali palica so dovoljeni le, kadar jih profil izrecno vključuje in so varni za uporabo.",
             "endurance_policy": "Vzdržljivost je ločen cilj; aerobne aktivnosti, intervali in mišična vzdržljivost so označeni ločeno.",
             "mobility_policy": "Mobilnost vključuje aktivne gibalne vaje, kontrolirano gibanje v končnih amplitudah in razvoj moči skozi čim večji nadzorovan in toleriran obseg (npr. predklon z nevtralno hrbtenico/RDL, ATG izpadni počep, Cossack squat in obremenjeni globoki počep), ne samo pasivnega raztezanja.",
-            "fat_loss_policy": "Pri uravnavanju telesne teže združi vadbo moči za ohranitev mišične mase s kratkimi, odmerjenimi kondicijskimi intervali v istem treningu; ob treh ali štirih treningih je lahko dodatna enota pretežno aerobna. MetCon naj bo nadzorovan, ne maksimalen in ne na račun tehnike ali regeneracije. Za zmanjšanje telesne maščobe je potreben vzdržen energijski primanjkljaj; vadba sama ga ne zagotavlja.",
+            "fat_loss_policy": "Pri dveh treningih tedensko ohrani oba treninga moči za ohranitev mišične mase in ob privzeti izbiri Z2 v vsak trening vključi neprekinjen aerobni blok v območju Z2; trajanje prilagodi razpoložljivemu času. Pri treh ali štirih treningih ohrani dva treninga moči, dodatne enote pa so namenjene aerobnemu delu. Aerobni intervali in lahek MetCon sta ločeni izbirni možnosti, ne nadomestilo za privzeti Z2. MetCon naj bo nadzorovan, ne maksimalen in ne na račun tehnike ali regeneracije. Za zmanjšanje telesne maščobe je potreben vzdržen energijski primanjkljaj; vadba sama ga ne zagotavlja.",
             "experience_adaptation": (
                 "Vzdržljivost: začetnik gradi predvsem enakomeren aerobni obseg v pogovornem tempu; intervale uvajaj postopno. Naprednejši lahko kombinira daljše aerobne enote, intervale in mišično vzdržljivost, vendar ne vsega maksimalno v isti vadbi."
                 if planning_goal == "endurance" else

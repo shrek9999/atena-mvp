@@ -30,6 +30,25 @@ def test_catalogue_loads_and_has_unique_ids():
     assert len({item["id"] for item in records}) == len(records)
 
 
+def test_curated_metcon_catalogue_marks_core_and_additional_movements():
+    records = {item["id"]: item for item in load_catalogue()}
+    core = {
+        "air_squat", "squat_goblet", "step_up_intervals", "box_jump", "burpee",
+        "jump_rope", "barbell_thruster", "sled_push", "kettlebell_swing", "walking_lunge",
+    }
+    additional = {
+        "farmer_carry", "mountain_climber", "shuttle_run", "squat_jump", "jumping_jacks",
+    }
+    assert core | additional <= records.keys()
+    assert all(records[item]["metcon_eligible"] is True for item in core | additional)
+    assert all(records[item]["metcon_priority"] == "core" for item in core)
+    assert all(records[item]["metcon_priority"] == "additional" for item in additional)
+    assert all("functional_fitness" in records[item]["training_purposes"] for item in core | additional)
+    assert records["jumping_jacks"]["canonical_language"] == "en"
+    assert records["jumping_jacks"]["review_status_en"] == "reviewed"
+    assert records["jumping_jacks"]["review_status_sl"] == "needs_review"
+
+
 def test_every_exercise_has_required_coaching_and_progression_metadata():
     for item in load_catalogue():
         assert item["cues"], item["id"]

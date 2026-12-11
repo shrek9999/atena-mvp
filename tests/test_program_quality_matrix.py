@@ -59,7 +59,10 @@ def test_program_quality_across_goal_and_experience_matrix(goal, experience):
                 assert experience == "advanced"
                 assert profile.get("include_accessories") is True
             if experience == "beginner" and goal in {"hypertrophy", "strength", "general_fitness", "functional"}:
-                if exercise["pattern"] not in {"trunk_stability", "anti_rotation", "balance", "coordination", "conditioning", "locomotion", "mobility", "mobility_stretch"}:
+                if (
+                    exercise.get("program_component") not in {"metcon", "aerobic_intervals", "aerobic_base"}
+                    and exercise["pattern"] not in {"trunk_stability", "anti_rotation", "balance", "coordination", "conditioning", "locomotion", "mobility", "mobility_stretch"}
+                ):
                     assert exercise["prescription"]["rir"] >= 3
                     if exercise["pattern"] in {"jump", "hinge_power"}:
                         assert exercise["prescription"]["reps"] == "3–5"
@@ -359,8 +362,8 @@ def test_phase3_volume_audit_covers_all_core_goals_levels_and_frequencies(
     "goal,expected_resistance,expected_conditioning,expected_aerobic",
     [
         ("strength_hypertrophy", [24, 36, 48], [0, 0, 0], [0, 0, 0]),
-        ("functional", [24, 36, 48], [6, 9, 12], [1, 1, 2]),
-        ("fat_loss", [24, 24, 24], [6, 6, 6], [0, 1, 2]),
+        ("functional", [24, 36, 48], [12, 18, 24], [0, 0, 0]),
+        ("fat_loss", [24, 24, 24], [0, 0, 0], [2, 1, 2]),
     ],
 )
 def test_weekly_resistance_and_conditioning_volume_scales_by_training_frequency(
@@ -378,7 +381,11 @@ def test_weekly_resistance_and_conditioning_volume_scales_by_training_frequency(
         assert audit["resistance_work_sets"] == expected_resistance[index]
         assert audit["conditioning_interval_sets"] == expected_conditioning[index]
         assert audit["aerobic_work_blocks"] == expected_aerobic[index]
-        expected_aerobic_seconds = expected_aerobic[index] * (600 if goal == "functional" else 4500 if goal == "fat_loss" else 0)
+        expected_aerobic_seconds = (
+            2400 if goal == "fat_loss" and sessions_per_week == 2
+            else expected_aerobic[index] * 4500 if goal == "fat_loss"
+            else 0
+        )
         assert audit["aerobic_work_seconds"] == expected_aerobic_seconds
         assert audit["push_pull"]["total_push_sets"] == audit["push_pull"]["total_pull_sets"]
         assert audit["knee_hip_dominance"]["knee_dominant_sets"] == audit["knee_hip_dominance"]["hip_dominant_sets"]

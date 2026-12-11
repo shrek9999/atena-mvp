@@ -60,8 +60,8 @@ def test_all_nine_canonical_goal_experience_profiles_generate_valid_plans(goal, 
 
     expected = {
         "strength_hypertrophy": {"squat", "hinge", "horizontal_push", "horizontal_pull"},
-        "functional": {"squat", "hinge", "horizontal_push", "horizontal_pull", "lunge", "locomotion", "conditioning"},
-        "fat_loss": {"squat", "hinge", "conditioning"},
+        "functional": {"squat", "hinge", "horizontal_push", "horizontal_pull", "lunge", "conditioning"},
+        "fat_loss": {"squat", "hinge", "horizontal_push", "horizontal_pull"},
     }[goal]
     if goal == "functional":
         assert "jump" not in patterns
@@ -173,7 +173,7 @@ def test_conditioning_work_volume_scales_with_experience(goal):
             if exercise["pattern"] == "conditioning"
         ))
 
-    assert total_conditioning_sets == [4, 6, 8]
+    assert total_conditioning_sets == [0, 0, 0]
 
 
 def test_strength_hypertrophy_main_lift_dose_scales_across_all_three_levels():

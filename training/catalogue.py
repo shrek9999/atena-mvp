@@ -25,6 +25,12 @@ VALID_MOVEMENT_PATTERNS = {
     "squat", "lunge", "hinge", "hip_extension", "push", "pull", "carry", "trunk_control",
     "locomotion", "conditioning", "mobility", "balance", "coordination", "accessory",
 }
+# MetCon readiness uses the six user-facing assessed patterns (not the
+# catalogue's coarser movement_pattern taxonomy).
+VALID_METCON_DEPENDENCY_PATTERNS = {
+    "squat", "hinge", "lunge", "horizontal_push", "horizontal_pull",
+    "vertical_push", "vertical_pull", "hip_extension",
+}
 VALID_TRAINING_PURPOSES = {
     "strength", "hypertrophy", "mobility", "stability", "trunk_bracing",
     "balance", "coordination", "power", "cardiorespiratory_conditioning",
@@ -97,6 +103,25 @@ def validate_catalogue(exercises: object) -> None:
             raise CatalogueValidationError(f"{exercise_id}: loading_potential mora biti low, moderate ali high.")
         if exercise.get("training_role") not in VALID_TRAINING_ROLES:
             raise CatalogueValidationError(f"{exercise_id}: training_role ni veljaven.")
+        if "metcon_eligible" in exercise:
+            if not isinstance(exercise["metcon_eligible"], bool):
+                raise CatalogueValidationError(f"{exercise_id}: metcon_eligible mora biti true ali false.")
+            if exercise["metcon_eligible"]:
+                if exercise.get("metcon_priority") not in {"core", "additional"}:
+                    raise CatalogueValidationError(f"{exercise_id}: metcon_priority mora biti core ali additional.")
+                if "functional_fitness" not in exercise["training_purposes"]:
+                    raise CatalogueValidationError(f"{exercise_id}: MetCon vaja mora imeti namen functional_fitness.")
+                dependencies = exercise.get("metcon_requires_patterns", [])
+                if (
+                    not isinstance(dependencies, list)
+                    or len(dependencies) != len(set(dependencies))
+                    or not set(dependencies).issubset(VALID_METCON_DEPENDENCY_PATTERNS)
+                ):
+                    raise CatalogueValidationError(f"{exercise_id}: metcon_requires_patterns mora vsebovati enolične veljavne vzorce.")
+            elif exercise.get("metcon_priority") is not None or exercise.get("metcon_requires_patterns"):
+                raise CatalogueValidationError(f"{exercise_id}: MetCon metapodatki niso dovoljeni, če vaja ni MetCon.")
+        elif "metcon_priority" in exercise or "metcon_requires_patterns" in exercise:
+            raise CatalogueValidationError(f"{exercise_id}: MetCon metapodatki zahtevajo metcon_eligible.")
         if exercise.get("endurance_type") is not None and exercise["endurance_type"] not in VALID_ENDURANCE_TYPES:
             raise CatalogueValidationError(f"{exercise_id}: endurance_type ni veljaven.")
         if "time_based" in exercise and not isinstance(exercise["time_based"], bool):
