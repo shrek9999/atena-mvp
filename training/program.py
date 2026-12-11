@@ -1250,6 +1250,25 @@ def generate_program(
     for exercise in catalogue:
         by_pattern.setdefault(exercise["pattern"], []).append(exercise)
 
+    def metcon_dependencies_ready(exercise: dict) -> bool:
+        """A conditioning slot must never bypass an explicitly unready movement pattern."""
+        for dependency in exercise.get("metcon_requires_patterns", []):
+            status = movement_status_by_pattern.get(dependency)
+            if status in {"uncertain", "not_assessed", "needs_support", "symptoms_reported"}:
+                return False
+            decision_record = movement_decisions_by_pattern.get(dependency)
+            if not decision_record:
+                continue
+            omission_reason = decision_record.get("omission_reason")
+            if omission_reason and omission_reason != "not_selected_for_current_programme":
+                return False
+            decision = decision_record.get("decision")
+            if decision in {"REGRESS", "LEARN", "UNASSESSABLE", "OMIT"} and omission_reason != "not_selected_for_current_programme":
+                return False
+            if decision_record.get("learning_task_only") is True:
+                return False
+        return True
+
     if planning_goal == "functional":
         # MetCon may draw from several biomechanical patterns while preserving
         # each exercise's native pattern in the returned programme.
@@ -1532,6 +1551,26 @@ def generate_program(
                 })
                 continue
             candidates = by_pattern.get(pattern, [])
+            if pattern == "conditioning":
+                all_conditioning_candidates = candidates
+                candidates = [
+                    item for item in candidates
+                    if not item.get("metcon_eligible") or metcon_dependencies_ready(item)
+                ]
+                if (
+                    all_conditioning_candidates
+                    and not candidates
+                    and not any(event.get("pattern") == "conditioning" for event in movement_adaptation_events)
+                ):
+                    movement_adaptation_events.append({
+                        "pattern": "conditioning",
+                        "tasks": [],
+                        "action": "omitted_metcon_dependencies_not_ready",
+                        "message": (
+                            "MetCon je izpuščen, ker eden ali več vzorcev, potrebnih za varno izvedbo izbranih vaj, "
+                            "še ni potrjen kot pripravljen. Najprej dokončaj učenje ali ponovno preverjanje teh vzorcev."
+                        ),
+                    })
             if pattern == "squat":
                 # Keep heel elevation out of default selection. It is included
                 # only when the user explicitly selects it with a justified purpose.
@@ -2039,6 +2078,7 @@ def generate_program(
                 "program_component": program_component,
                 "metcon_eligible": bool(candidate.get("metcon_eligible")),
                 "metcon_priority": candidate.get("metcon_priority"),
+                "metcon_requires_patterns": candidate.get("metcon_requires_patterns", []),
                 # Canonical product copy is English; Slovenian is a pilot-only
                 # localization. Keep explicit locale fields in the API contract.
                 # Keep the legacy `name` alias Slovenian for existing callers;
