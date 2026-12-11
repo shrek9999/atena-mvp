@@ -83,18 +83,29 @@ def test_three_day_functional_program_rotates_vertical_patterns_and_stays_within
 
 
 @pytest.mark.parametrize("experience", LEVELS)
-def test_fat_loss_goal_preserves_strength_and_adds_conditioning_and_nutrition_framework(experience):
+@pytest.mark.parametrize(("session_minutes", "expected_z2_seconds"), [(30, 600), (45, 900), (60, 1200)])
+def test_fat_loss_goal_preserves_strength_and_adds_z2_and_nutrition_framework(experience, session_minutes, expected_z2_seconds):
     plan = generate_program({
         "goal": "fat_loss",
         "experience": experience,
         "sessions_per_week": 2,
-        "session_minutes": 60,
+        "session_minutes": session_minutes,
         "equipment": all_equipment(),
         "include_accessories": False,
     })
     patterns = {item["pattern"] for session in plan["sessions"] for item in session["exercises"]}
-    assert {"squat", "hinge", "conditioning", "vertical_pull"}.issubset(patterns)
+    assert {"squat", "hinge", "locomotion", "vertical_pull"}.issubset(patterns)
     assert all(session["exercise_count"] <= 6 for session in plan["sessions"])
+    for session in plan["sessions"]:
+        z2 = [item for item in session["exercises"] if item["pattern"] == "locomotion"]
+        assert len(z2) == 1
+        assert z2[0]["prescription"]["intensity_zone"] == "Z2"
+        assert z2[0]["prescription"]["work_seconds"] == expected_z2_seconds
+        assert session["estimated_minutes"] <= session_minutes
+    audit = plan["weekly_summary"]["weekly_volume_audit"]
+    assert audit["aerobic_work_blocks"] == 2
+    assert audit["aerobic_work_seconds"] == expected_z2_seconds * 2
+    assert audit["conditioning_interval_sets"] == 0
     assert "nutrition" in plan["goal_framework"]["pillars"]
     assert len(plan["nutrition_guidance"]) >= 4
 
