@@ -219,8 +219,13 @@ def validate_profile(profile: object) -> dict:
     fat_loss_conditioning = profile.get("fat_loss_conditioning", "z2")
     if fat_loss_conditioning not in {"z2", "intervals", "easy_metcon"}:
         raise ProgramValidationError("fat_loss_conditioning mora biti z2, intervals ali easy_metcon.")
+    metcon_format = profile.get("metcon_format", "emom")
+    if metcon_format not in {"emom", "amrap"}:
+        raise ProgramValidationError("metcon_format mora biti emom ali amrap.")
     if goal != "fat_loss":
         fat_loss_conditioning = "z2"
+    if goal != "functional" and not (goal == "fat_loss" and fat_loss_conditioning == "easy_metcon"):
+        metcon_format = "emom"
     # Specialisation is available only to advanced users whose primary goal is
     # the combined strength-and-muscle-mass track.
     if level != "advanced" or goal != "strength_hypertrophy":
@@ -239,6 +244,7 @@ def validate_profile(profile: object) -> dict:
         "include_accessories": accessories,
         "training_emphasis": training_emphasis,
         "fat_loss_conditioning": fat_loss_conditioning,
+        "metcon_format": metcon_format,
     }
 
 
@@ -795,11 +801,109 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
     return prescription
 
 
+AMRAP_DOSES = {
+    # Conservative per-round targets. AMRAP means quality rounds inside a time cap,
+    # not a race to failure. All movements in the MetCon-eligible catalogue are mapped.
+    "air_squat": {
+        "beginner": ("6", "6"), "intermediate": ("8", "8"), "advanced": ("10", "10"),
+    },
+    "squat_goblet": {
+        "beginner": ("6", "6"), "intermediate": ("8", "8"), "advanced": ("10", "10"),
+    },
+    "step_up_intervals": {
+        "beginner": ("5 / side", "5 / stran"), "intermediate": ("6 / side", "6 / stran"), "advanced": ("8 / side", "8 / stran"),
+    },
+    "walking_lunge": {
+        "beginner": ("4 / side", "4 / stran"), "intermediate": ("6 / side", "6 / stran"), "advanced": ("8 / side", "8 / stran"),
+    },
+    "farmer_carry": {
+        "beginner": ("15 m", "15 m"), "intermediate": ("20 m", "20 m"), "advanced": ("25 m", "25 m"),
+    },
+    "mountain_climber": {
+        "beginner": ("12 alternating knee drives", "12 izmeničnih pritegov kolen"),
+        "intermediate": ("16 alternating knee drives", "16 izmeničnih pritegov kolen"),
+        "advanced": ("20 alternating knee drives", "20 izmeničnih pritegov kolen"),
+    },
+    "shuttle_run": {
+        "beginner": ("2 controlled shuttles", "2 nadzorovana teka s spremembo smeri"),
+        "intermediate": ("3 controlled shuttles", "3 nadzorovani teki s spremembo smeri"),
+        "advanced": ("4 controlled shuttles", "4 nadzorovani teki s spremembo smeri"),
+    },
+    "squat_jump": {
+        "beginner": ("3 quality jumps", "3 kakovostni skoki"),
+        "intermediate": ("4 quality jumps", "4 kakovostni skoki"),
+        "advanced": ("5 quality jumps", "5 kakovostnih skokov"),
+    },
+    "jumping_jacks": {
+        "beginner": ("10", "10"), "intermediate": ("12", "12"), "advanced": ("15", "15"),
+    },
+    "burpee": {
+        "beginner": ("3", "3"), "intermediate": ("4", "4"), "advanced": ("5", "5"),
+    },
+    "box_jump": {
+        "beginner": ("3 quality jumps", "3 kakovostni skoki"),
+        "intermediate": ("4 quality jumps", "4 kakovostni skoki"),
+        "advanced": ("5 quality jumps", "5 kakovostnih skokov"),
+    },
+    "jump_rope": {
+        "beginner": ("20 single-unders", "20 osnovnih preskokov"),
+        "intermediate": ("30 single-unders", "30 osnovnih preskokov"),
+        "advanced": ("40 single-unders", "40 osnovnih preskokov"),
+    },
+    "sled_push": {
+        "beginner": ("10 m", "10 m"), "intermediate": ("15 m", "15 m"), "advanced": ("20 m", "20 m"),
+    },
+    "kettlebell_swing": {
+        "beginner": ("6", "6"), "intermediate": ("8", "8"), "advanced": ("10", "10"),
+    },
+    "barbell_thruster": {
+        "beginner": ("4", "4"), "intermediate": ("5", "5"), "advanced": ("6", "6"),
+    },
+}
+
+
+def _amrap_time_cap_seconds(level: str, session_minutes: int) -> int:
+    """Short time caps preserve movement quality and fit the available session."""
+    duration_band = "short" if session_minutes <= 30 else ("medium" if session_minutes <= 45 else "long")
+    caps = {
+        "beginner": {"short": 240, "medium": 300, "long": 360},
+        "intermediate": {"short": 300, "medium": 360, "long": 480},
+        "advanced": {"short": 360, "medium": 480, "long": 600},
+    }
+    return caps[level][duration_band]
+
+
+def _amrap_target(exercise_id: str, level: str) -> tuple[str, str]:
+    """Return canonical English and reviewed-working Slovenian per-round doses."""
+    target = AMRAP_DOSES.get(exercise_id, {}).get(level)
+    if target is None:
+        raise ProgramValidationError(
+            f"Vaja {exercise_id} nima določene kakovostne AMRAP doze; izberi EMOM."
+        )
+    return target
+
+
 def _estimated_minutes(exercises: list[dict], warm_up_minutes: int = 7) -> int:
     # Approximation includes flexible 5–10 min warm-up, execution, rests and transitions.
     total_seconds = warm_up_minutes * 60
+    amrap_items = [
+        item for item in exercises
+        if item["prescription"].get("conditioning_format") == "AMRAP"
+    ]
+    if amrap_items:
+        caps = {
+            item["prescription"].get("amrap_time_cap_seconds")
+            for item in amrap_items
+        }
+        caps.discard(None)
+        if len(caps) != 1:
+            raise ProgramValidationError("Vsi gibi v istem AMRAP bloku morajo uporabljati isti časovni limit.")
+        total_seconds += next(iter(caps)) + 45
     for item in exercises:
         prescription = item["prescription"]
+        if prescription.get("conditioning_format") == "AMRAP":
+            # The shared time cap is counted once above, not once per exercise.
+            continue
         sets = prescription["sets"]
         sides = 2 if prescription.get("rep_unit") == "per_side" else 1
         if prescription.get("work_seconds") is not None:
@@ -1845,11 +1949,24 @@ def generate_program(
                     planning_goal == "fat_loss" and p["fat_loss_conditioning"] == "easy_metcon"
                 )
                 program_component = "metcon" if is_easy_metcon else "aerobic_intervals"
-                conditioning_format = "EMOM" if is_easy_metcon else "INTERVALS"
+                conditioning_format = p["metcon_format"].upper() if is_easy_metcon else "INTERVALS"
                 prescription["conditioning_format"] = conditioning_format
                 if conditioning_format == "EMOM" and prescription.get("work_seconds") is not None:
                     # Each round starts on the minute; the remaining time is recovery.
                     prescription["rest_seconds"] = max(0, 60 - int(prescription["work_seconds"]))
+                elif conditioning_format == "AMRAP":
+                    target_en, target_sl = _amrap_target(candidate["id"], p["experience"])
+                    time_cap_seconds = _amrap_time_cap_seconds(p["experience"], p["session_minutes"])
+                    prescription.update({
+                        "sets": 1,
+                        "reps": target_en,
+                        "amrap_target_sl": target_sl,
+                        "amrap_time_cap_seconds": time_cap_seconds,
+                        "work_seconds": None,
+                        "rest_seconds": None,
+                        "effort_target": "Complete quality repetitions at a repeatable pace. Rest as needed; stop or slow down before technique changes.",
+                        "effort_target_sl": "Ponovitve izvajaj kakovostno in v ponovljivem tempu. Počivaj po potrebi; upočasni ali prekini, še preden se tehnika poslabša.",
+                    })
             elif effective_pattern == "locomotion":
                 program_component = "aerobic_base"
                 conditioning_format = None
@@ -2392,10 +2509,19 @@ def generate_program(
                         item["exercise_id"] for item in selected
                         if item.get("program_component") in {"metcon", "aerobic_intervals"}
                     ],
-                    "rounds": max(
-                        (item["prescription"]["sets"] for item in selected
-                         if item.get("program_component") in {"metcon", "aerobic_intervals"}),
+                    "time_cap_seconds": max(
+                        (item["prescription"].get("amrap_time_cap_seconds", 0) for item in selected
+                         if item.get("program_component") == "metcon"),
                         default=0,
+                    ) or None,
+                    "rounds": (
+                        None
+                        if any(item["prescription"].get("conditioning_format") == "AMRAP" for item in selected)
+                        else max(
+                            (item["prescription"]["sets"] for item in selected
+                             if item.get("program_component") in {"metcon", "aerobic_intervals"}),
+                            default=0,
+                        )
                     ),
                     "work_seconds": [
                         item["prescription"].get("work_seconds")
@@ -2408,13 +2534,18 @@ def generate_program(
                         if item.get("program_component") in {"metcon", "aerobic_intervals"}
                     ],
                     "rotation": (
-                        "alternate_exercises_each_minute"
+                        "complete_quality_rounds"
+                        if any(item["prescription"].get("conditioning_format") == "AMRAP" for item in selected)
+                        else "alternate_exercises_each_minute"
                         if any(item.get("program_component") == "metcon" for item in selected)
                         and len([item for item in selected if item.get("program_component") == "metcon"]) > 1
                         else "repeat_same_exercise"
                     ),
                     "note": (
-                        "Alternate the selected movements, one per minute, then repeat the sequence. Keep every interval controlled; "
+                        "Complete the prescribed repetitions for each movement in sequence, then repeat quality rounds until the time cap. "
+                        "Rest as needed; the goal is controlled, repeatable work, not the highest score."
+                        if any(item["prescription"].get("conditioning_format") == "AMRAP" for item in selected)
+                        else "Alternate the selected movements, one per minute, then repeat the sequence. Keep every interval controlled; "
                         "movement quality comes before the number of rounds."
                         if any(item.get("program_component") == "metcon" for item in selected)
                         else "Perform the selected aerobic modality for the prescribed work and recovery intervals."
@@ -2462,6 +2593,10 @@ def generate_program(
     timed_work_seconds = sum(
         item["prescription"].get("work_seconds", 0) * item["prescription"]["sets"] * (2 if item["prescription"].get("rep_unit") == "per_side" else 1)
         for item in all_selected
+    ) + sum(
+        session.get("conditioning_block", {}).get("time_cap_seconds", 0)
+        for session in plans
+        if session.get("conditioning_block", {}).get("format") == "AMRAP"
     )
     endurance_work_seconds: Counter[str] = Counter()
     for item in all_selected:
@@ -2542,7 +2677,12 @@ def generate_program(
         item["prescription"].get("work_seconds", 0) * item["prescription"]["sets"]
         * (2 if item["prescription"].get("rep_unit") == "per_side" else 1)
         for item in all_selected
-        if item.get("program_component") in {"metcon", "aerobic_intervals"} or item["pattern"] == "conditioning"
+        if (item.get("program_component") in {"metcon", "aerobic_intervals"} or item["pattern"] == "conditioning")
+        and item["prescription"].get("conditioning_format") != "AMRAP"
+    ) + sum(
+        session.get("conditioning_block", {}).get("time_cap_seconds", 0)
+        for session in plans
+        if session.get("conditioning_block", {}).get("format") == "AMRAP"
     )
     power_work_sets = sum(
         item["prescription"]["sets"] for item in all_selected
@@ -2586,9 +2726,10 @@ def generate_program(
                     session_resistance_secondary[muscle] += sets
             elif item.get("program_component") in {"metcon", "aerobic_intervals"} or pattern == "conditioning":
                 session_conditioning_sets += sets
-                session_conditioning_seconds += item["prescription"].get("work_seconds", 0) * sets * (
-                    2 if item["prescription"].get("rep_unit") == "per_side" else 1
-                )
+                if item["prescription"].get("conditioning_format") != "AMRAP":
+                    session_conditioning_seconds += item["prescription"].get("work_seconds", 0) * sets * (
+                        2 if item["prescription"].get("rep_unit") == "per_side" else 1
+                    )
             elif pattern == "locomotion" and item.get("program_component") != "aerobic_intervals":
                 session_aerobic_blocks += sets
                 session_aerobic_seconds += item["prescription"].get("work_seconds", 0) * sets * (
@@ -2596,6 +2737,8 @@ def generate_program(
                 )
             elif pattern in {"jump", "hinge_power"}:
                 session_power_sets += sets
+        if session.get("conditioning_block", {}).get("format") == "AMRAP":
+            session_conditioning_seconds += session["conditioning_block"].get("time_cap_seconds", 0)
         session_hp = session_patterns["horizontal_push"]
         session_vp = session_patterns["vertical_push"]
         session_hpull = session_patterns["horizontal_pull"]
@@ -2751,6 +2894,7 @@ def generate_program(
         } if movement_summary is not None or movement_decisions_by_pattern else None,
         "goal": p["goal"],
         "training_emphasis": p["training_emphasis"],
+        "metcon_format": p["metcon_format"],
         "experience": p["experience"],
         "sessions_per_week": p["sessions_per_week"],
         "session_minutes": p["session_minutes"],
