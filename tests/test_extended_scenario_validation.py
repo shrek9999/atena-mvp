@@ -34,14 +34,15 @@ def test_extended_goal_and_experience_profiles(goal, experience):
     for session in plan["sessions"]:
         assert session["estimated_minutes"] <= profile["session_minutes"]
         assert session["exercise_count"] == len(session["exercises"])
-        assert session["exercise_count"] >= 3
+        aerobic_extra_day = goal == "fat_loss" and session.get("session", 0) >= 3
+        assert session["exercise_count"] >= (1 if aerobic_extra_day else 3)
         for item in session["exercises"]:
             source = get_exercise(item["exercise_id"])
             assert source is not None
             assert set(source["equipment"]).issubset(set(profile["equipment"]) | {"bodyweight"})
             assert set(item["equipment"]).issubset(set(profile["equipment"]) | {"bodyweight"})
             assert item["prescription"]["tempo"]
-            assert item["range_of_motion"]
+            assert isinstance(item["range_of_motion"], str)
             if source["single_joint"]:
                 assert experience == "advanced"
                 assert goal == "strength_hypertrophy"

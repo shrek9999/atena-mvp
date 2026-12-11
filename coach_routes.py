@@ -28,7 +28,7 @@ from coach_store import (
 )
 from training.catalogue import get_exercise, load_catalogue
 from flask import Blueprint, jsonify, request
-from training.program import ProgramSafetyBlock, ProgramValidationError, generate_program
+from training.program import ProgramSafetyBlock, ProgramValidationError, generate_program, _learning_task_videos
 from training.progress import summarize_progress
 from training.adaptation import assess_next_step
 from training.adaptive_decision import decide_adaptation
@@ -46,7 +46,7 @@ from training.movement_assessment import (
 )
 from training.camera_observations import CameraObservationError, validate_camera_observations
 from training.goals import normalize_goal, public_goal_options
-from training.localization import resolve_response_language, language_instruction, localize_guardrail_reply
+from training.localization import resolve_response_language, language_instruction, localize_guardrail_reply, normalize_language
 from training.movement_coaching import (
     ASSESSMENT_VERSION as SIX_PATTERN_ASSESSMENT_VERSION,
     ACUTE_WARNING_SIGNS, PATTERN_DEFINITIONS, MovementCoachingError, build_movement_decision,
@@ -61,7 +61,7 @@ LEARNING_CONTROL_CRITERIA = {
     "lunge": {"tempo", "balance", "foot_knee_control", "pelvis_control", "trunk_control", "tolerated_rom"},
     "horizontal_push": {"tempo", "trunk_control", "shoulder_elbow_control", "scapular_control", "wrist_hand_support", "tolerated_rom"},
     "horizontal_pull": {"tempo", "base_stability", "trunk_position", "elbow_path", "scapular_arm_control", "tolerated_rom"},
-    "vertical_push": {"tempo", "press_path", "scapular_control", "trunk_control", "bilateral_control", "tolerated_load_rom"},
+    "vertical_push": {"tempo", "press_path", "scapular_control", "trunk_control", "bilateral_control", "tolerated_rom"},
 }
 
 LEARNING_EXCLUSION_REASONS = {"pain", "limitation", "uncertain", "deferred"}
@@ -70,29 +70,37 @@ DEFAULT_LEARNING_METHODS = {
     "squat": "bodyweight_squat",
     "hinge": "dowel_four_point",
     "horizontal_push": "incline_push_up",
-    "horizontal_pull": "scapular_coordination",
+    "horizontal_pull": "dowel_bent_over_row",
     "vertical_push": "light_overhead_press",
-    "lunge": "supported_split_squat",
+    "lunge": "reverse_lunge",
 }
 
-# The UI receives the same six concise control points that its progress payload
-# must later return. These are coaching observations, not a pass/fail diagnosis.
+def _default_learning_methods_for_profile(profile: dict) -> dict:
+    """Use the same stick-based C1 learning task for every equipment profile.
+
+    Equipment changes the later programme exercise, not the movement pattern
+    or teaching method used to learn the bent-over-row mechanics.
+    """
+    return dict(DEFAULT_LEARNING_METHODS)
+
+# Six internal criterion IDs are retained for progress validation. The C1 UI
+# groups them into four visible checkpoints; do not display these as six fields.
 LEARNING_CRITERIA_PRESENTATION = {
     "hinge": [
         ("tempo", "Nadzorovan tempo", "Gib izvedem počasi in enakomerno."),
-        ("hip_movement", "Gibanje kolkov", "Boke pomikam nazaj; gibanje izhaja iz kolkov."),
-        ("knee_control", "Položaj kolen", "Kolena ostanejo rahlo pokrčena; ne prevzamejo giba."),
-        ("spine_control", "Nadzor hrbtenice", "Ohranjam naraven, nevtralen položaj hrbtenice."),
-        ("balance", "Ravnotežje", "Teža ostaja stabilno nad stopali."),
+        ("hip_movement", "Predklon", "Boke pomikam nazaj, trup pa se kot celota nagne naprej."),
+        ("knee_control", "Položaj kolen", "Kolena ostanejo rahlo pokrčena."),
+        ("spine_control", "Nadzor hrbtenice", "Ohranjam vse tri stike palice in naravno ledveno krivino."),
+        ("balance", "Ravnotežje", "Ohranim ravnotežje in se ustavim pri nadzorovani amplitudi."),
         ("tolerated_rom", "Amplituda", "Uporabim obseg, v katerem ohranim nadzor."),
     ],
     "horizontal_push": [
         ("tempo", "Nadzorovan tempo", "Spust in odriv sta nadzorovana."),
         ("trunk_control", "Nadzor trupa", "Trup ostaja čvrst; medenica se ne poveša."),
-        ("shoulder_elbow_control", "Rame in komolci", "Komolci se gibljejo v udobni smeri, brez siljenja."),
-        ("scapular_control", "Nadzor lopatic", "Lopatice se naravno gibljejo ob prsnem košu."),
-        ("wrist_hand_support", "Opora dlani", "Dlani ostajajo stabilno na opori."),
-        ("tolerated_rom", "Amplituda", "Globina sklece je obvladljiva."),
+        ("shoulder_elbow_control", "Rame in komolci", "Komolci ostanejo približno 30–45° od trupa; ramen ne dvigujem proti ušesom."),
+        ("scapular_control", "Nadzor lopatic", "Lopatice se pri spuščanju približata, pri odrivu razmakneta."),
+        ("wrist_hand_support", "Opora dlani", "Zapestja ostanejo stabilna in udobna na opori."),
+        ("tolerated_rom", "Amplituda", "Uporabim globino, pri kateri ohranim nadzor trupa, ramen in zapestij."),
     ],
     "horizontal_pull": [
         ("tempo", "Nadzorovan tempo", "Poteg in vračanje sta nadzorovana."),
@@ -103,20 +111,20 @@ LEARNING_CRITERIA_PRESENTATION = {
         ("tolerated_rom", "Amplituda", "Poteg poteka brez siljenja v obseg."),
     ],
     "vertical_push": [
-        ("tempo", "Nadzorovan tempo", "Potisk in vračanje potekata nadzorovano."),
-        ("press_path", "Pot bremena", "Breme potuje po udobni in nadzorovani poti nad glavo."),
-        ("scapular_control", "Nadzor lopatic", "Lopatice se med dvigom naravno rotirajo navzgor."),
-        ("trunk_control", "Nadzor trupa", "Rebra in medenica ostanejo pod nadzorom; ne usločam križa."),
-        ("bilateral_control", "Usklajenost rok", "Obe roki potiskata in vračata breme usklajeno."),
-        ("tolerated_load_rom", "Breme in amplituda", "Zelo lahko breme in uporabljena amplituda ostaneta udobna in nadzorovana."),
+        ("tempo", "Nadzorovan tempo", "Roki dvigujem in spuščam nadzorovano."),
+        ("press_path", "Pot bremena", "Roki sledita gladki, ponovljivi poti brez zagona."),
+        ("scapular_control", "Nadzor ramen", "Ramen ne dvigujem proti ušesom."),
+        ("trunk_control", "Nadzor trupa", "Rebra ostanejo nad medenico; ne nagibam se nazaj ali usločam ledvenega dela."),
+        ("bilateral_control", "Usklajenost rok", "Obe roki se gibljeta usklajeno."),
+        ("tolerated_rom", "Amplituda", "Uporabim udobno, ponovljivo amplitudo brez siljenja v končni položaj."),
     ],
     "lunge": [
         ("tempo", "Nadzorovan tempo", "Spust in dvig sta nadzorovana."),
-        ("balance", "Ravnotežje", "Ravnotežje ohranjam; po potrebi uporabim oporo."),
-        ("foot_knee_control", "Stopalo in koleno", "Stopalo ostane stabilno; koleno sledi smeri stopala."),
+        ("balance", "Ravnotežje in stopala", "Ohranim stabilno ravnotežje in položaj stopal."),
+        ("foot_knee_control", "Sprednje stopalo in koleno", "Sprednje stopalo ostane v celoti v stiku s podlago; koleno sledi smeri stopala."),
         ("pelvis_control", "Nadzor medenice", "Medenica ostane stabilna."),
-        ("trunk_control", "Nadzor trupa", "Trup ostane pod nadzorom."),
-        ("tolerated_rom", "Amplituda", "Globina je obvladljiva, brez siljenja."),
+        ("trunk_control", "Nadzor trupa", "Trup ostane stabilen."),
+        ("tolerated_rom", "Amplituda", "Na obeh straneh uporabim enako, ponovljivo amplitudo."),
     ],
 }
 
@@ -182,11 +190,14 @@ def _validate_learning_progress_patterns(
     supplied_patterns = set(patterns)
     unknown_patterns = supplied_patterns - required_patterns
     missing_patterns = required_patterns - supplied_patterns
-    if unknown_patterns or (missing_patterns and not allow_partial):
-        return None, sorted(unknown_patterns | missing_patterns)
+    if unknown_patterns:
+        invalid = unknown_patterns | (missing_patterns if not allow_partial else set())
+        return None, sorted(invalid)
 
     normalized = {}
-    incomplete = []
+    # When a full programme is requested, report both absent patterns and any
+    # supplied patterns whose checklist is still incomplete.
+    incomplete = list(missing_patterns) if not allow_partial else []
     for pattern in sorted(supplied_patterns):
         required = LEARNING_CONTROL_CRITERIA[pattern]
         item = patterns[pattern]
@@ -255,13 +266,14 @@ ALLOWED_ORIGINS = {
     # Temporary, isolated Netlify Deploy Preview used for the closed pilot only.
     "https://deploy-preview-7--tiny-figolla-016703.netlify.app",
     # Cloudflare Pages pilot preview used by the current ATENA frontend.
+    "https://atena-ai-trener.pages.dev",
     "https://pilot-atena-profile-history.atena-ai-trener.pages.dev",
 }
 
 @coach_bp.after_request
 def add_cors_headers(response):
     origin = request.headers.get("Origin", "")
-    if origin in ALLOWED_ORIGINS or re.fullmatch(r"https://[a-f0-9]{8}\.atena-ai-trener\.pages\.dev", origin):
+    if origin in ALLOWED_ORIGINS or re.fullmatch(r"https://[a-z0-9][a-z0-9-]*\.atena-ai-trener\.pages\.dev", origin, re.IGNORECASE):
         response.headers["Access-Control-Allow-Origin"] = origin
         response.headers["Vary"] = "Origin"
         response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS"
@@ -2590,7 +2602,7 @@ This standard is mandatory for every individual programme. Apply it as an intern
 4. BODYWEIGHT EXERCISES CAN BE THE MAIN STIMULUS
 - Squat family: reaching/supported squat → air squat → controlled pause/tempo or increased range when appropriate → supported single-leg squat or another catalogue progression → external load only when available and useful. Do not assume every user needs a single-leg squat.
 - Lunge family: supported split squat → split squat/forward or reverse lunge → walking lunge or Bulgarian split squat only when balance, range and stable support are appropriate → loaded version when equipment is confirmed. These are options, not a mandatory linear ladder.
-- Push family: wall push-up → incline push-up (higher support is easier) → floor push-up → decline or another catalogue progression. Lower the support gradually and preserve full controlled range.
+- Push family: stable elevated support (table, sturdy chair, sofa or fixed gym support) → floor push-up → decline or another catalogue progression. Never use a wall push-up or knee push-up as a regression. Lower the support gradually and preserve full controlled range.
 - Hip extension/posterior chain: glute bridge → long-lever bridge → elevated heel hip lift or another catalogue progression when appropriate. A mat-based knee-flexion option may be used only when its setup is safe. Do not claim an unloaded hinge is equivalent to a loaded RDL.
 - Trunk/back: use appropriate mat-based patterns from the catalogue, with regressions and progressions based on control and tolerance. Superman-type work is optional and must be selected only if present in the verified catalogue; do not invent catalogue exercises.
 - A 3 × 8 bodyweight squat, split squat or push-up may be an effective dose for a general-population beginner when the chosen variation is sufficiently challenging and the person finishes with the intended reserve. Do not force extra complexity or volume.
@@ -2956,6 +2968,53 @@ def coach_chat():
         return jsonify({"error": "Odgovor se je predolgo pripravljal ali povezava ni uspela. Poskusi znova."}), 504
 
 
+@coach_bp.route("/coach/learning-demonstrations", methods=["GET", "OPTIONS"])
+def coach_learning_demonstrations():
+    """Expose only explicitly reviewed, embed-approved demonstrations to the pilot UI."""
+    if request.method == "OPTIONS":
+        return ("", 204)
+    expected_token = os.getenv("AI_COACH_TEST_TOKEN", "").strip()
+    supplied_token = request.headers.get("X-Pilot-Token", "").strip()
+    if not expected_token:
+        return jsonify({"error": "Testni dostop še ni nastavljen na strežniku."}), 503
+    if not supplied_token or not hmac.compare_digest(supplied_token, expected_token):
+        return jsonify({"error": "Testni dostopni ključ ni pravilen."}), 403
+
+    patterns = {
+        "squat": ("bodyweight_squat", "air_squat"),
+        "hinge": ("dowel_four_point", None),
+        "horizontal_push": ("incline_push_up", "push_up_incline"),
+        "horizontal_pull": ("dowel_bent_over_row", None),
+        "vertical_push": ("light_overhead_press", None),
+        "lunge": (None, "reverse_lunge"),
+    }
+    requested = request.args.get("pattern")
+    if requested and requested not in patterns:
+        return jsonify({"error": "Neznan gibalni vzorec."}), 400
+
+    selected = {requested: patterns[requested]} if requested else patterns
+    demonstrations = {}
+    for pattern, (method_id, exercise_id) in selected.items():
+        records = _learning_task_videos(pattern, method_id, exercise_id)
+        demonstrations[pattern] = [
+            {
+                key: record.get(key)
+                for key in (
+                    "video_id", "provider", "channel_name", "title", "source_url",
+                    "embed_url", "movement_pattern", "exercise_id",
+                    "learning_method_id", "content_scope", "language",
+                    "duration_seconds",
+                )
+                if record.get(key) is not None
+            }
+            for record in records
+        ]
+    return jsonify({
+        "demonstrations": demonstrations,
+        "source": "approved_video_registry",
+    }), 200
+
+
 @coach_bp.route("/coach/program", methods=["POST", "OPTIONS"])
 def coach_program():
     """Return a deterministic programme generated only from the curated catalogue."""
@@ -3001,18 +3060,32 @@ def coach_program():
             "missing_patterns": sorted(LEARNING_CONTROL_CRITERIA),
             "message": "Pred individualnim programom zaključi učenje ali začasno izloči vsak vzorec z razlogom.",
         }), 409
+    # A full individual programme is gated on completion of all six foundational
+    # learning patterns and every internal control criterion. Partial progress and
+    # temporary exclusions remain resumable, but neither can unlock programme generation.
     learning_patterns, incomplete_learning = _validate_learning_progress_patterns(
-        learning_progress.get("patterns"), allow_partial=True
+        learning_progress.get("patterns"), allow_partial=False
     )
-    if incomplete_learning:
+    if incomplete_learning or learning_patterns is None:
         return jsonify({
             "blocked": True,
             "learning_required": True,
-            "missing_patterns": incomplete_learning,
-            "message": "Pri vsakem vzorcu zaključi učenje ali ga začasno izloči z navedbo razloga.",
+            "missing_patterns": sorted(set(incomplete_learning)),
+            "message": "Complete all six guided movement patterns and every control checkpoint before creating an individual programme.",
+        }), 409
+    not_completed_patterns = sorted(
+        pattern for pattern, item in learning_patterns.items()
+        if item.get("status") != "completed"
+    )
+    if not_completed_patterns:
+        return jsonify({
+            "blocked": True,
+            "learning_required": True,
+            "missing_patterns": not_completed_patterns,
+            "message": "Complete all six guided movement patterns and every control checkpoint before creating an individual programme. Temporary exclusions do not unlock programme generation.",
         }), 409
     learning_progress = {**learning_progress, "patterns": learning_patterns}
-    expected_patterns = set(learning_patterns)
+    expected_patterns = set(LEARNING_CONTROL_CRITERIA)
     movement_decisions = payload.get("movement_decisions")
     if not isinstance(movement_decisions, dict) or set(movement_decisions) != expected_patterns:
         supplied_patterns = set(movement_decisions) if isinstance(movement_decisions, dict) else set()
@@ -3105,12 +3178,20 @@ def coach_program():
         and coordination_values.get("alternating_transitions_proxy", 0) >= 2
     )
     try:
-        result = generate_program(
-            profile,
-            feedback=feedback,
-            movement_decisions=movement_decisions,
-            camera_coordination_observed=camera_coordination_observed,
+        requested_language = payload.get("language") or (
+            profile.get("language") if isinstance(profile, dict) else None
         )
+        language = normalize_language(requested_language) if requested_language is not None else None
+        if requested_language is not None and language is None:
+            return jsonify({"error": "Jezik programa mora biti angleščina (en) ali slovenščina (sl)."}), 400
+        generation_args = {
+            "feedback": feedback,
+            "movement_decisions": movement_decisions,
+            "camera_coordination_observed": camera_coordination_observed,
+        }
+        if language is not None:
+            generation_args["language"] = language
+        result = generate_program(profile, **generation_args)
     except ProgramSafetyBlock as exc:
         return jsonify({"blocked": True, "message": str(exc)}), 409
     except ProgramValidationError as exc:
@@ -3408,12 +3489,13 @@ def _normalize_logged_exercise(item):
         "exercise_id", "sets_completed", "reps_completed",
         "work_seconds_completed", "load_kg", "rir", "set_results",
         "planned_sets", "target_reps_min", "target_reps_max",
-        "target_work_seconds", "execution_quality", "tempo_control", "tempo_target",
+        "target_work_seconds", "execution_quality", "tempo_control", "tempo_target", "range_control",
     }
     if not isinstance(item, dict) or set(item) - allowed:
         return None, "Zapis vaje vsebuje neveljavna polja."
     exercise_id = item.get("exercise_id")
-    if not isinstance(exercise_id, str) or get_exercise(exercise_id) is None:
+    catalogue_exercise = get_exercise(exercise_id) if isinstance(exercise_id, str) else None
+    if catalogue_exercise is None:
         return None, "Vaja ni v preverjenem katalogu ATENA."
 
     planned_sets = item.get("planned_sets")
@@ -3441,6 +3523,13 @@ def _normalize_logged_exercise(item):
     execution_quality = item.get("execution_quality", "unknown")
     if not isinstance(execution_quality, str) or execution_quality not in {"unknown", "controlled", "needs_attention"}:
         return None, "Ocena kakovosti izvedbe ni veljavna."
+    range_control = item.get("range_control", "unknown")
+    if not isinstance(range_control, str) or range_control not in {
+        "unknown", "maintained", "reduced", "compensated", "not_applicable"
+    }:
+        return None, "Ocena nadzora amplitude ni veljavna."
+    if range_control == "not_applicable" and catalogue_exercise.get("pattern") not in {"conditioning", "carry"}:
+        return None, "Amplituda ni relevantna samo za časovne oziroma nošene naloge.";
     tempo_control = item.get("tempo_control", "unknown")
     if not isinstance(tempo_control, str) or tempo_control not in {
         "unknown", "followed", "inconsistent", "not_followed", "not_applicable"
@@ -3505,6 +3594,7 @@ def _normalize_logged_exercise(item):
             "set_results": normalized_sets,
             "execution_quality": execution_quality,
             "tempo_control": tempo_control,
+            "range_control": range_control,
         }
         if tempo_target is not None:
             entry["tempo_target"] = tempo_target
@@ -3544,7 +3634,7 @@ def _normalize_logged_exercise(item):
     if reps is None and work_seconds is None:
         return None, "Za vajo je treba navesti ponovitve ali trajanje delovne serije."
     entry = {"exercise_id": exercise_id, "sets_completed": sets, "execution_quality": execution_quality,
-             "tempo_control": tempo_control}
+             "tempo_control": tempo_control, "range_control": range_control}
     if tempo_target is not None:
         entry["tempo_target"] = tempo_target
     if planned_sets is not None:
@@ -3939,7 +4029,7 @@ def coach_profile_learning_progress(profile_id):
                     "learning_completed_by_user": completed,
                 }
         record = {
-            "version": "guided-six-pattern-learning-v2",
+            "version": "guided-six-pattern-learning-v3",
             "patterns": normalized,
             "meaning": "User-confirmed learning completion only; not objective technique verification.",
         }
@@ -4078,9 +4168,9 @@ def coach_profile_program(profile_id):
     if not storage_enabled():
         return _storage_error(StorageUnavailable("Profile storage is not enabled or approved."))
     payload = request.get_json(silent=True)
-    if not isinstance(payload, dict) or set(payload) != {"no_current_pain_or_restrictions"}:
+    if not isinstance(payload, dict) or set(payload) != {"current_safety_confirmation"}:
         return jsonify({"error": "Potrjena mora biti samo trenutna varnostna izjava."}), 400
-    if payload.get("no_current_pain_or_restrictions") is not True:
+    if payload.get("current_safety_confirmation") is not True:
         return jsonify({
             "blocked": True,
             "message": "Programa nisem ustvaril. Ob novi, hudi, slabšajoči se ali nepojasnjeni bolečini, sveži poškodbi ali pomembni zdravstveni omejitvi je najprej potrebna presoja ustreznega zdravstvenega strokovnjaka. Blago, znano nelagodje samo po sebi ne pomeni prepovedi vse vadbe; prizadeti gibalni vzorec je treba posebej razjasniti in prilagoditi.",
@@ -4125,58 +4215,53 @@ def coach_profile_program(profile_id):
         learning_record = store_get_learning_progress(profile_id, token)
         learning_progress = learning_record.get("learning_progress") if learning_record else None
         learning_patterns = learning_progress.get("patterns") if isinstance(learning_progress, dict) else None
-        known_patterns = set(PATTERN_DEFINITIONS)
+        known_patterns = set(LEARNING_CONTROL_CRITERIA)
         if learning_record is None or not isinstance(learning_patterns, dict):
             return jsonify({
                 "blocked": True, "learning_required": True, "assessment_required": True,
                 "missing_patterns": sorted(known_patterns),
-                "message": "Izberi in zaključi vsaj en gibalni vzorec. Ostali lahko počakajo.",
+                "message": "Pred individualnim programom zaključi vseh šest osnovnih gibalnih vzorcev in vse kontrolne točke. Začasno izločen vzorec ne šteje kot zaključen.",
                 "learning_tasks": _build_guided_learning_tasks(),
             }), 409
-        unknown_patterns = sorted(set(learning_patterns) - known_patterns)
-        if unknown_patterns:
-            return jsonify({
-                "blocked": True, "learning_required": True,
-                "missing_patterns": unknown_patterns,
-                "message": "Shranjeni učni napredek vsebuje neznan gibalni vzorec.",
-            }), 409
 
+        supplied_patterns = set(learning_patterns)
+        unknown_patterns = supplied_patterns - known_patterns
+        missing_patterns = known_patterns - supplied_patterns
+        incomplete_patterns = set()
         completed_patterns = {}
-        excluded_patterns = {}
-        in_progress_patterns = []
-        invalid_patterns = []
-        for pattern, item in learning_patterns.items():
+        for pattern in known_patterns.intersection(supplied_patterns):
+            item = learning_patterns.get(pattern)
             if not isinstance(item, dict):
-                invalid_patterns.append(pattern)
-            elif item.get("status") == "completed" and item.get("learning_completed_by_user") is True:
-                completed_patterns[pattern] = item
-            elif item.get("status") == "excluded" and item.get("exclusion_reason") in LEARNING_EXCLUSION_REASONS:
-                excluded_patterns[pattern] = item
-            elif item.get("status") == "in_progress":
-                in_progress_patterns.append(pattern)
-            else:
-                invalid_patterns.append(pattern)
-        if invalid_patterns:
-            return jsonify({
-                "blocked": True, "learning_required": True,
-                "missing_patterns": sorted(invalid_patterns),
-                "message": "Preveri shranjeni napredek izbranih gibalnih vzorcev.",
-            }), 409
-        if not completed_patterns:
-            pending = sorted(in_progress_patterns)
+                incomplete_patterns.add(pattern)
+                continue
+            criteria = item.get("criteria_acknowledged")
+            if (
+                item.get("status") != "completed"
+                or item.get("learning_completed_by_user") is not True
+                or not isinstance(criteria, dict)
+                or set(criteria) != LEARNING_CONTROL_CRITERIA[pattern]
+                or any(value is not True for value in criteria.values())
+            ):
+                incomplete_patterns.add(pattern)
+                continue
+            completed_patterns[pattern] = item
+
+        blocked_patterns = sorted(missing_patterns | unknown_patterns | incomplete_patterns)
+        if blocked_patterns or set(completed_patterns) != known_patterns:
             return jsonify({
                 "blocked": True, "learning_required": True, "assessment_required": True,
-                "missing_patterns": pending,
-                "message": "Za program zaključi vsaj en izbran gibalni vzorec. Nedokončani in neizbrani vzorci lahko počakajo.",
-                "learning_tasks": _build_guided_learning_tasks(pending) if pending else [],
+                "missing_patterns": blocked_patterns or sorted(known_patterns - set(completed_patterns)),
+                "message": "Pred individualnim programom zaključi vseh šest osnovnih gibalnih vzorcev in vse kontrolne točke. Nedokončani in začasno izločeni vzorci ne odklenejo programa.",
+                "learning_tasks": _build_guided_learning_tasks(blocked_patterns) if blocked_patterns else [],
             }), 409
 
-        # Only completed and explicitly excluded patterns enter this programme.
-        # Untouched and in-progress patterns remain saved but are not forced into
-        # the current plan or converted into synthetic not_started records.
+        # The saved-profile route enforces the same all-six gate as the stateless
+        # route. No excluded or untouched pattern can be omitted from a programme.
+        excluded_patterns = {}
+        in_progress_patterns = []
         capacity_ready_patterns = capacity_ready_patterns.intersection(completed_patterns)
         movement_decisions = {}
-        preferred_methods = DEFAULT_LEARNING_METHODS
+        preferred_methods = _default_learning_methods_for_profile(profile["profile"])
         for pattern in PATTERN_DEFINITIONS:
             if pattern in excluded_patterns:
                 learning_item = excluded_patterns[pattern]
@@ -4241,11 +4326,20 @@ def coach_profile_program(profile_id):
                 movement_decisions[pattern]["training_phase"] = "movement_learning"
         guided_learning_applied = True
         learning_progress_version = learning_progress.get("version")
-        result = generate_program(
-            profile["profile"],
-            movement_decisions=movement_decisions,
+        requested_language = profile["profile"].get("language")
+        language = normalize_language(requested_language) if requested_language is not None else None
+        if requested_language is not None and language is None:
+            return jsonify({"error": "Jezik programa mora biti angleščina (en) ali slovenščina (sl)."}), 400
+        generation_args = {"movement_decisions": movement_decisions}
+        if language is not None:
+            generation_args["language"] = language
+        result = generate_program(profile["profile"], **generation_args)
+        result = apply_exercise_progression(
+            result,
+            exercise_progressions,
+            profile=profile["profile"],
+            capacity_ready_patterns=capacity_ready_patterns,
         )
-        result = apply_exercise_progression(result, exercise_progressions)
         program_version_id = str(uuid.uuid4())
         decision_record = {
             "adaptive_decision": adaptive_decision,

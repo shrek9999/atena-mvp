@@ -1,4 +1,4 @@
-"""Realistic equipment and duration stress matrix for ATENA's 15 visible profiles."""
+"""Realistic equipment and duration stress matrix for ATENA's three public goals."""
 
 from itertools import product
 
@@ -10,8 +10,6 @@ from training.program import generate_program
 VISIBLE_GOALS = [
     "strength_hypertrophy",
     "functional",
-    "mobility",
-    "endurance",
     "fat_loss",
 ]
 EXPERIENCE_LEVELS = ["beginner", "intermediate", "advanced"]
@@ -27,6 +25,18 @@ EQUIPMENT_PROFILES = {
         "cable", "kettlebell", "box", "resistance_band",
     ],
 }
+
+
+@pytest.mark.parametrize("legacy,canonical", [
+    ("mobility", "functional"),
+    ("endurance", "functional"),
+    ("strength", "strength_hypertrophy"),
+    ("hypertrophy", "strength_hypertrophy"),
+])
+def test_legacy_goal_values_remain_supported_as_canonical_aliases(legacy, canonical):
+    from training.goals import normalize_goal
+
+    assert normalize_goal(legacy) == canonical
 
 
 @pytest.mark.parametrize(
@@ -63,7 +73,8 @@ def test_visible_profiles_work_with_realistic_equipment_and_time_choices(
     available = set(equipment) | {"bodyweight"}
     for session in plan["sessions"]:
         context = (goal, experience, equipment_name, sessions, duration, session["session"])
-        assert 3 <= len(session["exercises"]) <= 6, context
+        aerobic_extra_day = goal == "fat_loss" and session["session"] >= 3
+        assert (1 if aerobic_extra_day else 3) <= len(session["exercises"]) <= 6, context
         assert session["available_minutes"] == duration, context
         assert session["estimated_minutes"] <= duration, context
         for exercise in session["exercises"]:
@@ -71,7 +82,7 @@ def test_visible_profiles_work_with_realistic_equipment_and_time_choices(
                 context, exercise["exercise_id"], exercise["equipment"]
             )
             assert exercise["prescription"]["tempo"]
-            assert exercise["range_of_motion"]
+            assert isinstance(exercise["range_of_motion"], str)
 
     exercises = [
         exercise

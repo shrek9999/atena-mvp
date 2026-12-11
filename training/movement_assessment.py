@@ -7,12 +7,12 @@ from __future__ import annotations
 
 ASSESSMENT_VERSION = "1.3"
 MOVEMENT_TASKS = {
-    "squat": "vstajanje s stola",
-    "hinge": "pobiranje lahkega predmeta s tal",
-    "lunge": "izpadni korak",
-    "push": "potisk",
-    "pull": "poteg",
-    "overhead": "doseganje nad višino ramen",
+    "squat": "prosti počep z lastno težo",
+    "hinge": "predklon s palico ali metlo",
+    "lunge": "vzvratni izpadni korak",
+    "push": "skleca na stabilni povišani opori",
+    "pull": "veslanje v predklonu s palico ali metlo",
+    "overhead": "potisk nad glavo z zelo lahkim bremenom",
     "ankle_dorsiflexion": "pomik kolena naprej nad stopalo ob peti na tleh",
     "hip_mobility": "aktivni upogib kolka v leže (koleno proti prsnemu košu)",
     "shoulder_mobility": "dvig rok nad glavo brez siljenja",
@@ -53,10 +53,10 @@ TASK_PATTERNS = {
 # equipment, exclusions, pattern and exercise level before using a variant.
 SUPPORTED_VARIANTS = {
     "squat": ("supported_squat", "chair_sit_to_stand", "reaching_squat", "air_squat"),
-    "hinge": ("wall_hip_hinge", "bodyweight_hip_hinge"),
+    "hinge": (),
     "horizontal_push": ("push_up_incline",),
     "vertical_push": ("band_overhead_press",),
-    "horizontal_pull": ("band_row", "trx_row"),
+    "horizontal_pull": (),
     "vertical_pull": ("band_assisted_pull_up", "foot_assisted_pull_up", "band_lat_pulldown"),
     "lunge": ("supported_split_squat",),
     # A report of needing support for a lunge is not clearance for brisk walking.
@@ -67,10 +67,10 @@ SUPPORTED_VARIANTS = {
 # This is deliberately narrower than the general supported-variant registry.
 SYMPTOM_REGRESSION_VARIANTS = {
     "squat": ("supported_squat", "chair_sit_to_stand", "reaching_squat", "air_squat"),
-    "hinge": ("wall_hip_hinge", "bodyweight_hip_hinge"),
+    "hinge": (),
     "horizontal_push": ("push_up_incline",),
     "vertical_push": (),
-    "horizontal_pull": ("band_row", "trx_row"),
+    "horizontal_pull": (),
     "lunge": ("supported_split_squat",),
 }
 

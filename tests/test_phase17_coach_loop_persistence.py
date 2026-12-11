@@ -96,7 +96,7 @@ def test_saved_guided_learning_progress_is_used_when_generating_next_programme(m
     response = client.post(
         "/coach/profile/{}/program".format(profile_id),
         headers={"X-Profile-Token": token},
-        json={"no_current_pain_or_restrictions": True},
+        json={"current_safety_confirmation": True},
     )
     assert response.status_code == 200, response.get_json()
     assert called["movement_assessment"] is None
@@ -131,7 +131,7 @@ def test_saved_profile_programme_advances_only_patterns_with_two_quality_exposur
     response = client.post(
         "/coach/profile/{}/program".format(profile_id),
         headers={"X-Profile-Token": token},
-        json={"no_current_pain_or_restrictions": True},
+        json={"current_safety_confirmation": True},
     )
     assert response.status_code == 200, response.get_json()
     decisions = called["movement_decisions"]
@@ -172,7 +172,7 @@ def test_one_positive_exposure_does_not_advance_a_pattern_to_capacity(monkeypatc
     response = client.post(
         "/coach/profile/{}/program".format(profile_id),
         headers={"X-Profile-Token": token},
-        json={"no_current_pain_or_restrictions": True},
+        json={"current_safety_confirmation": True},
     )
     assert response.status_code == 200, response.get_json()
     assert called["movement_decisions"]["squat"]["decision"] == "LEARN"
@@ -180,9 +180,8 @@ def test_one_positive_exposure_does_not_advance_a_pattern_to_capacity(monkeypatc
     assert response.get_json()["capacity_development_patterns"] == []
 
 
-def test_saved_profile_programme_can_exclude_one_pattern_and_continue(monkeypatch, tmp_path):
+def test_saved_profile_programme_rejects_one_excluded_pattern(monkeypatch, tmp_path):
     import coach_routes
-
     client, profile_id, token, _ = _client(monkeypatch, tmp_path, health_consent=False)
     patterns = {
         pattern: {"status": "completed", "criteria": {key: True for key in criteria}}
@@ -191,32 +190,24 @@ def test_saved_profile_programme_can_exclude_one_pattern_and_continue(monkeypatc
     patterns["hinge"] = {"status": "excluded", "exclusion_reason": "pain"}
     saved = client.put(
         "/coach/profile/{}/learning-progress".format(profile_id),
-        headers={"X-Profile-Token": token},
-        json={"patterns": patterns},
+        headers={"X-Profile-Token": token}, json={"patterns": patterns},
     )
     assert saved.status_code == 200, saved.get_json()
     called = {}
-
     def fake_generate_program(profile, feedback=None, movement_assessment=None, movement_decisions=None):
         called["movement_decisions"] = movement_decisions
         return {"goal": profile["goal"], "sessions": [{"session": 1, "exercises": []}]}
-
     monkeypatch.setattr(coach_routes, "generate_program", fake_generate_program)
     response = client.post(
         "/coach/profile/{}/program".format(profile_id),
         headers={"X-Profile-Token": token},
-        json={"no_current_pain_or_restrictions": True},
+        json={"current_safety_confirmation": True},
     )
-    assert response.status_code == 200, response.get_json()
-    assert called["movement_decisions"]["hinge"]["decision"] == "UNASSESSABLE"
-    # Symptom-derived details are intentionally sanitized without health-data consent.
-    assert called["movement_decisions"]["hinge"]["user_report"]["status"] == "not_assessed"
-    assert all(
-        record["decision"] == "LEARN"
-        for pattern, record in called["movement_decisions"].items()
-        if pattern != "hinge"
-    )
-
+    assert response.status_code == 409
+    data = response.get_json()
+    assert data["blocked"] is True
+    assert data["missing_patterns"] == ["hinge"]
+    assert called == {}
 
 def test_saved_profile_programme_blocks_when_all_patterns_are_excluded(monkeypatch, tmp_path):
     client, profile_id, token, _ = _client(monkeypatch, tmp_path, health_consent=False)
@@ -233,12 +224,13 @@ def test_saved_profile_programme_blocks_when_all_patterns_are_excluded(monkeypat
     response = client.post(
         "/coach/profile/{}/program".format(profile_id),
         headers={"X-Profile-Token": token},
-        json={"no_current_pain_or_restrictions": True},
+        json={"current_safety_confirmation": True},
     )
     assert response.status_code == 409
-    assert response.get_json()["blocked"] is True
-    assert "zaključi vsaj en izbran gibalni vzorec" in response.get_json()["message"].lower()
-
+    data = response.get_json()
+    assert data["blocked"] is True
+    assert set(data["missing_patterns"]) == set(LEARNING_CONTROL_CRITERIA)
+    assert "vseh šest" in data["message"].lower()
 
 def test_saved_profile_programme_blocks_when_one_learning_module_is_incomplete(monkeypatch, tmp_path):
     client, profile_id, token, _ = _client(monkeypatch, tmp_path, health_consent=False)
@@ -248,25 +240,18 @@ def test_saved_profile_programme_blocks_when_one_learning_module_is_incomplete(m
     response = client.post(
         "/coach/profile/{}/program".format(profile_id),
         headers={"X-Profile-Token": token},
-        json={"no_current_pain_or_restrictions": True},
+        json={"current_safety_confirmation": True},
     )
-    assert response.status_code == 200, response.get_json()
-    body = response.get_json()
-    assert body["program"]["sessions"]
-    decisions = body["program"]["movement_adaptation"]["structured_decisions"]
-    assert decisions["hinge"]["decision"] == "UNASSESSABLE"
-    assert all(
-        exercise["pattern"] != "hinge"
-        for session in body["program"]["sessions"]
-        for exercise in session["exercises"]
-    )
+    assert response.status_code == 409
+    data = response.get_json()
+    assert data["blocked"] is True
+    assert data["missing_patterns"] == ["hinge"]
     restored = client.get(
         "/coach/profile/{}/learning-progress".format(profile_id),
         headers={"X-Profile-Token": token},
     )
     assert restored.status_code == 200
     assert restored.get_json()["learning_progress"]["patterns"]["hinge"]["status"] == "in_progress"
-
 
 def test_programme_versions_and_guided_learning_are_included_in_export(monkeypatch, tmp_path):
     import coach_routes
@@ -282,7 +267,7 @@ def test_programme_versions_and_guided_learning_are_included_in_export(monkeypat
     generated = client.post(
         "/coach/profile/{}/program".format(profile_id),
         headers={"X-Profile-Token": token},
-        json={"no_current_pain_or_restrictions": True},
+        json={"current_safety_confirmation": True},
     )
     assert generated.status_code == 200, generated.get_json()
     version_id = generated.get_json()["program_version_id"]
@@ -464,7 +449,7 @@ def test_five_persona_saved_profile_training_feedback_cycle(monkeypatch, tmp_pat
         first_response = client.post(
             f"/coach/profile/{profile_id}/program",
             headers=headers,
-            json={"no_current_pain_or_restrictions": True},
+            json={"current_safety_confirmation": True},
         )
         assert first_response.status_code == 200, (persona_name, first_response.get_json())
         first = first_response.get_json()
@@ -520,7 +505,7 @@ def test_five_persona_saved_profile_training_feedback_cycle(monkeypatch, tmp_pat
         next_response = client.post(
             f"/coach/profile/{profile_id}/program",
             headers=headers,
-            json={"no_current_pain_or_restrictions": True},
+            json={"current_safety_confirmation": True},
         )
         assert next_response.status_code == 200, (persona_name, next_response.get_json())
         second = next_response.get_json()
@@ -538,3 +523,241 @@ def test_five_persona_saved_profile_training_feedback_cycle(monkeypatch, tmp_pat
         }
         assert {first_version, second["program_version_id"]}.issubset(version_ids), persona_name
 
+
+
+def test_two_saved_high_quality_exposures_adapt_the_next_program_without_changing_kg_automatically(monkeypatch, tmp_path):
+    import copy
+    import coach_routes
+    from training.catalogue import get_exercise
+
+    profile = {
+        "goal": "strength_hypertrophy",
+        "experience": "beginner",
+        "equipment": ["bodyweight", "kettlebell", "household_support"],
+        "sessions_per_week": 2,
+        "session_minutes": 30,
+    }
+    client, profile_id, token, _database = _client(
+        monkeypatch, tmp_path, health_consent=False, profile=profile,
+        database_name="two_exposure_progression.sqlite3",
+    )
+    headers = {"X-Profile-Token": token}
+    _save_six_pattern_learning_progress(client, profile_id, token)
+
+    catalogue_item = get_exercise("squat_goblet")
+    planned_exercise = copy.deepcopy(catalogue_item)
+    planned_exercise["exercise_id"] = catalogue_item["id"]
+    planned_exercise["name_sl"] = catalogue_item["name"]
+    planned_exercise["name_en"] = catalogue_item["name_en"]
+    planned_exercise["prescription"] = {
+        "sets": 3,
+        "reps": "8–12",
+        "tempo": "2–1–1–0",
+        "rir": 3,
+        "rest_seconds": 90,
+    }
+    plan_template = {
+        "goal": "strength_hypertrophy",
+        "sessions": [{
+            "session": 1,
+            "session_focus": "targeted",
+            "covered_patterns": ["squat"],
+            "warm_up_minutes": 5,
+            "estimated_minutes": 20,
+            "available_minutes": 30,
+            "exercises": [planned_exercise],
+            "learning_tasks": [],
+        }],
+    }
+    monkeypatch.setattr(
+        coach_routes,
+        "generate_program",
+        lambda _profile, **_kwargs: copy.deepcopy(plan_template),
+    )
+
+    first = client.post(
+        f"/coach/profile/{profile_id}/program",
+        headers=headers,
+        json={"current_safety_confirmation": True},
+    )
+    assert first.status_code == 200, first.get_json()
+    first_version = first.get_json()["program_version_id"]
+
+    for session_date in ("2026-12-01", "2026-12-03"):
+        logged = client.post(
+            f"/coach/profile/{profile_id}/sessions",
+            headers=headers,
+            json={
+                "session_date": session_date,
+                "duration_minutes": 25,
+                "difficulty": "easy",
+                "recovery": "good",
+                "completed": True,
+                "program_version_id": first_version,
+                "exercises": [{
+                    "exercise_id": "squat_goblet",
+                    "planned_sets": 3,
+                    "target_reps_min": 8,
+                    "target_reps_max": 12,
+                    "execution_quality": "controlled",
+                    "tempo_control": "followed",
+                    "tempo_target": "2–1–1–0",
+                    "range_control": "maintained",
+                    "set_results": [
+                        {"reps": 12, "load_kg": 20, "rir": 4},
+                        {"reps": 12, "load_kg": 20, "rir": 4},
+                        {"reps": 12, "load_kg": 20, "rir": 4},
+                    ],
+                }],
+            },
+        )
+        assert logged.status_code == 201, logged.get_json()
+        assert logged.get_json()["session"]["program_version_id"] == first_version
+
+    second = client.post(
+        f"/coach/profile/{profile_id}/program",
+        headers=headers,
+        json={"current_safety_confirmation": True},
+    )
+    assert second.status_code == 200, second.get_json()
+    result = second.get_json()
+    progression = next(
+        item for item in result["exercise_progressions"]
+        if item["exercise_id"] == "squat_goblet"
+    )
+    assert progression["decision"] == "increase_load"
+    assert progression["exposures_recorded"] == 2
+    assert result["capacity_development_patterns"] == ["squat"]
+
+    next_exercise = next(
+        item for item in result["program"]["sessions"][0]["exercises"]
+        if item["exercise_id"] == "squat_goblet"
+    )
+    prescription = next_exercise["prescription"]
+    assert prescription["reps"] == "10–12"
+    assert "smallest available load increase" in prescription["load_guidance_en"]
+    assert prescription["exercise_progression"]["automatic_load_change"] is False
+    assert result["program_version_id"] != first_version
+
+
+def test_mild_tolerated_symptom_feedback_adapts_next_tempo_load_and_range(monkeypatch, tmp_path):
+    import copy
+    import coach_routes
+    from training.catalogue import get_exercise
+
+    profile = {
+        "goal": "strength_hypertrophy",
+        "experience": "beginner",
+        "equipment": ["bodyweight", "kettlebell", "household_support"],
+        "sessions_per_week": 2,
+        "session_minutes": 30,
+    }
+    client, profile_id, token, _database = _client(
+        monkeypatch, tmp_path, health_consent=True, profile=profile,
+        database_name="symptom_dose_adaptation.sqlite3",
+    )
+    headers = {"X-Profile-Token": token}
+    _save_six_pattern_learning_progress(client, profile_id, token)
+
+    catalogue_item = get_exercise("squat_goblet")
+    planned_exercise = copy.deepcopy(catalogue_item)
+    planned_exercise["exercise_id"] = catalogue_item["id"]
+    planned_exercise["name_sl"] = catalogue_item["name"]
+    planned_exercise["name_en"] = catalogue_item["name_en"]
+    planned_exercise["prescription"] = {
+        "sets": 3,
+        "reps": "8–12",
+        "tempo": "2–1–1–0",
+        "rir": 3,
+        "rest_seconds": 90,
+    }
+    plan_template = {
+        "goal": "strength_hypertrophy",
+        "sessions": [{
+            "session": 1,
+            "session_focus": "targeted",
+            "covered_patterns": ["squat"],
+            "warm_up_minutes": 5,
+            "estimated_minutes": 20,
+            "available_minutes": 30,
+            "exercises": [planned_exercise],
+            "learning_tasks": [],
+        }],
+    }
+    monkeypatch.setattr(
+        coach_routes,
+        "generate_program",
+        lambda _profile, **_kwargs: copy.deepcopy(plan_template),
+    )
+
+    first = client.post(
+        f"/coach/profile/{profile_id}/program",
+        headers=headers,
+        json={"current_safety_confirmation": True},
+    )
+    assert first.status_code == 200, first.get_json()
+    first_version = first.get_json()["program_version_id"]
+
+    logged = client.post(
+        f"/coach/profile/{profile_id}/sessions",
+        headers=headers,
+        json={
+            "session_date": "2026-12-05",
+            "duration_minutes": 25,
+            "difficulty": "moderate",
+            "recovery": "normal",
+            "completed": True,
+            "program_version_id": first_version,
+            "discomfort_reported": True,
+            "discomfort_details": {
+                "exercise_id": "squat_goblet",
+                "pain_during": 3,
+                "worsened": False,
+                "tolerated": True,
+                "acute_warning_signs": [],
+                "modifications_applied": ["reduced_load", "slow_tempo", "reduced_range"],
+            },
+            "exercises": [{
+                "exercise_id": "squat_goblet",
+                "planned_sets": 3,
+                "target_reps_min": 8,
+                "target_reps_max": 12,
+                "execution_quality": "controlled",
+                "tempo_control": "followed",
+                "tempo_target": "4–1–2–0",
+                "range_control": "reduced",
+                "set_results": [
+                    {"reps": 8, "load_kg": 15, "rir": 4},
+                    {"reps": 8, "load_kg": 15, "rir": 4},
+                    {"reps": 8, "load_kg": 15, "rir": 4},
+                ],
+            }],
+        },
+    )
+    assert logged.status_code == 201, logged.get_json()
+
+    second = client.post(
+        f"/coach/profile/{profile_id}/program",
+        headers=headers,
+        json={"current_safety_confirmation": True},
+    )
+    assert second.status_code == 200, second.get_json()
+    result = second.get_json()
+    progression = next(
+        item for item in result["exercise_progressions"]
+        if item["exercise_id"] == "squat_goblet"
+    )
+    assert progression["decision"] == "modify_symptomatic_exposure"
+
+    next_exercise = next(
+        item for item in result["program"]["sessions"][0]["exercises"]
+        if item["exercise_id"] == "squat_goblet"
+    )
+    prescription = next_exercise["prescription"]
+    assert prescription["sets"] == 2
+    assert prescription["rir"] >= 4
+    assert prescription["tempo"] == "4–1–2–0"
+    assert "Reduce the load" in prescription["load_guidance_en"]
+    assert "currently tolerated range" in prescription["symptom_range_guidance_en"]
+    assert "smaller range" in prescription["range_of_motion_guidance_en"]
+    assert prescription["exercise_progression"]["automatic_load_change"] is False

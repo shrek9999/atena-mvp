@@ -10,10 +10,11 @@ ATENA mora prikazati video, ki ustreza trenutno izbrani učni metodi ali vadbeni
 
 ## 2. Prednostni viri
 
-1. Uradni javni videoposnetki FZS, kadar so vsebinsko ustrezni in je v YouTubu omogočeno vdelovanje.
-2. Videoposnetki, ki jih FZS oziroma nosilec pravic izrecno odobri za uporabo v ATENI.
-3. Lastne demonstracije ATENE, posnete in odobrene za ta namen.
-4. Drugi strokovni javni viri šele, ko primernega FZS ali lastnega posnetka ni.
+**Za šest osnovnih učnih modulov C1 je edini dovoljeni vir kanal ATENA.** V teh modulih ni samodejnega nadomestnega prikaza FZS ali drugega zunanjega vira. Če ustreznega ATENA posnetka ni ali je še v pregledu, aplikacija prikaže navodila brez videa.
+
+Za druge vaje v katalogu lahko ostanejo ločeni zunanji viri, vendar se ne smejo samodejno prenesti v C1.
+
+Uradni FZS kanal je lahko referenčni vir za interno strokovno primerjavo, ne pa vir demonstracij v šestih C1 modulih.
 
 Uradni YouTube kanal, ki je povezan s spletne strani FZS:
 https://www.youtube.com/@fitneszvezaslovenijefzs2912
@@ -63,7 +64,7 @@ Vsak video zapis naj vsebuje:
 - `reviewed_at` in `reviewed_by`;
 - `notes` o vsebinski ustreznosti in omejitvah.
 
-Video brez potrjenega naslova, dejanskega prikaza vaje in preverjenega dovoljenja za vdelavo ne sme biti objavljen kot priporočena demonstracija.
+Video brez potrjenega naslova, dejanskega prikaza vaje in preverjenega dovoljenja za vdelavo ne sme biti objavljen kot priporočena demonstracija. Splošna demonstracija predklona je lahko prikazana samo kot učna naloga, nikoli kot delovna vaja.
 
 ## 6. Uredniška merila
 
@@ -107,19 +108,46 @@ Naslednji videi se dodajo izključno iz konkretnih URL-jev, ki jih uporabnik pos
 
 ## 9. Dopolnitev začetne zbirke – 10 uporabniško posredovanih videov
 
-V register je dodanih še deset URL-jev, ki jih je posredoval uporabnik. Vsi so označeni kot `pending`, dokler ni preverjena dejanska vsebina posnetka in možnost vdelave. Trajanje ni ugibano. Video posnetki z različico, ki še nima samostojnega kataloškega ID-ja (bočni mrtvi dvig s kettlebellom in potisk nad glavo s kolutom), so ohranjeni kot ločeni zapisi in niso napačno pripeti sorodni vaji.
+V register je dodanih še deset URL-jev, ki jih je posredoval uporabnik. Naslovi YouTube strani so zdaj ločeno zabeleženi kot preverjeni metapodatki. Vsi posnetki razen začetnega počepa ostajajo `pending`, dokler ni pregledana dejanska izvedba in možnost vdelave. Naslov sam ne potrjuje tehnike ali opreme. Trajanje ni ugibano. Video posnetki z različico, ki še nima samostojnega kataloškega ID-ja (bočni mrtvi dvig s kettlebellom in potisk nad glavo s kolutom), so ohranjeni kot ločeni zapisi in niso napačno pripeti sorodni vaji.
 
 | Video | Gibalni vzorec | Kataloška povezava |
 |---|---|---|
-| Mrtvi dvig s kettlebellom bočno | hinge | čaka na kataloški ID različice |
+| Mrtvi dvig s kettlebellom bočno | hinge | `kettlebell_lateral_deadlift` |
 | Izpadni korak nazaj | lunge | reverse_lunge |
 | Goblet squat | squat | squat_goblet |
 | Počep s podprtimi petami | squat | heel_elevated_squat |
-| Predklon | hinge | bodyweight_hip_hinge |
-| Potisk nad glavo z drogom | vertical_push | barbell_overhead_press |
-| Potisk nad glavo s kolutom | vertical_push | čaka na kataloški ID različice |
+| Predklon | hinge | splošna učna demonstracija; ni delovna vaja |
+| Potisk nad glavo bočno | vertical_push | splošna demonstracija vzorca; ne potrjuje izvedbe s palico |
+| Potisk nad glavo s kolutom | vertical_push | `plate_overhead_press` |
 | Reaching squat s kolutom v predročenju | squat | reaching_squat / reaching_counterbalance |
 | Skleca | horizontal_push | push_up |
-| Veslanje v predklonu | horizontal_pull | barbell_bent_over_row |
+| Veslanje v predklonu | horizontal_pull | splošna demonstracija vzorca; oprema ni potrjena |
 
-Opomba: pri zadnjih dveh različicah, ki še nimata kataloškega ID-ja, mora ATENA pred priporočanjem vaje najprej dobiti ustrezno definicijo v katalogu. Sam video zapis ni dovoljenje, da aplikacija izmisli ali zamenja vajo.
+Opomba: različici mrtvega dviga s kettlebellom bočno in potiska nad glavo s kolutom imata zdaj ločena kataloška ID-ja (`kettlebell_lateral_deadlift` in `plate_overhead_press`). Video zapisa sta zato povezana z ustreznima različicama, vendar ostajata `pending` do vsebinskega pregleda in potrditve vdelave. Sam video zapis ni dovoljenje, da aplikacija izmisli ali zamenja vajo.
+
+
+### Revizija naslovov in kataloških povezav – 3. 12. 2026
+
+- Potrjeni naslovi strani so zapisani v polju `source_title`; to **ne** pomeni, da je vsebina tehnično odobrena.
+- »Potisk nad glavo bočno« ne potrjuje uporabe palice, zato ni več napačno pripet vaji `barbell_overhead_press`.
+- »Veslanje v predklonu« ne potrjuje uporabe palice, zato je zapis splošna demonstracija vzorca, ne demonstracija `barbell_bent_over_row`.
+- Splošni video predklona ostaja samo demonstracija gibalnega vzorca in ni delovna vaja.
+- Noben pending video ni prikazan kot priporočena demonstracija v programu; pred objavo sta potrebna pregled kadrov in preverjanje vdelave.
+
+
+## 10. Avtoritativna zbirka ATENA – 8. 12. 2026
+
+Trener je posredoval 27 povezav z naslovi iz lastnega kanala ATENA. Te povezave in naslovi so zapisani v `knowledge-base/video-library-v1.json` (frontend) in `training/video_demonstrations.py` (backend). To je trenutni seznam virov; starejši zapisi FZS ostanejo samo v registru za zgodovinsko sledljivost in niso dovoljeni kot C1 nadomestilo.
+
+C1 uporablja samo ATENA posnetke:
+- počep: **AIR SQUAT**;
+- izpadni korak: **REVERSE LUNGE**;
+- skleca: **INCLINE PUSH-UP** (povišana opora, ne stena).
+
+Naslednji trije zapisi ostanejo `pending`, dokler pregled posnetka ne potrdi obvezne palice/metle:
+- **HIP HINGE** – trener je potrdil lahko palico; povezan z metodo `dowel_four_point`.
+- **BENTOVER ROW** – trener je potrdil olimpijsko palico; povezan z metodo `light_barbell_row` in vajo `barbell_bent_over_row`.
+- **OVERHEAD PRESS** – trener je potrdil olimpijsko palico; povezan z metodo `light_overhead_press`.
+- **PLATE OVERHEAD PRESS** – lahek kolut je ločena, lažja učna različica istega vzorca in je povezan z isto metodo `light_overhead_press`.
+
+Pri učnih nalogah potiska nad glavo sta zato na voljo oba ATENA posnetka. Prednostna je lažja različica s kolutom, kadar uporabnik šele usvaja vzorec. To ni test moči in ne pomeni predpisovanja delovne obremenitve. YouTube predvajanje je treba še praktično preveriti v zasebnem Preview okolju.

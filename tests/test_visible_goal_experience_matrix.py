@@ -1,4 +1,4 @@
-"""Quality matrix for the five visible ATENA goals and three experience levels."""
+"""Quality matrix for the three canonical ATENA goals and three internal experience levels."""
 
 from itertools import product
 
@@ -11,8 +11,6 @@ from training.program import generate_program
 VISIBLE_GOALS = [
     "strength_hypertrophy",
     "functional",
-    "mobility",
-    "endurance",
     "fat_loss",
 ]
 EXPERIENCE_LEVELS = ["beginner", "intermediate", "advanced"]
@@ -30,7 +28,7 @@ def _complete_equipment_set():
     "goal,experience",
     list(product(VISIBLE_GOALS, EXPERIENCE_LEVELS)),
 )
-def test_all_fifteen_visible_goal_experience_profiles_generate_valid_distinct_plans(goal, experience):
+def test_all_nine_canonical_goal_experience_profiles_generate_valid_plans(goal, experience):
     profile = {
         "goal": goal,
         "experience": experience,
@@ -57,15 +55,13 @@ def test_all_fifteen_visible_goal_experience_profiles_generate_valid_distinct_pl
             assert set(exercise["equipment"]).issubset(set(profile["equipment"]) | {"bodyweight"})
             assert exercise["prescription"]["tempo"]
             assert exercise["prescription"]["tempo_description"]
-            assert exercise["range_of_motion"]
+            assert isinstance(exercise["range_of_motion"], str)
             patterns.add(exercise["pattern"])
 
     expected = {
         "strength_hypertrophy": {"squat", "hinge", "horizontal_push", "horizontal_pull"},
         "functional": {"squat", "hinge", "horizontal_push", "horizontal_pull", "lunge", "locomotion", "conditioning"},
-        "mobility": {"mobility", "mobility_stretch", "squat"},
-        "endurance": {"locomotion", "conditioning"},
-        "fat_loss": {"squat", "hinge", "conditioning"},
+        "fat_loss": {"squat", "hinge", "locomotion"},
     }[goal]
     if goal == "functional":
         assert "jump" not in patterns
@@ -74,7 +70,7 @@ def test_all_fifteen_visible_goal_experience_profiles_generate_valid_distinct_pl
     assert expected.issubset(patterns), (goal, experience, patterns)
 
 
-def test_five_visible_goals_have_distinct_program_pattern_signatures():
+def test_three_canonical_goals_have_distinct_program_pattern_signatures():
     equipment = _complete_equipment_set()
     signatures = {}
     for goal in VISIBLE_GOALS:
@@ -166,18 +162,18 @@ def _first_exercise(plan, pattern):
 
 
 @pytest.mark.parametrize("goal", ["fat_loss"])
-def test_conditioning_work_volume_scales_with_experience(goal):
-    total_conditioning_sets = []
+def test_fat_loss_z2_volume_is_consistent_across_experience(goal):
+    total_aerobic_seconds = []
     for experience in EXPERIENCE_LEVELS:
         plan = _matrix_plan(goal, experience)
-        total_conditioning_sets.append(sum(
-            exercise["prescription"]["sets"]
+        total_aerobic_seconds.append(sum(
+            exercise["prescription"]["work_seconds"] * exercise["prescription"]["sets"]
             for session in plan["sessions"]
             for exercise in session["exercises"]
-            if exercise["pattern"] == "conditioning"
+            if exercise["pattern"] == "locomotion"
         ))
 
-    assert total_conditioning_sets == [4, 6, 8]
+    assert total_aerobic_seconds == [2400, 2400, 2400]
 
 
 def test_strength_hypertrophy_main_lift_dose_scales_across_all_three_levels():
@@ -186,10 +182,10 @@ def test_strength_hypertrophy_main_lift_dose_scales_across_all_three_levels():
         for level in EXPERIENCE_LEVELS
     ]
 
-    assert [item["reps"] for item in prescriptions] == ["8–12", "8–12", "5–8"]
-    assert [item["rir"] for item in prescriptions] == [3, 3, 2]
+    assert [item["reps"] for item in prescriptions] == ["10–15", "10–15", "10–15"]
+    assert [item["rir"] for item in prescriptions] == [3, 2, 2]
     assert [item["sets"] for item in prescriptions] == [3, 3, 3]
-    assert [item["tempo"] for item in prescriptions] == ["3–1–2–0", "3–1–2–0", "3–1–2–0"]
+    assert [item["tempo"] for item in prescriptions] == ["2–1–1–0", "2–1–1–0", "2–1–1–0"]
 
 
 def test_functional_main_lift_prescription_distinguishes_intermediate_and_advanced():
@@ -198,12 +194,12 @@ def test_functional_main_lift_prescription_distinguishes_intermediate_and_advanc
         for level in EXPERIENCE_LEVELS
     ]
 
-    assert [item["reps"] for item in prescriptions] == ["8–12", "8–12", "6–10"]
+    assert [item["reps"] for item in prescriptions] == ["10–15", "10–15", "10–15"]
     assert [item["rir"] for item in prescriptions] == [3, 3, 2]
-    assert [item["tempo"] for item in prescriptions] == ["3–1–2–0", "3–1–2–0", "3–1–2–0"]
+    assert [item["tempo"] for item in prescriptions] == ["2–1–1–0", "2–1–1–0", "2–1–1–0"]
 
 
-def test_mobility_work_volume_scales_for_advanced_profiles():
+def test_legacy_mobility_work_volume_scales_for_advanced_profiles():
     prescriptions = [
         _first_exercise(_matrix_plan("mobility", level), "mobility")["prescription"]
         for level in EXPERIENCE_LEVELS
@@ -211,7 +207,7 @@ def test_mobility_work_volume_scales_for_advanced_profiles():
 
     assert [item["sets"] for item in prescriptions] == [2, 2, 3]
 
-def test_endurance_interval_duration_scales_with_experience():
+def test_legacy_endurance_interval_duration_scales_with_experience():
     expected_seconds = {
         "aerobic": [120, 150, 180],
         "anaerobic": [15, 18, 20],

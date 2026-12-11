@@ -4,7 +4,11 @@
 
 The catalogue is the source of truth for exercise selection. The generator must select an exercise because its movement pattern, training role, loading potential, available equipment and intended stimulus match the user's goal—not merely because the exercise name contains a familiar movement.
 
-The catalogue currently contains 121 curated entries. It is a controlled pilot library, not an exhaustive encyclopaedia. New exercises should be added only with a defined purpose, equipment contract, coaching cues, common errors, regression, progression and safety notes.
+The catalogue currently contains 128 curated entries. It is a controlled pilot library, not an exhaustive encyclopaedia. New exercises should be added only with a defined purpose, equipment contract, coaching cues, common errors, regression, progression and safety notes.
+
+For automatic variation changes, `progression_ids` is the canonical machine-readable path. Legacy `progressions` labels are guidance-only; resolve catalogue IDs to localized exercise names and never expose raw snake_case IDs in user-facing text.
+
+For strength and combined strength/hypertrophy, beginners generally start with 8–12 repetitions and about 3 RIR. Regular trainees use 6–10 repetitions for the main squat and hinge patterns with about 2 RIR; unilateral work remains at two sets with controlled execution. This differentiates training demand without adding unnecessary volume.
 
 
 ## Exercise naming policy
@@ -19,10 +23,10 @@ The structured semantic fields `movement_pattern`, `training_purposes`, `stabili
 |---|---|
 | Squat | Reaching squat, air squat, goblet squat, back squat, front squat, dumbbell squat, single-leg box squat |
 | Lunge | Split squat, forward/reverse lunge, walking lunge, Bulgarian split squat, ATG split squat, lateral lunge, step-up |
-| Hinge | Deadlift, Romanian deadlift, dumbbell deadlift, single-leg RDL; unloaded hip hinge is a skill drill |
+| Hinge | Deadlift, Romanian deadlift, dumbbell deadlift, single-leg RDL; the learning task uses a dowel or broomstick to maintain three contact points and a neutral spine. No wall-supported forward-bend task. |
 | Hip extension | Glute bridge, long-lever bridge, elevated heel hip lift, hip thrust |
 | Knee flexion | Sliding leg curl, Nordic curl |
-| Horizontal push | Wall/incline/standard/decline push-up ladder, dumbbell press, parallel-bar dips and band-assisted dips |
+| Horizontal push | Stable elevated-support push-up (table, sturdy chair, sofa or fixed gym support) → floor push-up → decline push-up; no wall or knee push-up as a C1 regression. Also dumbbell press, parallel-bar dips and band-assisted dips where appropriate. |
 | Vertical push | Pike push-up, dumbbell/barbell overhead press, band press |
 | Horizontal pull | One-arm dumbbell/kettlebell row, barbell row, TRX/ring/table row, band row |
 | Vertical pull | Pull-up, chin-up, band-assisted and foot-assisted variants |
@@ -90,7 +94,7 @@ Carries are valuable loaded tasks for grip, trunk control, gait and postural end
 
 ## Push-up scaling
 
-The horizontal-push ladder is explicit: wall push-up → incline push-up (higher support is easier; lower support is harder) → floor push-up → decline push-up. The selected support must be stable and non-slip. Progress by lowering the hand support gradually while preserving trunk position and range.
+The horizontal-push ladder is explicit: stable elevated support (table, sturdy chair, sofa or fixed gym equipment) → floor push-up → decline push-up. Never use a wall push-up or knee push-up as a C1 regression. The selected support must be stable and non-slip. Progress by lowering the hand support gradually while preserving trunk position and range.
 
 ## Carries and stability
 

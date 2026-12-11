@@ -4,8 +4,9 @@ from __future__ import annotations
 from collections import Counter
 from typing import Any
 
-from training.catalogue import get_exercises
+from training.catalogue import get_exercises, has_reviewed_guidance
 from training.goals import CANONICAL_GOALS, normalize_goal
+from training.localization import normalize_language
 from training.movement_assessment import (
     MovementAssessmentError, SUPPORTED_VARIANTS, SYMPTOM_REGRESSION_VARIANTS, TASK_PATTERNS,
     assess_movement_competence,
@@ -26,16 +27,69 @@ def _learning_task_videos(pattern: str, method_id: str | None, exercise_id: str 
     if not exact and exercise_id:
         exact = get_video_demonstrations(exercise_id=exercise_id)
         exact = [video for video in exact if video.get("movement_pattern") == pattern]
+    # The registry is also an audit inventory: pending records must never be
+    # exposed as user-facing demonstrations. Require explicit content approval
+    # and confirmed embed permission before attaching a video to a programme.
+    # C1's six foundational learning patterns use ATENA-owned demonstrations
+    # only. There is deliberately no FZS/third-party fallback for these modules.
+    c1_patterns = {"squat", "hinge", "lunge", "horizontal_push", "horizontal_pull", "vertical_push"}
+    publishable = lambda video: (
+        video.get("active") is True
+        and video.get("review_status") == "owner_approved"
+        and video.get("rights_status") in {"owner_approved", "youtube_platform_embed_only"}
+        and video.get("embed_allowed") is True
+        and isinstance(video.get("embed_url"), str)
+        and video.get("embed_url").startswith("https://")
+    )
+    exact = [
+        video for video in exact
+        if publishable(video)
+        and (pattern not in c1_patterns or video.get("channel_name") == "ATENA")
+    ]
     if exact:
         return exact
-    if pattern == "squat":
-        return [
-            video for video in get_video_demonstrations(movement_pattern=pattern)
-            if video.get("exercise_id") is None
-            and video.get("learning_method_id") is None
-            and video.get("content_scope") == "general_squat_demonstration"
-        ]
-    return []
+    # C1 modules must not substitute a generic pattern video for a precise
+    # learning method (e.g. a loaded deadlift for the stick-based hinge task).
+    if pattern in c1_patterns:
+        return []
+    # A generic pattern demonstration may support the corresponding learning
+    # task, but it must be explicitly classified as such and pass the same
+    # approval + embed gate as an exact exercise video.
+    generic_scope = f"general_{pattern}_demonstration"
+    generic = [
+        video for video in get_video_demonstrations(movement_pattern=pattern)
+        if video.get("exercise_id") is None
+        and video.get("learning_method_id") is None
+        and video.get("content_scope") == generic_scope
+        and publishable(video)
+        and (pattern not in c1_patterns or video.get("channel_name") == "ATENA")
+    ]
+    return generic
+
+def _exercise_demonstrations(exercise_id: str) -> list[dict]:
+    """Return only approved videos linked to this exact exercise ID."""
+    videos = get_video_demonstrations(exercise_id=exercise_id)
+    return [
+        {
+            "video_id": video["video_id"],
+            "title": video.get("title") or video.get("source_title") or "Demonstracija vaje",
+            "language": video.get("language", "en"),
+            "provider": video.get("provider", "youtube"),
+            "source_url": video["source_url"],
+            "embed_url": video["embed_url"],
+            "content_scope": video.get("content_scope"),
+        }
+        for video in videos
+        if video.get("active") is True
+        and video.get("review_status") == "owner_approved"
+        and video.get("rights_status") in {"owner_approved", "youtube_platform_embed_only"}
+        and video.get("embed_allowed") is True
+        and isinstance(video.get("source_url"), str)
+        and video["source_url"].startswith("https://")
+        and isinstance(video.get("embed_url"), str)
+        and video["embed_url"].startswith("https://")
+    ]
+
 
 SUPPORTED_GOALS = {"hypertrophy", "strength", "strength_hypertrophy", "fat_loss", "general_fitness", "functional", "power", "endurance", "mobility"}
 SUPPORTED_LEVELS = {"beginner", "intermediate", "advanced"}
@@ -185,26 +239,76 @@ def validate_profile(profile: object) -> dict:
 def _session_patterns(session_index: int, sessions: int, goal: str, include_accessories: bool = False, include_stability: bool = False, experience: str = "intermediate", session_minutes: int = 60) -> list[str]:
     """Compact full-body templates; trunk-control work is added only when feedback supports it."""
     if goal == "fat_loss" and sessions >= 3 and session_index >= 2:
-        # Two resistance-focused full-body days remain the foundation. Additional days
-        # add a short aerobic/conditioning session rather than more lifting volume.
-        return ["locomotion", "lunge", "conditioning"]
+        # Additional days are aerobic Z2 exposures, not extra resistance/MetCon volume.
+        return ["locomotion"]
+    if goal == "strength" and experience == "advanced":
+        # Advanced strength uses focused straight-set sessions so 5x5 main lifts
+        # can retain their full five-minute recovery instead of being trimmed by
+        # a crowded full-body template.
+        advanced_strength_templates = {
+            2: [
+                ["squat", "horizontal_push", "horizontal_pull"],
+                ["hinge", "vertical_push", "vertical_pull"],
+            ],
+            3: [
+                ["squat", "horizontal_push", "horizontal_pull"],
+                ["hinge", "vertical_push", "vertical_pull"],
+                ["lunge", "hip_extension", "horizontal_push", "horizontal_pull", "vertical_pull"],
+            ],
+            4: [
+                ["squat", "horizontal_push", "horizontal_pull"],
+                ["hinge", "vertical_push", "vertical_pull"],
+                ["squat", "hip_extension", "horizontal_push", "horizontal_pull", "vertical_pull"],
+                ["hinge", "lunge", "vertical_push", "horizontal_pull"],
+            ],
+        }
+        return list(advanced_strength_templates[sessions][session_index])
+    if goal == "hypertrophy" and experience == "advanced":
+        # Advanced hypertrophy uses focused straight-set sessions with room for
+        # direct accessory work instead of a crowded full-body exercise list.
+        advanced_hypertrophy_templates = {
+            2: [
+                ["squat", "hinge", "horizontal_push", "horizontal_pull"],
+                ["squat", "hinge", "vertical_push", "vertical_pull"],
+            ],
+            3: [
+                ["squat", "horizontal_push", "horizontal_pull"],
+                ["hinge", "vertical_push", "vertical_pull"],
+                ["lunge", "hip_extension", "horizontal_push", "horizontal_pull"],
+            ],
+            4: [
+                ["squat", "horizontal_push", "horizontal_pull"],
+                ["hinge", "vertical_push", "vertical_pull"],
+                ["lunge", "horizontal_push", "horizontal_pull"],
+                ["hip_extension", "vertical_push", "vertical_pull"],
+            ],
+        }
+        patterns = list(advanced_hypertrophy_templates[sessions][session_index])
+        if include_accessories:
+            patterns.append("accessory")
+        return patterns
     if goal == "functional":
-        # Two balanced full-body templates cover the six learning patterns,
-        # locomotion and conditioning without stacking seven exercises.
-        if session_index % 2 == 0:
-            patterns = [
-                *(["trunk_stability"] if include_stability else []),
-                "squat", "hinge", "horizontal_push", "horizontal_pull",
-                "vertical_push",
-                *(["lunge"] if not include_stability else []),
-            ]
+        # Functional work rotates balanced strength emphases rather than repeating
+        # the same four patterns three or four times every week. Each session
+        # includes active mobility/full-ROM work and a simple conditioning block.
+        if session_minutes <= 30:
+            # Short sessions retain a lower-body pattern, a balanced upper-body
+            # push/pull pair and a brief conditioning task. Rotate emphasis weekly.
+            functional_a = ["squat", "horizontal_push", "horizontal_pull", "conditioning"]
+            functional_b = ["hinge", "vertical_push", "vertical_pull", "conditioning"]
+            functional_c = ["lunge", "horizontal_push", "horizontal_pull", "conditioning"]
         else:
-            patterns = [
-                *(["trunk_stability"] if include_stability else []),
-                "squat", "hinge", "horizontal_push", "vertical_pull",
-                *(["locomotion"] if not include_stability else []),
-                "conditioning",
-            ]
+            functional_a = ["squat", "hinge", "horizontal_push", "horizontal_pull", "locomotion", "conditioning"]
+            functional_b = ["lunge", "hip_extension", "vertical_push", "vertical_pull", "conditioning"]
+            functional_c = ["squat", "hinge", "horizontal_push", "vertical_pull", "conditioning"]
+        templates = {
+            2: [functional_a, functional_b],
+            3: [functional_a, functional_b, functional_c],
+            4: [functional_a, functional_b, functional_a, functional_b],
+        }
+        patterns = list(templates[sessions][session_index])
+        if include_stability:
+            patterns.insert(0, "trunk_stability")
         # Experience is not a landing-readiness screen: no default jumps.
         return patterns
     if goal == "endurance":
@@ -223,15 +327,57 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
         if include_stability:
             patterns = ["trunk_stability"] + patterns[:-1]
         return patterns
-    base = ["squat", "hinge", "horizontal_push", "horizontal_pull"]
-    if goal == "fat_loss":
-        # Keep both resistance sessions full-body, but cap the main exercise
-        # list at six. Alternate the unilateral knee-dominant pattern and
-        # vertical pull; conditioning remains present in both sessions.
-        patterns = base + (["vertical_pull"] if session_index == 0 else ["lunge"]) + ["conditioning"]
+    if goal in {"strength", "hypertrophy", "strength_hypertrophy", "general_fitness"}:
+        # Balanced A/B/C distribution. Across the week, knee- and hip-dominant
+        # lower-body work and horizontal/vertical push-pull exposures are shared
+        # without repeating every foundational pattern in every session.
+        strength_a = ["squat", "hinge", "horizontal_push", "horizontal_pull"]
+        if sessions == 2 and goal in {"strength", "hypertrophy"} and session_minutes <= 45:
+            # Compact two-day plans add a unilateral knee-dominant exposure;
+            # longer sessions distribute squat and lunge work across the week.
+            strength_a = ["squat", "hinge", "lunge", "horizontal_push", "horizontal_pull"]
+        strength_b = ["lunge", "hip_extension", "vertical_push", "vertical_pull"]
+        strength_c = ["squat", "hinge", "vertical_push", "vertical_pull"]
+        templates = {
+            2: [strength_a, strength_b],
+            3: [strength_a, strength_b, strength_c],
+            4: [strength_a, strength_b, strength_a, strength_b],
+        }
+        patterns = list(templates[sessions][session_index])
         if include_stability:
             patterns.insert(0, "trunk_stability")
+        if include_accessories and session_minutes >= 60:
+            if sessions == 2 or session_index == 1:
+                if len(patterns) < 6:
+                    patterns.append("accessory")
         return patterns
+
+    if goal == "fat_loss":
+        # Two weekly sessions retain resistance training and add a real Z2
+        # aerobic block to both days. Short 30-minute sessions alternate the
+        # lower-body emphasis and use three strength patterns to protect time.
+        if sessions == 2:
+            if session_minutes <= 30:
+                fat_loss_a = ["squat", "horizontal_push", "horizontal_pull", "locomotion"]
+                fat_loss_b = ["hinge", "vertical_push", "vertical_pull", "locomotion"]
+            else:
+                fat_loss_a = ["squat", "hinge", "horizontal_push", "horizontal_pull", "locomotion"]
+                fat_loss_b = ["squat", "hinge", "vertical_push", "vertical_pull", "locomotion"]
+        else:
+            # With three or four weekly sessions, preserve the existing two
+            # strength-plus-conditioning days and add separate aerobic days.
+            fat_loss_a = ["squat", "hinge", "horizontal_push", "horizontal_pull", "conditioning"]
+            fat_loss_b = ["squat", "hinge", "vertical_push", "vertical_pull", "conditioning"]
+        templates = {
+            2: [fat_loss_a, fat_loss_b],
+            3: [fat_loss_a, fat_loss_b, ["locomotion"]],
+            4: [fat_loss_a, fat_loss_b, ["locomotion"], ["locomotion"]],
+        }
+        patterns = list(templates[sessions][session_index])
+        if include_stability and session_index < 2:
+            patterns.insert(0, "trunk_stability")
+        return patterns
+    base = ["squat", "hinge", "horizontal_push", "horizontal_pull"]
     if sessions == 2:
         extras = [["lunge", "vertical_push"], ["lunge", "vertical_pull"]]
     elif sessions == 3:
@@ -264,8 +410,6 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
             if include_stability and "horizontal_push" in patterns:
                 patterns.remove("horizontal_push")
             patterns.append("hip_extension")
-    if goal == "fat_loss":
-        patterns.append("conditioning")
     if include_stability:
         patterns.insert(0, "trunk_stability")
     if goal == "power":
@@ -275,7 +419,7 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
     return patterns
 
 
-def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_minutes: int = 60) -> dict:
+def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_minutes: int = 60, integrated_z2: bool = False) -> dict:
     """Prescribe by goal, training age and movement class; beginners build skill first."""
     unilateral = bool(exercise.get("unilateral"))
     is_stability = pattern in {"trunk_stability", "anti_rotation"}
@@ -292,8 +436,14 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
             sets, reps, rir, rest = 2, "6–10", None, 30
         else:
             sets, reps, rir, rest = 3, "6–10", None, 45
+    elif goal == "functional" and pattern == "locomotion":
+        # Functional sessions use one short aerobic preparation block, not
+        # three nominal resistance sets without a meaningful time prescription.
+        sets, reps, rir, rest = 1, "10 min", None, 0
     elif goal == "fat_loss" and pattern == "locomotion":
-        duration = {"beginner": "6 min", "intermediate": "8 min", "advanced": "10 min"}[level]
+        # Additional fat-loss sessions are aerobic Z2 exposures, not short
+        # token intervals; reserve five minutes for warm-up and transitions.
+        duration = f"{max(15, session_minutes - 15)} min"
         sets, reps, rir, rest = 1, duration, None, 0
     elif goal == "fat_loss" and pattern == "conditioning":
         kind = exercise.get("endurance_type")
@@ -346,16 +496,18 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
             sets, reps, rir, rest = 3, "8–12", 3, 120 if pattern in {"squat", "hinge"} else 90
         rir_range = "2–3"
     elif level == "intermediate" and goal in {"strength", "hypertrophy", "strength_hypertrophy"}:
-        # Preserve the agreed practical base dose for less-experienced lifters;
-        # exercise selection and tempo provide the next level of technical demand.
+        # Regular trainees receive a more demanding dose without unnecessary volume:
+        # lower reps and RIR 2 for main lifts, with controlled unilateral work.
         if pattern in {"lunge"} or unilateral:
-            sets, reps, rir, rest = 2, "8–12", 3, 90
+            sets, reps, rir, rest = 2, "8–10", 2, 90
         elif pattern in {"vertical_push", "vertical_pull"}:
-            sets, reps, rir, rest = 2, "8–12", 3, 90
+            sets, reps, rir, rest = 3, "8–12", 2, 90
         elif pattern in {"hip_extension", "carry"}:
-            sets, reps, rir, rest = 2, "10–15", 3, 75
+            sets, reps, rir, rest = 2, "10–15", 2, 75
+        elif pattern in {"squat", "hinge"}:
+            sets, reps, rir, rest = 3, "6–10", 2, 150
         else:
-            sets, reps, rir, rest = 3, "8–12", 3, 120 if pattern in {"squat", "hinge"} else 90
+            sets, reps, rir, rest = 3, "8–12", 2, 90
         rir_range = "2–3"
     elif level == "intermediate" and goal == "fat_loss":
         if pattern in {"lunge"} or unilateral:
@@ -406,8 +558,28 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
                 sets, reps, rir, rest = 3, "8–12", 3, 90
         rir_range = "2–3"
     elif goal == "strength":
-        if pattern in {"squat", "hinge"}:
-            sets, reps, rir, rest = (4, "3–6", 2, 210) if level == "advanced" else (3, "5–8", 2, 180)
+        advanced_main_lifts = {
+            "back_squat", "front_squat", "deadlift", "romanian_deadlift",
+            "barbell_bench_press", "overhead_press", "barbell_overhead_press",
+        }
+        is_advanced_main_lift = (
+            (pattern in {"squat", "hinge"} and exercise.get("training_role") == "main")
+            or exercise.get("id") in advanced_main_lifts
+        )
+        if level == "advanced" and is_advanced_main_lift:
+            # Coach-approved advanced strength prescription: traditional straight
+            # sets, 5x5, with a full five-minute recovery for main compound lifts.
+            sets, reps, rir, rest = 5, "5", 2, 300
+        elif level == "advanced" and pattern in {"horizontal_pull", "vertical_pull"}:
+            # Slightly more pulling volume offsets the heavier 5x5 press work.
+            sets, reps, rir, rest = 4, "6–8", 2, 90
+        elif pattern in {"squat", "hinge"}:
+            if level == "beginner":
+                sets, reps, rir, rest = 3, "8–12", 3, 120
+            elif level == "intermediate":
+                sets, reps, rir, rest = 3, "6–10", 2, 180
+            else:
+                sets, reps, rir, rest = 4, "3–6", 2, 210
         elif is_stability:
             sets, reps, rir, rest = 2, "10–15", 3, 60
         elif pattern in {"carry", "hip_extension"}:
@@ -425,9 +597,30 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
             sets, reps, rir, rest = 2, "10–15", 2, 75
         else:
             sets, reps, rir, rest = 2, "10–15", 2, 75
+    elif goal == "hypertrophy" and level == "advanced":
+        if is_stability:
+            sets, reps, rir, rest = 2, "10–15", 3, 60
+        elif exercise.get("training_role") == "main":
+            # Advanced hypertrophy follows straight sets: three work sets for
+            # every main exercise, with two minutes of recovery.
+            if pattern in {"squat", "hinge"}:
+                sets, reps = 3, "6–10"
+            elif pattern == "lunge" or unilateral:
+                sets, reps = 3, "8–10"
+            elif pattern in {"vertical_push", "vertical_pull"}:
+                sets, reps = 3, "8–12"
+            elif pattern in {"hip_extension", "carry"}:
+                sets, reps = 3, "10–15"
+            else:
+                sets, reps = 3, "8–12"
+            rir, rest = 2, 120
+        elif exercise.get("training_role") == "accessory":
+            sets, reps, rir, rest = 3, "10–15", 2, 90
+        else:
+            sets, reps, rir, rest = 2, "10–15", 3, 60
     elif goal in {"hypertrophy", "fat_loss"}:
         if pattern in {"squat", "hinge"}:
-            sets, reps, rir, rest = 3, "6–10", (2 if level != "beginner" else 3), 120 if level == "advanced" else 90
+            sets, reps, rir, rest = 3, ("8–12" if level == "beginner" else "6–10"), (3 if level == "beginner" else 2), 90 if level == "beginner" else 120
         elif pattern == "lunge" or unilateral:
             sets, reps, rir, rest = 2, "8–10", (2 if level != "beginner" else 3), 90
         elif pattern in {"vertical_push", "vertical_pull"}:
@@ -447,31 +640,51 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
             sets, reps, rir, rest = 3, "8–12", 3, 90
         else:
             sets, reps, rir, rest = 3, "6–10", 2, 120
+    # Main work in the three user-facing pathways uses the approved three-set,
+    # rep-first progression. Advanced strength's dedicated 5x5 remains exempt.
+    advanced_strength_specialist = (
+        goal == "strength" and level == "advanced"
+        and exercise.get("training_role") == "main"
+    )
+    if (
+        goal in {"strength", "hypertrophy", "strength_hypertrophy", "functional", "fat_loss"}
+        and exercise.get("training_role") == "main"
+        and pattern in {"squat", "hinge", "lunge", "horizontal_push", "horizontal_pull", "vertical_push", "vertical_pull", "hip_extension"}
+        and not is_power
+        and not advanced_strength_specialist
+    ):
+        sets, reps = 3, "10–15"
+        rest = 120 if pattern in {"squat", "hinge"} or (level == "advanced" and goal in {"hypertrophy", "strength_hypertrophy"}) else 90
+
     if pattern == "mobility_stretch":
         tempo, tempo_description, tempo_seconds = "zadržanje", "Zadrži blag do zmeren razteg, dihaj sproščeno in ne sili v končni položaj.", 0
     elif goal == "mobility" and exercise.get("mobility_strength"):
         tempo, tempo_description, tempo_seconds = (
-            "3–1–2–0",
-            "3 s nadzorovan povratek iz končne amplitude · 1 s stabilen nadzor v razpoložljivem končnem položaju · 2 s aktivna vrnitev · brez sunkov ali siljenja.",
-            6,
+            "2–1–1–0",
+            "2 s nadzorovan prehod v amplitudo · 1 s stabilen nadzor · 1 s nadzorovana vrnitev · brez sunkov ali siljenja.",
+            4,
         )
     elif goal == "mobility" or pattern == "mobility":
         tempo, tempo_description, tempo_seconds = "kontrolirano", "Aktivno raziskuj razpoložljivo amplitudo brez sunkov in prisiljevanja.", 4
-    elif goal == "endurance" or (goal == "fat_loss" and pattern in {"locomotion", "conditioning"}):
+    elif (goal in {"endurance", "fat_loss", "functional"} and pattern in {"locomotion", "conditioning"}):
         tempo, tempo_description, tempo_seconds = "ritmično", "Ohrani enakomeren ritem in intenzivnost, ki ustreza predpisanemu cilju.", 0
     elif is_power:
-        tempo, tempo_description, tempo_seconds = "1–0–X–0", "Nadzorovan začetni položaj; dvig oziroma odriv izvedi hitro in tehnično čisto; med ponovitvami se ponastavi.", 3
+        tempo, tempo_description, tempo_seconds = "kontrolirano", "Gib začni iz stabilnega položaja. Izvedi ga eksplozivno oziroma z namero hitrega premika, vendar ohrani učinkovito mehaniko, ravnotežje in nadzor doskoka oziroma zaključka.", 0
     elif pattern in {"balance", "coordination"}:
         tempo, tempo_description, tempo_seconds = "kontrolirano", "Najprej kakovost in nadzor; hitrost ali doseg povečuj šele, ko je izvedba ponovljiva.", 0
     elif is_stability:
-        tempo, tempo_description, tempo_seconds = "2–1–2–1", "2 s izteg oziroma odmik · 1 s nadzor · 2 s vrnitev · 1 s ponastavitev.", 6
-    else:
-        # Universal motor-learning default across strength, hypertrophy, functional
-        # and fat-loss goals. Training age and goal do not prove movement mastery.
+        tempo, tempo_description, tempo_seconds = "2–1–1–0", "2 s nadzorovan odmik · 1 s stabilen nadzor · 1 s nadzorovana vrnitev.", 4
+    elif goal == "endurance" and pattern not in {"locomotion", "conditioning"}:
         tempo, tempo_description, tempo_seconds = (
-            "3–1–2–0",
-            "3 s nadzorovan spust oziroma ekscentrična faza · 1 s miren nadzor v izbranem položaju · 2 s nadzorovana vrnitev oziroma koncentrična faza · brez sunkov in brez izgube položaja.",
-            6,
+            "1–0–1–0",
+            "1 s nadzorovana ekscentrična faza · brez dodatnega premora · 1 s nadzorovana koncentrična faza · ritem ostane tekoč, brez sunkov.",
+            2,
+        )
+    else:
+        tempo, tempo_description, tempo_seconds = (
+            "2–1–1–0",
+            "2 s nadzorovan spust oziroma ekscentrična faza · 1 s stabilen nadzor · 1 s nadzorovana vrnitev oziroma dvig · brez sunkov in brez izgube položaja.",
+            4,
         )
     prescription = {
         "sets": sets,
@@ -482,6 +695,28 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         "tempo_description": tempo_description,
         "tempo_seconds_per_rep": tempo_seconds,
     }
+    # A low-load bodyweight squat can require a higher repetition range to
+    # reach the intended effort reserve without adding equipment. This is a
+    # dosing adjustment, not an automatic progression to a harder variation.
+    if (
+        goal in {"hypertrophy", "strength_hypertrophy"}
+        and pattern == "squat"
+        and exercise.get("loading_potential") == "low"
+        and exercise.get("loading_mode") == "bodyweight_or_fixed_environment"
+    ):
+        prescription["reps"] = "12–20"
+
+    if goal == "functional" and pattern == "locomotion":
+        prescription.update({
+            "work_seconds": 600,
+            "time_label": "aerobne priprave",
+            "effort_target": "Enakomeren lahek do zmeren tempo; lahko govoriš v celih stavkih.",
+        })
+    if goal == "fat_loss" and pattern == "locomotion":
+        prescription.update({
+            "work_seconds": max(600, min(1200, session_minutes * 20)) if integrated_z2 else max(900, (session_minutes - 15) * 60),
+            "time_label": "aerobnega dela",
+        })
     if session_minutes <= 30 and pattern in {
         "squat", "hinge", "lunge", "horizontal_push", "horizontal_pull",
         "vertical_push", "vertical_pull", "hip_extension",
@@ -497,7 +732,12 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
     elif pattern == "coordination":
         prescription.update({"work_seconds": 12, "time_label": "koordinacijskega intervala"})
     if goal == "fat_loss" and pattern == "locomotion":
-        prescription.update({"work_seconds": 480, "time_label": "kratka aerobna aktivnost", "effort_target": "Lahkoten do zmeren pogovorni tempo; izvedba naj ostane sproščena in ponovljiva."})
+        prescription.update({
+            "work_seconds": max(600, min(1200, session_minutes * 20)) if integrated_z2 else max(900, (session_minutes - 15) * 60),
+            "time_label": "aerobnega dela v območju Z2",
+            "intensity_zone": "Z2",
+            "effort_target": "Enakomeren pogovorni tempo; dihanje je pospešeno, vendar lahko govoriš v celih stavkih.",
+        })
     elif goal == "fat_loss" and pattern == "conditioning":
         kind = exercise.get("endurance_type")
         work_seconds = 60 if kind == "aerobic" else (18 if kind == "anaerobic" else 25)
@@ -585,11 +825,22 @@ def generate_program(
     movement_assessment: object = None,
     movement_decisions: object = None,
     camera_coordination_observed: bool = False,
+    language: str = "en",
 ) -> dict:
     """Generate a repeatable catalogue plan, conservatively adapting to the last session."""
     if not isinstance(camera_coordination_observed, bool):
         raise ProgramValidationError("camera_coordination_observed mora biti true ali false.")
+    language = normalize_language(language)
+    if language is None:
+        raise ProgramValidationError("Jezik programa mora biti 'en' ali 'sl'.")
     p = validate_profile(profile)
+    reference_catalogue = get_exercises(
+        include_accessories=True, include_learning=True, language=language
+    )
+    if not reference_catalogue:
+        raise ProgramSafetyBlock(
+            f"No exercises have reviewed technique and safety guidance in the selected language ({language})."
+        )
     planning_goal = p["goal"]
     if p["goal"] == "strength_hypertrophy" and p["experience"] == "advanced":
         if p["training_emphasis"] in {"strength", "hypertrophy"}:
@@ -643,15 +894,9 @@ def generate_program(
             method = next((item for item in method_options if item["id"] == method_id), None)
             if method_id is not None and method is None:
                 raise ProgramValidationError(f"Učna metoda {method_id} ne pripada vzorcu {pattern}.")
-            if pattern == "horizontal_pull" and method_id in {
-                "light_one_arm_hinge_row", "light_barbell_row"
-            }:
-                hinge_record = movement_decisions.get("hinge")
-                if not isinstance(hinge_record, dict) or hinge_record.get("decision") != "READY":
-                    raise ProgramValidationError(
-                        "Obremenjeno veslanje v predklonu zahteva predhodno oceno predklona kot READY. "
-                        "Najprej utrdi predklon ali izberi horizontalno veslanje, ki ne zahteva predklona."
-                    )
+            # A very light bent-over row is the direct learning check.
+            # Do not require the separate hinge pattern to be READY in advance:
+            # trunk-angle stability is assessed inside the row module.
             if pattern in p["excluded_patterns"]:
                 raise ProgramValidationError(f"Gibalni vzorec {pattern} je izrecno izključen iz profila.")
             available_options = [
@@ -659,6 +904,7 @@ def generate_program(
                     pattern, equipment=p["equipment"], experience=p["experience"], goal=None
                 )
                 if item["id"] not in p["excluded_exercise_ids"]
+                and has_reviewed_guidance(item, language)
             ]
             available_ids = {item["id"] for item in available_options}
             selected_id = record.get("selected_exercise_id")
@@ -678,13 +924,44 @@ def generate_program(
             if not isinstance(user_report, dict):
                 raise ProgramValidationError(f"Uporabnikovo poročilo za {pattern} mora biti objekt.")
             report_status = user_report.get("status")
+            if target_id == "heel_elevated_squat":
+                movement_control = user_report.get("movement_control")
+                heel_reason = (
+                    movement_control.get("heel_elevation_reason")
+                    if isinstance(movement_control, dict) else None
+                )
+                technical_adaptation = (
+                    decision == "REGRESS"
+                    and report_status == "needs_support"
+                    and heel_reason in {"limited_dorsiflexion", "excessive_forward_lean", "balance_issue"}
+                )
+                quad_bias_progression = (
+                    decision == "READY"
+                    and report_status == "movement_controlled"
+                    and heel_reason == "quad_bias"
+                    and planning_goal in {"strength", "hypertrophy", "strength_hypertrophy"}
+                )
+                if (
+                    not isinstance(movement_control, dict)
+                    or movement_control.get("heel_elevation_indicated") is not True
+                    or not (technical_adaptation or quad_bias_progression)
+                ):
+                    raise ProgramValidationError(
+                        "Podpora pod petami zahteva jasno določen namen: tehnična prilagoditev "
+                        "zaradi omejene dorzalne fleksije, ravnotežja ali prekomernega predklona; "
+                        "ali progresija za poudarek kvadricepsov pri cilju moči oziroma mišične mase."
+                    )
             omission_reason = None
             if decision == "REGRESS" and report_status == "symptoms_reported" and not target_id:
                 raise ProgramValidationError(
                     f"Za simptomatsko regresijo vzorca {pattern} mora biti izbrana točno preizkušena vaja."
                 )
             if decision in {"LEARN", "REGRESS"} and not target_id and report_status != "symptoms_reported":
-                if not available_options:
+                if method and method.get("equipment_free") is True:
+                    # A very light household object (e.g. a small water bottle) is enough
+                    # for this learning check; it is not a loaded work-set exercise.
+                    pass
+                elif not available_options:
                     # Do not invent a no-equipment press or row. Omit only this pattern
                     # and explain the equipment gap rather than pretending a drill is
                     # an effective loaded exercise.
@@ -806,6 +1083,24 @@ def generate_program(
                 "selected_learning_method": method_id,
                 "resolved_exercise_id": target_id,
                 "learning_only": bool(method and method.get("learning_only") is True),
+                "learning_task_only": bool(
+                    (method and method.get("learning_only") is True and target_id is None)
+                    or (
+                        target_id is not None
+                        and next((item for item in reference_catalogue if item["id"] == target_id), {}).get("training_role") == "skill"
+                    )
+                ),
+                "learning_task_visible": bool(
+                    (method and method.get("learning_only") is not True)
+                    or (
+                        method and method.get("learning_only") is True and target_id is None
+                    )
+                    or (
+                        target_id is not None
+                        and next((item for item in reference_catalogue if item["id"] == target_id), {}).get("training_role") == "skill"
+                    )
+
+                ),
                 **({"omission_reason": omission_reason} if omission_reason else {}),
             }
     if movement_decisions is not None:
@@ -851,6 +1146,7 @@ def generate_program(
             equipment=p["equipment"],
             include_accessories=p["include_accessories"],
             purposes=allowed_purposes,
+            language=language,
         ):
             catalogue_by_id[exercise["id"]] = exercise
     # Stability is an explicit coaching need, not an automatic accessory.
@@ -861,6 +1157,7 @@ def generate_program(
             equipment=p["equipment"],
             include_accessories=p["include_accessories"],
             purposes={"stability"},
+            language=language,
         ):
             catalogue_by_id[exercise["id"]] = exercise
     catalogue = list(catalogue_by_id.values())
@@ -869,7 +1166,6 @@ def generate_program(
         if item["id"] not in p["excluded_exercise_ids"]
         and item["pattern"] not in p["excluded_patterns"]
     ]
-    reference_catalogue = get_exercises(include_accessories=True)
     catalogue_names = {item["id"]: item["name"] for item in reference_catalogue}
     reference_by_name = {item["name"]: item for item in reference_catalogue}
     # Camera may add only this low-demand, beginner-level warm-up skill drill.
@@ -930,6 +1226,8 @@ def generate_program(
                     (("drog",), {"barbell", "pull_up_bar"}),
                 ]
                 text_value = value.casefold()
+                if "veslan" in text_value and "elastik" in text_value and "anchor_point" not in available:
+                    continue
                 if "drog" in text_value:
                     bar_requirement = {"pull_up_bar"} if "zgib" in text_value else {"barbell"}
                     if not (bar_requirement & available):
@@ -941,6 +1239,8 @@ def generate_program(
                     continue
                 if value not in resolved:
                     resolved.append(value)
+                continue
+            if reference.get("training_role") == "skill":
                 continue
             if reference["id"] == current_id or reference["pattern"] not in compatible_patterns:
                 continue
@@ -985,9 +1285,53 @@ def generate_program(
     for session_index in range(p["sessions_per_week"]):
         patterns = _session_patterns(
             session_index, p["sessions_per_week"], planning_goal,
-            p["include_accessories"] and p["session_minutes"] >= 75 and not include_stability, include_stability,
+            p["include_accessories"] and (
+                p["session_minutes"] >= 75
+                or (planning_goal == "hypertrophy" and p["experience"] == "advanced")
+            ) and not include_stability, include_stability,
             p["experience"], p["session_minutes"]
         )
+        if (
+            movement_decisions_by_pattern.get("horizontal_push", {}).get("decision") == "READY"
+            and "horizontal_push" not in patterns
+            and "horizontal_push" not in p["excluded_patterns"]
+        ):
+            # Preserve a confirmed horizontal press on a session where vertical
+            # pressing is unassessable (common in bodyweight-only C4 profiles).
+            patterns.append("horizontal_push")
+        if (
+            planning_goal in {"hypertrophy", "strength_hypertrophy"}
+            and movement_decisions_by_pattern.get("hinge", {}).get("decision") == "LEARN"
+            and not ({"barbell", "dumbbell", "kettlebell"} & set(p["equipment"]))
+            and "hip_extension" not in patterns
+        ):
+            # Keep a trainable posterior-chain pattern in the work programme
+            # while the unloaded hinge remains a separate learning task.
+            patterns.append("hip_extension")
+        if (
+            planning_goal in {"strength", "hypertrophy"}
+            and p["experience"] == "advanced"
+            and any(pattern in {"horizontal_pull", "vertical_pull"} for pattern in patterns)
+            and not ({"dumbbell", "kettlebell", "barbell", "resistance_band", "suspension_trainer", "gymnastic_rings", "pull_up_bar"} & set(p["equipment"]))
+        ):
+            # Do not invent a bodyweight row or pull-up when the profile has no
+            # safe pulling implement; use a different supported lower-body pattern.
+            replacement_pattern = "hip_extension" if "lunge" in patterns else "lunge"
+            patterns = [replacement_pattern if pattern in {"horizontal_pull", "vertical_pull"} else pattern for pattern in patterns]
+        # Keep each session compact. Drop optional accessories/pull variations
+        # before removing a pattern explicitly requested for stability work.
+        for optional_pattern in ("accessory", "carry", "vertical_pull", "anti_rotation"):
+            if len(patterns) <= 6:
+                break
+            if optional_pattern in patterns:
+                patterns.remove(optional_pattern)
+        # Learning tasks are practice exposures, not work-set volume. Repeat
+        # explicit LEARN patterns where space remains, without exceeding six patterns.
+        for learning_pattern, learning_record in movement_decisions_by_pattern.items():
+            if len(patterns) >= 6:
+                break
+            if learning_record.get("decision") == "LEARN" and learning_pattern not in patterns:
+                patterns.append(learning_pattern)
         warm_up_minutes = 5 if p["session_minutes"] <= 30 else (7 if p["session_minutes"] <= 60 else 10)
         camera_coordination_block = None
         if camera_coordination_exercise is not None:
@@ -1161,6 +1505,12 @@ def generate_program(
                 })
                 continue
             candidates = by_pattern.get(pattern, [])
+            if pattern == "squat":
+                # Keep heel elevation out of default selection. It is included
+                # only when the user explicitly selects it with a justified purpose.
+                decision_record = movement_decisions_by_pattern.get("squat", {})
+                if decision_record.get("selected_exercise_id") != "heel_elevated_squat":
+                    candidates = [item for item in candidates if item["id"] != "heel_elevated_squat"]
             if pattern == "horizontal_push":
                 # ATENA's coaching standard excludes wall push-ups; use floor or
                 # stable elevated support variations only.
@@ -1195,10 +1545,28 @@ def generate_program(
                     movement_adaptation_events.append({
                         "pattern": pattern, "tasks": affected_tasks,
                         "action": "omitted_no_verified_supported_variant",
-                        "message": "Za ta gibalni vzorec ni na voljo preverjene lažje različice z izbrano opremo. Vzorec je zato izpuščen, namesto da bi ATENA ugibala.",
+                        "message": (
+                            "Predklon najprej utrdi kot učno nalogo s palico ali metlo. Dokler nadzor ni potrjen, ATENA ne predpiše delovne serije."
+                            if pattern == "hinge" else
+                            "Za ta gibalni vzorec ni na voljo preverjene lažje različice z izbrano opremo. Vzorec je zato izpuščen, namesto da bi ATENA ugibala."
+                        ),
                     })
                     continue
             structured_decision = movement_decisions_by_pattern.get(pattern)
+            if structured_decision and structured_decision["decision"] == "READY" and structured_decision.get("selected_exercise_id"):
+                # An explicit READY selection is a deliberate exercise choice,
+                # not an inferred default. Keep the chosen catalogue item.
+                target = next(
+                    (item for item in reference_catalogue
+                     if item["id"] == structured_decision["selected_exercise_id"]),
+                    None,
+                )
+                if target is None or target["pattern"] != pattern:
+                    raise ProgramValidationError(
+                        f"Izbrana vaja {structured_decision['selected_exercise_id']} za {pattern} ni v potrjenem katalogu."
+                    )
+                candidates = [target]
+
             if structured_decision and structured_decision["decision"] in {"LEARN", "REGRESS"}:
                 target_id = structured_decision.get("resolved_exercise_id")
                 method = next(
@@ -1215,6 +1583,14 @@ def generate_program(
                     })
                     continue
                 target = next((item for item in reference_catalogue if item["id"] == target_id), None)
+                if target is not None and target.get("training_role") == "skill":
+                    movement_adaptation_events.append({
+                        "pattern": pattern,
+                        "tasks": affected_tasks,
+                        "action": "unloaded_learning_task_only",
+                        "message": "Predklon z nevtralno hrbtenico najprej utrdi kot učno nalogo s palico ali metlo. Učna naloga ne šteje kot delovna serija.",
+                    })
+                    continue
                 if target is None or target["pattern"] != pattern:
                     raise ProgramValidationError(f"Izbrana učna različica {target_id} za {pattern} ni v potrjenem katalogu.")
                 candidates = [target]
@@ -1237,25 +1613,20 @@ def generate_program(
                     return "moderate"
                 return potential
 
-            # A comfortable bodyweight/pattern self-check is not evidence of
-            # tolerance for a high-load variation. Start with a verified
-            # low/moderate-loading option; load progression is earned from
-            # exercise-specific training history, not inferred from READY.
-            if structured_decision and structured_decision["decision"] == "READY":
-                conservative_candidates = [
-                    item for item in candidates if effective_loading(item) != "high"
-                ]
-                if not conservative_candidates:
-                    missing_patterns.add(pattern)
-                    movement_adaptation_events.append({
-                        "pattern": pattern,
-                        "action": "omitted_no_conservative_starting_variant",
-                        "message": "Osnovni vzorec je bil v samooceni udoben, vendar katalog z razpoložljivo opremo ne ponuja preverjene konservativne začetne različice. ATENA ne bo ugibala o toleranci na veliko breme.",
-                    })
-                    continue
-                candidates = conservative_candidates
+            # READY confirms a controlled starting pattern, not tolerance of maximal load.
+            # High loading potential describes future scalability; it must not exclude
+            # an exercise that can be started with a light, individually selected load.
 
             def selection_priority(item: dict) -> int:
+                if pattern == "conditioning" and planning_goal in {"functional", "fat_loss"}:
+                    # Functional and fat-loss MetCon default to simple, repeatable
+                    # drills; higher-complexity burpees and shuttle runs remain optional.
+                    if item["id"] == "step_up_intervals":
+                        return -25
+                    if item["id"] == "mountain_climber":
+                        return -20
+                    if item["id"] in {"burpee", "shuttle_run"}:
+                        return 20
                 if movement_status == "needs_support":
                     preferred = SUPPORTED_VARIANTS.get(pattern, ())
                     if item["id"] in preferred:
@@ -1277,7 +1648,7 @@ def generate_program(
                         return -10
                     if item["id"] == "reaching_squat":
                         return -5
-                if pattern == "squat" and planning_goal in {"hypertrophy", "strength"}:
+                if pattern == "squat" and planning_goal in {"hypertrophy", "strength", "strength_hypertrophy"}:
                     weighted_squat_equipment = {"barbell", "dumbbell", "kettlebell"}
                     has_weighted_squat = bool(weighted_squat_equipment & available_equipment)
                     if not has_weighted_squat and p["experience"] == "advanced" and p["pistol_squat_capable"] and item["id"] == "pistol_squat":
@@ -1288,19 +1659,27 @@ def generate_program(
                         return -15
                     if item["id"] in {"back_squat", "front_squat"} and {"barbell", "rack"}.issubset(available_equipment):
                         return -10 if planning_goal == "strength" else -5
-                    if item["id"] == "heel_elevated_squat" and {"weight_plate", "heel_wedge", "slant_board"} & available_equipment:
-                        return -8
+                    # Keep heel elevation out of the default choice; explicit
+                    # movement decisions may still select it for technical support
+                    # or quad bias.
+                    if item["id"] == "heel_elevated_squat":
+                        return 50
                     if item["id"] in {"dumbbell_squat_front_rack", "squat_goblet"} and {"dumbbell", "kettlebell"} & available_equipment:
                         return -10
                     if item["id"] in {"dumbbell_squat_side", "two_dumbbell_squat"}:
                         return 40
-                    if item["id"] == "single_leg_box_squat" and not (external_load_items & available_equipment):
-                        return -5
+                if pattern == "lunge":
+                    if session_index == 0 and item["id"] == "split_squat":
+                        return -12
+                    if session_index == 1 and item["id"] == "reverse_lunge":
+                        return -12
                 if pattern == "horizontal_push":
                     if item["id"] == "barbell_bench_press":
-                        if planning_goal in {"strength", "strength_hypertrophy"} and p["experience"] != "beginner":
-                            # Preserve a strength-specific barbell exposure, then rotate a
-                            # suitable bodyweight push variation into the next session.
+                        if planning_goal == "strength" and p["experience"] == "advanced":
+                            return -20
+                        if planning_goal == "strength_hypertrophy" and p["experience"] != "advanced":
+                            return 10
+                        if planning_goal == "strength" and p["experience"] != "beginner":
                             return -10 if session_index % 2 == 0 else 5
                         return 5
                     if item["id"] == "dumbbell_bench_press" and planning_goal in {"hypertrophy", "strength_hypertrophy"}:
@@ -1316,6 +1695,10 @@ def generate_program(
                     if item["id"] == "dumbbell_bench_press":
                         return 0 if {"dumbbell", "bench"}.issubset(available_equipment) else 5
                     if item["id"] == "push_up":
+                        if planning_goal == "strength_hypertrophy" and p["experience"] != "advanced":
+                            return -20
+                        if planning_goal == "strength_hypertrophy" and p["experience"] == "advanced":
+                            return -15 if session_index == 0 else -5
                         # Bodyweight work is a deliberate part of mixed-equipment plans,
                         # not something discarded merely because weights are available.
                         return -5 if session_index % 2 == 1 else 0
@@ -1332,7 +1715,9 @@ def generate_program(
                         return -25
                     if not has_loaded_hinge and item["id"] == "bodyweight_hip_hinge":
                         return -20
-                if pattern == "horizontal_pull" and planning_goal in {"hypertrophy", "strength"}:
+                if pattern == "vertical_push" and "kettlebell" in available_equipment and item["id"] == "overhead_press":
+                    return -10
+                if pattern == "horizontal_pull" and planning_goal in {"hypertrophy", "strength", "strength_hypertrophy"}:
                     if planning_goal == "strength" and p["experience"] != "beginner" and item["id"] == "barbell_bent_over_row" and "barbell" in available_equipment:
                         return -10
                     if planning_goal == "hypertrophy" and session_index % 2 == 0 and item["id"] in {"dumbbell_bent_over_row", "one_arm_row", "kettlebell_one_arm_row"}:
@@ -1350,6 +1735,8 @@ def generate_program(
                         return -15
                     if has_dumbbell and not has_barbell and item["id"] == "romanian_deadlift":
                         return -20
+                    if p["experience"] in {"intermediate", "advanced"} and {"dumbbell", "kettlebell"} & available_equipment and item["id"] == "single_leg_rdl":
+                        return -12
                     if item["id"] == "dumbbell_deadlift":
                         return 35
                     if item["id"] == "bodyweight_hip_hinge" and (has_dumbbell or has_barbell or "kettlebell" in available_equipment):
@@ -1373,12 +1760,26 @@ def generate_program(
                 0 if item.get("training_role") == "main" or planning_goal not in {"hypertrophy", "strength_hypertrophy"} else 1,
                 used_counts[item["id"]],
                 abs(level_rank[item["level"]] - target_level),
-                {"high": 0, "moderate": 1, "low": 2}[effective_loading(item)] if planning_goal in {"hypertrophy", "strength"} else 0,
+                {"high": 0, "moderate": 1, "low": 2}[effective_loading(item)] if planning_goal in {"hypertrophy", "strength", "strength_hypertrophy"} else 0,
                 item["id"],
             ))
             effective_pattern = candidate["pattern"]
             used_counts[candidate["id"]] += 1
-            prescription = _prescription(planning_goal, p["experience"], effective_pattern, candidate, p["session_minutes"])
+            prescription = _prescription(
+                planning_goal, p["experience"], effective_pattern, candidate, p["session_minutes"],
+                integrated_z2=(planning_goal == "fat_loss" and p["sessions_per_week"] == 2 and effective_pattern == "locomotion"),
+            )
+            if (
+                p["goal"] == "strength_hypertrophy"
+                and p["experience"] == "advanced"
+                and p.get("training_emphasis") == "hypertrophy"
+                and effective_pattern in {"squat", "hinge"}
+            ):
+                # Advanced hypertrophy keeps its heavier compound range; the
+                # general 10–15 rep-first rule applies to the standard pathway.
+                prescription["reps"] = "6–10"
+                prescription["sets"] = 3
+                prescription["rest_seconds"] = 120
             movement_note = None
             symptom_report = (
                 structured_decision.get("user_report", {})
@@ -1404,7 +1805,9 @@ def generate_program(
                     completed_learning = (
                         "Učenje koordinacije lopatic je zaključeno. "
                         if method_id == "scapular_coordination"
-                        else "Učenje neobremenjenega dviga rok nad glavo je zaključeno. "
+                        else "Učni korak za vzorec potisk nad glavo. "
+                        if pattern == "vertical_push"
+                        else "Učenje potiska nad glavo z zelo lahkim bremenom je zaključeno. "
                     )
                     movement_note = (
                         completed_learning
@@ -1592,8 +1995,13 @@ def generate_program(
             selected.append({
                 "exercise_id": candidate["id"],
                 "exercise_category": exercise_category,
+                # Canonical product copy is English; Slovenian is a pilot-only
+                # localization. Keep explicit locale fields in the API contract.
+                # Keep the legacy `name` alias Slovenian for existing callers;
+                # new clients must select the explicit locale field.
                 "name": candidate["name"],
                 "name_en": candidate["name_en"],
+                "name_sl": candidate["name"],
                 "pattern": effective_pattern,
                 "movement_pattern": candidate["movement_pattern"],
                 "training_purposes": candidate["training_purposes"],
@@ -1610,13 +2018,38 @@ def generate_program(
                 "mobility_strength": bool(candidate.get("mobility_strength")),
                 "reps_per_side": bool(candidate.get("unilateral") or candidate.get("reps_per_side")),
                 "primary_muscles": candidate["primary_muscles"],
+                "secondary_muscles": candidate["secondary_muscles"],
                 "equipment": selected_equipment,
+                # Legacy unqualified fields remain Slovenian for compatibility.
+                # New frontend code must use explicit *_en or *_sl fields.
                 "cues": candidate["cues"],
-                "range_of_motion": candidate.get("range_of_motion") or (
-                    "Uporabi največjo nebolečo amplitudo, ki jo dopuščata tvoja gibljivost in nadzor. "
-                    "Ne krajšaj giba po nepotrebnem; amplitudo povečuj postopno, brez izgube položaja."
-                ),
+                "cues_en": candidate.get("cues_en", []),
+                "cues_sl": candidate["cues"],
+                "execution_instructions_sl": candidate["cues"],
+                "execution_instructions_en": candidate.get("cues_en", []),
+                "execution_steps_sl": candidate.get("execution_steps_sl", []),
+                "execution_steps_en": candidate.get("execution_steps_en") or candidate.get("cues_en", []),
+                "canonical_language": candidate.get("canonical_language", "en"),
+                "review_status": candidate.get("review_status", "needs_review"),
+                "review_status_en": candidate.get("review_status_en", "needs_review"),
+                "review_status_sl": candidate.get("review_status_sl", "needs_review"),
+                "localization_status": candidate.get("localization_status", "needs_review"),
+                "technique_review_status": candidate.get("technique_review_status", "needs_review"),
+                "safety_review_status": candidate.get("safety_review_status", "needs_review"),
+                "guidance_review": candidate.get("guidance_review", {}),
+                "technique_guidance_en": candidate.get("technique_guidance_en", {}),
+                "safety_guidance_en": candidate.get("safety_guidance_en", []),
+                "common_errors": candidate["common_errors"],
+                "common_errors_sl": candidate["common_errors"],
+                "common_errors_en": candidate.get("common_errors_en", []),
+                "demonstrations": _exercise_demonstrations(candidate["id"]),
+                "range_of_motion": candidate.get("range_of_motion") or "",
+                "range_of_motion_en": candidate.get("range_of_motion_en") or "",
+                "range_of_motion_sl": candidate.get("range_of_motion") or "",
+                "range_of_motion_guidance_sl": candidate.get("range_of_motion_guidance_sl") or {},
                 "warnings": candidate["warnings"],
+                "warnings_en": candidate.get("warnings_en", []),
+                "warnings_sl": candidate["warnings"],
                 "regressions": regressions,
                 "progressions": progressions,
                 "alternatives": alternatives,
@@ -1738,25 +2171,118 @@ def generate_program(
                 for muscle in removed["primary_muscles"]:
                     exposure[muscle] -= removed["prescription"]["sets"]
 
+        if p["session_minutes"] <= 30 and 3 <= len(selected) <= 4:
+            current_work_sets = sum(item["prescription"]["sets"] for item in selected)
+            if current_work_sets < 7:
+                selected[0]["prescription"]["sets"] += 1
+
+        # Pair complementary compound movements into simple supersets only
+        # for the non-advanced combined strength-and-muscle pathway. Advanced
+        # strength and hypertrophy remain traditional straight sets.
+        if planning_goal == "strength_hypertrophy" and p["experience"] != "advanced":
+            pair_patterns = (
+                [("squat", "horizontal_pull"), ("hinge", "horizontal_push")]
+                if session_index % 2 == 0
+                else [("lunge", "vertical_push"), ("hip_extension", "horizontal_push")]
+            )
+            paired_ids = set()
+            paired_order = []
+            for pattern_a, pattern_b in pair_patterns:
+                first = next((item for item in selected
+                              if item["pattern"] == pattern_a
+                              and item["exercise_id"] not in paired_ids), None)
+                second = next((item for item in selected
+                               if item["pattern"] == pattern_b
+                               and item["exercise_id"] not in paired_ids), None)
+                if (
+                    first is None or second is None
+                    or first["exercise_category"] != "compound"
+                    or second["exercise_category"] != "compound"
+                    or first["prescription"]["sets"] != second["prescription"]["sets"]
+                    or first["prescription"].get("work_seconds") is not None
+                    or second["prescription"].get("work_seconds") is not None
+                ):
+                    continue
+                group = chr(ord("A") + len(paired_order) // 2)
+                for order, item in enumerate((first, second), start=1):
+                    item["superset_group"] = group
+                    item["superset_order"] = order
+                    item["superset_transition_seconds"] = 15
+                    item["superset_round_rest_seconds"] = 90
+                    paired_ids.add(item["exercise_id"])
+                    paired_order.append(item)
+            if paired_order:
+                selected[:] = paired_order + [
+                    item for item in selected if item["exercise_id"] not in paired_ids
+                ]
+
         estimated = _estimated_minutes(selected, warm_up_minutes)
         if estimated > p["session_minutes"]:
             raise ProgramValidationError(
                 f"Z razpoložljivim časom {p['session_minutes']} min ni mogoče sestaviti uravnoteženega treninga. Povečaj čas ali zmanjša zahtevnost cilja."
             )
-        selected_pattern_count = sum(
-            record.get("decision") in {"READY", "LEARN", "REGRESS"}
-            for record in movement_decisions_by_pattern.values()
-        ) if movement_decisions is not None else 3
-        # Selective learning can deliberately create a focused session from one
-        # pattern. Require at least one compatible exercise per eligible pattern
-        # (capped at three); never add unassessed patterns merely to fill a quota.
-        minimum_selected_exercises = min(3, max(1, selected_pattern_count))
-        if len(selected) < minimum_selected_exercises:
+        if movement_decisions is not None:
+            base_learning_records = [
+                (pattern_key, record)
+                for pattern_key, record in movement_decisions_by_pattern.items()
+                if pattern_key in patterns
+                and record["decision"] in {"LEARN", "REGRESS"}
+                and record.get("learning_task_visible", False)
+            ]
+            session_learning_records = base_learning_records[:4]
+            eligible_records = [
+                record for pattern_key, record in movement_decisions_by_pattern.items()
+                if pattern_key in patterns and record.get("decision") in {"READY", "LEARN", "REGRESS"}
+            ]
+            work_pattern_count = sum(not record.get("learning_task_only", False) for record in eligible_records)
+            learning_task_count = len(session_learning_records)
+        else:
+            session_learning_records = []
+            work_pattern_count, learning_task_count = (
+                (1, 0) if planning_goal == "fat_loss" and session_index >= 2 else (3, 0)
+            )
+        # A session containing only explicit learning tasks is valid; it must not
+        # invent a work-set exercise merely to satisfy the exercise-count floor.
+        minimum_selected_exercises = min(3, max(1, work_pattern_count)) if work_pattern_count else 0
+        safely_omitted_patterns = {
+            event.get("pattern")
+            for event in movement_adaptation_events
+            if event.get("pattern") in patterns and str(event.get("action", "")).startswith("omitted_")
+        }
+        if minimum_selected_exercises:
+            minimum_selected_exercises = max(
+                1, minimum_selected_exercises - min(2, len(safely_omitted_patterns))
+            )
+        if (
+            len(selected) < minimum_selected_exercises
+            or (not selected and not learning_task_count and work_pattern_count > 0)
+        ):
             raise ProgramValidationError(
                 "Za izbrane gibalne vzorce in razpoložljivo opremo ni dovolj preverjenih vaj."
             )
+        # The frontend renders the session heading from these explicit fields.
+        # Derive coverage from exercises actually selected for this session plus
+        # visible learning tasks; never send an empty "movement focus" fallback.
+        visible_learning_patterns = [
+            pattern_key for pattern_key, _record in session_learning_records
+        ]
+        covered_patterns = sorted({
+            item["pattern"] for item in selected
+        } | set(visible_learning_patterns))
+        foundational_patterns = {
+            "squat", "hinge", "horizontal_push", "horizontal_pull",
+            "vertical_push", "lunge",
+        }
+        covered_foundational = foundational_patterns.intersection(covered_patterns)
+        session_focus = (
+            "movement_learning" if not selected and visible_learning_patterns
+            else "full_body" if len(covered_foundational) >= 4
+            else "targeted"
+        )
         plans.append({
             "session": session_index + 1,
+            "session_focus": session_focus,
+            "covered_patterns": covered_patterns,
             "title": (f"Trening {session_index + 1} – vzdržljivost" if planning_goal == "endurance" else f"Trening {session_index + 1} – mobilnost in gibljivost" if planning_goal == "mobility" else f"Trening {session_index + 1} – funkcionalna pripravljenost" if planning_goal == "functional" else f"Trening {session_index + 1} – aerobna in kondicijska priprava" if planning_goal == "fat_loss" and session_index >= 2 else f"Trening {session_index + 1} – celotno telo"),
             "warm_up_minutes": warm_up_minutes,
             "warm_up_range": "5–7 min" if p["session_minutes"] <= 30 else "5–10 min",
@@ -1795,11 +2321,7 @@ def generate_program(
                     ),
                     "decision": record["decision"],
                 }
-                for pattern_key, record in movement_decisions_by_pattern.items()
-                if pattern_key in patterns
-                and record["decision"] in {"LEARN", "REGRESS"}
-                and not record.get("learning_only", False)
-                and any(item["pattern"] == pattern_key for item in selected)
+                for pattern_key, record in session_learning_records
             ],
             "exercises": selected,
         })
@@ -1823,9 +2345,253 @@ def generate_program(
                 pattern_session_frequency[item["pattern"]] += 1
                 session_patterns_seen.add(item["pattern"])
             pattern_work_sets[item["pattern"]] += item["prescription"]["sets"]
+    # Timed conditioning, aerobic locomotion, mobility and power work are
+    # tracked separately; they are not interchangeable with resistance sets.
+    non_resistance_patterns = {
+        "conditioning", "locomotion", "mobility", "mobility_stretch",
+        "balance", "coordination", "jump", "hinge_power",
+    }
+    # Muscle-set exposure for strength/hypertrophy reporting includes resistance
+    # work only. Keep all-work exposure separately for transparency.
+    primary_muscle_sets: Counter[str] = Counter()
+    secondary_muscle_sets: Counter[str] = Counter()
+    all_work_primary_muscle_sets: Counter[str] = Counter()
+    all_work_secondary_muscle_sets: Counter[str] = Counter()
+    for item in all_selected:
+        sets = item["prescription"]["sets"]
+        for muscle in item.get("primary_muscles", []):
+            all_work_primary_muscle_sets[muscle] += sets
+            if item["pattern"] not in non_resistance_patterns:
+                primary_muscle_sets[muscle] += sets
+        for muscle in item.get("secondary_muscles", []):
+            all_work_secondary_muscle_sets[muscle] += sets
+            if item["pattern"] not in non_resistance_patterns:
+                secondary_muscle_sets[muscle] += sets
+    estimated_muscle_exposure = {
+        muscle: round(primary_muscle_sets[muscle] + 0.5 * secondary_muscle_sets[muscle], 1)
+        for muscle in sorted(set(primary_muscle_sets) | set(secondary_muscle_sets))
+    }
+    horizontal_push_sets = pattern_work_sets["horizontal_push"]
+    vertical_push_sets = pattern_work_sets["vertical_push"]
+    horizontal_pull_sets = pattern_work_sets["horizontal_pull"]
+    vertical_pull_sets = pattern_work_sets["vertical_pull"]
+    total_push_sets = horizontal_push_sets + vertical_push_sets
+    total_pull_sets = horizontal_pull_sets + vertical_pull_sets
+    knee_dominant_sets = pattern_work_sets["squat"] + pattern_work_sets["lunge"]
+    hip_dominant_sets = pattern_work_sets["hinge"] + pattern_work_sets["hip_extension"]
+    resistance_items = [item for item in all_selected if item["pattern"] not in non_resistance_patterns]
+    resistance_primary_sets: Counter[str] = Counter()
+    resistance_secondary_sets: Counter[str] = Counter()
+    for item in resistance_items:
+        sets = item["prescription"]["sets"]
+        resistance_primary_sets.update({muscle: sets for muscle in item.get("primary_muscles", [])})
+        resistance_secondary_sets.update({muscle: sets for muscle in item.get("secondary_muscles", [])})
+    resistance_work_sets = sum(item["prescription"]["sets"] for item in resistance_items)
+    conditioning_interval_sets = sum(
+        item["prescription"]["sets"] for item in all_selected if item["pattern"] == "conditioning"
+    )
+    aerobic_work_blocks = sum(
+        item["prescription"]["sets"] for item in all_selected if item["pattern"] == "locomotion"
+    )
+    aerobic_work_seconds = sum(
+        item["prescription"].get("work_seconds", 0) * item["prescription"]["sets"]
+        * (2 if item["prescription"].get("rep_unit") == "per_side" else 1)
+        for item in all_selected if item["pattern"] == "locomotion"
+    )
+    conditioning_work_seconds = sum(
+        item["prescription"].get("work_seconds", 0) * item["prescription"]["sets"]
+        * (2 if item["prescription"].get("rep_unit") == "per_side" else 1)
+        for item in all_selected if item["pattern"] == "conditioning"
+    )
+    power_work_sets = sum(
+        item["prescription"]["sets"] for item in all_selected if item["pattern"] in {"jump", "hinge_power"}
+    )
+
+    # Keep the weekly totals auditable at session level. This supports
+    # subsequent recovery-spacing checks without assuming that sessions are
+    # scheduled on specific weekdays.
+    per_session_volume = []
+    for session in plans:
+        session_primary: Counter[str] = Counter()
+        session_secondary: Counter[str] = Counter()
+        session_all_work_primary: Counter[str] = Counter()
+        session_all_work_secondary: Counter[str] = Counter()
+        session_patterns: Counter[str] = Counter()
+        session_resistance_primary: Counter[str] = Counter()
+        session_resistance_secondary: Counter[str] = Counter()
+        session_resistance_sets = 0
+        session_conditioning_sets = 0
+        session_aerobic_blocks = 0
+        session_aerobic_seconds = 0
+        session_conditioning_seconds = 0
+        session_power_sets = 0
+        for item in session["exercises"]:
+            sets = item["prescription"]["sets"]
+            pattern = item["pattern"]
+            session_patterns[pattern] += sets
+            for muscle in item.get("primary_muscles", []):
+                session_all_work_primary[muscle] += sets
+            for muscle in item.get("secondary_muscles", []):
+                session_all_work_secondary[muscle] += sets
+            if pattern not in non_resistance_patterns:
+                session_resistance_sets += sets
+                for muscle in item.get("primary_muscles", []):
+                    session_primary[muscle] += sets
+                    session_resistance_primary[muscle] += sets
+                for muscle in item.get("secondary_muscles", []):
+                    session_secondary[muscle] += sets
+                    session_resistance_secondary[muscle] += sets
+            elif pattern == "conditioning":
+                session_conditioning_sets += sets
+                session_conditioning_seconds += item["prescription"].get("work_seconds", 0) * sets * (
+                    2 if item["prescription"].get("rep_unit") == "per_side" else 1
+                )
+            elif pattern == "locomotion":
+                session_aerobic_blocks += sets
+                session_aerobic_seconds += item["prescription"].get("work_seconds", 0) * sets * (
+                    2 if item["prescription"].get("rep_unit") == "per_side" else 1
+                )
+            elif pattern in {"jump", "hinge_power"}:
+                session_power_sets += sets
+        session_hp = session_patterns["horizontal_push"]
+        session_vp = session_patterns["vertical_push"]
+        session_hpull = session_patterns["horizontal_pull"]
+        session_vpull = session_patterns["vertical_pull"]
+        session_knee = session_patterns["squat"] + session_patterns["lunge"]
+        session_hip = session_patterns["hinge"] + session_patterns["hip_extension"]
+        per_session_volume.append({
+            "session": session["session"],
+            "total_work_sets": sum(item["prescription"]["sets"] for item in session["exercises"]),
+            "resistance_work_sets": session_resistance_sets,
+            "conditioning_interval_sets": session_conditioning_sets,
+            "aerobic_work_blocks": session_aerobic_blocks,
+            "aerobic_work_seconds": session_aerobic_seconds,
+            "conditioning_work_seconds": session_conditioning_seconds,
+            "power_work_sets": session_power_sets,
+            "resistance_primary_muscle_sets": dict(session_resistance_primary),
+            "resistance_secondary_muscle_sets": dict(session_resistance_secondary),
+            "primary_muscle_sets": dict(session_primary),
+            "secondary_muscle_sets": dict(session_secondary),
+            "all_work_primary_muscle_sets": dict(session_all_work_primary),
+            "all_work_secondary_muscle_sets": dict(session_all_work_secondary),
+            "pattern_work_sets": dict(session_patterns),
+            "push_pull": {
+                "total_push_sets": session_hp + session_vp,
+                "total_pull_sets": session_hpull + session_vpull,
+                "push_to_pull_ratio": round((session_hp + session_vp) / (session_hpull + session_vpull), 2)
+                    if session_hpull + session_vpull else None,
+            },
+            "knee_hip_dominance": {
+                "knee_dominant_sets": session_knee,
+                "hip_dominant_sets": session_hip,
+                "knee_to_hip_ratio": round(session_knee / session_hip, 2) if session_hip else None,
+            },
+        })
+
+    # Phase 4: expose recovery-relevant overlap between the generated session
+    # templates. Session order is not a calendar: without chosen weekdays the
+    # generator must not claim that a particular number of hours has elapsed.
+    high_fatigue_patterns = {
+        "squat", "lunge", "hinge", "hip_extension", "jump", "hinge_power",
+    }
+    for session in per_session_volume:
+        session["recovery_profile"] = {
+            "primary_muscles": sorted(session["primary_muscle_sets"]),
+            "secondary_muscles": sorted(session["secondary_muscle_sets"]),
+            "high_fatigue_patterns": sorted(
+                pattern for pattern in high_fatigue_patterns
+                if session["pattern_work_sets"].get(pattern, 0) > 0
+            ),
+            "conditioning_interval_sets": session["conditioning_interval_sets"],
+            "aerobic_work_blocks": session["aerobic_work_blocks"],
+            "power_work_sets": session["power_work_sets"],
+        }
+
+    between_session_recovery = []
+    for previous, following in zip(per_session_volume, per_session_volume[1:]):
+        previous_profile = previous["recovery_profile"]
+        following_profile = following["recovery_profile"]
+        shared_primary = sorted(
+            set(previous_profile["primary_muscles"])
+            & set(following_profile["primary_muscles"])
+        )
+        shared_secondary = sorted(
+            set(previous_profile["secondary_muscles"])
+            & set(following_profile["secondary_muscles"])
+        )
+        shared_high_fatigue_patterns = sorted(
+            set(previous_profile["high_fatigue_patterns"])
+            & set(following_profile["high_fatigue_patterns"])
+        )
+        conditioning_adjacent_to_resistance = bool(
+            (previous["conditioning_interval_sets"] and following["resistance_work_sets"])
+            or (following["conditioning_interval_sets"] and previous["resistance_work_sets"])
+        )
+        if len(shared_primary) >= 2 or len(shared_high_fatigue_patterns) >= 2:
+            overlap_level = "high"
+        elif shared_primary or shared_secondary or shared_high_fatigue_patterns or conditioning_adjacent_to_resistance:
+            overlap_level = "moderate"
+        else:
+            overlap_level = "low"
+        guidance = (
+            "Med tema treningoma načrtuj ustrezno regeneracijo prekrivajočih se mišičnih skupin; "
+            "po potrebi vstavi dan počitka ali lahko aktivno regeneracijo."
+            if overlap_level == "high" else
+            "Preveri počutje in kakovost izvedbe; če je naslednja enota blizu ali so mišice še utrujene, "
+            "zmanjšaj obremenitev ali vstavi lažji dan."
+            if overlap_level == "moderate" else
+            "Prekrivanje je majhno; razporeditev je praviloma primerna za nadaljnje preverjanje."
+        )
+        between_session_recovery.append({
+            "previous_session": previous["session"],
+            "next_session": following["session"],
+            "overlap_level": overlap_level,
+            "shared_primary_muscles": shared_primary,
+            "shared_secondary_muscles": shared_secondary,
+            "shared_high_fatigue_patterns": shared_high_fatigue_patterns,
+            "conditioning_adjacent_to_resistance": conditioning_adjacent_to_resistance,
+            "calendar_gap_known": False,
+            "guidance": guidance,
+        })
+
+    weekly_volume_audit = {
+        "primary_muscle_sets": dict(primary_muscle_sets),
+        "secondary_muscle_sets": dict(secondary_muscle_sets),
+        "estimated_muscle_exposure": estimated_muscle_exposure,
+        "secondary_set_weight": 0.5,
+        "resistance_work_sets": resistance_work_sets,
+        "conditioning_interval_sets": conditioning_interval_sets,
+        "aerobic_work_blocks": aerobic_work_blocks,
+        "aerobic_work_seconds": aerobic_work_seconds,
+        "conditioning_work_seconds": conditioning_work_seconds,
+        "power_work_sets": power_work_sets,
+        "resistance_primary_muscle_sets": dict(resistance_primary_sets),
+        "resistance_secondary_muscle_sets": dict(resistance_secondary_sets),
+        "all_work_primary_muscle_sets": dict(all_work_primary_muscle_sets),
+        "all_work_secondary_muscle_sets": dict(all_work_secondary_muscle_sets),
+        "per_session": per_session_volume,
+        "between_session_recovery": between_session_recovery,
+        "interpretation": "Sekundarna izpostavljenost je informativna ocena, ne enakovredna neposredni delovni seriji. Podatki so namenjeni pregledu razporeditve, ne samodejnemu določanju optimalnega volumna.",
+        "push_pull": {
+            "horizontal_push_sets": horizontal_push_sets,
+            "vertical_push_sets": vertical_push_sets,
+            "horizontal_pull_sets": horizontal_pull_sets,
+            "vertical_pull_sets": vertical_pull_sets,
+            "total_push_sets": total_push_sets,
+            "total_pull_sets": total_pull_sets,
+            "push_to_pull_ratio": round(total_push_sets / total_pull_sets, 2) if total_pull_sets else None,
+        },
+        "knee_hip_dominance": {
+            "knee_dominant_sets": knee_dominant_sets,
+            "hip_dominant_sets": hip_dominant_sets,
+            "knee_to_hip_ratio": round(knee_dominant_sets / hip_dominant_sets, 2) if hip_dominant_sets else None,
+        },
+    }
     canonical_goal = normalize_goal(p["goal"])
     return {
         "program_version": "3.1.0",
+        "language": language,
+        "canonical_language": "en",
         "camera_coordination_add_on_applied": camera_coordination_exercise is not None,
         "goal_framework": CANONICAL_GOALS[canonical_goal],
         "nutrition_guidance": list(CANONICAL_GOALS[canonical_goal].get("nutrition_guidance", [])),
@@ -1854,7 +2620,7 @@ def generate_program(
             "equipment_policy": "Brez uteži ne pomeni brez običajnih stabilnih gospodinjskih opor. Stol, kavč, miza, stopnica, brisača ali palica so dovoljeni le, kadar jih profil izrecno vključuje in so varni za uporabo.",
             "endurance_policy": "Vzdržljivost je ločen cilj; aerobne aktivnosti, intervali in mišična vzdržljivost so označeni ločeno.",
             "mobility_policy": "Mobilnost vključuje aktivne gibalne vaje, kontrolirano gibanje v končnih amplitudah in razvoj moči skozi čim večji nadzorovan in toleriran obseg (npr. predklon z nevtralno hrbtenico/RDL, ATG izpadni počep, Cossack squat in obremenjeni globoki počep), ne samo pasivnega raztezanja.",
-            "fat_loss_policy": "Pri uravnavanju telesne teže združi vadbo moči za ohranitev mišične mase s kratkimi, odmerjenimi kondicijskimi intervali v istem treningu; ob treh ali štirih treningih je lahko dodatna enota pretežno aerobna. MetCon naj bo nadzorovan, ne maksimalen in ne na račun tehnike ali regeneracije. Za zmanjšanje telesne maščobe je potreben vzdržen energijski primanjkljaj; vadba sama ga ne zagotavlja.",
+            "fat_loss_policy": "Pri dveh treningih tedensko ohrani oba treninga moči za ohranitev mišične mase in v vsak trening vključi neprekinjen aerobni dražljaj v območju Z2. Trajanje prilagodi razpoložljivemu času. Pri treh ali štirih treningih ohrani dva treninga moči, dodatne enote pa so namenjene aerobnemu delu. MetCon naj bo nadzorovan, ne maksimalen in ne na račun tehnike ali regeneracije. Za zmanjšanje telesne maščobe je potreben vzdržen energijski primanjkljaj; vadba sama ga ne zagotavlja.",
             "experience_adaptation": (
                 "Vzdržljivost: začetnik gradi predvsem enakomeren aerobni obseg v pogovornem tempu; intervale uvajaj postopno. Naprednejši lahko kombinira daljše aerobne enote, intervale in mišično vzdržljivost, vendar ne vsega maksimalno v isti vadbi."
                 if planning_goal == "endurance" else
@@ -1862,12 +2628,12 @@ def generate_program(
                 if planning_goal == "fat_loss" else
                 "Mobilnost: začetnik začne z aktivnimi, podprtimi in kontroliranimi gibi. Napredovanje temelji na kakovosti, postopnem povečevanju neboleče amplitude in sposobnosti ustvarjanja sile v novih položajih; ne na siljenju v končni obseg."
                 if planning_goal == "mobility" else
-                "Začetnik: prednost imajo učenje osnovnih gibalnih vzorcev, nadzorovana amplituda in ponovljiva tehnika. Tudi pri cilju moč začni večinoma z 8–12 ponovitvami in približno 2–3 ponovitvami v rezervi; šele z napredovanjem postopno preidi na nižje razpone in večje obremenitve."
+                "Začetnik: prednost imajo učenje osnovnih gibalnih vzorcev, nadzorovana amplituda in ponovljiva tehnika. Pri glavnih delovnih vajah začni s 3 serijami po 10–15 ponovitev in najmanj 3 ponovitvami v rezervi; bremena ne povečuj, dokler tehnika in amplituda nista ponovljivi."
                 if p["experience"] == "beginner" else
-                "Intermediate: uporablja bolj specifične razpone glede na cilj; pri glavnih vajah za moč je običajen razpon 5–8 ponovitev, pri hipertrofiji večinoma 6–12. Advanced: pri glavnih vajah za moč lahko uporablja 3–6 ponovitev, ob večji obremenitvi pa zahteva ustrezno tehniko, regeneracijo in daljše odmore."
+                "Intermediate: pri glavnih delovnih vajah ohranja 3 serije po 10–15 ponovitev in napreduje po korakih 10 → 12 → 15. Advanced: pri splošnem delu uporablja enak rep-first okvir; ločena specializacija moči lahko uporablja potrjeni protokol 5×5 z daljšimi odmori."
             ),
             "tempo": (
-                "Univerzalno načelo ATENE za moč + mišično maso, funkcionalnost in izgubo maščobe: najprej počasna, nadzorovana izvedba skozi največjo trenutno obvladano amplitudo. Privzeti učni tempo pri dinamičnih vajah za moč je 3–1–2–0 (3 s nadzorovan spust, 1 s nadzor v izbranem položaju, 2 s nadzorovana vrnitev). Cilj treninga ali oznaka izkušenosti sama po sebi ne dovoljujeta hitrejše izvedbe. Aerobne, izometrične, mobilnostne in koordinacijske naloge ohranijo tempo, primeren njihovi naravi, vendar vedno brez izgube nadzora."
+                "Cilj treninga in oznaka izkušenosti ne nadomeščata preverjanja motoričnega nadzora. Večina dinamičnih vaj za moč in mišično maso uporablja tempo 2–1–1–0. Pri mišični vzdržljivosti z manjšim bremenom in približno 15 ali več ponovitvami uporabljamo 1–0–1–0. Pri eksplozivnih vajah številčnega tempa ne zapisujemo: gib mora biti mehansko učinkovit, hiter po namenu in ves čas nadzorovan. Mobilnostne in aerobne naloge imajo preprosto navodilo za ritem oziroma nadzor. Šest učnih nalog ohrani svoje potrjene učne protokole."
             ),
             "range_of_motion": "Pri vsaki vaji uporabi največjo amplitudo, ki jo omogočata gibljivost in nadzor. Amplitudo postopno razvijaj; ne žrtvuj položaja, stabilnosti ali neboleče izvedbe. Pri mobilnosti kombiniraj aktivno gibanje in moč skozi razpoložljivo amplitudo.",
             "progression": ("Pri aerobni vzdržljivosti postopno povečuj trajanje ali obseg, nato po potrebi intenzivnost; pri intervalih spreminjaj le eno spremenljivko naenkrat. Ohraniti moraš ponovljivo tehniko in regeneracijo."
@@ -1887,9 +2653,18 @@ def generate_program(
             "total_work_sets": total_sets,
             "exercise_frequency": dict(used_counts),
             "primary_muscle_set_exposure": (
-                {key: value for key, value in exposure.items() if value > 0}
+                dict(primary_muscle_sets)
                 if planning_goal in {"hypertrophy", "strength", "strength_hypertrophy", "fat_loss"} else {}
             ),
+            "secondary_muscle_set_exposure": (
+                dict(secondary_muscle_sets)
+                if planning_goal in {"hypertrophy", "strength", "strength_hypertrophy", "fat_loss"} else {}
+            ),
+            "estimated_muscle_exposure": (
+                estimated_muscle_exposure
+                if planning_goal in {"hypertrophy", "strength", "strength_hypertrophy", "fat_loss"} else {}
+            ),
+            "weekly_volume_audit": weekly_volume_audit,
             "time_based_work_seconds": timed_work_seconds,
             "endurance_type_work_seconds": dict(endurance_work_seconds),
             "pattern_session_frequency": dict(pattern_session_frequency),

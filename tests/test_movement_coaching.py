@@ -53,14 +53,37 @@ def test_loaded_full_range_squat_is_available_as_a_main_strength_option():
     assert selected["loaded_deep_squat"]["mobility_strength"] is True
 
 
-def test_hinge_learning_method_preserves_three_contacts_and_fourth_lumbar_control():
+def test_hinge_learning_method_uses_only_three_dowel_contacts_and_preserves_lumbar_curve():
     hinge = get_pattern_coaching("hinge")
     method = next(item for item in hinge["learning_methods"] if item["id"] == "dowel_four_point")
     assert method["exercise_id"] is None
-    assert all(term in method["description"] for term in ("trtico", "torakalnim", "zadnjim delom glave"))
-    assert "četrta kontrolna točka" in method["description"].lower()
-    assert "ledveni krivini" in method["description"].lower()
-    assert "ne sme spreminjati" in method["description"].lower()
+    assert all(term in method["description"] for term in ("trtici", "prsnem delu hrbtenice", "zadnjem delu glave"))
+    assert "naravno ledveno krivino" in method["description"].lower()
+    assert "palica je ne sme izravnati" in method["description"].lower()
+    assert "četrta kontrolna točka" not in method["description"].lower()
+
+
+def test_squat_uses_three_repetitions_and_approved_heel_support_rule():
+    squat = get_pattern_coaching("squat")
+    protocol = squat["learning_protocol"]
+    assert protocol["repetitions"] == 3
+    assert "Izvedi 3 počepe" in protocol["instruction"]
+    assert "Tri ponovitve" in next(
+        item["description"] for item in squat["learning_methods"] if item["id"] == "bodyweight_squat"
+    )
+    assert "omejena dorzalna fleksija" in protocol["adaptations"]["heel_lift"]
+    assert "zavestna progresija" in protocol["adaptations"]["heel_lift"]
+    assert "ne dodajaj predklona" in protocol["adaptations"]["heel_lift"]
+    assert "začasno podloži pete" in protocol["adaptations"]["balance"]
+
+
+def test_vertical_push_learning_is_a_very_light_overhead_press():
+    pattern = get_pattern_coaching("vertical_push")
+    method = next(item for item in pattern["learning_methods"] if item["id"] == "light_overhead_press")
+    assert "zelo lahko breme" in method["description"].lower()
+    assert "tri potiske" in method["description"].lower()
+    assert "rebra ohrani nad medenico" in method["description"].lower()
+    assert "dvig rok nad glavo brez bremena" not in method["description"].lower()
 
 
 def test_supported_lunge_method_links_to_real_catalogue_exercise():
@@ -69,17 +92,34 @@ def test_supported_lunge_method_links_to_real_catalogue_exercise():
     assert method["exercise"]["id"] == "supported_split_squat"
     assert "opora" in method["description"].lower()
 
+def test_reverse_lunge_is_the_canonical_lunge_learning_method():
+    lunge = get_pattern_coaching("lunge")
+    method = next(item for item in lunge["learning_methods"] if item["id"] == "reverse_lunge")
+    assert method["exercise"]["id"] == "reverse_lunge"
+    assert "stopi z eno nogo nazaj" in method["description"].lower()
+    assert "3–1–1" in method["description"]
 
-def test_bent_over_row_is_separate_from_hinge_but_requires_trunk_position():
+
+def test_bent_over_row_learning_starts_with_a_dowel_or_broomstick_for_every_profile():
     row = get_pattern_coaching("horizontal_pull")
     assert row["task_id"] == "bent_over_row"
     assert "predklon" in row["task"]
+    assert "palico ali metlo" in row["task"]
+    assert "brez dodatne obremenitve" in row["task"]
+    methods = {item["id"]: item for item in row["learning_methods"]}
+    stick_method = methods["dowel_bent_over_row"]
+    assert stick_method["learning_only"] is True
+    assert stick_method["exercise_id"] is None
+    assert "trtico" in stick_method["description"]
+    assert "light_one_arm_hinge_row" in methods
+    assert "scapular_coordination" in methods
+    assert "samo, če" in methods["scapular_coordination"]["description"]
     assert "dumbbell_bent_over_row" in {item["id"] for item in row["exercise_options"]}
 
 
 def test_equipment_filter_does_not_offer_barbell_row_without_barbell():
     options = get_exercise_options(
-        "horizontal_pull", equipment=["resistance_band"], experience="beginner"
+        "horizontal_pull", equipment=["resistance_band", "anchor_point"], experience="beginner"
     )
     ids = {item["id"] for item in options}
     assert "band_row" in ids
@@ -137,3 +177,11 @@ def test_horizontal_push_options_exclude_wall_push_up():
     assert "wall_push_up" not in option_ids
     assert "incline_push_up" in method_ids
     assert "push_up_incline" in option_ids
+
+
+
+def test_band_row_is_not_offered_without_a_safe_anchor_point():
+    options = get_exercise_options(
+        "horizontal_pull", equipment=["resistance_band"], experience="beginner"
+    )
+    assert "band_row" not in {item["id"] for item in options}

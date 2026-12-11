@@ -17,69 +17,72 @@ LEVEL_RANK = {"beginner": 0, "intermediate": 1, "advanced": 2}
 
 # Exercise IDs are intentionally explicit and verified against the live
 # catalogue at runtime. The order is for presentation only, never a progression.
+# C1 pilot: three practice repetitions per pattern; six internal criteria are grouped
+# into four visible checkpoints by the frontend's canonical Slovenian module registry.
 PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
     "squat": {
         "label": "Počep",
         "task_id": "controlled_squat",
-        "task": "Pet nadzorovanih počepov z lastno težo v tempu 3–1–1. Roke se gibljejo naravno: v stoji ob trupu, med spuščanjem v predročenje in med vstajanjem nazaj ob trup.",
+        "task": "Tri nadzorovane ponovitve počepa z lastno težo v tempu 3–1–1. Stopala ostanejo stabilna, kolena sledijo smeri stopal, trup in medenica ostaneta nadzorovana. Roke med spuščanjem naravno pomakni naprej.",
         "learning_protocol": {
-            "repetitions": 5,
+            "repetitions": 3,
             "tempo": "3–1–1",
             "tempo_seconds": {"lowering": 3, "bottom_pause": 1, "rising": 1},
-            "instruction": "Izvedi 5 počepov z lastno težo v tempu 3–1–1. Trup ohranjaj čim bolj pokončen, vendar ne sili v povsem navpičen položaj. Roke naj se gibljejo naravno: v stoji ob trupu, med spuščanjem v predročenje. Ohranjaj stik pete, baze palca in baze mezinca.",
+            "instruction": "Izvedi 3 počepe z lastno težo. Stopala postavi v udoben položaj in pritisk enakomerno razporedi prek treh opornih točk: pete, baze palca in baze mezinca. Hkrati pokrči kolena in kolke. Trup naj ostane čim bolj pokončen, kolikor dopuščata telesna zgradba in ravnotežje. Roke med spuščanjem naravno pomakni naprej. Tempo: 3 sekunde dol, 1 sekunda zadržek, 1 sekunda gor.",
             "how_to_perform": [
-                "Stopali postavi v udoben položaj. V zgornjem položaju naj roke sproščeno visijo ob trupu. Pritisk razporedi prek pete, baze palca in baze mezinca.",
-                "Sočasno upogibaj kolena in kolke. Trup ohranjaj čim bolj pokončen, vendar ne sili v povsem navpičen položaj; dovoli naraven nagib, ki ga zahtevata telesna zgradba in ravnotežje. Med spuščanjem se roke naravno pomaknejo v predročenje. Kolena naj sledijo smeri stopal.",
-                "Spuščaj se 3 sekunde, miruj 1 sekundo in v 1 sekundi vstani. Med vstajanjem naj se roke naravno vrnejo ob trup. Ohranjaj stik celotnega stopala s podlago in nadzorovan položaj trupa."
+                "Stopala postavi v udoben položaj. Pritisk enakomerno razporedi prek treh opornih točk: pete, baze palca in baze mezinca.",
+                "Hkrati pokrči kolena in kolke. Trup naj ostane čim bolj pokončen, kolikor dopuščata telesna zgradba in ravnotežje. Roke med spuščanjem naravno pomakni naprej.",
+                "Tempo: 3 sekunde dol – 1 sekunda zadržek – 1 sekunda gor.",
+                "Spusti se do globine, pri kateri ohraniš nadzor stopal, kolen, medenice in trupa. Zaželena je globina, pri kateri je zgornja površina stegna približno vzporedna s tlemi ali nekoliko nižje, če položaj ostane nadzorovan. Ne sili v globino, če se medenica spodvije ali se spodnji del hrbta zaokroži."
             ],
             "adaptations": {
-                "heel_lift": "Ob dvigu pete zmanjša globino in preveri dorzalno fleksijo gležnja. Podpora pod petama je začasna možnost le, če ohrani stik celotnega stopala. Dvig pete sam po sebi ne dokazuje vzroka.",
-                "forefoot_lift": "Ob dvigu prstov ne podlagaj pet. Dovoli naraven predklon, zmanjša globino ali uporabi protiutež 1–4 kg pred telesom. To je znak izgube ravnotežja, ne diagnoza omejene gibljivosti gležnja.",
-                "excessive_forward_lean": "Če je predklon pretiran ali se hrbtenica zaokroži, zmanjša globino in se vrni k učenju predklona z nevtralno hrbtenico. Po potrebi uporabi počep do stabilne tarče.",
-                "balance": "Če ravnotežje ni stabilno, zmanjša globino. Po potrebi uporabi protiutež 1–4 kg pred telesom; če to ne zadošča, uporabi TRX ali fiksen drog kot oporo za roke in vadi počep ob opori.",
-                "range": "Zmanjšaj globino in uporabi stabilno tarčo, na primer škatlo ali stol."
+                "heel_lift": "Če omejena dorzalna fleksija preprečuje stabilen počep, lahko začasno podložiš peti. Podpora je lahko tudi zavestna progresija za večji poudarek kvadricepsov; pri dvigu ohrani pokončen trup in ne dodajaj predklona.",
+                "forefoot_lift": "Ob dvigu prstov ne podlagaj pet. Zmanjšaj globino in ponovno vzpostavi stik celotnega stopala s podlago.",
+                "excessive_forward_lean": "Če je predklon trupa prekomeren, preveri omejitev dorzalne fleksije in ravnotežje. Po potrebi začasno podloži pete ali uporabi stabilno oporo. Če se spodnji del hrbta zaokroži, zmanjša globino.",
+                "balance": "Če imaš težave z ravnotežjem, uporabi stabilno oporo ali začasno podloži pete. Po potrebi zmanjša globino.",
+                "range": "Zmanjšaj globino in uporabi višjo tarčo. Reaching squat uporabi za učenje ravnotežja in stabilnosti."
             },
             "criteria": [
                 {
                     "id": "tempo",
-                    "label": "Nadzorovan tempo",
-                    "success": "Vseh pet ponovitev izvedem tekoče v tempu 3–1–1, brez padanja ali odboja.",
-                    "adjustment": "Zmanjšaj globino in ponovi pet počasnih ponovitev. Osredotoči se na enakomeren spust, mirno pavzo in nadzorovano vstajanje."
+                    "label": "Tempo",
+                    "success": "Tri ponovitve izvedem v enakomernem tempu 3–1–1.",
+                    "adjustment": "Zmanjšaj globino in ponovi tri nadzorovane ponovitve v tempu 3–1–1."
                 },
                 {
                     "id": "balance",
                     "label": "Ravnotežje",
-                    "success": "Ravnotežje ohranjam nad celotnim stopalom, brez nenadzorovanega prevesa naprej ali nazaj.",
-                    "adjustment": "Če je ravnotežje oteženo, zmanjša globino. Po potrebi uporabi lahko protiutež 1–4 kg pred telesom ali stabilno oporo za roke, na primer TRX oziroma fiksen drog; vadi počep ob opori."
+                    "success": "Ravnotežje ostane stabilno skozi vse tri ponovitve.",
+                    "adjustment": "Uporabi stabilno oporo. Če je predklon trupa prekomeren ali imaš težave z ravnotežjem, začasno podloži pete."
                 },
                 {
                     "id": "foot_stability",
-                    "label": "Stabilnost stopal",
-                    "success": "Ohranjam stik pete, baze palca in baze mezinca s podlago; stopalni lok ostaja nadzorovan.",
-                    "adjustment": "Najprej ugotovi, kateri del stopala izgublja stik. Če se dviguje peta, zmanjša globino in preveri dorzalno fleksijo gležnja. Stabilna podpora pod petama je začasna možnost le, če ponovno vzpostavi stik celotnega stopala; dvig pete sam po sebi ne dokazuje vzroka. Če se dvigujejo prsti ali sprednji del stopala, pet ne podlagaj. Dovoli naraven nagib trupa, zmanjša globino ali uporabi lahko protiutež 1–4 kg pred telesom. To ni diagnoza omejene dorzalne fleksije."
+                    "label": "Stopala",
+                    "success": "Stopala ostanejo v stiku s podlago prek pete, baze palca in baze mezinca.",
+                    "adjustment": "Najprej zmanjša globino. Podpora pod petami je začasna možnost, kadar je predklon trupa prekomeren ali imaš težave z ravnotežjem; dvig pete sam po sebi ni razlog za podlaganje."
                 },
                 {
                     "id": "knee_control",
-                    "label": "Stabilnost kolen",
-                    "success": "Koleni ostajata stabilni in sledita smeri stopal, brez nenadzorovanega uhajanja navznoter.",
-                    "adjustment": "Zmanjšaj globino in usmeri pozornost na stabilno gibanje kolen v smeri stopal."
+                    "label": "Kolena",
+                    "success": "Kolena sledijo smeri stopal.",
+                    "adjustment": "Zmanjšaj globino in usmeri kolena v smeri stopal."
                 },
                 {
                     "id": "trunk_control",
-                    "label": "Nadzor trupa",
-                    "success": "Trup ohranjam čim bolj pokončen glede na svojo telesno zgradbo; gibanje trupa in medenice ostaja nadzorovano.",
-                    "adjustment": "Ne nagibaj se naprej namenoma. Če se trup pretirano nagiba ali izgubiš nevtralni položaj hrbtenice, zmanjša globino in ponovi učenje kolčnega pregiba. Po potrebi uporabi stabilno tarčo."
+                    "label": "Trup in medenica",
+                    "success": "Trup in medenica ostaneta nadzorovana; spodnji del hrbta se ne zaokroži.",
+                    "adjustment": "Zmanjšaj globino ali uporabi višjo tarčo. Če je predklon trupa prekomeren, začasno podloži pete. Reaching squat uporabi za učenje ravnotežja in stabilnosti."
                 },
                 {
                     "id": "tolerated_rom",
-                    "label": "Nadzor amplitude",
-                    "success": "Dosegam ponovljivo globino, pri kateri ohranjam nadzor stopal, kolen in trupa, brez siljenja v amplitudo.",
-                    "adjustment": "Začasno uporabi manjšo, udobno globino in jo postopno povečuj šele, ko ohranjaš nadzor."
+                    "label": "Amplituda",
+                    "success": "Uporabim ponovljivo globino, pri kateri ohranim nadzor stopal, kolen, medenice in trupa.",
+                    "adjustment": "Zmanjšaj globino in jo postopoma povečuj šele, ko ohranjaš nadzor."
                 }
             ]
         },
         "exercise_ids": [
-            "supported_squat", "chair_sit_to_stand", "reaching_squat", "air_squat", "squat_goblet", "loaded_deep_squat",
+            "supported_squat", "chair_sit_to_stand", "reaching_squat", "air_squat", "heel_elevated_squat", "squat_goblet", "loaded_deep_squat",
             "two_dumbbell_squat", "dumbbell_squat_side",
             "dumbbell_squat_front_rack", "back_squat", "front_squat",
         ],
@@ -87,7 +90,7 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
             {
                 "id": "bodyweight_squat",
                 "label": "Počep z lastno težo",
-                "description": "Izvedi pet ponovitev v tempu 3–1–1. Roke se gibljejo naravno: v stoji ob trupu, med spuščanjem v predročenje in med vstajanjem nazaj ob trup. Nato preveri šest kontrolnih točk in po potrebi uporabi ustrezno prilagoditev.",
+                "description": "Tri ponovitve izvedi v tempu 3–1–1. Roke se gibljejo naravno: v stoji ob trupu, med spuščanjem v predročenje. Uporabi štiri vidne kontrolne točke in po potrebi ustrezno prilagoditev.",
                 "exercise_id": "air_squat",
             },
             {
@@ -113,36 +116,30 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
     "hinge": {
         "label": "Predklon z nevtralno hrbtenico",
         "task_id": "dowel_rdl_pattern",
-        "task": "Predklon z lahkim pripomočkom; amplituda se konča pred izgubo nadzora položaja hrbtenice.",
+        "task": "Izvedi 3 predklone s palico v tempu 3–1–1. Boke pomikaj nazaj, kolena naj ostanejo rahlo pokrčena, naravna ledvena krivina pa ohranjena.",
         "exercise_ids": [
-            "wall_hip_hinge", "bodyweight_hip_hinge", "dumbbell_deadlift",
+            "bodyweight_hip_hinge", "dumbbell_deadlift",
             "romanian_deadlift", "deadlift", "kettlebell_lateral_deadlift", "supported_single_leg_rdl", "single_leg_rdl",
         ],
         "learning_methods": [
             {
                 "id": "dowel_four_point",
-                "label": "Predklon s palico – tri stične in ena kontrolna točka",
+                "learning_only": True,
+                "equipment_free": True,
+                "label": "Predklon s palico – tri stične točke",
                 "description": (
-                    "Palica ohranja stik s trtico oziroma križnično-sakralnim predelom, "
-                    "torakalnim delom hrbtenice in zadnjim delom glave. Četrta kontrolna "
-                    "točka je roka, ki drži palico v ledveni krivini. Položaj roke oziroma "
-                    "ohranjena ledvena krivina se med predklonom ne sme spreminjati. "
-                    "Cilj je ohraniti posameznikovo nevtralno krivino, ne izravnati hrbtenice."
+                    "Palica ohranja stik na zadnjem delu glave, prsnem delu hrbtenice in "
+                    "trtici oziroma križnici. Ohrani naravno ledveno krivino; palica je ne "
+                    "sme izravnati. Boke pomikaj nazaj, trup pa se kot celota nagne naprej."
                 ),
                 "exercise_id": None,
-            },
-            {
-                "id": "wall_hip_hinge",
-                "label": "Predklon ob steni",
-                "description": "Uči pomik bokov nazaj in nadzorovan predklon z nevtralnim položajem hrbtenice. Pri nelagodju v hrbtu zmanjša amplitudo in obremenitev; začni ob steni, ohrani nadzor trupa in ne sili v globino.",
-                "exercise_id": "wall_hip_hinge",
             },
         ],
     },
     "horizontal_push": {
         "label": "Horizontalni potisk – skleca",
         "task_id": "push_up",
-        "task": "Skleca v različici, ki omogoča nadzor trupa, lopatic, komolcev in amplitude.",
+        "task": "Izvedi 3 sklece na stabilni, nepremični povišani opori v tempu 3–0–1. Ohrani nadzor trupa, lopatic, komolcev in zapestij.",
         "exercise_ids": [
             "push_up_incline", "push_up", "push_up_decline",
             "dumbbell_bench_press", "barbell_bench_press",
@@ -159,47 +156,67 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
     "horizontal_pull": {
         "label": "Horizontalni poteg – veslanje",
         "task_id": "bent_over_row",
-        "task": "Najprej nadzor gibanja lopatic in rok pri horizontalnem potegu brez bremena; obremenjeno veslanje v predklonu šele po potrjenem nadzoru predklona in koordinacije potega.",
+        "task": "Izvedi 3 ponovitve veslanja v predklonu s palico ali metlo v tempu 1–1–2. Najprej vzpostavi predklon s tremi stičnimi točkami palice; nato z njo vadi pot komolcev in nadzor lopatic. Trup ostane stabilen. Palica je učni pripomoček brez dodatne obremenitve. TRX oziroma inverzno veslanje in veslanje z elastiko sta ločeni različici horizontalnega potega.",
         "exercise_ids": [
             "band_row", "trx_row", "ring_row", "one_arm_row",
             "kettlebell_one_arm_row", "dumbbell_bent_over_row", "barbell_bent_over_row",
         ],
         "learning_methods": [
             {
-                "id": "scapular_coordination",
+                "id": "dowel_bent_over_row",
                 "learning_only": True,
-                "label": "Učenje gibanja lopatic brez dodatnega bremena",
+                "equipment_free": True,
+                "label": "Veslanje v predklonu s palico ali metlo",
                 "description": (
-                    "Najprej v pokončnem položaju in nato v predklonu vadi nadzorovano "
-                    "pomikanje lopatic naprej in nazaj (protrakcija/retrakcija), brez "
-                    "dvigovanja ramen proti ušesom. To je učna naloga, ne obremenjena vaja."
+                    "Najprej s palico ob hrbtu utrdi predklon in tri stične točke: zatilje, "
+                    "zgornji del hrbta ter trtico oziroma križnico. Nato palico primi z obema "
+                    "rokama in izvedi tri nadzorovane ponovitve gibalne poti veslanja v tempu "
+                    "1–1–2. Komolce vodi nazaj, lopatici nadzorovano približaj in ju pri "
+                    "vračanju razmakni. Trup ostane v istem položaju. Palica ali metla je "
+                    "učni pripomoček brez dodatne obremenitve."
                 ),
                 "exercise_id": None,
             },
             {
                 "id": "light_one_arm_hinge_row",
-                "label": "Enoročno veslanje v predklonu z lahkim bremenom",
+                "label": "Veslanje v predklonu z zelo lahkim bremenom",
                 "description": (
-                    "Z zelo lahko ročko ali kettlebellom najprej utrdi koordinacijo lopatice "
-                    "in komolca. Trup ostane stabilen; če položaja predklona še ne obvladaš, "
-                    "uporabi katalogizirano različico veslanja z oporo."
+                    "Najprej neposredno preveri tri nadzorovane ponovitve veslanja v predklonu "
+                    "z zelo lahkim bremenom. Kot trupa ostane stabilen, brez zibanja ali "
+                    "rotacije. Če položaj trupa ni stabilen, dodaj predklon s palico in nato "
+                    "ponovi veslanje. Če je nadzor lopatic slab, dodaj približevanje in "
+                    "odmikanje lopatic brez bremena; to je ciljana učna naloga, ne regresija "
+                    "veslanja. Breme ne povečuj, dokler izvedba ni ponovljiva."
                 ),
                 "exercise_id": "one_arm_row",
             },
             {
-                "id": "light_barbell_row",
-                "label": "Veslanje z lahko palico",
+                "id": "scapular_coordination",
+                "learning_only": True,
+                "label": "Približevanje in odmikanje lopatic brez bremena (po potrebi)",
                 "description": (
-                    "Šele ko sta koordinacija lopatic in položaj predklona zanesljiva, "
-                    "uvedi veslanje z lahko palico. Breme povečuj šele ob nespremenjeni "
-                    "tehniki in nadzorovanem vračanju."
+                    "To nalogo dodaj samo, če pri začetnem preizkusu veslanja nadzor lopatic "
+                    "ni ustrezen. Vadi nadzorovano približevanje in odmikanje lopatic brez "
+                    "dvigovanja ramen, potiskanja prsnega koša naprej ali premikanja trupa. "
+                    "Nato ponovno preveri dejansko veslanje."
+                ),
+                "exercise_id": None,
+            },
+            {
+                "id": "light_barbell_row",
+                "label": "Veslanje v predklonu z zelo lahko palico",
+                "description": (
+                    "Izvedi tri nadzorovane ponovitve z zelo lahko palico in ohrani stabilen "
+                    "kot trupa. Če se trup premika, najprej utrdi predklon s palico; če je "
+                    "nadzor lopatic slab, dodaj brezbremensko koordinacijo lopatic. Nato "
+                    "ponovi veslanje. Breme povečuj šele ob ponovljivi izvedbi."
                 ),
                 "exercise_id": "barbell_bent_over_row",
             },
             {
                 "id": "band_row",
-                "label": "Veslanje z elastiko",
-                "description": "Za manjši upor uporabi lažjo elastiko, počasen povratek in nadzor lopatic; sidrišče mora biti varno pritrjeno.",
+                "label": "Veslanje z elastiko – ločena različica",
+                "description": "Samostojna različica horizontalnega potega, ne regresija veslanja v predklonu. Uporabi jo le z varno potrjenim sidriščem.",
                 "exercise_id": "band_row",
             },
         ],
@@ -207,28 +224,42 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
     "vertical_push": {
         "label": "Potisk nad glavo",
         "task_id": "overhead_press",
-        "task": "Potisk nad glavo z zelo lahkim bremenom, primernim za razpoložljivo opremo. Izvedi nekaj ponovitev v udobni amplitudi in nadzorovanem tempu. To je učna vaja in preizkus izvedbe, ne test maksimalne moči.",
+        "task": "Izvedi 3 potiske nad glavo z zelo lahkim bremenom v tempu 2–0–2. Ramen ne dviguj proti ušesom. Uporabi nadzorovano amplitudo.",
         "exercise_ids": [
             "overhead_press", "band_overhead_press", "plate_overhead_press", "barbell_overhead_press",
         ],
         "learning_methods": [
             {
                 "id": "light_overhead_press",
+                "learning_only": True,
+                "equipment_free": True,
                 "label": "Zelo lahek potisk nad glavo",
-                "description": "Izberi zelo lahko breme, ki ustreza razpoložljivi opremi. Iz stoječega položaja potisni breme nad glavo po udobni poti; zapestja naj bodo približno nad komolci. Lopatice se med dvigom naravno rotirajo navzgor. Ohrani nadzor reber in medenice; ne kompenziraj z usločenjem križa. Uporabi ponovljivo amplitudo. To ni test maksimalne moči. Ob bolečini, nestabilnosti ali izgubi nadzora prekini.",
+                "description": "Uporabi zelo lahko breme, na primer majhno plastenko vode, ali najlažje razpoložljivo primerno breme. Izvedi tri potiske v tempu 2–0–2. Zapestji naj bosta približno nad komolcema, obe roki naj se gibljeta usklajeno. Ramen ne dviguj proti ušesom. Rebra ohrani nad medenico in uporabi nadzorovano amplitudo. Ob bolečini, nestabilnosti ali izgubi nadzora prekini.",
                 "exercise_id": None,
             },
         ],
     },
     "lunge": {
-        "label": "Izpadni korak",
+        "label": "Vzvratni izpadni korak",
         "task_id": "controlled_lunge",
-        "task": "Izpadni korak oziroma statični razkorak v nadzorovanem obsegu in z ustrezno oporo.",
+        "task": "Izvedi 3 vzvratne izpadne korake na vsako nogo v tempu 3–1–1. Ohrani stabilno ravnotežje, položaj stopal ter nadzor kolen, medenice in trupa.",
         "exercise_ids": [
             "supported_split_squat", "split_squat", "reverse_lunge",
             "forward_lunge", "walking_lunge", "rear_foot_elevated_split_squat", "atg_split_squat",
         ],
         "learning_methods": [
+            {
+                "id": "reverse_lunge",
+                "label": "Vzvratni izpadni korak",
+                "description": (
+                    "Začni stoje s stopali v širini bokov. Stopi z eno nogo nazaj, "
+                    "spusti se samo v nadzorovan obseg, nato se vrni v začetni položaj. "
+                    "Sprednje stopalo ostane stabilno, koleno sledi smeri stopala, "
+                    "medenica in trup ostaneta nadzorovana. Izvedi tri ponovitve na "
+                    "vsako stran v tempu 3–1–1."
+                ),
+                "exercise_id": "reverse_lunge",
+            },
             {
                 "id": "supported_split_squat",
                 "label": "Izpadni počep na mestu z oporo",
@@ -322,10 +353,8 @@ def validate_symptom_regression_report(
         raise MovementCoachingError(
             "Pri podprtem počepu mora biti navedena preverjena opora: TRX, elastika, fiksni drog ali stabilna opora."
         )
-    if test.get("variation_id") in {"supported_squat", "band_row", "band_overhead_press"} and support_method == "band" and test.get("anchor_point_confirmed") is not True:
+    if test.get("variation_id") in {"supported_squat", "band_overhead_press"} and support_method == "band" and test.get("anchor_point_confirmed") is not True:
         raise MovementCoachingError("Za uporabo elastike mora biti potrjeno varno, namensko sidrišče.")
-    if test.get("variation_id") == "trx_row" and support_method != "trx":
-        raise MovementCoachingError("Za veslanje s TRX mora biti izrecno potrjena uporaba TRX.")
     if (
         decision != "REGRESS"
         or test.get("status") != "tolerated"

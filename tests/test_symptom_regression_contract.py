@@ -221,3 +221,13 @@ def test_symptomatic_pattern_is_omitted_after_failed_retest():
 def test_overhead_arm_raise_symptoms_do_not_trigger_a_loaded_regression():
     from training.movement_assessment import SYMPTOM_REGRESSION_VARIANTS
     assert SYMPTOM_REGRESSION_VARIANTS["vertical_push"] == ()
+
+
+@pytest.mark.parametrize("variation,support", [("band_row", "band"), ("trx_row", "trx")])
+def test_band_and_trx_rows_are_not_symptom_regressions_of_bent_over_row(variation, support):
+    assert SYMPTOM_REGRESSION_VARIANTS["horizontal_pull"] == ()
+    with pytest.raises(MovementCoachingError):
+        validate_symptom_regression_report(
+            _report(variation=variation, support_method=support),
+            "REGRESS", variation, SYMPTOM_REGRESSION_VARIANTS["horizontal_pull"],
+        )

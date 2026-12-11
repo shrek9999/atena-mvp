@@ -23,9 +23,10 @@ def add_app_cors_headers(response):
         "https://gregajenko.si",
         "https://www.gregajenko.si",
         "https://deploy-preview-7--tiny-figolla-016703.netlify.app",
+        "https://atena-ai-trener.pages.dev",
         "https://pilot-atena-profile-history.atena-ai-trener.pages.dev",
     }
-    if origin in allowed_origins or re.fullmatch(r"https://[a-f0-9]{8}\\.atena-ai-trener\\.pages\\.dev", origin):
+    if origin in allowed_origins or re.fullmatch(r"https://[a-z0-9][a-z0-9-]*\.atena-ai-trener\.pages\.dev", origin, re.IGNORECASE):
         response.headers["Access-Control-Allow-Origin"] = origin
         response.headers["Vary"] = "Origin"
         response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS"

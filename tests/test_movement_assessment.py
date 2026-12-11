@@ -57,6 +57,8 @@ def test_mobility_tasks_are_explicit_and_map_only_to_relevant_patterns():
     assert TASK_PATTERNS["hip_mobility"] == {"squat", "hinge", "lunge"}
     assert MOVEMENT_TASKS["hip_mobility"] == "aktivni upogib kolka v leže (koleno proti prsnemu košu)"
     assert TASK_PATTERNS["shoulder_mobility"] == {"vertical_push"}
+    from training.movement_assessment import SUPPORTED_VARIANTS
+    assert SUPPORTED_VARIANTS["vertical_push"] == ("band_overhead_press",)
 
 
 def test_coordination_is_not_inferred_from_general_training_experience():
@@ -109,9 +111,12 @@ def test_public_task_labels_match_everyday_activities_in_the_user_interface():
     from training.movement_assessment import MOVEMENT_TASKS
 
     assert MOVEMENT_TASKS["locomotion"] == "hoja po ravni podlagi"
-    assert MOVEMENT_TASKS["squat"] == "vstajanje s stola"
-    assert MOVEMENT_TASKS["hinge"] == "pobiranje lahkega predmeta s tal"
-    assert MOVEMENT_TASKS["overhead"] == "doseganje nad višino ramen"
+    assert MOVEMENT_TASKS["squat"] == "prosti počep z lastno težo"
+    assert MOVEMENT_TASKS["hinge"] == "predklon s palico ali metlo"
+    assert MOVEMENT_TASKS["lunge"] == "vzvratni izpadni korak"
+    assert MOVEMENT_TASKS["push"] == "skleca na stabilni povišani opori"
+    assert MOVEMENT_TASKS["pull"] == "veslanje v predklonu s palico ali metlo"
+    assert MOVEMENT_TASKS["overhead"] == "potisk nad glavo z zelo lahkim bremenom"
     assert MOVEMENT_TASKS["ankle_dorsiflexion"] == "pomik kolena naprej nad stopalo ob peti na tleh"
 
 

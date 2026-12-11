@@ -1,4 +1,5 @@
 from training.exercise_progression import (
+    _next_progression_variant,
     apply_exercise_progression,
     recommend_exercise_progression,
 )
@@ -22,7 +23,7 @@ def record(day, exercises, *, difficulty="moderate", recovery="good", completed=
 
 def exercise(exercise_id, *, reps=(10, 10, 10), load=20, rir=(4, 4, 3),
              quality="controlled", tempo="followed", tempo_target="3–1–1–0",
-             target=(8, 12), sets=3):
+             range_control="maintained", target=(8, 12), sets=3):
     return {
         "exercise_id": exercise_id,
         "planned_sets": sets,
@@ -30,6 +31,7 @@ def exercise(exercise_id, *, reps=(10, 10, 10), load=20, rir=(4, 4, 3),
         "target_reps_max": target[1],
         "execution_quality": quality,
         "tempo_control": tempo,
+        "range_control": range_control,
         **({"tempo_target": tempo_target} if tempo_target is not None else {}),
         "set_results": [
             {"reps": rep, "load_kg": load, "rir": reserve}
@@ -40,6 +42,133 @@ def exercise(exercise_id, *, reps=(10, 10, 10), load=20, rir=(4, 4, 3),
 
 def decision(items, exercise_id):
     return next(item for item in items if item["exercise_id"] == exercise_id)
+
+
+def test_runtime_progression_selector_skips_main_to_mobility_role_mismatch(monkeypatch):
+    from training import exercise_progression as engine
+
+    source = {
+        "id": "test_main",
+        "pattern": "squat",
+        "training_role": "main",
+        "progression_ids": ["test_mobility"],
+    }
+    target = {
+        "id": "test_mobility",
+        "pattern": "squat",
+        "training_role": "mobility",
+        "goals": ["strength_hypertrophy"],
+        "level": "beginner",
+        "equipment": ["bodyweight"],
+        "equipment_any": [],
+        "unilateral": False,
+    }
+    monkeypatch.setattr(engine, "get_exercise", lambda item_id: source if item_id == "test_main" else target)
+    profile = {"goal": "strength_hypertrophy", "experience": "beginner", "equipment": ["bodyweight"]}
+    assert engine._next_progression_variant("test_main", profile) is None
+
+
+def test_main_exercise_does_not_progress_to_a_mobility_only_variant():
+    profile = {
+        "goal": "strength_hypertrophy",
+        "experience": "beginner",
+        "equipment": ["bodyweight", "chair", "household_support"],
+    }
+    target = _next_progression_variant("chair_sit_to_stand", profile)
+    assert target is not None
+    assert target["id"] == "air_squat"
+    assert target["training_role"] == "main"
+
+
+def test_mobility_reaching_squat_can_progress_to_a_main_work_squat():
+    profile = {
+        "goal": "strength_hypertrophy",
+        "experience": "beginner",
+        "equipment": ["bodyweight"],
+    }
+    target = _next_progression_variant("reaching_squat", profile)
+    assert target is not None
+    assert target["id"] == "air_squat"
+
+
+def test_single_leg_box_squat_does_not_regress_to_goblet_squat():
+    profile = {
+        "goal": "strength_hypertrophy",
+        "experience": "intermediate",
+        "equipment": ["bodyweight", "chair", "kettlebell"],
+    }
+    assert _next_progression_variant("single_leg_box_squat", profile) is None
+
+
+def test_advanced_single_leg_box_squat_can_progress_to_pistol_when_lunge_is_ready():
+    profile = {
+        "goal": "strength_hypertrophy",
+        "experience": "advanced",
+        "equipment": ["bodyweight", "chair"],
+    }
+    target = _next_progression_variant("single_leg_box_squat", profile, {"lunge"})
+    assert target is not None
+    assert target["id"] == "pistol_squat"
+
+
+def test_bodyweight_glute_bridge_has_a_no_equipment_progression_path():
+    beginner = {"goal": "hypertrophy", "experience": "beginner", "equipment": ["bodyweight"]}
+    regular = {"goal": "hypertrophy", "experience": "intermediate", "equipment": ["bodyweight", "chair"]}
+    first = _next_progression_variant("glute_bridge", beginner)
+    second = _next_progression_variant("long_lever_glute_bridge", regular)
+    assert first is not None and first["id"] == "long_lever_glute_bridge"
+    assert second is not None and second["id"] == "elevated_heel_hip_lift"
+
+
+def test_heel_elevated_squat_keeps_its_support_until_user_confirms_it_is_no_longer_needed():
+    profile = {
+        "goal": "strength_hypertrophy",
+        "experience": "intermediate",
+        "equipment": ["bodyweight", "barbell", "rack", "weight_plate"],
+    }
+    assert _next_progression_variant("heel_elevated_squat", profile, {"squat"}) is None
+
+    profile["heel_elevation_no_longer_needed"] = True
+    target = _next_progression_variant("heel_elevated_squat", profile, {"squat"})
+    assert target is not None
+    assert target["id"] == "front_squat"
+
+
+def test_kettlebell_only_user_has_a_squat_variant_after_goblet_squat():
+    profile = {
+        "goal": "strength_hypertrophy",
+        "experience": "intermediate",
+        "equipment": ["bodyweight", "kettlebell"],
+    }
+    target = _next_progression_variant("squat_goblet", profile)
+    assert target is not None
+    assert target["id"] == "loaded_deep_squat"
+
+
+def test_progression_guidance_never_exposes_internal_catalogue_ids():
+    program = {
+        "sessions": [{
+            "exercises": [{
+                "exercise_id": "squat_goblet",
+                "name": "Goblet počep",
+                "prescription": {"sets": 3, "reps": "8–12", "tempo": "3–1–1–0", "rir": 3},
+            }]
+        }]
+    }
+    recommendation = [{
+        "exercise_id": "squat_goblet",
+        "decision": "progress_variation",
+        "reason": "Dve primerljivi izvedbi.",
+    }]
+    updated = apply_exercise_progression(
+        program,
+        recommendation,
+        profile={"goal": "strength_hypertrophy", "experience": "intermediate", "equipment": ["kettlebell"]},
+        capacity_ready_patterns=[],
+    )
+    guidance = updated["sessions"][0]["exercises"][0]["prescription"]["variation_progression_guidance"]
+    assert "loaded_deep_squat" not in guidance
+    assert "Obremenjeni globoki počep" in guidance
 
 
 def test_two_positive_exposures_progress_only_the_exercise_that_responded_well():
@@ -175,6 +304,176 @@ def test_duplicate_exercise_entries_in_one_session_count_as_one_exposure():
     assert decision(result, "squat_goblet")["exposures_recorded"] == 1
 
 
+def test_compensated_range_triggers_technique_review_for_that_exercise():
+    sessions = [
+        record("2026-11-03", [exercise("squat_goblet", range_control="compensated")]),
+        record("2026-10-30", [exercise("squat_goblet")]),
+    ]
+    result = decision(recommend_exercise_progression(sessions), "squat_goblet")
+    assert result["decision"] == "technique_review"
+    assert "kompenzacijo" in result["reason"].lower()
+
+
+def test_reduced_range_holds_progression_until_planned_range_is_repeated():
+    sessions = [
+        record("2026-11-03", [exercise("squat_goblet", range_control="reduced")]),
+        record("2026-10-30", [exercise("squat_goblet")]),
+    ]
+    result = decision(recommend_exercise_progression(sessions), "squat_goblet")
+    assert result["decision"] == "hold"
+    assert "manjšo amplitudo" in result["reason"].lower()
+
+
+def test_unknown_range_control_never_counts_as_progression_readiness():
+    sessions = [
+        record("2026-11-03", [exercise("squat_goblet", range_control="unknown")]),
+        record("2026-10-30", [exercise("squat_goblet")]),
+    ]
+    result = decision(recommend_exercise_progression(sessions), "squat_goblet")
+    assert result["decision"] == "collect_data"
+    assert "amplitude" in result["reason"].lower()
+
+
+def test_progress_variation_selects_kettlebell_goblet_squat_when_available():
+    program = {"sessions": [{"exercises": [{
+        "exercise_id": "air_squat",
+        "name": "Počep z lastno težo (air squat)",
+        "pattern": "squat",
+        "equipment": ["bodyweight"],
+        "prescription": {"sets": 3, "reps": "12–20", "tempo": "2–1–1–0", "rir": 3},
+    }]}]}
+    result = apply_exercise_progression(
+        program,
+        [{
+            "exercise_id": "air_squat",
+            "pattern": "squat",
+            "decision": "progress_variation",
+            "reason": "Dve kakovostni izpostavitvi.",
+            "recent_load_kg": 0,
+        }],
+        profile={"goal": "hypertrophy", "experience": "beginner", "equipment": ["kettlebell"]},
+        capacity_ready_patterns={"squat"},
+    )
+    exercise_result = result["sessions"][0]["exercises"][0]
+    assert exercise_result["exercise_id"] == "squat_goblet"
+    assert exercise_result["name"] == "Goblet počep"
+    assert exercise_result["equipment"] == ["kettlebell"]
+    assert exercise_result["prescription"]["reps"] == "8–12"
+    assert exercise_result["prescription"]["exercise_progression"]["automatic_variant_change"] is True
+    assert exercise_result["prescription"]["exercise_progression"]["automatic_load_change"] is False
+    assert "lahkim razpoložljivim bremenom" in exercise_result["prescription"]["load_guidance"]
+    assert exercise_result["prescription"]["load_guidance_sl"] == exercise_result["prescription"]["load_guidance"]
+    assert "Start with a light available load" in exercise_result["prescription"]["load_guidance_en"]
+    assert exercise_result["prescription"]["variation_progression_guidance_sl"] == exercise_result["prescription"]["variation_progression_guidance"]
+    assert "After two comparable" in exercise_result["prescription"]["variation_progression_guidance_en"]
+
+
+def test_reduced_or_compensated_range_changes_the_next_range_guidance():
+    for control, decision_name, expected in [
+        ("reduced", "hold", "manjšo amplitudo"),
+        ("compensated", "technique_review", "zmanjšaj amplitudo"),
+    ]:
+        program = {"sessions": [{"exercises": [{
+            "exercise_id": "squat_goblet",
+            "name": "Goblet počep",
+            "pattern": "squat",
+            "prescription": {"sets": 3, "reps": "8–12", "tempo": "3–1–1–0", "rir": 3},
+        }]}]}
+        result = apply_exercise_progression(
+            program,
+            [{
+                "exercise_id": "squat_goblet",
+                "pattern": "squat",
+                "decision": decision_name,
+                "reason": "Odziv amplitude.",
+                "recent_range_control": control,
+            }],
+        )
+        guidance = result["sessions"][0]["exercises"][0]["prescription"]["range_of_motion_guidance"]
+        assert expected in guidance.lower()
+        prescription = result["sessions"][0]["exercises"][0]["prescription"]
+        assert prescription["range_of_motion_guidance_sl"] == guidance
+        assert prescription["range_of_motion_guidance_en"]
+
+
+def test_unilateral_variant_requires_separate_lunge_capacity():
+    def plan():
+        return {"sessions": [{"exercises": [{
+            "exercise_id": "air_squat",
+            "name": "Počep z lastno težo (air squat)",
+            "pattern": "squat",
+            "equipment": ["bodyweight"],
+            "prescription": {"sets": 3, "reps": "12–20", "tempo": "3–1–1–0", "rir": 3},
+        }]}]}
+
+    recommendation = [{
+        "exercise_id": "air_squat", "pattern": "squat",
+        "decision": "progress_variation", "reason": "Dve kakovostni izpostavitvi.",
+    }]
+    profile = {"goal": "hypertrophy", "experience": "intermediate", "equipment": ["chair"]}
+
+    without_lunge = apply_exercise_progression(
+        plan(), recommendation, profile=profile, capacity_ready_patterns={"squat"}
+    )
+    assert without_lunge["sessions"][0]["exercises"][0]["exercise_id"] == "air_squat"
+
+    with_lunge = apply_exercise_progression(
+        plan(), recommendation, profile=profile, capacity_ready_patterns={"squat", "lunge"}
+    )
+    assert with_lunge["sessions"][0]["exercises"][0]["exercise_id"] == "single_leg_box_squat"
+
+
+def test_progress_variation_without_equipment_uses_tempo_not_invented_load_or_gear():
+    program = {"sessions": [{"exercises": [{
+        "exercise_id": "air_squat",
+        "name": "Počep z lastno težo (air squat)",
+        "pattern": "squat",
+        "equipment": ["bodyweight"],
+        "prescription": {"sets": 3, "reps": "12–20", "tempo": "2–1–1–0", "rir": 3},
+    }]}]}
+    result = apply_exercise_progression(
+        program,
+        [{
+            "exercise_id": "air_squat",
+            "pattern": "squat",
+            "decision": "progress_variation",
+            "reason": "Dve kakovostni izpostavitvi.",
+            "recent_load_kg": None,
+        }],
+        profile={"goal": "hypertrophy", "experience": "beginner", "equipment": ["bodyweight"]},
+        capacity_ready_patterns={"squat"},
+    )
+    exercise_result = result["sessions"][0]["exercises"][0]
+    assert exercise_result["exercise_id"] == "air_squat"
+    assert exercise_result["equipment"] == ["bodyweight"]
+    assert exercise_result["prescription"]["tempo"] == "2–1–1–0"
+    assert exercise_result["prescription"]["reps"] == "12–20"
+    assert exercise_result["prescription"]["exercise_progression"]["automatic_tempo_change"] is False
+    assert exercise_result["prescription"]["exercise_progression"]["automatic_variant_change"] is False
+    assert exercise_result["prescription"]["tempo_description_sl"]
+    assert exercise_result["prescription"]["tempo_description_en"]
+
+
+def test_progress_variation_does_not_change_exercise_without_capacity_readiness():
+    program = {"sessions": [{"exercises": [{
+        "exercise_id": "air_squat",
+        "name": "Počep z lastno težo (air squat)",
+        "pattern": "squat",
+        "equipment": ["bodyweight"],
+        "prescription": {"sets": 3, "reps": "12–20", "tempo": "3–1–1–0", "rir": 3},
+    }]}]}
+    result = apply_exercise_progression(
+        program,
+        [{"exercise_id": "air_squat", "pattern": "squat", "decision": "progress_variation", "reason": "Test."}],
+        profile={"goal": "hypertrophy", "experience": "beginner", "equipment": ["kettlebell"]},
+        capacity_ready_patterns=set(),
+    )
+    exercise_result = result["sessions"][0]["exercises"][0]
+    assert exercise_result["exercise_id"] == "air_squat"
+    assert exercise_result["prescription"]["tempo"] == "3–1–1–0"
+    assert exercise_result["prescription"]["exercise_progression"]["automatic_variant_change"] is False
+
+
 def test_missing_rir_never_counts_as_readiness_to_progress():
     missing = exercise("squat_goblet", rir=(None, None, None))
     sessions = [
@@ -284,6 +583,7 @@ def test_discomfort_stops_all_exercise_progression():
 def test_aerobic_time_is_not_progressed_from_duration_and_rir_alone():
     aerobic = {
         "exercise_id": "running_easy",
+        "range_control": "not_applicable",
         "planned_sets": 1,
         "target_work_seconds": 1200,
         "execution_quality": "controlled",
@@ -302,6 +602,7 @@ def test_aerobic_time_is_not_progressed_from_duration_and_rir_alone():
 def test_two_successful_timed_exposures_increase_work_by_a_meaningful_step():
     timed = {
         "exercise_id": "deep_squat_hold",
+        "range_control": "maintained",
         "planned_sets": 3,
         "target_work_seconds": 30,
         "execution_quality": "controlled",
@@ -341,7 +642,7 @@ def test_recommendations_are_applied_to_matching_exercises_only():
     ]
     result = apply_exercise_progression(program, recommendations)
     squat, push = result["sessions"][0]["exercises"]
-    assert squat["prescription"]["reps"] == "9–12"
+    assert squat["prescription"]["reps"] == "10–12"
     assert push["prescription"]["reps"] == "7–11"
     assert squat["prescription"]["sets"] == 3
     assert push["prescription"]["sets"] == 3
@@ -365,7 +666,7 @@ def test_load_increase_recommendation_is_applied_as_guidance_without_inventing_a
     assert "20 kg" in prescription["load_guidance"]
     assert "najmanjši razpoložljivi dvig" in prescription["load_guidance"]
     assert prescription["sets"] == 3
-    assert prescription["reps"] == "8–12"
+    assert prescription["reps"] == "10–12"
     assert prescription["exercise_progression"]["automatic_load_change"] is False
 
 
@@ -383,8 +684,11 @@ def test_no_load_progression_returns_a_small_variation_step_without_automatic_ex
     apply_exercise_progression(program, [recommendation])
     exercise_item = program["sessions"][0]["exercises"][0]
     assert exercise_item["exercise_id"] == "push_up"
-    assert "Skleca z nižjo oporo" in exercise_item["prescription"]["variation_progression_guidance"]
-    assert "samo eno glavno spremenljivko" in exercise_item["prescription"]["variation_progression_guidance"]
+    assert "Naslednja različica še ni potrjena za tvojo opremo in pripravljenost." in exercise_item["prescription"]["variation_progression_guidance"]
+    assert "Skleca z nižjo oporo" not in exercise_item["prescription"]["variation_progression_guidance"]
+    assert "Ne dodajaj ponovitev v nedogled" in exercise_item["prescription"]["variation_progression_guidance"]
+    assert exercise_item["prescription"]["variation_progression_guidance_sl"] == exercise_item["prescription"]["variation_progression_guidance"]
+    assert exercise_item["prescription"]["variation_progression_guidance_en"]
 
 
 def test_incomplete_sessions_are_not_used_as_progression_exposures():
@@ -585,6 +889,10 @@ def test_apply_progression_adds_explicit_load_guidance_for_mild_symptoms():
     assert prescription["rir"] == 4
     assert prescription["tempo"] == "4–1–2–0"
     assert "Zmanjšaj breme" in prescription["load_guidance"]
+    assert prescription["load_guidance_sl"] == prescription["load_guidance"]
+    assert "Reduce the load" in prescription["load_guidance_en"]
+    assert prescription["symptom_range_guidance_sl"]
+    assert prescription["symptom_range_guidance_en"]
 
 
 def test_mild_stable_symptom_accepts_currently_tolerated_range_without_forcing_range_reduction():
@@ -600,3 +908,30 @@ def test_mild_stable_symptom_accepts_currently_tolerated_range_without_forcing_r
     }
     result = recommend_exercise_progression([session])
     assert decision(result, "squat_goblet")["decision"] == "modify_symptomatic_exposure"
+
+
+
+def test_progression_does_not_replace_strength_tempo_with_a_generic_slow_tempo():
+    program = {"sessions": [{"exercises": [{
+        "exercise_id": "air_squat",
+        "name": "Počep z lastno težo",
+        "pattern": "squat",
+        "equipment": ["bodyweight"],
+        "prescription": {"sets": 3, "reps": "12–20", "tempo": "2–0–X–0", "rir": 3},
+    }]}]}
+    result = apply_exercise_progression(
+        program,
+        [{
+            "exercise_id": "air_squat",
+            "pattern": "squat",
+            "decision": "progress_variation",
+            "reason": "Dve kakovostni izpostavitvi.",
+            "recent_load_kg": None,
+        }],
+        profile={"goal": "strength", "experience": "intermediate", "equipment": ["bodyweight"]},
+        capacity_ready_patterns={"squat"},
+    )
+    exercise_result = result["sessions"][0]["exercises"][0]
+    assert exercise_result["prescription"]["tempo"] == "2–0–X–0"
+    assert exercise_result["prescription"]["exercise_progression"]["automatic_tempo_change"] is False
+    assert "ostane nespremenjen" in exercise_result["prescription"]["variation_progression_guidance"]

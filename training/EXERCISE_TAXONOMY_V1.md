@@ -8,7 +8,7 @@ The existing catalogue fields remain backward compatible. This taxonomy adds a s
 
 Every exercise receives `movement_pattern`, one of:
 
-- `squat`, `lunge`, `hinge`, `hip_extension`: lower-body patterns. `hinge` identifies the predklon pattern; use **predklon** or **predklon z nevtralnim hrbtom** in Slovenian rather than “kolčni pregib”. `hip_extension` is kept distinct for bridge and hip-thrust variations, which are hip-dominant but are not themselves a standing predklon.
+- `squat`, `lunge`, `hinge`, `hip_extension`: lower-body patterns. `hinge` identifies the predklon pattern; in Slovenian use **predklon** or **predklon z nevtralno hrbtenico**. `hip_extension` is kept distinct for bridge and hip-thrust variations, which are hip-dominant but are not themselves a standing predklon.
 - `push`, `pull`: upper-body push/pull patterns, independent of horizontal or vertical direction (the existing `pattern` retains that detail).
 - `carry`: loaded carries and object transport.
 - `trunk_control`: direct trunk-control patterns, including anti-rotation and trunk-stability work.
@@ -50,7 +50,7 @@ Stability work must not be inserted automatically into every programme. Use it w
 
 ## Naming convention: hinge
 
-Use **predklon** or **predklon z nevtralnim hrbtom** in user-facing Slovenian labels and coaching cues. “Predklon z nevtralnim hrbtom (lastna teža)” is the canonical label for the unloaded pattern-learning drill. Loaded variants retain their established exercise names (e.g. romunski mrtvi dvig).
+Use **predklon** or **predklon z nevtralno hrbtenico** in user-facing Slovenian labels and coaching cues. “Predklon z nevtralno hrbtenico (lastna teža)” is the canonical label for the unloaded pattern-learning drill. Loaded variants retain their established exercise names (e.g. romunski mrtvi dvig).
 
 ## Selection principles
 
