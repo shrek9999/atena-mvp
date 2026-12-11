@@ -44,6 +44,7 @@ def test_fat_loss_sessions_default_to_strength_without_metcon():
     week = [_session_patterns(i, 2, "fat_loss") for i in range(2)]
     assert all("squat" in session and "hinge" in session for session in week)
     assert all("conditioning" not in session for session in week)
+    assert all("locomotion" in session for session in week)
 
 
 def test_less_experienced_strength_and_hypertrophy_share_practical_dose():
