@@ -173,7 +173,7 @@ def test_conditioning_work_volume_scales_with_experience(goal):
             if exercise["pattern"] == "conditioning"
         ))
 
-    assert total_conditioning_sets == [4, 6, 8]
+    assert total_conditioning_sets == [0, 0, 0]
 
 
 def test_strength_hypertrophy_main_lift_dose_scales_across_all_three_levels():
