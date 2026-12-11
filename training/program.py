@@ -300,13 +300,15 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
         if session_minutes <= 30:
             # Short sessions retain a lower-body pattern, a balanced upper-body
             # push/pull pair and a brief conditioning task. Rotate emphasis weekly.
-            functional_a = ["squat", "horizontal_push", "horizontal_pull", "conditioning"]
-            functional_b = ["hinge", "vertical_push", "vertical_pull", "conditioning"]
-            functional_c = ["lunge", "horizontal_push", "horizontal_pull", "conditioning"]
+            functional_a = ["squat", "horizontal_push", "horizontal_pull", "conditioning", "conditioning"]
+            functional_b = ["hinge", "vertical_push", "vertical_pull", "conditioning", "conditioning"]
+            functional_c = ["lunge", "horizontal_push", "horizontal_pull", "conditioning", "conditioning"]
         else:
-            functional_a = ["squat", "hinge", "horizontal_push", "horizontal_pull", "locomotion", "conditioning"]
-            functional_b = ["lunge", "hip_extension", "vertical_push", "vertical_pull", "conditioning"]
-            functional_c = ["squat", "hinge", "horizontal_push", "vertical_pull", "conditioning"]
+            # Each functional session pairs two different global movements in its MetCon block.
+            # Active locomotion remains optional preparation; mobility is delivered in its own block.
+            functional_a = ["squat", "hinge", "horizontal_push", "horizontal_pull", "conditioning", "conditioning"]
+            functional_b = ["lunge", "hip_extension", "vertical_push", "vertical_pull", "conditioning", "conditioning"]
+            functional_c = ["squat", "hinge", "horizontal_push", "vertical_pull", "conditioning", "conditioning"]
         templates = {
             2: [functional_a, functional_b],
             3: [functional_a, functional_b, functional_c],
@@ -1460,7 +1462,12 @@ def generate_program(
         selected = []
         seen_patterns = set()
         for pattern in patterns:
-            if pattern in seen_patterns and planning_goal != "mobility":
+            # Conditioning is intentionally repeatable within a session so the
+            # MetCon block can contain two different global movements. Other
+            # duplicate patterns remain suppressed.
+            if pattern in seen_patterns and not (
+                pattern == "conditioning" and planning_goal == "functional"
+            ) and planning_goal != "mobility":
                 continue
             seen_patterns.add(pattern)
             movement_status = movement_status_by_pattern.get(pattern)
@@ -1639,9 +1646,12 @@ def generate_program(
 
             def selection_priority(item: dict) -> int:
                 if pattern == "conditioning" and planning_goal == "functional" and item.get("metcon_eligible"):
-                    # Alternate core and additional choices between sessions, rather
-                    # than hard-wiring step-ups or suppressing burpees and shuttles.
-                    preferred_tier = "core" if session_index % 2 == 0 else "additional"
+                    # Build a varied two-movement block: one core movement and one
+                    # additional movement, rotating which tier appears first.
+                    metcon_index = sum(
+                        1 for chosen in selected if chosen.get("program_component") == "metcon"
+                    )
+                    preferred_tier = "core" if (session_index + metcon_index) % 2 == 0 else "additional"
                     return -5 if item.get("metcon_priority") == preferred_tier else 0
                 if movement_status == "needs_support":
                     preferred = SUPPORTED_VARIANTS.get(pattern, ())
@@ -2349,9 +2359,15 @@ def generate_program(
                         for item in selected
                         if item.get("program_component") in {"metcon", "aerobic_intervals"}
                     ],
+                    "rotation": (
+                        "alternate_exercises_each_minute"
+                        if any(item.get("program_component") == "metcon" for item in selected)
+                        and len([item for item in selected if item.get("program_component") == "metcon"]) > 1
+                        else "repeat_same_exercise"
+                    ),
                     "note": (
-                        "Repeat the selected movement once per minute for the prescribed rounds; keep every interval controlled. "
-                        "This is a single-movement EMOM block, not a multi-exercise circuit."
+                        "Alternate the selected movements, one per minute, then repeat the sequence. Keep every interval controlled; "
+                        "movement quality comes before the number of rounds."
                         if any(item.get("program_component") == "metcon" for item in selected)
                         else "Perform the selected aerobic modality for the prescribed work and recovery intervals."
                     ),
