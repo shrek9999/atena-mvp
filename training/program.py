@@ -372,8 +372,9 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
         optional_conditioning = (
             ["conditioning"] if fat_loss_conditioning in {"intervals", "easy_metcon"} else []
         )
-        fat_loss_a = ["squat", "hinge", "horizontal_push", "horizontal_pull", *optional_conditioning]
-        fat_loss_b = ["squat", "hinge", "vertical_push", "vertical_pull", *optional_conditioning]
+        integrated_z2 = ["locomotion"] if sessions == 2 and fat_loss_conditioning == "z2" else []
+        fat_loss_a = ["squat", "hinge", "horizontal_push", "horizontal_pull", *optional_conditioning, *integrated_z2]
+        fat_loss_b = ["squat", "hinge", "vertical_push", "vertical_pull", *optional_conditioning, *integrated_z2]
         templates = {
             2: [fat_loss_a, fat_loss_b],
             3: [fat_loss_a, fat_loss_b, ["locomotion"]],
@@ -425,7 +426,7 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
     return patterns
 
 
-def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_minutes: int = 60) -> dict:
+def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_minutes: int = 60, integrated_z2: bool = False) -> dict:
     """Prescribe by goal, training age and movement class; beginners build skill first."""
     unilateral = bool(exercise.get("unilateral"))
     is_stability = pattern in {"trunk_stability", "anti_rotation"}
@@ -720,7 +721,7 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         })
     if goal == "fat_loss" and pattern == "locomotion":
         prescription.update({
-            "work_seconds": max(900, (session_minutes - 15) * 60),
+            "work_seconds": max(600, min(1200, session_minutes * 20)) if integrated_z2 else max(900, (session_minutes - 15) * 60),
             "time_label": "aerobnega dela",
         })
     if session_minutes <= 30 and pattern in {
@@ -739,9 +740,11 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         prescription.update({"work_seconds": 12, "time_label": "koordinacijskega intervala"})
     if goal == "fat_loss" and pattern == "locomotion":
         prescription.update({
-            "work_seconds": max(900, (session_minutes - 15) * 60),
+            "work_seconds": max(600, min(1200, session_minutes * 20)) if integrated_z2 else max(900, (session_minutes - 15) * 60),
             "time_label": "aerobnega dela v območju Z2",
-            "effort_target": "Enakomeren pogovorni tempo; dihanje je pospešeno, vendar lahko govoriš v stavkih.",
+            "intensity_zone": "Z2",
+            "effort_target": "Steady conversational effort in Zone 2; breathing is elevated but you can speak in full sentences.",
+            "effort_target_sl": "Enakomeren napor v območju Z2; dihanje je pospešeno, vendar lahko govoriš v celih stavkih.",
         })
     elif goal == "fat_loss" and pattern == "conditioning":
         kind = exercise.get("endurance_type")
@@ -1948,7 +1951,10 @@ def generate_program(
             effective_pattern = candidate["pattern"]
             used_counts[candidate["id"]] += 1
             prescription_pattern = "conditioning" if pattern == "conditioning" else effective_pattern
-            prescription = _prescription(planning_goal, p["experience"], prescription_pattern, candidate, p["session_minutes"])
+            prescription = _prescription(
+                planning_goal, p["experience"], prescription_pattern, candidate, p["session_minutes"],
+                integrated_z2=(planning_goal == "fat_loss" and p["sessions_per_week"] == 2 and p["fat_loss_conditioning"] == "z2"),
+            )
             if pattern == "conditioning":
                 is_easy_metcon = planning_goal == "functional" or (
                     planning_goal == "fat_loss" and p["fat_loss_conditioning"] == "easy_metcon"
