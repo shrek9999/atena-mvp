@@ -1384,8 +1384,13 @@ def generate_program(
     if planning_goal == "functional":
         # MetCon may draw from several biomechanical patterns while preserving
         # each exercise's native pattern in the returned programme.
+        # Do not infer jump/landing readiness from age or training experience.
+        # Jumping variations remain in the catalogue and AMRAP dose table, but are
+        # not auto-selected until ATENA has an explicit landing-readiness signal.
+        jump_readiness_ids = {"box_jump", "box_jump_intervals", "squat_jump", "standing_broad_jump"}
         by_pattern["conditioning"] = [
-            item for item in catalogue if item.get("metcon_eligible") is True
+            item for item in catalogue
+            if item.get("metcon_eligible") is True and item["id"] not in jump_readiness_ids
         ]
     elif planning_goal == "fat_loss" and p["fat_loss_conditioning"] == "easy_metcon":
         easy_metcon_ids = {
@@ -2591,7 +2596,7 @@ def generate_program(
     all_selected = [item for session in plans for item in session["exercises"]]
     total_sets = sum(item["prescription"]["sets"] for item in all_selected)
     timed_work_seconds = sum(
-        item["prescription"].get("work_seconds", 0) * item["prescription"]["sets"] * (2 if item["prescription"].get("rep_unit") == "per_side" else 1)
+        (item["prescription"].get("work_seconds") or 0) * item["prescription"]["sets"] * (2 if item["prescription"].get("rep_unit") == "per_side" else 1)
         for item in all_selected
     ) + sum(
         session.get("conditioning_block", {}).get("time_cap_seconds", 0)
