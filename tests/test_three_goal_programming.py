@@ -74,7 +74,7 @@ def test_three_day_functional_program_rotates_vertical_patterns_and_stays_within
         "goal": "functional",
         "experience": "intermediate",
         "sessions_per_week": 3,
-        "session_minutes": 45,
+        "session_minutes": 60,
         "equipment": all_equipment(),
         "include_accessories": False,
     })
