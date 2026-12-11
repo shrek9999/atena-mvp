@@ -129,4 +129,5 @@ def test_fat_loss_defaults_to_strength_without_forced_metcon(experience):
     patterns = {
         item["pattern"] for session in plan["sessions"] for item in session["exercises"]
     }
-    assert {"squat", "hinge", "conditioning"}.issubset(patterns)
+    assert {"squat", "hinge", "horizontal_push", "horizontal_pull"}.issubset(patterns)
+    assert "conditioning" not in patterns
