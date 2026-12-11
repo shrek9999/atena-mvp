@@ -1251,21 +1251,29 @@ def generate_program(
         by_pattern.setdefault(exercise["pattern"], []).append(exercise)
 
     def metcon_dependencies_ready(exercise: dict) -> bool:
-        """A conditioning slot must never bypass an explicitly unready movement pattern."""
+        """A conditioning slot must never bypass an explicitly unready or unassessed required pattern."""
+        has_movement_screen = movement_assessment is not None or movement_decisions is not None
         for dependency in exercise.get("metcon_requires_patterns", []):
             status = movement_status_by_pattern.get(dependency)
             if status in {"uncertain", "not_assessed", "needs_support", "symptoms_reported"}:
                 return False
             decision_record = movement_decisions_by_pattern.get(dependency)
-            if not decision_record:
-                continue
-            omission_reason = decision_record.get("omission_reason")
-            if omission_reason and omission_reason != "not_selected_for_current_programme":
-                return False
-            decision = decision_record.get("decision")
-            if decision in {"REGRESS", "LEARN", "UNASSESSABLE", "OMIT"} and omission_reason != "not_selected_for_current_programme":
-                return False
-            if decision_record.get("learning_task_only") is True:
+            if decision_record:
+                # A pattern explicitly omitted from the current screen is not evidence
+                # of readiness for a MetCon variation that uses that pattern.
+                if decision_record.get("omission_reason") == "not_selected_for_current_programme":
+                    return False
+                if decision_record.get("decision") != "READY":
+                    return False
+                report = decision_record.get("user_report", {})
+                if isinstance(report, dict) and report.get("status") in {
+                    "uncertain", "not_assessed", "not_tolerated", "needs_support", "symptoms_reported"
+                }:
+                    return False
+                if decision_record.get("learning_task_only") is True:
+                    return False
+            elif has_movement_screen and status != "comfortable":
+                # A partial legacy screen does not clear an omitted required pattern.
                 return False
         return True
 
