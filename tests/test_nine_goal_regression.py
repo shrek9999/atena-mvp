@@ -121,7 +121,7 @@ def test_mobility_goal_includes_active_mobility_and_foundational_strength(experi
 
 
 @pytest.mark.parametrize("experience", LEVELS)
-def test_fat_loss_goal_retains_resistance_training_and_conditioning(experience):
+def test_fat_loss_defaults_to_strength_without_forced_metcon(experience):
     plan = generate_program({
         "goal": "fat_loss", "experience": experience,
         "sessions_per_week": 2, "session_minutes": 60, "equipment": _all_equipment(),
