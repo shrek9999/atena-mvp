@@ -48,16 +48,20 @@ def test_functional_goal_prioritizes_fundamental_patterns_without_generic_add_on
         "include_accessories": False,
     })
     exercises = [item for session in plan["sessions"] for item in session["exercises"]]
-    patterns = {item["pattern"] for item in exercises}
+    main_patterns = {
+        item["pattern"] for item in exercises if item.get("program_component") != "metcon"
+    }
+    metcon = [item for item in exercises if item.get("program_component") == "metcon"]
 
-    # The functional template is grounded in the main movement patterns.
-    assert {"squat", "hinge", "horizontal_push", "horizontal_pull", "conditioning"}.issubset(patterns)
-    assert {"lunge", "locomotion"} & patterns
+    # Functional training keeps its foundational patterns and adds a distinct MetCon component.
+    assert {"squat", "hinge", "horizontal_push", "horizontal_pull"}.issubset(main_patterns)
+    assert {"lunge", "locomotion"} & main_patterns
+    assert metcon
+    assert all(item["exercise_category"] == "conditioning" for item in metcon)
+    assert all(item["prescription"]["conditioning_format"] == "EMOM" for item in metcon)
 
-    # Balance and coordination are assessed and trained when indicated,
-    # not inserted automatically as filler. Jumping requires a separate
-    # landing-readiness decision and is never inferred from experience level.
-    assert not {"balance", "coordination", "jump"} & patterns
+    # Carries and jumps can appear inside MetCon, but are not standalone power slots.
+    assert not {"balance", "coordination"} & main_patterns
 
     assert all(session.get("mobility_block", {}).get("exercises") for session in plan["sessions"])
     assert all(session["exercise_count"] <= 6 for session in plan["sessions"])
@@ -76,14 +80,18 @@ def test_three_day_functional_program_rotates_vertical_patterns_and_stays_within
     })
     patterns = {item["pattern"] for session in plan["sessions"] for item in session["exercises"]}
     # The three-day split rotates lower-body and upper-body emphases while
-    # retaining simple conditioning in every functional session.
+    # retaining a MetCon block in every functional session.
     assert {"vertical_push", "vertical_pull"}.issubset(patterns)
     assert all(session["exercise_count"] <= 6 for session in plan["sessions"])
-    assert {"lunge", "hip_extension", "conditioning"}.issubset(patterns)
+    assert {"lunge", "hip_extension"}.issubset(patterns)
+    assert all(
+        any(item.get("program_component") == "metcon" for item in session["exercises"])
+        for session in plan["sessions"]
+    )
 
 
 @pytest.mark.parametrize("experience", LEVELS)
-def test_fat_loss_goal_preserves_strength_and_adds_conditioning_and_nutrition_framework(experience):
+def test_fat_loss_goal_preserves_strength_and_defaults_to_no_metcon(experience):
     plan = generate_program({
         "goal": "fat_loss",
         "experience": experience,
@@ -92,11 +100,55 @@ def test_fat_loss_goal_preserves_strength_and_adds_conditioning_and_nutrition_fr
         "equipment": all_equipment(),
         "include_accessories": False,
     })
-    patterns = {item["pattern"] for session in plan["sessions"] for item in session["exercises"]}
-    assert {"squat", "hinge", "conditioning", "vertical_pull"}.issubset(patterns)
+    exercises = [item for session in plan["sessions"] for item in session["exercises"]]
+    patterns = {item["pattern"] for item in exercises}
+    assert {"squat", "hinge", "vertical_pull"}.issubset(patterns)
+    assert not any(
+        item.get("program_component") in {"metcon", "aerobic_intervals"}
+        for item in exercises
+    )
     assert all(session["exercise_count"] <= 6 for session in plan["sessions"])
     assert "nutrition" in plan["goal_framework"]["pillars"]
     assert len(plan["nutrition_guidance"]) >= 4
+
+
+
+@pytest.mark.parametrize("conditioning_mode", ["intervals", "easy_metcon"])
+def test_fat_loss_conditioning_is_opt_in_and_respects_the_selected_mode(conditioning_mode):
+    plan = generate_program({
+        "goal": "fat_loss",
+        "experience": "beginner",
+        "sessions_per_week": 2,
+        "session_minutes": 60,
+        "equipment": all_equipment(),
+        "fat_loss_conditioning": conditioning_mode,
+    })
+    exercises = [item for session in plan["sessions"] for item in session["exercises"]]
+    conditioning = [
+        item for item in exercises
+        if item.get("program_component") in {"metcon", "aerobic_intervals"}
+    ]
+    assert conditioning
+    if conditioning_mode == "easy_metcon":
+        assert all(item["program_component"] == "metcon" for item in conditioning)
+        assert all(item["metcon_eligible"] is True for item in conditioning)
+        assert all(item["prescription"]["conditioning_format"] == "EMOM" for item in conditioning)
+    else:
+        assert all(item["program_component"] == "aerobic_intervals" for item in conditioning)
+        assert all(item["endurance_type"] == "aerobic" for item in conditioning)
+        assert all(item["prescription"]["conditioning_format"] == "INTERVALS" for item in conditioning)
+
+
+def test_strength_and_muscle_mass_program_never_includes_metcon():
+    plan = generate_program({
+        "goal": "strength_hypertrophy",
+        "experience": "intermediate",
+        "sessions_per_week": 2,
+        "session_minutes": 60,
+        "equipment": all_equipment(),
+    })
+    exercises = [item for session in plan["sessions"] for item in session["exercises"]]
+    assert not any(item.get("program_component") == "metcon" for item in exercises)
 
 
 def test_strength_and_mass_goal_only_allows_specialization_for_advanced_users():
@@ -193,7 +245,7 @@ def test_non_advanced_strength_mass_uses_complementary_supersets_but_advanced_st
 
 
 @pytest.mark.parametrize("experience", LEVELS)
-def test_functional_metcon_prioritizes_simple_repeatable_conditioning_exercises(experience):
+def test_functional_metcon_uses_curated_core_and_additional_exercises(experience):
     plan = generate_program({
         "goal": "functional",
         "experience": experience,
@@ -206,11 +258,13 @@ def test_functional_metcon_prioritizes_simple_repeatable_conditioning_exercises(
         exercise
         for session in plan["sessions"]
         for exercise in session["exercises"]
-        if exercise["pattern"] == "conditioning"
+        if exercise.get("program_component") == "metcon"
     ]
-    assert conditioning
-    assert all(item["exercise_id"] == "step_up_intervals" for item in conditioning)
-    assert all(item["exercise_id"] not in {"burpee", "shuttle_run"} for item in conditioning)
+    assert len(conditioning) == 2
+    assert all(item["metcon_eligible"] is True for item in conditioning)
+    assert {item["metcon_priority"] for item in conditioning} == {"core", "additional"}
+    assert all(item["exercise_category"] == "conditioning" for item in conditioning)
+    assert all(item["prescription"]["conditioning_format"] == "EMOM" for item in conditioning)
 
 
 
@@ -282,7 +336,8 @@ def test_fat_loss_uses_two_strength_days_and_adds_aerobic_days(sessions_per_week
     assert len(plan["sessions"]) == sessions_per_week
     for session in plan["sessions"][:2]:
         patterns = {item["pattern"] for item in session["exercises"]}
-        assert {"squat", "hinge", "conditioning"}.issubset(patterns)
+        assert {"squat", "hinge"}.issubset(patterns)
+        assert not any(item.get("program_component") == "metcon" for item in session["exercises"])
     for session in plan["sessions"][2:]:
         patterns = {item["pattern"] for item in session["exercises"]}
         assert patterns == {"locomotion"}
@@ -321,4 +376,7 @@ def test_functional_four_day_split_limits_each_main_pattern_to_two_weekly_exposu
     frequency = plan["weekly_summary"]["pattern_session_frequency"]
     for pattern in ("squat", "hinge", "lunge", "hip_extension", "horizontal_push", "horizontal_pull", "vertical_push", "vertical_pull"):
         assert frequency.get(pattern, 0) == 2, (pattern, frequency)
-    assert all("conditioning" in {item["pattern"] for item in session["exercises"]} for session in plan["sessions"])
+    assert all(
+        any(item.get("program_component") == "metcon" for item in session["exercises"])
+        for session in plan["sessions"]
+    )
