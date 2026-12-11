@@ -2027,6 +2027,8 @@ def generate_program(
                 "exercise_id": candidate["id"],
                 "exercise_category": exercise_category,
                 "program_component": program_component,
+                "metcon_eligible": bool(candidate.get("metcon_eligible")),
+                "metcon_priority": candidate.get("metcon_priority"),
                 # Canonical product copy is English; Slovenian is a pilot-only
                 # localization. Keep explicit locale fields in the API contract.
                 # Keep the legacy `name` alias Slovenian for existing callers;
@@ -2348,8 +2350,10 @@ def generate_program(
                         if item.get("program_component") in {"metcon", "aerobic_intervals"}
                     ],
                     "note": (
-                        "One selected movement is repeated each minute. Keep every interval controlled; "
-                        "this is an EMOM interval block, not a multi-exercise circuit."
+                        "Repeat the selected movement once per minute for the prescribed rounds; keep every interval controlled. "
+                        "This is a single-movement EMOM block, not a multi-exercise circuit."
+                        if any(item.get("program_component") == "metcon" for item in selected)
+                        else "Perform the selected aerobic modality for the prescribed work and recovery intervals."
                     ),
                 }
             } if any(item.get("program_component") in {"metcon", "aerobic_intervals"} for item in selected) else {}),
@@ -2461,12 +2465,14 @@ def generate_program(
         if item.get("program_component") in {"metcon", "aerobic_intervals"} or item["pattern"] == "conditioning"
     )
     aerobic_work_blocks = sum(
-        item["prescription"]["sets"] for item in all_selected if item["pattern"] == "locomotion"
+        item["prescription"]["sets"] for item in all_selected
+        if item["pattern"] == "locomotion" and item.get("program_component") != "aerobic_intervals"
     )
     aerobic_work_seconds = sum(
         item["prescription"].get("work_seconds", 0) * item["prescription"]["sets"]
         * (2 if item["prescription"].get("rep_unit") == "per_side" else 1)
-        for item in all_selected if item["pattern"] == "locomotion"
+        for item in all_selected
+        if item["pattern"] == "locomotion" and item.get("program_component") != "aerobic_intervals"
     )
     conditioning_work_seconds = sum(
         item["prescription"].get("work_seconds", 0) * item["prescription"]["sets"]
@@ -2519,7 +2525,7 @@ def generate_program(
                 session_conditioning_seconds += item["prescription"].get("work_seconds", 0) * sets * (
                     2 if item["prescription"].get("rep_unit") == "per_side" else 1
                 )
-            elif pattern == "locomotion":
+            elif pattern == "locomotion" and item.get("program_component") != "aerobic_intervals":
                 session_aerobic_blocks += sets
                 session_aerobic_seconds += item["prescription"].get("work_seconds", 0) * sets * (
                     2 if item["prescription"].get("rep_unit") == "per_side" else 1
