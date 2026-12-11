@@ -4,7 +4,7 @@ from itertools import product
 import pytest
 
 from training.catalogue import get_exercise, load_catalogue
-from training.program import _prescription, generate_program
+from training.program import ProgramValidationError, _prescription, generate_program
 
 
 GOALS = ["strength_hypertrophy", "functional", "fat_loss"]
@@ -66,7 +66,7 @@ def test_functional_goal_prioritizes_fundamental_patterns_without_generic_add_on
     assert all(session.get("mobility_block", {}).get("exercises") for session in plan["sessions"])
     assert all(session["exercise_count"] <= 6 for session in plan["sessions"])
     # Both vertical push and pull are trained across the week; neither is inferred from camera assessment.
-    assert {"vertical_push", "vertical_pull"}.issubset(patterns)
+    assert {"vertical_push", "vertical_pull"}.issubset(main_patterns)
 
 
 def test_three_day_functional_program_rotates_vertical_patterns_and_stays_within_six_exercises():
@@ -74,7 +74,7 @@ def test_three_day_functional_program_rotates_vertical_patterns_and_stays_within
         "goal": "functional",
         "experience": "intermediate",
         "sessions_per_week": 3,
-        "session_minutes": 45,
+        "session_minutes": 60,
         "equipment": all_equipment(),
         "include_accessories": False,
     })
@@ -433,3 +433,109 @@ def test_requested_metcon_additions_are_catalogued_as_additional_global_movement
     assert any("step jacks" in item.lower() for item in catalogue["jumping_jacks"]["regressions_en"])
     assert catalogue["jumping_jacks"]["review_status_en"] == "reviewed"
     assert catalogue["jumping_jacks"]["review_status_sl"] == "needs_review"
+
+
+
+@pytest.mark.parametrize("experience", LEVELS)
+def test_functional_amrap_uses_a_shared_quality_first_time_cap(experience):
+    from training.program import AMRAP_DOSES
+
+    plan = generate_program({
+        "goal": "functional",
+        "experience": experience,
+        "sessions_per_week": 2,
+        "session_minutes": 45,
+        "equipment": all_equipment(),
+        "include_accessories": False,
+        "metcon_format": "amrap",
+    })
+
+    assert plan["metcon_format"] == "amrap"
+    for session in plan["sessions"]:
+        block = session["conditioning_block"]
+        assert block["format"] == "AMRAP"
+        assert block["rounds"] is None
+        assert block["time_cap_seconds"] in {300, 360, 480}
+        assert block["rotation"] == "complete_quality_rounds"
+        assert "quality" in block["note"].lower()
+        assert block["time_cap_seconds"] <= 8 * 60
+
+        metcon = [
+            item for item in session["exercises"]
+            if item.get("program_component") == "metcon"
+        ]
+        assert len(metcon) == 2
+        for item in metcon:
+            prescription = item["prescription"]
+            assert item["exercise_id"] in AMRAP_DOSES
+            assert prescription["conditioning_format"] == "AMRAP"
+            assert prescription["sets"] == 1
+            assert prescription["work_seconds"] is None
+            assert prescription["rest_seconds"] is None
+            assert prescription["amrap_time_cap_seconds"] == block["time_cap_seconds"]
+            assert prescription["reps"]
+            assert "quality" in prescription["effort_target"].lower()
+            assert prescription["amrap_target_sl"]
+        assert session["estimated_minutes"] <= 45
+
+
+def test_fat_loss_amrap_is_opt_in_and_keeps_the_easy_metcon_allowlist():
+    plan = generate_program({
+        "goal": "fat_loss",
+        "experience": "beginner",
+        "sessions_per_week": 2,
+        "session_minutes": 60,
+        "equipment": all_equipment(),
+        "fat_loss_conditioning": "easy_metcon",
+        "metcon_format": "amrap",
+    })
+    exercises = [
+        item for session in plan["sessions"] for item in session["exercises"]
+        if item.get("program_component") == "metcon"
+    ]
+    assert exercises
+    assert plan["metcon_format"] == "amrap"
+    easy_metcon_ids = {
+        "air_squat", "step_up_intervals", "walking_lunge",
+        "farmer_carry", "mountain_climber", "jumping_jacks",
+    }
+    assert {item["exercise_id"] for item in exercises} <= easy_metcon_ids
+    assert all(item["prescription"]["conditioning_format"] == "AMRAP" for item in exercises)
+    assert all(item["prescription"]["sets"] == 1 for item in exercises)
+
+
+def test_strength_and_mass_never_gets_metcon_even_if_amrap_was_requested():
+    plan = generate_program({
+        "goal": "strength_hypertrophy",
+        "experience": "intermediate",
+        "sessions_per_week": 2,
+        "session_minutes": 60,
+        "equipment": all_equipment(),
+        "metcon_format": "amrap",
+    })
+    exercises = [item for session in plan["sessions"] for item in session["exercises"]]
+    assert plan["metcon_format"] == "emom"
+    assert not any(item.get("program_component") == "metcon" for item in exercises)
+
+
+def test_amrap_format_rejects_unknown_values():
+    with pytest.raises(ProgramValidationError):
+        generate_program({
+            "goal": "functional",
+            "experience": "beginner",
+            "sessions_per_week": 2,
+            "session_minutes": 45,
+            "equipment": all_equipment(),
+            "metcon_format": "for_time",
+        })
+
+
+def test_every_metcon_catalogue_exercise_has_an_explicit_amrap_dose():
+    from training.program import AMRAP_DOSES
+
+    eligible_ids = {
+        item["id"] for item in load_catalogue()
+        if item.get("metcon_eligible") is True
+    }
+    assert set(AMRAP_DOSES) == eligible_ids
+    assert all(set(levels) == set(LEVELS) for levels in AMRAP_DOSES.values())

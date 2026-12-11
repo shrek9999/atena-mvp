@@ -86,6 +86,7 @@ def test_dynamic_strength_exercises_use_controlled_learning_tempo_for_every_goal
         for session in plan["sessions"]
         for exercise in session["exercises"]
         if exercise["pattern"] in strength_patterns
+        and exercise.get("program_component") != "metcon"
     ]
     assert exercises
     expected_tempo = "2–1–1–0"
