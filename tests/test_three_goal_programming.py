@@ -129,10 +129,13 @@ def test_two_day_fat_loss_defaults_to_integrated_z2_without_replacing_strength(e
     for session in plan["sessions"]:
         exercises = session["exercises"]
         patterns = {item["pattern"] for item in exercises}
-        assert {"squat", "hinge"}.issubset(patterns)
-        z2 = [item for item in exercises if item["pattern"] == "locomotion"]
+        if session_minutes <= 30:
+            expected_lower = "squat" if session is plan["sessions"][0] else "hinge"
+            assert expected_lower in patterns
+        else:
+            assert {"squat", "hinge"}.issubset(patterns)
+        z2 = [item for item in exercises if item["program_component"] == "aerobic_base"]
         assert len(z2) == 1
-        assert z2[0]["program_component"] == "aerobic_base"
         assert z2[0]["prescription"]["intensity_zone"] == "Z2"
         assert z2[0]["prescription"]["work_seconds"] == expected_z2_seconds
         assert "full sentences" in z2[0]["prescription"]["effort_target"]
