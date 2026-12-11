@@ -39,9 +39,10 @@ def test_functional_week_prioritises_fundamental_patterns_and_controlled_conditi
     assert "jump" not in patterns
 
 
-def test_fat_loss_sessions_combine_strength_and_conditioning():
+def test_two_day_fat_loss_sessions_combine_strength_and_default_z2():
     week = [_session_patterns(i, 2, "fat_loss") for i in range(2)]
-    assert all("squat" in session and "hinge" in session and "conditioning" in session for session in week)
+    assert all("locomotion" in session and "conditioning" not in session for session in week)
+    assert all("squat" in week[0] and "hinge" in week[1] for _ in [0])
 
 
 def test_less_experienced_strength_and_hypertrophy_share_practical_dose():
@@ -116,7 +117,7 @@ def test_generated_functional_program_fits_a_normal_session():
     assert "jump" not in patterns
 
 
-def test_generated_fat_loss_program_keeps_strength_and_conditioning_together():
+def test_generated_fat_loss_program_keeps_strength_and_default_z2_together():
     from training.program import generate_program
     result = generate_program({
         "goal": "fat_loss", "experience": "intermediate",
@@ -126,7 +127,11 @@ def test_generated_fat_loss_program_keeps_strength_and_conditioning_together():
     })
     for session in result["sessions"]:
         patterns = {item["pattern"] for item in session["exercises"]}
-        assert "squat" in patterns and "hinge" in patterns and "conditioning" in patterns
+        assert "squat" in patterns and "hinge" in patterns and "locomotion" in patterns
+        assert "conditioning" not in patterns
+        z2 = next(item for item in session["exercises"] if item["pattern"] == "locomotion")
+        assert z2["prescription"]["intensity_zone"] == "Z2"
+        assert z2["prescription"]["work_seconds"] == 1200
 
 
 def test_generated_mobility_program_contains_strength_through_range():
