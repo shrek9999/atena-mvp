@@ -353,11 +353,21 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
         return patterns
 
     if goal == "fat_loss":
-        # Two resistance sessions preserve foundational strength and include
-        # a short, simple conditioning block. Additional weekly sessions are
-        # predominantly aerobic (Z2) rather than repeating the same lifting dose.
-        fat_loss_a = ["squat", "hinge", "horizontal_push", "horizontal_pull", "conditioning"]
-        fat_loss_b = ["squat", "hinge", "vertical_push", "vertical_pull", "conditioning"]
+        # Two weekly sessions retain resistance training and add a real Z2
+        # aerobic block to both days. Short 30-minute sessions alternate the
+        # lower-body emphasis and use three strength patterns to protect time.
+        if sessions == 2:
+            if session_minutes <= 30:
+                fat_loss_a = ["squat", "horizontal_push", "horizontal_pull", "locomotion"]
+                fat_loss_b = ["hinge", "vertical_push", "vertical_pull", "locomotion"]
+            else:
+                fat_loss_a = ["squat", "hinge", "horizontal_push", "horizontal_pull", "locomotion"]
+                fat_loss_b = ["squat", "hinge", "vertical_push", "vertical_pull", "locomotion"]
+        else:
+            # With three or four weekly sessions, preserve the existing two
+            # strength-plus-conditioning days and add separate aerobic days.
+            fat_loss_a = ["squat", "hinge", "horizontal_push", "horizontal_pull", "conditioning"]
+            fat_loss_b = ["squat", "hinge", "vertical_push", "vertical_pull", "conditioning"]
         templates = {
             2: [fat_loss_a, fat_loss_b],
             3: [fat_loss_a, fat_loss_b, ["locomotion"]],
@@ -409,7 +419,7 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
     return patterns
 
 
-def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_minutes: int = 60) -> dict:
+def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_minutes: int = 60, integrated_z2: bool = False) -> dict:
     """Prescribe by goal, training age and movement class; beginners build skill first."""
     unilateral = bool(exercise.get("unilateral"))
     is_stability = pattern in {"trunk_stability", "anti_rotation"}
@@ -704,7 +714,7 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         })
     if goal == "fat_loss" and pattern == "locomotion":
         prescription.update({
-            "work_seconds": max(900, (session_minutes - 15) * 60),
+            "work_seconds": max(600, min(1200, session_minutes * 20)) if integrated_z2 else max(900, (session_minutes - 15) * 60),
             "time_label": "aerobnega dela",
         })
     if session_minutes <= 30 and pattern in {
@@ -723,9 +733,10 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         prescription.update({"work_seconds": 12, "time_label": "koordinacijskega intervala"})
     if goal == "fat_loss" and pattern == "locomotion":
         prescription.update({
-            "work_seconds": max(900, (session_minutes - 15) * 60),
+            "work_seconds": max(600, min(1200, session_minutes * 20)) if integrated_z2 else max(900, (session_minutes - 15) * 60),
             "time_label": "aerobnega dela v območju Z2",
-            "effort_target": "Enakomeren pogovorni tempo; dihanje je pospešeno, vendar lahko govoriš v stavkih.",
+            "intensity_zone": "Z2",
+            "effort_target": "Enakomeren pogovorni tempo; dihanje je pospešeno, vendar lahko govoriš v celih stavkih.",
         })
     elif goal == "fat_loss" and pattern == "conditioning":
         kind = exercise.get("endurance_type")
@@ -1754,7 +1765,10 @@ def generate_program(
             ))
             effective_pattern = candidate["pattern"]
             used_counts[candidate["id"]] += 1
-            prescription = _prescription(planning_goal, p["experience"], effective_pattern, candidate, p["session_minutes"])
+            prescription = _prescription(
+                planning_goal, p["experience"], effective_pattern, candidate, p["session_minutes"],
+                integrated_z2=(planning_goal == "fat_loss" and p["sessions_per_week"] == 2 and effective_pattern == "locomotion"),
+            )
             if (
                 p["goal"] == "strength_hypertrophy"
                 and p["experience"] == "advanced"
@@ -2606,7 +2620,7 @@ def generate_program(
             "equipment_policy": "Brez uteži ne pomeni brez običajnih stabilnih gospodinjskih opor. Stol, kavč, miza, stopnica, brisača ali palica so dovoljeni le, kadar jih profil izrecno vključuje in so varni za uporabo.",
             "endurance_policy": "Vzdržljivost je ločen cilj; aerobne aktivnosti, intervali in mišična vzdržljivost so označeni ločeno.",
             "mobility_policy": "Mobilnost vključuje aktivne gibalne vaje, kontrolirano gibanje v končnih amplitudah in razvoj moči skozi čim večji nadzorovan in toleriran obseg (npr. predklon z nevtralno hrbtenico/RDL, ATG izpadni počep, Cossack squat in obremenjeni globoki počep), ne samo pasivnega raztezanja.",
-            "fat_loss_policy": "Pri uravnavanju telesne teže združi vadbo moči za ohranitev mišične mase s kratkimi, odmerjenimi kondicijskimi intervali v istem treningu; ob treh ali štirih treningih je lahko dodatna enota pretežno aerobna. MetCon naj bo nadzorovan, ne maksimalen in ne na račun tehnike ali regeneracije. Za zmanjšanje telesne maščobe je potreben vzdržen energijski primanjkljaj; vadba sama ga ne zagotavlja.",
+            "fat_loss_policy": "Pri dveh treningih tedensko ohrani oba treninga moči za ohranitev mišične mase in v vsak trening vključi neprekinjen aerobni dražljaj v območju Z2. Trajanje prilagodi razpoložljivemu času. Pri treh ali štirih treningih ohrani dva treninga moči, dodatne enote pa so namenjene aerobnemu delu. MetCon naj bo nadzorovan, ne maksimalen in ne na račun tehnike ali regeneracije. Za zmanjšanje telesne maščobe je potreben vzdržen energijski primanjkljaj; vadba sama ga ne zagotavlja.",
             "experience_adaptation": (
                 "Vzdržljivost: začetnik gradi predvsem enakomeren aerobni obseg v pogovornem tempu; intervale uvajaj postopno. Naprednejši lahko kombinira daljše aerobne enote, intervale in mišično vzdržljivost, vendar ne vsega maksimalno v isti vadbi."
                 if planning_goal == "endurance" else
