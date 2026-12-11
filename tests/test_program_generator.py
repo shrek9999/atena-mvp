@@ -898,13 +898,39 @@ def test_hinge_pattern_uses_clear_coaching_term_predklon_z_ravnim_hrbtom():
 
 
 
-def test_fat_loss_goal_keeps_resistance_training_as_the_foundation():
+
+@pytest.mark.parametrize("conditioning_mode", ["intervals", "easy_metcon"])
+def test_fat_loss_conditioning_choice_is_respected(conditioning_mode):
+    plan = generate_program({
+        **BASE,
+        "goal": "fat_loss",
+        "sessions_per_week": 2,
+        "fat_loss_conditioning": conditioning_mode,
+    })
+    exercises = [item for session in plan["sessions"] for item in session["exercises"]]
+    blocks = [
+        item for item in exercises
+        if item.get("program_component") in {"metcon", "aerobic_intervals"}
+    ]
+    assert blocks
+    if conditioning_mode == "easy_metcon":
+        assert all(item["program_component"] == "metcon" for item in blocks)
+        assert all(item["metcon_eligible"] for item in blocks)
+        assert all(item["prescription"]["conditioning_format"] == "EMOM" for item in blocks)
+    else:
+        assert all(item["program_component"] == "aerobic_intervals" for item in blocks)
+        assert all(item["endurance_type"] == "aerobic" for item in blocks)
+        assert all(item["prescription"]["conditioning_format"] == "INTERVALS" for item in blocks)
+
+
+def test_fat_loss_goal_keeps_resistance_training_as_the_foundation_without_metcon_by_default():
     two_day = generate_program({**BASE, "goal": "fat_loss", "sessions_per_week": 2})
     assert len(two_day["sessions"]) == 2
     weekly_patterns = set()
     for session in two_day["sessions"]:
         patterns = {exercise["pattern"] for exercise in session["exercises"]}
-        assert {"squat", "hinge", "conditioning"}.issubset(patterns)
+        assert {"squat", "hinge"}.issubset(patterns)
+        assert not any(exercise.get("program_component") == "metcon" for exercise in session["exercises"])
         weekly_patterns.update(patterns)
         assert "locomotion" not in patterns
     assert {"horizontal_push", "horizontal_pull", "vertical_pull"}.issubset(weekly_patterns)
@@ -912,12 +938,16 @@ def test_fat_loss_goal_keeps_resistance_training_as_the_foundation():
     assert two_day["weekly_summary"]["primary_muscle_set_exposure"]
 
 
-def test_fat_loss_adds_short_aerobic_and_conditioning_work_when_frequency_allows():
+def test_fat_loss_defaults_to_z2_on_additional_days_without_automatic_metcon():
     plan = generate_program({**BASE, "goal": "fat_loss", "sessions_per_week": 3, "session_minutes": 45})
     assert len(plan["sessions"]) == 3
     strength_patterns = {exercise["pattern"] for exercise in plan["sessions"][0]["exercises"]}
     cardio_patterns = {exercise["pattern"] for exercise in plan["sessions"][2]["exercises"]}
     assert "squat" in strength_patterns and "hinge" in strength_patterns
+    assert not any(
+        exercise.get("program_component") == "metcon"
+        for session in plan["sessions"] for exercise in session["exercises"]
+    )
     assert cardio_patterns == {"locomotion"}
     assert plan["sessions"][2]["exercises"][0]["prescription"]["work_seconds"] >= 20 * 60
     assert plan["sessions"][2]["estimated_minutes"] <= 45
@@ -1184,8 +1214,14 @@ def test_functional_and_fat_loss_programmes_have_distinct_training_intent():
         for exercise in session["exercises"]
     }
     assert {"lunge", "locomotion"}.issubset(functional_patterns)
-    assert "conditioning" in functional_patterns
-    assert "conditioning" in fat_loss_patterns
+    assert any(
+        exercise.get("program_component") == "metcon"
+        for session in functional["sessions"] for exercise in session["exercises"]
+    )
+    assert not any(
+        exercise.get("program_component") in {"metcon", "aerobic_intervals"}
+        for session in fat_loss["sessions"] for exercise in session["exercises"]
+    )
     assert functional_patterns != fat_loss_patterns
 
 
