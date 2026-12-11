@@ -89,7 +89,8 @@ def test_functional_goal_has_its_own_capacity_signature_without_unassessed_jumps
     exercises = [item for session in plan["sessions"] for item in session["exercises"]]
     patterns = {item["pattern"] for item in exercises}
     assert {"squat", "hinge", "horizontal_push", "horizontal_pull", "conditioning"}.issubset(patterns)
-    assert {"lunge", "locomotion"}.issubset(patterns)
+    assert "lunge" in patterns
+    assert "locomotion" not in patterns
     assert "jump" not in patterns
     assert "lateral_shuffle" not in {item["exercise_id"] for item in exercises}
 
