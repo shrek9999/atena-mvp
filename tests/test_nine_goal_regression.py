@@ -120,7 +120,7 @@ def test_mobility_goal_includes_active_mobility_and_foundational_strength(experi
 
 
 @pytest.mark.parametrize("experience", LEVELS)
-def test_fat_loss_goal_retains_resistance_training_and_conditioning(experience):
+def test_fat_loss_goal_retains_resistance_training_and_default_z2(experience):
     plan = generate_program({
         "goal": "fat_loss", "experience": experience,
         "sessions_per_week": 2, "session_minutes": 60, "equipment": _all_equipment(),
@@ -128,4 +128,6 @@ def test_fat_loss_goal_retains_resistance_training_and_conditioning(experience):
     patterns = {
         item["pattern"] for session in plan["sessions"] for item in session["exercises"]
     }
-    assert {"squat", "hinge", "conditioning"}.issubset(patterns)
+    assert {"squat", "hinge", "locomotion"}.issubset(patterns)
+    assert "conditioning" not in patterns
+    assert plan["weekly_summary"]["weekly_volume_audit"]["aerobic_work_blocks"] == 2
