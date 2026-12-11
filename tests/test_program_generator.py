@@ -904,9 +904,12 @@ def test_fat_loss_goal_keeps_resistance_training_as_the_foundation():
     weekly_patterns = set()
     for session in two_day["sessions"]:
         patterns = {exercise["pattern"] for exercise in session["exercises"]}
-        assert {"squat", "hinge", "conditioning"}.issubset(patterns)
+        assert "locomotion" in patterns
+        assert not any(exercise["pattern"] == "conditioning" for exercise in session["exercises"])
         weekly_patterns.update(patterns)
-        assert "locomotion" not in patterns
+        z2 = next(exercise for exercise in session["exercises"] if exercise["pattern"] == "locomotion")
+        assert z2["prescription"]["intensity_zone"] == "Z2"
+        assert z2["prescription"]["work_seconds"] == 1200
     assert {"horizontal_push", "horizontal_pull", "vertical_pull"}.issubset(weekly_patterns)
     assert "ohranitev mišične mase" in two_day["methodology"]["fat_loss_policy"]
     assert two_day["weekly_summary"]["primary_muscle_set_exposure"]
@@ -1185,7 +1188,8 @@ def test_functional_and_fat_loss_programmes_have_distinct_training_intent():
     }
     assert {"lunge", "locomotion"}.issubset(functional_patterns)
     assert "conditioning" in functional_patterns
-    assert "conditioning" in fat_loss_patterns
+    assert "locomotion" in fat_loss_patterns
+    assert "conditioning" not in fat_loss_patterns
     assert functional_patterns != fat_loss_patterns
 
 
