@@ -8,7 +8,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "general_fitness"
+      "general_fitness",
+      "functional"
     ],
     "equipment": [],
     "level": "beginner",
@@ -50,16 +51,21 @@
     ],
     "training_role": "main",
     "loading_potential": "high",
-    "time_based": false,
+    "time_based": true,
     "movement_family": "knee_dominant",
     "loading_mode": "external_load",
     "mobility_strength": false,
-    "functional_components": [],
+    "functional_components": [
+      "conditioning"
+    ],
     "movement_pattern": "squat",
     "training_purposes": [
       "hypertrophy",
       "strength",
-      "general_fitness"
+      "general_fitness",
+      "functional_fitness",
+      "cardiorespiratory_conditioning",
+      "muscular_endurance"
     ],
     "stability_role": "incidental",
     "stability_focus": [
@@ -138,7 +144,10 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "metcon_eligible": true,
+    "metcon_priority": "core",
+    "endurance_type": "muscular"
   },
   {
     "id": "back_squat",
@@ -2526,7 +2535,8 @@
     "cues": [
       "Hodi pokončno z naravnim korakom.",
       "Bremeni drži stabilno ob telesu.",
-      "Ohrani enakomerno dihanje in nadzor trupa."
+      "Ohrani enakomerno dihanje in nadzor trupa.",
+      "Breme naj bo dovolj lahko, da ohraniš pokončno držo in naraven korak."
     ],
     "common_errors": [
       "Nagibanje v stran.",
@@ -2543,7 +2553,8 @@
     ],
     "warnings": [
       "Vključi ga le, kadar ima nošenje bremen jasen namen v programu; ni obvezna vaja za vsak program.",
-      "Pot naj bo prosta in nedrseča."
+      "Pot naj bo prosta in nedrseča.",
+      "Uporabi enak par ročk ali kettlebellov ter prosto, ravno pot."
     ],
     "single_joint": false,
     "equipment_any": [
@@ -2552,7 +2563,7 @@
     ],
     "training_role": "stability",
     "loading_potential": "high",
-    "time_based": false,
+    "time_based": true,
     "target_regions": [
       "forearm"
     ],
@@ -2560,14 +2571,17 @@
     "loading_mode": "external_load",
     "mobility_strength": false,
     "functional_components": [
-      "trunk_control"
+      "trunk_control",
+      "conditioning"
     ],
     "movement_pattern": "carry",
     "training_purposes": [
       "strength",
       "general_fitness",
       "functional_fitness",
-      "stability"
+      "stability",
+      "cardiorespiratory_conditioning",
+      "muscular_endurance"
     ],
     "stability_role": "primary",
     "stability_focus": [
@@ -2576,11 +2590,13 @@
     "cues_en": [
       "Walk tall with a natural stride.",
       "Keep the loads stable at your sides.",
-      "Maintain steady breathing and trunk control."
+      "Maintain steady breathing and trunk control.",
+      "Use a load you can carry without leaning or shortening your stride."
     ],
     "warnings_en": [
       "Include carries only when they serve a clear purpose in the programme; they are not essential in every programme.",
-      "Use a clear, non-slip walking path."
+      "Use a clear, non-slip walking path.",
+      "Use a matched pair of dumbbells or kettlebells and a clear, level walking lane."
     ],
     "common_errors_en": [
       "Leaning to one side.",
@@ -2615,13 +2631,15 @@
     "execution_steps_en": [
       "Walk tall with a natural stride.",
       "Keep the loads stable at your sides.",
-      "Maintain steady breathing and trunk control."
+      "Maintain steady breathing and trunk control.",
+      "Use a load you can carry without leaning or shortening your stride."
     ],
     "technique_guidance_en": {
       "instructions": [
         "Walk tall with a natural stride.",
         "Keep the loads stable at your sides.",
-        "Maintain steady breathing and trunk control."
+        "Maintain steady breathing and trunk control.",
+        "Use a load you can carry without leaning or shortening your stride."
       ],
       "common_errors": [
         "Leaning to one side.",
@@ -2631,11 +2649,15 @@
     },
     "safety_guidance_en": [
       "Include carries only when they serve a clear purpose in the programme; they are not essential in every programme.",
-      "Use a clear, non-slip walking path."
+      "Use a clear, non-slip walking path.",
+      "Use a matched pair of dumbbells or kettlebells and a clear, level walking lane."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "metcon_eligible": true,
+    "metcon_priority": "additional",
+    "endurance_type": "muscular"
   },
   {
     "id": "pallof_press",
@@ -3297,18 +3319,20 @@
     "equipment_any": [],
     "training_role": "power",
     "loading_potential": "moderate",
-    "time_based": false,
+    "time_based": true,
     "movement_family": "power",
     "loading_mode": "bodyweight_or_fixed_environment",
     "mobility_strength": false,
     "functional_components": [
-      "explosiveness"
+      "explosiveness",
+      "conditioning"
     ],
     "movement_pattern": "locomotion",
     "training_purposes": [
       "functional_fitness",
       "general_fitness",
-      "power"
+      "power",
+      "cardiorespiratory_conditioning"
     ],
     "stability_role": "incidental",
     "stability_focus": [
@@ -3384,7 +3408,10 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "metcon_eligible": true,
+    "metcon_priority": "core",
+    "endurance_type": "anaerobic"
   },
   {
     "id": "kettlebell_swing",
@@ -3436,7 +3463,7 @@
     "equipment_any": [],
     "training_role": "power",
     "loading_potential": "high",
-    "time_based": false,
+    "time_based": true,
     "target_regions": [
       "forearm"
     ],
@@ -3444,13 +3471,15 @@
     "loading_mode": "external_load",
     "mobility_strength": false,
     "functional_components": [
-      "explosiveness"
+      "explosiveness",
+      "conditioning"
     ],
     "movement_pattern": "hinge",
     "training_purposes": [
       "functional_fitness",
       "general_fitness",
-      "power"
+      "power",
+      "cardiorespiratory_conditioning"
     ],
     "stability_role": "incidental",
     "stability_focus": [
@@ -3517,7 +3546,10 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "metcon_eligible": true,
+    "metcon_priority": "core",
+    "endurance_type": "anaerobic"
   },
   {
     "id": "two_dumbbell_squat",
@@ -4807,19 +4839,22 @@
     ],
     "loading_potential": "low",
     "training_role": "main",
-    "time_based": false,
+    "time_based": true,
     "movement_family": "knee_dominant",
     "loading_mode": "bodyweight_or_fixed_environment",
     "mobility_strength": false,
     "functional_components": [
-      "strength"
+      "strength",
+      "conditioning"
     ],
     "movement_pattern": "squat",
     "training_purposes": [
       "hypertrophy",
       "strength",
       "general_fitness",
-      "functional_fitness"
+      "functional_fitness",
+      "cardiorespiratory_conditioning",
+      "muscular_endurance"
     ],
     "stability_role": "incidental",
     "stability_focus": [
@@ -4896,7 +4931,10 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "metcon_eligible": true,
+    "metcon_priority": "core",
+    "endurance_type": "muscular"
   },
   {
     "id": "reaching_squat",
@@ -5377,13 +5415,14 @@
     "unilateral": true,
     "loading_potential": "moderate",
     "training_role": "main",
-    "time_based": false,
+    "time_based": true,
     "movement_family": "single_leg_knee_dominant",
     "loading_mode": "mixed",
     "mobility_strength": false,
     "functional_components": [
       "strength",
-      "balance"
+      "balance",
+      "conditioning"
     ],
     "movement_pattern": "lunge",
     "training_purposes": [
@@ -5391,7 +5430,9 @@
       "strength",
       "general_fitness",
       "functional_fitness",
-      "balance"
+      "balance",
+      "cardiorespiratory_conditioning",
+      "muscular_endurance"
     ],
     "stability_role": "incidental",
     "stability_focus": [
@@ -5460,7 +5501,10 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "metcon_eligible": true,
+    "metcon_priority": "core",
+    "endurance_type": "muscular"
   },
   {
     "id": "lateral_lunge",
@@ -8322,7 +8366,8 @@
     "goals": [
       "endurance",
       "general_fitness",
-      "power"
+      "power",
+      "functional"
     ],
     "equipment": [
       "jump_rope"
@@ -8374,7 +8419,8 @@
     "movement_pattern": "conditioning",
     "training_purposes": [
       "cardiorespiratory_conditioning",
-      "general_fitness"
+      "general_fitness",
+      "functional_fitness"
     ],
     "stability_role": "incidental",
     "stability_focus": [
@@ -8435,7 +8481,9 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "metcon_eligible": true,
+    "metcon_priority": "core"
   },
   {
     "id": "burpee",
@@ -8574,7 +8622,9 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "metcon_eligible": true,
+    "metcon_priority": "core"
   },
   {
     "id": "sled_push",
@@ -8638,7 +8688,8 @@
       "cardiorespiratory_conditioning",
       "strength",
       "general_fitness",
-      "functional_fitness"
+      "functional_fitness",
+      "muscular_endurance"
     ],
     "stability_role": "incidental",
     "stability_focus": [
@@ -8699,7 +8750,9 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "metcon_eligible": true,
+    "metcon_priority": "core"
   },
   {
     "id": "rower_intervals",
@@ -8943,7 +8996,9 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "metcon_eligible": true,
+    "metcon_priority": "additional"
   },
   {
     "id": "deep_squat_hold",
@@ -11654,7 +11709,9 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "metcon_eligible": true,
+    "metcon_priority": "additional"
   },
   {
     "id": "bear_crawl",
@@ -11904,7 +11961,9 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "metcon_eligible": true,
+    "metcon_priority": "core"
   },
   {
     "id": "band_assisted_parallel_bar_dip",
@@ -14350,7 +14409,7 @@
     "single_joint": false,
     "loading_potential": "moderate",
     "training_role": "power",
-    "time_based": false,
+    "time_based": true,
     "target_regions": [
       "lower_body"
     ],
@@ -14358,13 +14417,15 @@
     "loading_mode": "bodyweight_or_fixed_environment",
     "mobility_strength": false,
     "functional_components": [
-      "explosiveness"
+      "explosiveness",
+      "conditioning"
     ],
     "movement_pattern": "locomotion",
     "training_purposes": [
       "functional_fitness",
       "general_fitness",
-      "power"
+      "power",
+      "cardiorespiratory_conditioning"
     ],
     "stability_role": "incidental",
     "stability_focus": [
@@ -14428,7 +14489,10 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "metcon_eligible": true,
+    "metcon_priority": "additional",
+    "endurance_type": "anaerobic"
   },
   {
     "id": "standing_broad_jump",
@@ -16563,7 +16627,7 @@
     "single_joint": false,
     "loading_potential": "high",
     "training_role": "power",
-    "time_based": false,
+    "time_based": true,
     "movement_family": "squat_to_press",
     "loading_mode": "external_load",
     "mobility_strength": false,
@@ -16577,7 +16641,8 @@
       "functional_fitness",
       "general_fitness",
       "power",
-      "stability"
+      "stability",
+      "cardiorespiratory_conditioning"
     ],
     "stability_role": "supporting",
     "stability_focus": [
@@ -16649,6 +16714,152 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "metcon_eligible": true,
+    "metcon_priority": "core",
+    "endurance_type": "anaerobic"
+  },
+  {
+    "id": "jumping_jacks",
+    "name": "Poskoki z raznoženjem in odročenjem",
+    "name_en": "Jumping jacks",
+    "pattern": "conditioning",
+    "joint_type": "multi_joint",
+    "goals": [
+      "endurance",
+      "general_fitness",
+      "functional",
+      "fat_loss"
+    ],
+    "equipment": [],
+    "level": "beginner",
+    "primary_muscles": [
+      "quadriceps",
+      "gluteus_maximus",
+      "calves",
+      "deltoids"
+    ],
+    "secondary_muscles": [
+      "trunk"
+    ],
+    "cues": [
+      "Skoke izvajaj nizko in ritmično.",
+      "Pri pristanku ohrani nadzor nad stopali in koleni.",
+      "Za manjši udarec uporabi različico s korakom namesto poskoka."
+    ],
+    "common_errors": [
+      "Previsoki in trdi poskoki.",
+      "Nenadzorovan pristanek.",
+      "Prehiter začetek z dolgimi intervali."
+    ],
+    "regressions": [
+      "Izmenični koraki vstran z dvigom rok (step jacks)"
+    ],
+    "progressions": [
+      "Daljši intervali ob ohranjeni kakovosti izvedbe"
+    ],
+    "alternatives": [
+      "jump_rope",
+      "brisk_walking"
+    ],
+    "warnings": [
+      "Uporabi nedrsečo podlago. Ob slabši toleranci na poskoke izberi različico s koraki."
+    ],
+    "single_joint": false,
+    "equipment_any": [
+      "bodyweight"
+    ],
+    "loading_potential": "low",
+    "training_role": "conditioning",
+    "endurance_type": "aerobic",
+    "time_based": true,
+    "target_systems": [
+      "cardiorespiratory"
+    ],
+    "target_regions": [
+      "shoulder"
+    ],
+    "movement_family": "conditioning",
+    "loading_mode": "bodyweight_or_fixed_environment",
+    "mobility_strength": false,
+    "functional_components": [
+      "conditioning"
+    ],
+    "movement_pattern": "conditioning",
+    "training_purposes": [
+      "cardiorespiratory_conditioning",
+      "general_fitness",
+      "functional_fitness"
+    ],
+    "stability_role": "incidental",
+    "stability_focus": [
+      "trunk_control"
+    ],
+    "cues_en": [
+      "Jump lightly, moving the feet apart as the arms travel overhead.",
+      "Return the feet together as the arms lower, keeping a steady rhythm.",
+      "Use step jacks, moving one foot at a time, to reduce impact."
+    ],
+    "warnings_en": [
+      "Use a non-slip surface. Choose the step-jack variation if repeated jumping is uncomfortable or not well tolerated."
+    ],
+    "common_errors_en": [
+      "Jumping too high or landing heavily.",
+      "Losing control of the feet or knees on landing.",
+      "Starting with intervals that are too long."
+    ],
+    "regressions_en": [
+      "Step jacks, moving one foot at a time"
+    ],
+    "progressions_en": [
+      "Longer intervals while maintaining a light, controlled rhythm"
+    ],
+    "alternatives_en": [
+      "jump_rope",
+      "brisk_walking"
+    ],
+    "canonical_language": "en",
+    "review_status": "reviewed",
+    "technique_review_status": "reviewed",
+    "safety_review_status": "reviewed",
+    "guidance_review": {
+      "canonical_language": "en",
+      "en": {
+        "status": "reviewed",
+        "reviewed_at": "2026-12-11",
+        "review_method": "new_canonical_english_guidance_authored_and_safety_checked"
+      },
+      "sl": {
+        "status": "needs_review",
+        "reviewed_at": null,
+        "review_method": "pending_explicit_translation_review"
+      }
+    },
+    "execution_steps_en": [
+      "Jump lightly, moving the feet apart as the arms travel overhead.",
+      "Return the feet together as the arms lower, keeping a steady rhythm.",
+      "Use step jacks, moving one foot at a time, to reduce impact."
+    ],
+    "technique_guidance_en": {
+      "instructions": [
+        "Jump lightly, moving the feet apart as the arms travel overhead.",
+        "Return the feet together as the arms lower, keeping a steady rhythm.",
+        "Use step jacks, moving one foot at a time, to reduce impact."
+      ],
+      "common_errors": [
+        "Jumping too high or landing heavily.",
+        "Losing control of the feet or knees on landing.",
+        "Starting with intervals that are too long."
+      ],
+      "range_of_motion": "Use a comfortable stance width and an arm range that does not cause shoulder discomfort."
+    },
+    "safety_guidance_en": [
+      "Use a non-slip surface. Choose the step-jack variation if repeated jumping is uncomfortable or not well tolerated."
+    ],
+    "review_status_en": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review",
+    "metcon_eligible": true,
+    "metcon_priority": "additional"
   }
 ]
