@@ -914,7 +914,7 @@ def test_fat_loss_conditioning_choice_is_respected(conditioning_mode):
         if item.get("program_component") in {"metcon", "aerobic_intervals"}
     ]
     assert blocks
-    assert not any(item["pattern"] == "locomotion" for item in exercises)
+    assert not any(item["program_component"] == "aerobic_base" for item in exercises)
     if conditioning_mode == "easy_metcon":
         assert all(item["program_component"] == "metcon" for item in blocks)
         assert all(item["metcon_eligible"] for item in blocks)
