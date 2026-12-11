@@ -61,7 +61,7 @@ def test_all_nine_canonical_goal_experience_profiles_generate_valid_plans(goal, 
     expected = {
         "strength_hypertrophy": {"squat", "hinge", "horizontal_push", "horizontal_pull"},
         "functional": {"squat", "hinge", "horizontal_push", "horizontal_pull", "lunge", "locomotion", "conditioning"},
-        "fat_loss": {"squat", "hinge", "conditioning"},
+        "fat_loss": {"squat", "hinge", "locomotion"},
     }[goal]
     if goal == "functional":
         assert "jump" not in patterns
@@ -162,18 +162,18 @@ def _first_exercise(plan, pattern):
 
 
 @pytest.mark.parametrize("goal", ["fat_loss"])
-def test_conditioning_work_volume_scales_with_experience(goal):
-    total_conditioning_sets = []
+def test_fat_loss_z2_volume_is_consistent_across_experience(goal):
+    total_aerobic_seconds = []
     for experience in EXPERIENCE_LEVELS:
         plan = _matrix_plan(goal, experience)
-        total_conditioning_sets.append(sum(
-            exercise["prescription"]["sets"]
+        total_aerobic_seconds.append(sum(
+            exercise["prescription"]["work_seconds"] * exercise["prescription"]["sets"]
             for session in plan["sessions"]
             for exercise in session["exercises"]
-            if exercise["pattern"] == "conditioning"
+            if exercise["pattern"] == "locomotion"
         ))
 
-    assert total_conditioning_sets == [4, 6, 8]
+    assert total_aerobic_seconds == [2400, 2400, 2400]
 
 
 def test_strength_hypertrophy_main_lift_dose_scales_across_all_three_levels():
