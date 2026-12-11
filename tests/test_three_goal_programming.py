@@ -113,6 +113,37 @@ def test_fat_loss_goal_preserves_strength_and_defaults_to_no_metcon(experience):
 
 
 
+@pytest.mark.parametrize("experience", LEVELS)
+@pytest.mark.parametrize(("session_minutes", "expected_z2_seconds"), [(30, 600), (45, 900), (60, 1200)])
+def test_two_day_fat_loss_defaults_to_integrated_z2_without_replacing_strength(experience, session_minutes, expected_z2_seconds):
+    plan = generate_program({
+        "goal": "fat_loss",
+        "experience": experience,
+        "sessions_per_week": 2,
+        "session_minutes": session_minutes,
+        "equipment": all_equipment(),
+        "include_accessories": False,
+    })
+
+    assert len(plan["sessions"]) == 2
+    for session in plan["sessions"]:
+        exercises = session["exercises"]
+        patterns = {item["pattern"] for item in exercises}
+        assert {"squat", "hinge"}.issubset(patterns)
+        z2 = [item for item in exercises if item["pattern"] == "locomotion"]
+        assert len(z2) == 1
+        assert z2[0]["program_component"] == "aerobic_base"
+        assert z2[0]["prescription"]["intensity_zone"] == "Z2"
+        assert z2[0]["prescription"]["work_seconds"] == expected_z2_seconds
+        assert "full sentences" in z2[0]["prescription"]["effort_target"]
+        assert session["estimated_minutes"] <= session_minutes
+
+    audit = plan["weekly_summary"]["weekly_volume_audit"]
+    assert audit["aerobic_work_blocks"] == 2
+    assert audit["aerobic_work_seconds"] == expected_z2_seconds * 2
+    assert audit["resistance_work_sets"] > 0
+
+
 @pytest.mark.parametrize("conditioning_mode", ["intervals", "easy_metcon"])
 def test_fat_loss_conditioning_is_opt_in_and_respects_the_selected_mode(conditioning_mode):
     plan = generate_program({
