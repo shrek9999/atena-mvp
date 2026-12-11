@@ -133,6 +133,8 @@ def test_fat_loss_conditioning_is_opt_in_and_respects_the_selected_mode(conditio
         assert all(item["program_component"] == "metcon" for item in conditioning)
         assert all(item["metcon_eligible"] is True for item in conditioning)
         assert all(item["prescription"]["conditioning_format"] == "EMOM" for item in conditioning)
+        easy_metcon_ids = {"air_squat", "step_up_intervals", "walking_lunge", "farmer_carry", "mountain_climber", "jumping_jacks"}
+        assert {item["exercise_id"] for item in conditioning} <= easy_metcon_ids
     else:
         assert all(item["program_component"] == "aerobic_intervals" for item in conditioning)
         assert all(item["endurance_type"] == "aerobic" for item in conditioning)
@@ -387,3 +389,47 @@ def test_functional_four_day_split_limits_each_main_pattern_to_two_weekly_exposu
         any(item.get("program_component") == "metcon" for item in session["exercises"])
         for session in plan["sessions"]
     )
+
+
+
+def test_requested_metcon_additions_are_catalogued_as_additional_global_movements():
+    from training.catalogue import load_catalogue
+
+    catalogue = {item["id"]: item for item in load_catalogue()}
+    requested_ids = {
+        "farmer_carry",
+        "mountain_climber",
+        "shuttle_run",
+        "squat_jump",
+        "jumping_jacks",
+    }
+    assert requested_ids.issubset(catalogue)
+
+    expected_roles = {
+        "farmer_carry": "stability",
+        "mountain_climber": "conditioning",
+        "shuttle_run": "conditioning",
+        "squat_jump": "power",
+        "jumping_jacks": "conditioning",
+    }
+    for exercise_id, expected_role in expected_roles.items():
+        exercise = catalogue[exercise_id]
+        assert exercise["metcon_eligible"] is True
+        assert exercise["metcon_priority"] == "additional"
+        assert exercise["training_role"] == expected_role
+        assert "functional_fitness" in exercise["training_purposes"]
+        assert "cardiorespiratory_conditioning" in exercise["training_purposes"]
+
+    # A loaded carry must never be treated as a no-equipment exercise.
+    farmer_carry = catalogue["farmer_carry"]
+    assert set(farmer_carry["equipment_any"]) == {"dumbbell", "kettlebell"}
+    assert farmer_carry["equipment"] == []
+
+    # Movement-readiness gates protect the more demanding variants.
+    assert catalogue["mountain_climber"]["metcon_requires_patterns"] == ["horizontal_push"]
+    assert catalogue["shuttle_run"]["metcon_requires_patterns"] == ["lunge"]
+    assert catalogue["squat_jump"]["metcon_requires_patterns"] == ["squat"]
+    assert catalogue["jumping_jacks"]["metcon_requires_patterns"] == ["squat"]
+    assert any("step jacks" in item.lower() for item in catalogue["jumping_jacks"]["regressions_en"])
+    assert catalogue["jumping_jacks"]["review_status_en"] == "reviewed"
+    assert catalogue["jumping_jacks"]["review_status_sl"] == "needs_review"
