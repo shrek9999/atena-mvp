@@ -373,8 +373,15 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
             ["conditioning"] if fat_loss_conditioning in {"intervals", "easy_metcon"} else []
         )
         integrated_z2 = ["locomotion"] if sessions == 2 and fat_loss_conditioning == "z2" else []
-        fat_loss_a = ["squat", "hinge", "horizontal_push", "horizontal_pull", *optional_conditioning, *integrated_z2]
-        fat_loss_b = ["squat", "hinge", "vertical_push", "vertical_pull", *optional_conditioning, *integrated_z2]
+        if session_minutes <= 30:
+            # A short session keeps one lower-body lift, one push and one pull;
+            # the two days alternate squat- and hinge-dominant work to protect
+            # the ten-minute default Z2 block without rushing strength sets.
+            fat_loss_a = ["squat", "horizontal_push", "horizontal_pull", *optional_conditioning, *integrated_z2]
+            fat_loss_b = ["hinge", "vertical_push", "vertical_pull", *optional_conditioning, *integrated_z2]
+        else:
+            fat_loss_a = ["squat", "hinge", "horizontal_push", "horizontal_pull", *optional_conditioning, *integrated_z2]
+            fat_loss_b = ["squat", "hinge", "vertical_push", "vertical_pull", *optional_conditioning, *integrated_z2]
         templates = {
             2: [fat_loss_a, fat_loss_b],
             3: [fat_loss_a, fat_loss_b, ["locomotion"]],
@@ -2918,7 +2925,7 @@ def generate_program(
             "equipment_policy": "Brez uteži ne pomeni brez običajnih stabilnih gospodinjskih opor. Stol, kavč, miza, stopnica, brisača ali palica so dovoljeni le, kadar jih profil izrecno vključuje in so varni za uporabo.",
             "endurance_policy": "Vzdržljivost je ločen cilj; aerobne aktivnosti, intervali in mišična vzdržljivost so označeni ločeno.",
             "mobility_policy": "Mobilnost vključuje aktivne gibalne vaje, kontrolirano gibanje v končnih amplitudah in razvoj moči skozi čim večji nadzorovan in toleriran obseg (npr. predklon z nevtralno hrbtenico/RDL, ATG izpadni počep, Cossack squat in obremenjeni globoki počep), ne samo pasivnega raztezanja.",
-            "fat_loss_policy": "Pri dveh treningih tedensko ohrani oba treninga moči in ob privzeti izbiri Z2 v vsak trening vključi neprekinjen aerobni blok v območju Z2; trajanje prilagodi razpoložljivemu času. Pri treh ali štirih treningih ohrani dva treninga moči, dodatne enote pa so namenjene aerobnemu delu. Aerobni intervali in lahek MetCon sta ločeni izbirni možnosti, ne nadomestilo za privzeti Z2. MetCon naj bo nadzorovan, ne maksimalen in ne na račun tehnike ali regeneracije. Za zmanjšanje telesne maščobe je potreben vzdržen energijski primanjkljaj; vadba sama ga ne zagotavlja.",
+            "fat_loss_policy": "Pri dveh treningih tedensko ohrani oba treninga moči za ohranitev mišične mase in ob privzeti izbiri Z2 v vsak trening vključi neprekinjen aerobni blok v območju Z2; trajanje prilagodi razpoložljivemu času. Pri treh ali štirih treningih ohrani dva treninga moči, dodatne enote pa so namenjene aerobnemu delu. Aerobni intervali in lahek MetCon sta ločeni izbirni možnosti, ne nadomestilo za privzeti Z2. MetCon naj bo nadzorovan, ne maksimalen in ne na račun tehnike ali regeneracije. Za zmanjšanje telesne maščobe je potreben vzdržen energijski primanjkljaj; vadba sama ga ne zagotavlja.",
             "experience_adaptation": (
                 "Vzdržljivost: začetnik gradi predvsem enakomeren aerobni obseg v pogovornem tempu; intervale uvajaj postopno. Naprednejši lahko kombinira daljše aerobne enote, intervale in mišično vzdržljivost, vendar ne vsega maksimalno v isti vadbi."
                 if planning_goal == "endurance" else
