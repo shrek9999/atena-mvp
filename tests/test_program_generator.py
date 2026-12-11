@@ -925,7 +925,7 @@ def test_fat_loss_conditioning_choice_is_respected(conditioning_mode):
 
 
 def test_fat_loss_goal_keeps_resistance_training_as_the_foundation_without_metcon_by_default():
-    two_day = generate_program({**BASE, "goal": "fat_loss", "sessions_per_week": 2})
+    two_day = generate_program({**BASE, "goal": "fat_loss", "sessions_per_week": 2, "session_minutes": 60})
     assert len(two_day["sessions"]) == 2
     weekly_patterns = set()
     for session in two_day["sessions"]:
@@ -933,7 +933,11 @@ def test_fat_loss_goal_keeps_resistance_training_as_the_foundation_without_metco
         assert {"squat", "hinge"}.issubset(patterns)
         assert not any(exercise.get("program_component") == "metcon" for exercise in session["exercises"])
         weekly_patterns.update(patterns)
-        assert "locomotion" not in patterns
+        aerobic = [exercise for exercise in session["exercises"] if exercise["pattern"] == "locomotion"]
+        assert len(aerobic) == 1
+        assert aerobic[0]["program_component"] == "aerobic_base"
+        assert aerobic[0]["prescription"]["intensity_zone"] == "Z2"
+        assert aerobic[0]["prescription"]["work_seconds"] == 1200
     assert {"horizontal_push", "horizontal_pull", "vertical_pull"}.issubset(weekly_patterns)
     assert "ohranitev mišične mase" in two_day["methodology"]["fat_loss_policy"]
     assert two_day["weekly_summary"]["primary_muscle_set_exposure"]
