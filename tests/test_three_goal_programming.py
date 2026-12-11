@@ -66,7 +66,7 @@ def test_functional_goal_prioritizes_fundamental_patterns_without_generic_add_on
     assert all(session.get("mobility_block", {}).get("exercises") for session in plan["sessions"])
     assert all(session["exercise_count"] <= 6 for session in plan["sessions"])
     # Both vertical push and pull are trained across the week; neither is inferred from camera assessment.
-    assert {"vertical_push", "vertical_pull"}.issubset(patterns)
+    assert {"vertical_push", "vertical_pull"}.issubset(main_patterns)
 
 
 def test_three_day_functional_program_rotates_vertical_patterns_and_stays_within_six_exercises():
