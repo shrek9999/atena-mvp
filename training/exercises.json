@@ -147,7 +147,10 @@
     "localization_status": "needs_review",
     "metcon_eligible": true,
     "metcon_priority": "core",
-    "endurance_type": "muscular"
+    "endurance_type": "muscular",
+    "metcon_requires_patterns": [
+      "squat"
+    ]
   },
   {
     "id": "back_squat",
@@ -2657,7 +2660,8 @@
     "localization_status": "needs_review",
     "metcon_eligible": true,
     "metcon_priority": "additional",
-    "endurance_type": "muscular"
+    "endurance_type": "muscular",
+    "metcon_requires_patterns": []
   },
   {
     "id": "pallof_press",
@@ -3411,7 +3415,10 @@
     "localization_status": "needs_review",
     "metcon_eligible": true,
     "metcon_priority": "core",
-    "endurance_type": "anaerobic"
+    "endurance_type": "anaerobic",
+    "metcon_requires_patterns": [
+      "squat"
+    ]
   },
   {
     "id": "kettlebell_swing",
@@ -3549,7 +3556,10 @@
     "localization_status": "needs_review",
     "metcon_eligible": true,
     "metcon_priority": "core",
-    "endurance_type": "anaerobic"
+    "endurance_type": "anaerobic",
+    "metcon_requires_patterns": [
+      "hinge"
+    ]
   },
   {
     "id": "two_dumbbell_squat",
@@ -4934,7 +4944,10 @@
     "localization_status": "needs_review",
     "metcon_eligible": true,
     "metcon_priority": "core",
-    "endurance_type": "muscular"
+    "endurance_type": "muscular",
+    "metcon_requires_patterns": [
+      "squat"
+    ]
   },
   {
     "id": "reaching_squat",
@@ -5504,7 +5517,10 @@
     "localization_status": "needs_review",
     "metcon_eligible": true,
     "metcon_priority": "core",
-    "endurance_type": "muscular"
+    "endurance_type": "muscular",
+    "metcon_requires_patterns": [
+      "lunge"
+    ]
   },
   {
     "id": "lateral_lunge",
@@ -8483,7 +8499,10 @@
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
     "metcon_eligible": true,
-    "metcon_priority": "core"
+    "metcon_priority": "core",
+    "metcon_requires_patterns": [
+      "squat"
+    ]
   },
   {
     "id": "burpee",
@@ -8624,7 +8643,11 @@
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
     "metcon_eligible": true,
-    "metcon_priority": "core"
+    "metcon_priority": "core",
+    "metcon_requires_patterns": [
+      "squat",
+      "horizontal_push"
+    ]
   },
   {
     "id": "sled_push",
@@ -8752,7 +8775,11 @@
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
     "metcon_eligible": true,
-    "metcon_priority": "core"
+    "metcon_priority": "core",
+    "metcon_requires_patterns": [
+      "squat",
+      "horizontal_push"
+    ]
   },
   {
     "id": "rower_intervals",
@@ -8998,7 +9025,10 @@
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
     "metcon_eligible": true,
-    "metcon_priority": "additional"
+    "metcon_priority": "additional",
+    "metcon_requires_patterns": [
+      "horizontal_push"
+    ]
   },
   {
     "id": "deep_squat_hold",
@@ -11711,7 +11741,10 @@
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
     "metcon_eligible": true,
-    "metcon_priority": "additional"
+    "metcon_priority": "additional",
+    "metcon_requires_patterns": [
+      "lunge"
+    ]
   },
   {
     "id": "bear_crawl",
@@ -11963,7 +11996,10 @@
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
     "metcon_eligible": true,
-    "metcon_priority": "core"
+    "metcon_priority": "core",
+    "metcon_requires_patterns": [
+      "lunge"
+    ]
   },
   {
     "id": "band_assisted_parallel_bar_dip",
@@ -14492,7 +14528,10 @@
     "localization_status": "needs_review",
     "metcon_eligible": true,
     "metcon_priority": "additional",
-    "endurance_type": "anaerobic"
+    "endurance_type": "anaerobic",
+    "metcon_requires_patterns": [
+      "squat"
+    ]
   },
   {
     "id": "standing_broad_jump",
@@ -16717,7 +16756,11 @@
     "localization_status": "needs_review",
     "metcon_eligible": true,
     "metcon_priority": "core",
-    "endurance_type": "anaerobic"
+    "endurance_type": "anaerobic",
+    "metcon_requires_patterns": [
+      "squat",
+      "vertical_push"
+    ]
   },
   {
     "id": "jumping_jacks",
@@ -16815,8 +16858,8 @@
       "Longer intervals while maintaining a light, controlled rhythm"
     ],
     "alternatives_en": [
-      "jump_rope",
-      "brisk_walking"
+      "Jump rope",
+      "Brisk walking"
     ],
     "canonical_language": "en",
     "review_status": "reviewed",
@@ -16860,6 +16903,9 @@
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
     "metcon_eligible": true,
-    "metcon_priority": "additional"
+    "metcon_priority": "additional",
+    "metcon_requires_patterns": [
+      "squat"
+    ]
   }
 ]
