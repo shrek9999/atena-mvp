@@ -90,7 +90,12 @@ def test_visible_profiles_work_with_realistic_equipment_and_time_choices(
         for exercise in session["exercises"]
     ]
     if goal == "functional":
-        assert all(exercise["pattern"] != "jump" for exercise in exercises)
+        # Jump movements are allowed only as curated MetCon entries, never as
+        # unrequested standalone power slots.
+        assert all(
+            exercise["pattern"] != "jump" or exercise.get("program_component") == "metcon"
+            for exercise in exercises
+        )
         assert all(exercise["exercise_id"] != "lateral_shuffle" for exercise in exercises)
     if goal == "strength_hypertrophy" and experience != "advanced":
         assert all(exercise["joint_type"] == "multi_joint" for exercise in exercises)
