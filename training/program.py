@@ -373,9 +373,9 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
             ["conditioning"] if fat_loss_conditioning in {"intervals", "easy_metcon"} else []
         )
         integrated_z2 = ["locomotion"] if sessions == 2 and fat_loss_conditioning == "z2" else []
-        if session_minutes <= 30:
-            # A short session keeps one lower-body lift, one push and one pull;
-            # the two days alternate squat- and hinge-dominant work to protect
+        if sessions == 2 and session_minutes <= 30:
+            # A short two-day plan keeps one lower-body lift, one push and one pull;
+            # the days alternate squat- and hinge-dominant work to protect
             # the ten-minute default Z2 block without rushing strength sets.
             fat_loss_a = ["squat", "horizontal_push", "horizontal_pull", *optional_conditioning, *integrated_z2]
             fat_loss_b = ["hinge", "vertical_push", "vertical_pull", *optional_conditioning, *integrated_z2]
