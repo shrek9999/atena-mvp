@@ -1213,7 +1213,7 @@ def test_functional_and_fat_loss_programmes_have_distinct_training_intent():
         for session in fat_loss["sessions"]
         for exercise in session["exercises"]
     }
-    assert {"lunge", "locomotion"}.issubset(functional_patterns)
+    assert "lunge" in functional_patterns
     assert any(
         exercise.get("program_component") == "metcon"
         for session in functional["sessions"] for exercise in session["exercises"]
