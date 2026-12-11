@@ -260,11 +260,18 @@ def test_functional_metcon_uses_curated_core_and_additional_exercises(experience
         for exercise in session["exercises"]
         if exercise.get("program_component") == "metcon"
     ]
-    assert len(conditioning) == 2
-    assert all(item["metcon_eligible"] is True for item in conditioning)
-    assert {item["metcon_priority"] for item in conditioning} == {"core", "additional"}
-    assert all(item["exercise_category"] == "conditioning" for item in conditioning)
-    assert all(item["prescription"]["conditioning_format"] == "EMOM" for item in conditioning)
+    assert len(conditioning) == 4
+    for session in plan["sessions"]:
+        block = [
+            item for item in session["exercises"]
+            if item.get("program_component") == "metcon"
+        ]
+        assert len(block) == 2
+        assert {item["metcon_priority"] for item in block} == {"core", "additional"}
+        assert all(item["metcon_eligible"] is True for item in block)
+        assert all(item["exercise_category"] == "conditioning" for item in block)
+        assert all(item["prescription"]["conditioning_format"] == "EMOM" for item in block)
+        assert session["conditioning_block"]["rotation"] == "alternate_exercises_each_minute"
 
 
 
