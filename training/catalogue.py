@@ -25,6 +25,12 @@ VALID_MOVEMENT_PATTERNS = {
     "squat", "lunge", "hinge", "hip_extension", "push", "pull", "carry", "trunk_control",
     "locomotion", "conditioning", "mobility", "balance", "coordination", "accessory",
 }
+# MetCon readiness uses the six user-facing assessed patterns (not the
+# catalogue's coarser movement_pattern taxonomy).
+VALID_METCON_DEPENDENCY_PATTERNS = {
+    "squat", "hinge", "lunge", "horizontal_push", "horizontal_pull",
+    "vertical_push", "vertical_pull", "hip_extension",
+}
 VALID_TRAINING_PURPOSES = {
     "strength", "hypertrophy", "mobility", "stability", "trunk_bracing",
     "balance", "coordination", "power", "cardiorespiratory_conditioning",
@@ -109,7 +115,7 @@ def validate_catalogue(exercises: object) -> None:
                 if (
                     not isinstance(dependencies, list)
                     or len(dependencies) != len(set(dependencies))
-                    or not set(dependencies).issubset(VALID_MOVEMENT_PATTERNS)
+                    or not set(dependencies).issubset(VALID_METCON_DEPENDENCY_PATTERNS)
                 ):
                     raise CatalogueValidationError(f"{exercise_id}: metcon_requires_patterns mora vsebovati enolične veljavne vzorce.")
             elif exercise.get("metcon_priority") is not None or exercise.get("metcon_requires_patterns"):
