@@ -935,3 +935,24 @@ def test_progression_does_not_replace_strength_tempo_with_a_generic_slow_tempo()
     assert exercise_result["prescription"]["tempo"] == "2–0–X–0"
     assert exercise_result["prescription"]["exercise_progression"]["automatic_tempo_change"] is False
     assert "ostane nespremenjen" in exercise_result["prescription"]["variation_progression_guidance"]
+
+
+def test_load_progression_restarts_within_the_exercises_actual_rep_range():
+    program = {"sessions": [{"exercises": [{
+        "exercise_id": "squat_goblet",
+        "prescription": {"sets": 3, "reps": "5–8", "rir": 3},
+    }]}]}
+    apply_exercise_progression(program, [{
+        "exercise_id": "squat_goblet",
+        "decision": "increase_load",
+        "recent_load_kg": 40,
+        "reason": "Two high-quality exposures reached the top of the range.",
+    }])
+    prescription = program["sessions"][0]["exercises"][0]["prescription"]
+    assert prescription["reps"] == "6–8"
+    assert "6 ponovitvah" in prescription["load_guidance_sl"]
+    assert "do 8" in prescription["load_guidance_sl"]
+    assert "6 reps per set" in prescription["load_guidance_en"]
+    assert "toward 8" in prescription["load_guidance_en"]
+    assert "15" not in prescription["load_guidance_sl"]
+    assert "15" not in prescription["load_guidance_en"]
