@@ -619,7 +619,7 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
                     + "Če bi najmanjši skok porušil tehniko ali predpisano rezervo, obdrži trenutno breme.",
                     "You reached the top of the rep range in two consecutive high-quality exposures. "
                     + restart_guidance_en + " "
-                    + "ATENA does not invent or automatically change kilograms. Keep the current load if the smallest jump compromises technique or the prescribed reserve.",
+                    + "Use the smallest available load increase; ATENA does not invent or automatically change kilograms. Keep the current load if the smallest jump compromises technique or the prescribed reserve.",
                 )
                 prescription["adjustment_note"] = (
                     (prescription.get("adjustment_note", "") + " ") + prescription["load_guidance"]
