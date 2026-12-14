@@ -487,7 +487,7 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
                     "Uporabi samo trenutno toleriran obseg gibanja; ob stopnjevanju ali nesprejemljivosti simptoma prekini vajo.",
                     "Use only the currently tolerated range of motion. Stop the exercise if symptoms increase or become unacceptable.",
                 )
-            elif decision == "technique_review" and recommendation.get("recent_tempo_control") in {
+            elif decision in {"technique_review", "hold"} and recommendation.get("recent_tempo_control") in {
                 "not_followed", "inconsistent"
             }:
                 # A failed tempo is a dose-control signal, not a reason to
