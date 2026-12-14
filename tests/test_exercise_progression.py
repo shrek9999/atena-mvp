@@ -977,3 +977,54 @@ def test_tempo_failure_guides_a_load_adjustment_without_changing_the_tempo():
     assert "reduce the load slightly" in prescription["load_guidance_en"].lower()
     assert "same tempo" in prescription["load_guidance_en"].lower()
     assert prescription["exercise_progression"]["automatic_load_change"] is False
+
+
+def _mild_symptom_session(day):
+    session = record(day, [exercise("squat_goblet")], difficulty="easy")
+    session["session"]["discomfort_reported"] = True
+    session["session"]["discomfort_details"] = {
+        "exercise_id": "squat_goblet",
+        "pain_during": 3,
+        "worsened": False,
+        "tolerated": True,
+        "acute_warning_signs": [],
+        "modifications_applied": ["reduced_load", "slow_tempo", "range_within_tolerance"],
+    }
+    return session
+
+
+def test_mild_symptom_adaptation_stays_active_until_two_symptom_free_exposures():
+    one_followup = [
+        record("2026-11-05", [exercise("squat_goblet")]),
+        _mild_symptom_session("2026-11-04"),
+        record("2026-11-03", [exercise("squat_goblet")]),
+    ]
+    assert decision(recommend_exercise_progression(one_followup), "squat_goblet")["decision"] == "modify_symptomatic_exposure"
+
+    two_followups = [
+        record("2026-11-05", [exercise("squat_goblet")]),
+        record("2026-11-04", [exercise("squat_goblet")]),
+        _mild_symptom_session("2026-11-03"),
+    ]
+    assert decision(recommend_exercise_progression(two_followups), "squat_goblet")["decision"] == "restore_symptomatic_exposure"
+
+
+def test_symptom_recovery_restores_tempo_but_keeps_volume_and_effort_conservative():
+    program = {"sessions": [{"exercises": [{
+        "exercise_id": "squat_goblet",
+        "prescription": {"sets": 3, "reps": "8–12", "tempo": "3–1–1–0", "rir": 3},
+    }]}]}
+    apply_exercise_progression(program, [{
+        "exercise_id": "squat_goblet",
+        "decision": "restore_symptomatic_exposure",
+        "reason": "Two symptom-free exposures.",
+    }])
+    prescription = program["sessions"][0]["exercises"][0]["prescription"]
+    assert prescription["sets"] == 2
+    assert prescription["rir"] == 4
+    assert prescription["tempo"] == "3–1–1–0"
+    assert "največ 2 seriji" in prescription["load_guidance_sl"]
+    assert "current load" in prescription["load_guidance_en"]
+    assert prescription["symptom_range_guidance_sl"]
+    assert prescription["symptom_range_guidance_en"]
+    assert prescription["exercise_progression"]["automatic_load_change"] is False
