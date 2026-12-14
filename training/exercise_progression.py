@@ -310,7 +310,9 @@ def recommend_exercise_progression(sessions):
     # Any legacy, incomplete or acute report retains the conservative global hold.
     symptom_details = []
     stop_symptomatic_ids = set()
-    for _, session in ordered[:3]:
+    restoring_symptomatic_ids = set()
+    seen_symptom_exercises = set()
+    for event_index, (_, session) in enumerate(ordered[:3]):
         if session.get("discomfort_reported") is not True:
             continue
         detail = session.get("discomfort_details")
@@ -338,6 +340,13 @@ def recommend_exercise_progression(sessions):
                 "reason": "Poročilo o nelagodju ni popolno ali ga ni mogoče povezati z eno vajo. Pred progresijo je potrebna razjasnitev.",
             } for exercise_id in sorted(affected_ids)]
 
+        exercise_id = detail["exercise_id"]
+        # Only the newest symptom report for an exercise governs its current
+        # adaptation state. Older reports must not override a newer recovery.
+        if exercise_id in seen_symptom_exercises:
+            continue
+        seen_symptom_exercises.add(exercise_id)
+
         mild_tolerated = (
             detail["pain_during"] <= 4
             and detail["worsened"] is False
@@ -347,9 +356,32 @@ def recommend_exercise_progression(sessions):
             and bool({"reduced_range", "range_within_tolerance"} & set(detail.get("modifications_applied", [])))
         )
         if mild_tolerated:
-            symptom_details.append(detail)
+            # Two later completed exposures of this same exercise without a
+            # renewed symptom report permit one controlled restoration step.
+            symptom_free_followups = 0
+            for _, newer_session in ordered[:event_index]:
+                if newer_session.get("completed") is not True:
+                    continue
+                performed = any(
+                    isinstance(item, dict) and item.get("exercise_id") == exercise_id
+                    for item in newer_session.get("exercises", [])
+                )
+                if not performed:
+                    continue
+                newer_detail = newer_session.get("discomfort_details")
+                if (
+                    newer_session.get("discomfort_reported") is True
+                    and isinstance(newer_detail, dict)
+                    and newer_detail.get("exercise_id") == exercise_id
+                ):
+                    continue
+                symptom_free_followups += 1
+            if symptom_free_followups >= 2:
+                restoring_symptomatic_ids.add(exercise_id)
+            else:
+                symptom_details.append(detail)
         else:
-            stop_symptomatic_ids.add(detail["exercise_id"])
+            stop_symptomatic_ids.add(exercise_id)
 
     symptomatic_ids = {detail["exercise_id"] for detail in symptom_details}
 
@@ -410,6 +442,13 @@ def recommend_exercise_progression(sessions):
                 "Pri tej vaji je bilo zabeleženo blago, stabilno in sprejemljivo nelagodje. "
                 "Naslednjič največ 2 seriji, najmanj 4 ponovitve v rezervi, tempo 4–1–2–0 "
                 "in samo neboleč oziroma trenutno toleriran obseg. Breme zmanjšaj; ne stopnjuj."
+            )
+        elif item["exercise_id"] in restoring_symptomatic_ids:
+            item["decision"] = "restore_symptomatic_exposure"
+            item["reason"] = (
+                "Po zadnjem blagem nelagodju sta sledili dve zaključeni izvedbi te vaje brez ponovnega poročila o simptomih. "
+                "Postopno vrni običajni predpisani tempo, vendar za zdaj ohrani največ 2 seriji in najmanj 4 ponovitve v rezervi. "
+                "Bremena ali amplitude še ne stopnjuj samodejno."
             )
         exercise = get_exercise(item["exercise_id"])
         item["exercise_name"] = exercise.get("name") if isinstance(exercise, dict) else item["exercise_id"]
