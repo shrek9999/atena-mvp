@@ -362,9 +362,12 @@ def recommend_exercise_progression(sessions):
             for _, newer_session in ordered[:event_index]:
                 if newer_session.get("completed") is not True:
                     continue
+                newer_exercises = newer_session.get("exercises", [])
+                if not isinstance(newer_exercises, list):
+                    continue
                 performed = any(
                     isinstance(item, dict) and item.get("exercise_id") == exercise_id
-                    for item in newer_session.get("exercises", [])
+                    for item in newer_exercises
                 )
                 if not performed:
                     continue
