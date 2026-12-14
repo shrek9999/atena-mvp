@@ -2343,7 +2343,7 @@ def generate_program(
             # from three to two sets before dropping a foundational movement pattern.
             reducible = next(
                 (item for item in selected
-                 if item["pattern"] in {"squat", "hinge", "hip_extension", "knee_flexion", "horizontal_push", "horizontal_pull"}
+                 if item["pattern"] in {"squat", "hinge", "hip_extension", "knee_flexion", "horizontal_push", "horizontal_pull", "vertical_push", "vertical_pull"}
                  and item["prescription"]["sets"] > 2),
                 None,
             )
@@ -2376,7 +2376,7 @@ def generate_program(
             while sum(item["prescription"]["sets"] for item in selected) > session_set_cap:
                 reducible = next(
                     (item for item in selected
-                     if item["pattern"] in {"squat", "hinge", "hip_extension", "knee_flexion", "horizontal_push", "horizontal_pull"}
+                     if item["pattern"] in {"squat", "hinge", "hip_extension", "knee_flexion", "horizontal_push", "horizontal_pull", "vertical_push", "vertical_pull"}
                      and item["prescription"]["sets"] > 2),
                     None,
                 )
