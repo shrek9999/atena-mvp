@@ -1965,6 +1965,8 @@ def generate_program(
             ))
             effective_pattern = candidate["pattern"]
             used_counts[candidate["id"]] += 1
+            # Every selected exercise has an explicit component; conditioning overrides it below.
+            program_component = "resistance"
             prescription_pattern = "conditioning" if pattern == "conditioning" else effective_pattern
             prescription = _prescription(
                 planning_goal, p["experience"], prescription_pattern, candidate, p["session_minutes"],
