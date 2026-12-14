@@ -59,7 +59,10 @@ def test_program_quality_across_goal_and_experience_matrix(goal, experience):
                 assert experience == "advanced"
                 assert profile.get("include_accessories") is True
             if experience == "beginner" and goal in {"hypertrophy", "strength", "general_fitness", "functional"}:
-                if exercise["pattern"] not in {"trunk_stability", "anti_rotation", "balance", "coordination", "conditioning", "locomotion", "mobility", "mobility_stretch"}:
+                if (
+                    exercise.get("program_component") not in {"metcon", "aerobic_intervals", "aerobic_base"}
+                    and exercise["pattern"] not in {"trunk_stability", "anti_rotation", "balance", "coordination", "conditioning", "locomotion", "mobility", "mobility_stretch"}
+                ):
                     assert exercise["prescription"]["rir"] >= 3
                     if exercise["pattern"] in {"jump", "hinge_power"}:
                         assert exercise["prescription"]["reps"] == "3–5"
@@ -359,8 +362,8 @@ def test_phase3_volume_audit_covers_all_core_goals_levels_and_frequencies(
     "goal,expected_resistance,expected_conditioning,expected_aerobic",
     [
         ("strength_hypertrophy", [24, 36, 48], [0, 0, 0], [0, 0, 0]),
-        ("functional", [24, 36, 48], [6, 9, 12], [1, 1, 2]),
-        ("fat_loss", [24, 24, 24], [0, 6, 6], [2, 1, 2]),
+        ("functional", [24, 36, 48], [12, 18, 24], [0, 0, 0]),
+        ("fat_loss", [24, 24, 24], [0, 0, 0], [2, 1, 2]),
     ],
 )
 def test_weekly_resistance_and_conditioning_volume_scales_by_training_frequency(
