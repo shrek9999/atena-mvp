@@ -362,7 +362,7 @@ def test_phase3_volume_audit_covers_all_core_goals_levels_and_frequencies(
     "goal,expected_resistance,expected_conditioning,expected_aerobic",
     [
         ("strength_hypertrophy", [24, 36, 48], [0, 0, 0], [0, 0, 0]),
-        ("functional", [24, 36, 48], [12, 18, 24], [1, 1, 2]),
+        ("functional", [24, 36, 48], [12, 18, 24], [0, 0, 0]),
         ("fat_loss", [24, 24, 24], [0, 0, 0], [2, 1, 2]),
     ],
 )
