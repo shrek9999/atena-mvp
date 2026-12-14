@@ -391,6 +391,9 @@ def recommend_exercise_progression(sessions):
             "recent_load_kg": round(sum(latest["loads"]) / len(latest["loads"]), 2) if latest["loads"] else None,
             "recent_reps": latest["reps"],
             "recent_range_control": latest.get("range_control"),
+            "recent_tempo_control": latest.get("tempo_control"),
+            "recent_execution_quality": latest.get("execution_quality"),
+            "recent_tempo_target": latest.get("tempo_target"),
             "reason": reason,
         })
     for item in recommendations:
@@ -483,6 +486,23 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
                     prescription, "symptom_range_guidance",
                     "Uporabi samo trenutno toleriran obseg gibanja; ob stopnjevanju ali nesprejemljivosti simptoma prekini vajo.",
                     "Use only the currently tolerated range of motion. Stop the exercise if symptoms increase or become unacceptable.",
+                )
+            elif decision == "technique_review" and recommendation.get("recent_tempo_control") in {
+                "not_followed", "inconsistent"
+            }:
+                # A failed tempo is a dose-control signal, not a reason to
+                # invent a new tempo. Keep the target and reduce external load
+                # only as much as needed to regain the prescribed rhythm.
+                _set_localized_field(
+                    prescription, "load_guidance",
+                    "Pri trenutnem bremenu tempa nisi mogel/-la zanesljivo ohraniti. Naslednjič nekoliko zmanjšaj breme in ohrani isti predpisani tempo ter amplitudo. Ne povečuj hkrati ponovitev ali serij. Če vaje brez zunanjega bremena še vedno ne moreš nadzorovati, izberi lažjo preverjeno različico istega gibalnega vzorca.",
+                    "The current load did not allow you to maintain the prescribed tempo reliably. Reduce the load slightly next time while keeping the same tempo and range. Do not increase reps or sets at the same time. If a bodyweight exercise is still difficult to control, choose an easier verified variation of the same movement pattern.",
+                )
+            elif decision == "technique_review" and recommendation.get("recent_execution_quality") == "needs_attention":
+                _set_localized_field(
+                    prescription, "load_guidance",
+                    "Kakovost izvedbe potrebuje dodatni nadzor. Ne stopnjuj. Najprej ohrani isti gibalni vzorec in tempo; po potrebi zmanjšaš breme za en majhen korak. Če nadzora ne moreš ponovno vzpostaviti, uporabi lažjo preverjeno različico.",
+                    "Execution quality needs attention. Do not progress. Keep the same movement pattern and tempo; reduce the load by one small step if needed. If control is still not reliable, use an easier verified variation.",
                 )
             elif decision == "add_repetitions":
                 reps = prescription.get("reps", "")
