@@ -367,14 +367,14 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
         return patterns
 
     if goal == "fat_loss":
-        # Preserve the active Preview's time-aware strength/Z2 split. The user's
-        # explicit conditioning choice replaces Z2 only in the selected slots.
-        conditioning_pattern = (
-            "conditioning"
-            if fat_loss_conditioning in {"intervals", "easy_metcon"}
-            else "locomotion"
-        )
+        # Two-day plans integrate the selected conditioning mode with resistance.
+        # With three or four days, keep the extra days aerobic Z2 by default.
         if sessions == 2:
+            conditioning_pattern = (
+                "conditioning"
+                if fat_loss_conditioning in {"intervals", "easy_metcon"}
+                else "locomotion"
+            )
             if session_minutes <= 30:
                 fat_loss_a = ["squat", "horizontal_push", "horizontal_pull", conditioning_pattern]
                 fat_loss_b = ["hinge", "vertical_push", "vertical_pull", conditioning_pattern]
@@ -382,8 +382,11 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
                 fat_loss_a = ["squat", "hinge", "horizontal_push", "horizontal_pull", conditioning_pattern]
                 fat_loss_b = ["squat", "hinge", "vertical_push", "vertical_pull", conditioning_pattern]
         else:
-            fat_loss_a = ["squat", "hinge", "horizontal_push", "horizontal_pull", conditioning_pattern]
-            fat_loss_b = ["squat", "hinge", "vertical_push", "vertical_pull", conditioning_pattern]
+            optional_conditioning = (
+                ["conditioning"] if fat_loss_conditioning in {"intervals", "easy_metcon"} else []
+            )
+            fat_loss_a = ["squat", "hinge", "horizontal_push", "horizontal_pull", *optional_conditioning]
+            fat_loss_b = ["squat", "hinge", "vertical_push", "vertical_pull", *optional_conditioning]
         templates = {
             2: [fat_loss_a, fat_loss_b],
             3: [fat_loss_a, fat_loss_b, ["locomotion"]],
