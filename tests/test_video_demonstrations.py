@@ -263,4 +263,4 @@ def test_overhead_press_general_video_is_not_mapped_to_an_unverified_exact_exerc
     )
     assert video["movement_pattern"] == "vertical_push"
     assert video["exercise_id"] is None
-    assert video["content_scope"] == "general_multi_pattern_demonstration"
+    assert video["content_scope"] == "general_vertical_push_demonstration"
