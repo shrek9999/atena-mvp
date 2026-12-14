@@ -506,7 +506,27 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
             if not isinstance(prescription, dict):
                 retained.append(exercise)
                 continue
-            if decision == "modify_symptomatic_exposure":
+            if decision == "restore_symptomatic_exposure":
+                # Restore one element of the normal prescription only after
+                # two completed, symptom-free exposures. Keep volume capped
+                # and effort submaximal; kilograms and ROM are never invented.
+                if isinstance(prescription.get("sets"), int):
+                    prescription["sets"] = min(2, prescription["sets"])
+                prescription["rir"] = max(
+                    4,
+                    prescription.get("rir", 4) if isinstance(prescription.get("rir", 4), int) else 4,
+                )
+                _set_localized_field(
+                    prescription, "load_guidance",
+                    "Po dveh izvedbah brez ponovnega nelagodja se vrni na običajni predpisani tempo. Za zdaj ohrani največ 2 seriji, najmanj 4 ponovitve v rezervi in trenutno breme. Ne povečuj hkrati bremena, ponovitev ali serij.",
+                    "After two exposures without recurring discomfort, return to the programme's prescribed tempo. For now, keep no more than 2 sets, at least 4 reps in reserve and the current load. Do not increase load, reps or sets together.",
+                )
+                _set_localized_field(
+                    prescription, "symptom_range_guidance",
+                    "Ohrani trenutno toleriran obseg gibanja. Amplitudo razširi šele, ko jo lahko ponovljivo nadzoruješ brez ponovnega nelagodja.",
+                    "Keep the currently tolerated range of motion. Expand the range only when you can control it repeatedly without recurring discomfort.",
+                )
+            elif decision == "modify_symptomatic_exposure":
                 if isinstance(prescription.get("sets"), int):
                     prescription["sets"] = min(2, prescription["sets"])
                 elif isinstance(exercise.get("sets"), int):
