@@ -956,3 +956,24 @@ def test_load_progression_restarts_within_the_exercises_actual_rep_range():
     assert "toward 8" in prescription["load_guidance_en"]
     assert "15" not in prescription["load_guidance_sl"]
     assert "15" not in prescription["load_guidance_en"]
+
+
+def test_tempo_failure_guides_a_load_adjustment_without_changing_the_tempo():
+    program = {"sessions": [{"exercises": [{
+        "exercise_id": "squat_goblet",
+        "prescription": {"sets": 3, "reps": "8–12", "tempo": "3–1–1–0", "rir": 3},
+    }]}]}
+    apply_exercise_progression(program, [{
+        "exercise_id": "squat_goblet",
+        "decision": "technique_review",
+        "recent_tempo_control": "not_followed",
+        "recent_tempo_target": "3–1–1–0",
+        "reason": "Tempo was not maintained.",
+    }])
+    prescription = program["sessions"][0]["exercises"][0]["prescription"]
+    assert prescription["tempo"] == "3–1–1–0"
+    assert "zmanjšaj breme" in prescription["load_guidance_sl"].lower()
+    assert "isti predpisani tempo" in prescription["load_guidance_sl"].lower()
+    assert "reduce the load slightly" in prescription["load_guidance_en"].lower()
+    assert "same tempo" in prescription["load_guidance_en"].lower()
+    assert prescription["exercise_progression"]["automatic_load_change"] is False
