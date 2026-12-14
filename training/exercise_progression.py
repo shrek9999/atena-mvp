@@ -410,6 +410,10 @@ def recommend_exercise_progression(sessions):
             )
         exercise = get_exercise(item["exercise_id"])
         item["exercise_name"] = exercise.get("name") if isinstance(exercise, dict) else item["exercise_id"]
+        item["exercise_name_en"] = (
+            exercise.get("name_en") or exercise.get("name") or item["exercise_id"]
+            if isinstance(exercise, dict) else item["exercise_id"]
+        )
         if item["exercise_id"] in targeted_difficulty_ids:
             item["decision"] = "hold"
             item["reason"] = (
@@ -514,20 +518,28 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
                     else "Zgornjo mejo ponovitev si dosegel/-la v dveh zaporednih kakovostnih izpostavitvah. "
                 )
                 parts = [int(value) for value in str(prescription.get("reps", "")).split("–") if value.isdigit()]
+                restart_guidance_sl = "Ohrani predpisani razpon ponovitev."
+                restart_guidance_en = "Keep the prescribed repetition range."
                 if len(parts) == 2:
-                    # After a load increase, restart near ten reps and build
-                    # back toward the top of the range before the next increase.
+                    # Restart near the lower end of this exercise's actual
+                    # target range; never assume that every exercise uses 10–15.
                     high = parts[1]
                     low = min(10, max(1, high - 2))
                     prescription["reps"] = f"{low}–{high}"
+                    restart_guidance_sl = (
+                        f"Začni pri {low} ponovitvah v vsaki seriji in postopno gradi do {high}."
+                    )
+                    restart_guidance_en = (
+                        f"Start at {low} reps per set and gradually build toward {high}."
+                    )
                 _set_localized_field(
                     prescription, "load_guidance",
                     load_text
-                    + "Naslednjič začni približno pri 10 ponovitvah v vsaki seriji in postopno gradi proti 15. "
+                    + restart_guidance_sl + " "
                     + "Uporabi najmanjši razpoložljivi dvig bremena; ATENA kilogramov ne določa ali spreminja samodejno. "
                     + "Če bi najmanjši skok porušil tehniko ali predpisano rezervo, obdrži trenutno breme.",
                     "You reached the top of the rep range in two consecutive high-quality exposures. "
-                    + "After the smallest available load increase, restart at about 10 reps per set and build back toward 15. "
+                    + restart_guidance_en + " "
                     + "ATENA does not invent or automatically change kilograms. Keep the current load if the smallest jump compromises technique or the prescribed reserve.",
                 )
                 prescription["adjustment_note"] = (
