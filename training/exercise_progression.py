@@ -310,7 +310,9 @@ def recommend_exercise_progression(sessions):
     # Any legacy, incomplete or acute report retains the conservative global hold.
     symptom_details = []
     stop_symptomatic_ids = set()
-    for _, session in ordered[:3]:
+    restoring_symptomatic_ids = set()
+    seen_symptom_exercises = set()
+    for event_index, (_, session) in enumerate(ordered[:3]):
         if session.get("discomfort_reported") is not True:
             continue
         detail = session.get("discomfort_details")
@@ -338,6 +340,13 @@ def recommend_exercise_progression(sessions):
                 "reason": "Poročilo o nelagodju ni popolno ali ga ni mogoče povezati z eno vajo. Pred progresijo je potrebna razjasnitev.",
             } for exercise_id in sorted(affected_ids)]
 
+        exercise_id = detail["exercise_id"]
+        # Only the newest symptom report for an exercise governs its current
+        # adaptation state. Older reports must not override a newer recovery.
+        if exercise_id in seen_symptom_exercises:
+            continue
+        seen_symptom_exercises.add(exercise_id)
+
         mild_tolerated = (
             detail["pain_during"] <= 4
             and detail["worsened"] is False
@@ -347,9 +356,35 @@ def recommend_exercise_progression(sessions):
             and bool({"reduced_range", "range_within_tolerance"} & set(detail.get("modifications_applied", [])))
         )
         if mild_tolerated:
-            symptom_details.append(detail)
+            # Two later completed exposures of this same exercise without a
+            # renewed symptom report permit one controlled restoration step.
+            symptom_free_followups = 0
+            for _, newer_session in ordered[:event_index]:
+                if newer_session.get("completed") is not True:
+                    continue
+                newer_exercises = newer_session.get("exercises", [])
+                if not isinstance(newer_exercises, list):
+                    continue
+                performed = any(
+                    isinstance(item, dict) and item.get("exercise_id") == exercise_id
+                    for item in newer_exercises
+                )
+                if not performed:
+                    continue
+                newer_detail = newer_session.get("discomfort_details")
+                if (
+                    newer_session.get("discomfort_reported") is True
+                    and isinstance(newer_detail, dict)
+                    and newer_detail.get("exercise_id") == exercise_id
+                ):
+                    continue
+                symptom_free_followups += 1
+            if symptom_free_followups >= 2:
+                restoring_symptomatic_ids.add(exercise_id)
+            else:
+                symptom_details.append(detail)
         else:
-            stop_symptomatic_ids.add(detail["exercise_id"])
+            stop_symptomatic_ids.add(exercise_id)
 
     symptomatic_ids = {detail["exercise_id"] for detail in symptom_details}
 
@@ -391,6 +426,9 @@ def recommend_exercise_progression(sessions):
             "recent_load_kg": round(sum(latest["loads"]) / len(latest["loads"]), 2) if latest["loads"] else None,
             "recent_reps": latest["reps"],
             "recent_range_control": latest.get("range_control"),
+            "recent_tempo_control": latest.get("tempo_control"),
+            "recent_execution_quality": latest.get("execution_quality"),
+            "recent_tempo_target": latest.get("tempo_target"),
             "reason": reason,
         })
     for item in recommendations:
@@ -408,8 +446,19 @@ def recommend_exercise_progression(sessions):
                 "Naslednjič največ 2 seriji, najmanj 4 ponovitve v rezervi, tempo 4–1–2–0 "
                 "in samo neboleč oziroma trenutno toleriran obseg. Breme zmanjšaj; ne stopnjuj."
             )
+        elif item["exercise_id"] in restoring_symptomatic_ids:
+            item["decision"] = "restore_symptomatic_exposure"
+            item["reason"] = (
+                "Po zadnjem blagem nelagodju sta sledili dve zaključeni izvedbi te vaje brez ponovnega poročila o simptomih. "
+                "Postopno vrni običajni predpisani tempo, vendar za zdaj ohrani največ 2 seriji in najmanj 4 ponovitve v rezervi. "
+                "Bremena ali amplitude še ne stopnjuj samodejno."
+            )
         exercise = get_exercise(item["exercise_id"])
         item["exercise_name"] = exercise.get("name") if isinstance(exercise, dict) else item["exercise_id"]
+        item["exercise_name_en"] = (
+            exercise.get("name_en") or exercise.get("name") or item["exercise_id"]
+            if isinstance(exercise, dict) else item["exercise_id"]
+        )
         if item["exercise_id"] in targeted_difficulty_ids:
             item["decision"] = "hold"
             item["reason"] = (
@@ -460,7 +509,27 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
             if not isinstance(prescription, dict):
                 retained.append(exercise)
                 continue
-            if decision == "modify_symptomatic_exposure":
+            if decision == "restore_symptomatic_exposure":
+                # Restore one element of the normal prescription only after
+                # two completed, symptom-free exposures. Keep volume capped
+                # and effort submaximal; kilograms and ROM are never invented.
+                if isinstance(prescription.get("sets"), int):
+                    prescription["sets"] = min(2, prescription["sets"])
+                prescription["rir"] = max(
+                    4,
+                    prescription.get("rir", 4) if isinstance(prescription.get("rir", 4), int) else 4,
+                )
+                _set_localized_field(
+                    prescription, "load_guidance",
+                    "Po dveh izvedbah brez ponovnega nelagodja se vrni na običajni predpisani tempo. Za zdaj ohrani največ 2 seriji, najmanj 4 ponovitve v rezervi in trenutno breme. Ne povečuj hkrati bremena, ponovitev ali serij.",
+                    "After two exposures without recurring discomfort, return to the programme's prescribed tempo. For now, keep no more than 2 sets, at least 4 reps in reserve and the current load. Do not increase load, reps or sets together.",
+                )
+                _set_localized_field(
+                    prescription, "symptom_range_guidance",
+                    "Ohrani trenutno toleriran obseg gibanja. Amplitudo razširi šele, ko jo lahko ponovljivo nadzoruješ brez ponovnega nelagodja.",
+                    "Keep the currently tolerated range of motion. Expand the range only when you can control it repeatedly without recurring discomfort.",
+                )
+            elif decision == "modify_symptomatic_exposure":
                 if isinstance(prescription.get("sets"), int):
                     prescription["sets"] = min(2, prescription["sets"])
                 elif isinstance(exercise.get("sets"), int):
@@ -479,6 +548,23 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
                     prescription, "symptom_range_guidance",
                     "Uporabi samo trenutno toleriran obseg gibanja; ob stopnjevanju ali nesprejemljivosti simptoma prekini vajo.",
                     "Use only the currently tolerated range of motion. Stop the exercise if symptoms increase or become unacceptable.",
+                )
+            elif decision in {"technique_review", "hold"} and recommendation.get("recent_tempo_control") in {
+                "not_followed", "inconsistent"
+            }:
+                # A failed tempo is a dose-control signal, not a reason to
+                # invent a new tempo. Keep the target and reduce external load
+                # only as much as needed to regain the prescribed rhythm.
+                _set_localized_field(
+                    prescription, "load_guidance",
+                    "Pri trenutnem bremenu tempa nisi mogel/-la zanesljivo ohraniti. Naslednjič nekoliko zmanjšaj breme in ohrani isti predpisani tempo ter amplitudo. Ne povečuj hkrati ponovitev ali serij. Če vaje brez zunanjega bremena še vedno ne moreš nadzorovati, izberi lažjo preverjeno različico istega gibalnega vzorca.",
+                    "The current load did not allow you to maintain the prescribed tempo reliably. Reduce the load slightly next time while keeping the same tempo and range. Do not increase reps or sets at the same time. If a bodyweight exercise is still difficult to control, choose an easier verified variation of the same movement pattern.",
+                )
+            elif decision == "technique_review" and recommendation.get("recent_execution_quality") == "needs_attention":
+                _set_localized_field(
+                    prescription, "load_guidance",
+                    "Kakovost izvedbe potrebuje dodatni nadzor. Ne stopnjuj. Najprej ohrani isti gibalni vzorec in tempo; po potrebi zmanjšaš breme za en majhen korak. Če nadzora ne moreš ponovno vzpostaviti, uporabi lažjo preverjeno različico.",
+                    "Execution quality needs attention. Do not progress. Keep the same movement pattern and tempo; reduce the load by one small step if needed. If control is still not reliable, use an easier verified variation.",
                 )
             elif decision == "add_repetitions":
                 reps = prescription.get("reps", "")
@@ -514,21 +600,29 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
                     else "Zgornjo mejo ponovitev si dosegel/-la v dveh zaporednih kakovostnih izpostavitvah. "
                 )
                 parts = [int(value) for value in str(prescription.get("reps", "")).split("–") if value.isdigit()]
+                restart_guidance_sl = "Ohrani predpisani razpon ponovitev."
+                restart_guidance_en = "Keep the prescribed repetition range."
                 if len(parts) == 2:
-                    # After a load increase, restart near ten reps and build
-                    # back toward the top of the range before the next increase.
+                    # Restart near the lower end of this exercise's actual
+                    # target range; never assume that every exercise uses 10–15.
                     high = parts[1]
                     low = min(10, max(1, high - 2))
                     prescription["reps"] = f"{low}–{high}"
+                    restart_guidance_sl = (
+                        f"Začni pri {low} ponovitvah v vsaki seriji in postopno gradi do {high}."
+                    )
+                    restart_guidance_en = (
+                        f"Start at {low} reps per set and gradually build toward {high}."
+                    )
                 _set_localized_field(
                     prescription, "load_guidance",
                     load_text
-                    + "Naslednjič začni približno pri 10 ponovitvah v vsaki seriji in postopno gradi proti 15. "
+                    + restart_guidance_sl + " "
                     + "Uporabi najmanjši razpoložljivi dvig bremena; ATENA kilogramov ne določa ali spreminja samodejno. "
                     + "Če bi najmanjši skok porušil tehniko ali predpisano rezervo, obdrži trenutno breme.",
                     "You reached the top of the rep range in two consecutive high-quality exposures. "
-                    + "After the smallest available load increase, restart at about 10 reps per set and build back toward 15. "
-                    + "ATENA does not invent or automatically change kilograms. Keep the current load if the smallest jump compromises technique or the prescribed reserve.",
+                    + restart_guidance_en + " "
+                    + "Use the smallest available load increase; ATENA does not invent or automatically change kilograms. Keep the current load if the smallest jump compromises technique or the prescribed reserve.",
                 )
                 prescription["adjustment_note"] = (
                     (prescription.get("adjustment_note", "") + " ") + prescription["load_guidance"]
