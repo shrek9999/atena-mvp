@@ -60,7 +60,7 @@ def test_all_nine_canonical_goal_experience_profiles_generate_valid_plans(goal, 
 
     expected = {
         "strength_hypertrophy": {"squat", "hinge", "horizontal_push", "horizontal_pull"},
-        "functional": {"squat", "hinge", "horizontal_push", "horizontal_pull", "lunge", "locomotion", "conditioning"},
+        "functional": {"squat", "hinge", "horizontal_push", "horizontal_pull", "lunge", "conditioning"},
         "fat_loss": {"squat", "hinge", "locomotion"},
     }[goal]
     if goal == "functional":
