@@ -164,6 +164,23 @@ def test_c4_bodyweight_beginner_keeps_stick_learning_tasks_and_omits_unloaded_pu
         movement_decisions=_movement_decisions(profile),
     )
 
+    first, second = plan["sessions"]
+    first_patterns = {item["pattern"] for item in first["exercises"]}
+    second_patterns = {item["pattern"] for item in second["exercises"]}
+    assert first_patterns == {"squat", "horizontal_push", "hip_extension"}
+    assert second_patterns == {"lunge", "horizontal_push", "hip_extension"}
+    assert "squat" not in second_patterns, "Do not repeat the same knee-dominant pattern in consecutive short sessions"
+    assert first["session_focus"] == "targeted"
+    assert second["session_focus"] == "targeted"
+    assert first["working_patterns"] == sorted(first_patterns)
+    assert second["working_patterns"] == sorted(second_patterns)
+    assert {task["movement_pattern"] for task in first["learning_tasks"]} == {
+        "squat", "hinge", "horizontal_push"
+    }
+    assert {task["movement_pattern"] for task in second["learning_tasks"]} == {
+        "lunge", "horizontal_pull", "vertical_push"
+    }
+
     exercises = [
         item for session in plan["sessions"] for item in session["exercises"]
     ]
