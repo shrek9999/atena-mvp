@@ -1462,18 +1462,25 @@ def generate_program(
         "barbell", "dumbbell", "kettlebell", "resistance_band",
         "suspension_trainer", "gymnastic_rings", "pull_up_bar", "cable",
     }
+    core_starting_patterns = ("squat", "lunge", "horizontal_push")
+    practice_only_patterns = ("hinge", "horizontal_pull", "vertical_push")
     compact_bodyweight_beginner = (
         movement_decisions_by_pattern
         and planning_goal == "strength_hypertrophy"
         and p["experience"] == "beginner"
         and p["session_minutes"] <= 30
         and not (external_load_items & set(p["equipment"]))
-        and movement_decisions_by_pattern.get("squat", {}).get("decision") == "READY"
-        and movement_decisions_by_pattern.get("lunge", {}).get("decision") == "READY"
-        and movement_decisions_by_pattern.get("horizontal_push", {}).get("decision") == "READY"
-        and movement_decisions_by_pattern.get("hinge", {}).get("decision") == "LEARN"
-        and movement_decisions_by_pattern.get("horizontal_pull", {}).get("decision") == "LEARN"
-        and movement_decisions_by_pattern.get("vertical_push", {}).get("decision") == "LEARN"
+        and all(
+            movement_decisions_by_pattern.get(pattern, {}).get("decision") in {"READY", "LEARN"}
+            and movement_decisions_by_pattern.get(pattern, {}).get("learning_task_only") is not True
+            and movement_decisions_by_pattern.get(pattern, {}).get("resolved_exercise_id")
+            for pattern in core_starting_patterns
+        )
+        and all(
+            movement_decisions_by_pattern.get(pattern, {}).get("decision") == "LEARN"
+            and movement_decisions_by_pattern.get(pattern, {}).get("learning_task_only") is True
+            for pattern in practice_only_patterns
+        )
     )
     compact_work_patterns = (
         ["squat", "horizontal_push", "hip_extension"],
