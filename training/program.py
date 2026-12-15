@@ -1698,6 +1698,34 @@ def generate_program(
                             "še ni potrjen kot pripravljen. Najprej dokončaj učenje ali ponovno preverjanje teh vzorcev."
                         ),
                     })
+            if pattern == "conditioning" and (
+                planning_goal == "functional"
+                or (planning_goal == "fat_loss" and p["fat_loss_conditioning"] == "easy_metcon")
+            ):
+                # A session may contain more than one conditioning slot, but the
+                # same movement must not be repeated to fill the second MetCon slot.
+                # This also prevents a MetCon slot from duplicating a main exercise.
+                already_selected_ids = {
+                    item.get("exercise_id") for item in selected
+                    if isinstance(item.get("exercise_id"), str)
+                }
+                distinct_candidates = [
+                    item for item in candidates
+                    if item.get("id") not in already_selected_ids
+                ]
+                if candidates and not distinct_candidates:
+                    movement_adaptation_events.append({
+                        "pattern": "conditioning",
+                        "tasks": [],
+                        "action": "omitted_no_distinct_metcon_option",
+                        "message": (
+                            "Dodatni MetCon krog je izpuščen, ker ni na voljo druge primerne vaje. "
+                            "ATENA ne ponavlja istega giba samo zato, da zapolni načrtovani blok."
+                        ),
+                    })
+                    continue
+                candidates = distinct_candidates
+
             if pattern == "squat":
                 # Keep heel elevation out of default selection. It is included
                 # only when the user explicitly selects it with a justified purpose.
