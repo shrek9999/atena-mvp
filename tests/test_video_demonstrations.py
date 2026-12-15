@@ -46,6 +46,20 @@ def test_exact_exercise_videos_are_returned_for_their_exercise():
     assert get_video_demonstrations(exercise_id="push_up")[0]["video_id"] == "fAMAAO21OC0"
 
 
+def test_programme_exercise_demonstrations_preserve_fzs_and_atena_source_attribution():
+    from training.program import _exercise_demonstrations
+
+    fzs = _exercise_demonstrations("barbell_bent_over_row")
+    assert len(fzs) == 1
+    assert fzs[0]["video_id"] == "2QuHyICgWPU"
+    assert fzs[0]["channel_name"] == "Fitnes zveza Slovenije (FZS)"
+
+    atena = _exercise_demonstrations("push_up_incline")
+    assert len(atena) == 1
+    assert atena[0]["video_id"] == "86n5otUHfMQ"
+    assert atena[0]["channel_name"] == "ATENA"
+
+
 def test_generic_overhead_press_video_is_separate_from_the_light_press_learning_method():
     generic = next(v for v in VIDEO_DEMONSTRATIONS.values() if v["video_id"] == "_J1G7--TRus")
     assert generic["movement_pattern"] == "vertical_push"
