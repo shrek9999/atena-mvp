@@ -1343,3 +1343,37 @@ def test_generated_exercises_include_reviewed_english_names():
     assert exercises
     assert all(exercise["name_en"].strip() for exercise in exercises)
     assert all(exercise["name_en"] != exercise["name"] or exercise["name"].isascii() for exercise in exercises)
+
+def test_functional_metcon_does_not_repeat_its_only_available_movement(monkeypatch):
+    import copy
+
+    import training.program as program_module
+    from training.catalogue import load_catalogue
+
+    records = copy.deepcopy(load_catalogue())
+    for item in records:
+        if item.get("metcon_eligible") and item["id"] != "farmer_carry":
+            item.pop("metcon_eligible", None)
+            item.pop("metcon_priority", None)
+            item.pop("metcon_requires_patterns", None)
+
+    monkeypatch.setattr(program_module, "get_exercises", lambda *args, **kwargs: records)
+    plan = program_module.generate_program({
+        "goal": "functional",
+        "experience": "beginner",
+        "sessions_per_week": 2,
+        "session_minutes": 60,
+        "equipment": ["bodyweight", "dumbbell"],
+    })
+
+    for session in plan["sessions"]:
+        metcon = [
+            item for item in session["exercises"]
+            if item.get("program_component") == "metcon"
+        ]
+        ids = [item["exercise_id"] for item in metcon]
+        assert ids == ["farmer_carry"]
+    assert any(
+        event["action"] == "omitted_no_distinct_metcon_option"
+        for event in plan["movement_adaptation"]["events"]
+    )
