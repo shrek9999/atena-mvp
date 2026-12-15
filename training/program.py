@@ -743,7 +743,8 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         # Keep the agreed slow learning tempo; fit short sessions by reducing
         # volume and rest, never by rushing the movement.
         prescription["sets"] = min(2, prescription["sets"])
-        prescription["rest_seconds"] = min(60, prescription["rest_seconds"])
+        # Keep the goal-appropriate recovery interval. Short sessions are made
+        # compact by reducing sets, not by rushing recovery between compound lifts.
     if exercise.get("id") == "l_sit":
         prescription.update({"reps": "8–15 s", "work_seconds": 12, "time_label": "zadržanja"})
     elif exercise.get("time_based") and pattern in {"trunk_stability", "anti_rotation"}:
@@ -1457,6 +1458,38 @@ def generate_program(
     used_counts: Counter[str] = Counter()
     exposure: Counter[str] = Counter()
     missing_patterns: set[str] = set()
+    external_load_items = {
+        "barbell", "dumbbell", "kettlebell", "resistance_band",
+        "suspension_trainer", "gymnastic_rings", "pull_up_bar", "cable",
+    }
+    core_starting_patterns = ("squat", "lunge", "horizontal_push")
+    practice_only_patterns = ("hinge", "horizontal_pull", "vertical_push")
+    compact_bodyweight_beginner = (
+        movement_decisions_by_pattern
+        and planning_goal == "strength_hypertrophy"
+        and p["experience"] == "beginner"
+        and p["session_minutes"] <= 30
+        and not (external_load_items & set(p["equipment"]))
+        and all(
+            movement_decisions_by_pattern.get(pattern, {}).get("decision") in {"READY", "LEARN"}
+            and movement_decisions_by_pattern.get(pattern, {}).get("learning_task_only") is not True
+
+            for pattern in core_starting_patterns
+        )
+        and all(
+            movement_decisions_by_pattern.get(pattern, {}).get("decision") == "LEARN"
+            and movement_decisions_by_pattern.get(pattern, {}).get("learning_task_only") is True
+            for pattern in practice_only_patterns
+        )
+    )
+    compact_work_patterns = (
+        ["squat", "horizontal_push", "hip_extension"],
+        ["lunge", "horizontal_push", "hip_extension"],
+    )
+    compact_learning_patterns = (
+        ["squat", "hinge", "horizontal_push"],
+        ["lunge", "horizontal_pull", "vertical_push"],
+    )
 
     for session_index in range(p["sessions_per_week"]):
         patterns = _session_patterns(
@@ -1503,11 +1536,16 @@ def generate_program(
                 patterns.remove(optional_pattern)
         # Learning tasks are practice exposures, not work-set volume. Repeat
         # explicit LEARN patterns where space remains, without exceeding six patterns.
-        for learning_pattern, learning_record in movement_decisions_by_pattern.items():
-            if len(patterns) >= 6:
-                break
-            if learning_record.get("decision") == "LEARN" and learning_pattern not in patterns:
-                patterns.append(learning_pattern)
+        # The compact bodyweight beginner pathway keeps these tasks separate from
+        # the three actual work patterns in each 30-minute session.
+        if not compact_bodyweight_beginner:
+            for learning_pattern, learning_record in movement_decisions_by_pattern.items():
+                if len(patterns) >= 6:
+                    break
+                if learning_record.get("decision") == "LEARN" and learning_pattern not in patterns:
+                    patterns.append(learning_pattern)
+        if compact_bodyweight_beginner:
+            patterns = list(compact_work_patterns[session_index])
         warm_up_minutes = 5 if p["session_minutes"] <= 30 else (7 if p["session_minutes"] <= 60 else 10)
         camera_coordination_block = None
         if camera_coordination_exercise is not None:
@@ -2452,10 +2490,14 @@ def generate_program(
                 f"Z razpoložljivim časom {p['session_minutes']} min ni mogoče sestaviti uravnoteženega treninga. Povečaj čas ali zmanjša zahtevnost cilja."
             )
         if movement_decisions is not None:
+            learning_pattern_scope = (
+                set(compact_learning_patterns[session_index])
+                if compact_bodyweight_beginner else set(patterns)
+            )
             base_learning_records = [
                 (pattern_key, record)
                 for pattern_key, record in movement_decisions_by_pattern.items()
-                if pattern_key in patterns
+                if pattern_key in learning_pattern_scope
                 and record["decision"] in {"LEARN", "REGRESS"}
                 and record.get("learning_task_visible", False)
             ]
@@ -2465,6 +2507,8 @@ def generate_program(
                 if pattern_key in patterns and record.get("decision") in {"READY", "LEARN", "REGRESS"}
             ]
             work_pattern_count = sum(not record.get("learning_task_only", False) for record in eligible_records)
+            if compact_bodyweight_beginner:
+                work_pattern_count = len({item["pattern"] for item in selected})
             learning_task_count = len(session_learning_records)
         else:
             session_learning_records = []
@@ -2496,14 +2540,13 @@ def generate_program(
         visible_learning_patterns = [
             pattern_key for pattern_key, _record in session_learning_records
         ]
-        covered_patterns = sorted({
-            item["pattern"] for item in selected
-        } | set(visible_learning_patterns))
+        working_patterns = sorted({item["pattern"] for item in selected})
+        covered_patterns = sorted(set(working_patterns) | set(visible_learning_patterns))
         foundational_patterns = {
             "squat", "hinge", "horizontal_push", "horizontal_pull",
             "vertical_push", "lunge",
         }
-        covered_foundational = foundational_patterns.intersection(covered_patterns)
+        covered_foundational = foundational_patterns.intersection(working_patterns)
         session_focus = (
             "movement_learning" if not selected and visible_learning_patterns
             else "full_body" if len(covered_foundational) >= 4
@@ -2512,6 +2555,7 @@ def generate_program(
         plans.append({
             "session": session_index + 1,
             "session_focus": session_focus,
+            "working_patterns": working_patterns,
             "covered_patterns": covered_patterns,
             "title": (f"Trening {session_index + 1} – vzdržljivost" if planning_goal == "endurance" else f"Trening {session_index + 1} – mobilnost in gibljivost" if planning_goal == "mobility" else f"Trening {session_index + 1} – funkcionalna pripravljenost" if planning_goal == "functional" else f"Trening {session_index + 1} – aerobna in kondicijska priprava" if planning_goal == "fat_loss" and session_index >= 2 else f"Trening {session_index + 1} – celotno telo"),
             "warm_up_minutes": warm_up_minutes,
