@@ -157,6 +157,56 @@ def test_c4_four_profiles_generate_two_distinct_guided_workouts():
                     assert isinstance(prescription.get("rir"), int), (profile["case"], item["exercise_id"])
 
 
+
+def _all_learn_bodyweight_decisions(profile):
+    methods = {
+        "squat": "bodyweight_squat",
+        "hinge": "dowel_four_point",
+        "lunge": "supported_split_squat",
+        "horizontal_push": "incline_push_up",
+        "horizontal_pull": "dowel_bent_over_row",
+        "vertical_push": "light_overhead_press",
+    }
+    return {
+        pattern: build_movement_decision(
+            pattern,
+            "LEARN",
+            equipment=profile["equipment"],
+            selected_learning_method=method,
+            user_report={"status": "learning_completed_by_user"},
+            decision_reason="The user completed the guided practice; technique mastery is not yet established.",
+        )
+        for pattern, method in methods.items()
+    }
+
+
+def test_c4_all_learn_bodyweight_beginner_30_uses_three_balanced_work_patterns():
+    profile = next(item for item in PROFILES if item["case"] == "bodyweight_beginner_30")
+    plan = generate_program(
+        {key: value for key, value in profile.items() if key != "case"},
+        movement_decisions=_all_learn_bodyweight_decisions(profile),
+    )
+
+    first, second = plan["sessions"]
+    assert {item["pattern"] for item in first["exercises"]} == {
+        "squat", "horizontal_push", "hip_extension"
+    }
+    assert {item["pattern"] for item in second["exercises"]} == {
+        "lunge", "horizontal_push", "hip_extension"
+    }
+    assert "squat" not in {item["pattern"] for item in second["exercises"]}
+    assert first["session_focus"] == "targeted"
+    assert second["session_focus"] == "targeted"
+    assert first["working_patterns"] == sorted({"squat", "horizontal_push", "hip_extension"})
+    assert second["working_patterns"] == sorted({"lunge", "horizontal_push", "hip_extension"})
+    assert {task["movement_pattern"] for task in first["learning_tasks"]} == {
+        "squat", "hinge", "horizontal_push"
+    }
+    assert {task["movement_pattern"] for task in second["learning_tasks"]} == {
+        "lunge", "horizontal_pull", "vertical_push"
+    }
+    assert all(15 <= session["estimated_minutes"] <= 30 for session in (first, second))
+
 def test_c4_bodyweight_beginner_keeps_stick_learning_tasks_and_omits_unloaded_pull_and_press_work():
     profile = next(item for item in PROFILES if item["case"] == "bodyweight_beginner_30")
     plan = generate_program(
