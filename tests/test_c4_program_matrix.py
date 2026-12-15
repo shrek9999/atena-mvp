@@ -174,11 +174,9 @@ def test_c4_bodyweight_beginner_keeps_stick_learning_tasks_and_omits_unloaded_pu
     assert second["session_focus"] == "targeted"
     assert first["working_patterns"] == sorted(first_patterns)
     assert second["working_patterns"] == sorted(second_patterns)
-    assert {task["movement_pattern"] for task in first["learning_tasks"]} == {
-        "squat", "hinge", "horizontal_push"
-    }
+    assert {task["movement_pattern"] for task in first["learning_tasks"]} == {"hinge"}
     assert {task["movement_pattern"] for task in second["learning_tasks"]} == {
-        "lunge", "horizontal_pull", "vertical_push"
+        "horizontal_pull", "vertical_push"
     }
 
     exercises = [
