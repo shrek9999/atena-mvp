@@ -1069,3 +1069,49 @@ def test_stateless_program_rejects_checklist_as_proof_of_movement_mastery(monkey
 
     assert response.status_code == 400
     assert "squat" in response.get_json()["invalid_report_patterns"]
+
+
+def test_withdrawing_health_consent_erases_symptom_details_and_heart_rate(monkeypatch, tmp_path):
+    client = _client(monkeypatch, tmp_path)
+    created = _create(client, health_consent=True)
+    profile_id = created["profile"]["profile_id"]
+    token = created["profile_access_token"]
+    exercise_id = load_catalogue()[0]["id"]
+
+    from coach_store import add_session as store_add_session
+    store_add_session(
+        profile_id, token, "health-withdrawal-regression", "2026-11-02",
+        {
+            "duration_minutes": 40,
+            "completed": True,
+            "exercises": [{"exercise_id": exercise_id, "sets_completed": 2, "reps_completed": 10}],
+            "discomfort_reported": True,
+            "discomfort_details": {
+                "exercise_id": exercise_id,
+                "pain_during": 5,
+                "worsened": False,
+                "tolerated": False,
+                "acute_warning_signs": ["new_swelling"],
+                "modifications_applied": ["reduced_load"],
+            },
+            "conditioning": [{"duration_minutes": 10, "average_heart_rate": 142}],
+        },
+    )
+
+    withdrawn = client.post(
+        f"/coach/profile/{profile_id}/consent",
+        headers={"X-Profile-Token": token},
+        json={"health_data_consent": False},
+    )
+    assert withdrawn.status_code == 200
+    history = client.get(
+        f"/coach/profile/{profile_id}/sessions",
+        headers={"X-Profile-Token": token},
+    ).get_json()["sessions"]
+    session = next(item["session"] for item in history if item["session_id"] == "health-withdrawal-regression")
+
+    assert "discomfort_reported" not in session
+    assert "discomfort_details" not in session
+    assert "average_heart_rate" not in session["conditioning"][0]
+    assert session["exercises"][0]["exercise_id"] == exercise_id
+    assert session["completed"] is True
