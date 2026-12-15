@@ -75,6 +75,7 @@ def _exercise_demonstrations(exercise_id: str) -> list[dict]:
             "title": video.get("title") or video.get("source_title") or "Demonstracija vaje",
             "language": video.get("language", "en"),
             "provider": video.get("provider", "youtube"),
+            "channel_name": video.get("channel_name"),
             "source_url": video["source_url"],
             "embed_url": video["embed_url"],
             "content_scope": video.get("content_scope"),
