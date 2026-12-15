@@ -1473,7 +1473,7 @@ def generate_program(
         and all(
             movement_decisions_by_pattern.get(pattern, {}).get("decision") in {"READY", "LEARN"}
             and movement_decisions_by_pattern.get(pattern, {}).get("learning_task_only") is not True
-            and movement_decisions_by_pattern.get(pattern, {}).get("resolved_exercise_id")
+
             for pattern in core_starting_patterns
         )
         and all(
