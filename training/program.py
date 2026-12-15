@@ -1718,10 +1718,9 @@ def generate_program(
                         "pattern": "conditioning",
                         "tasks": [],
                         "action": "omitted_no_distinct_metcon_option",
-                        "message": (
-                            "Dodatni MetCon krog je izpuščen, ker ni na voljo druge primerne vaje. "
-                            "ATENA ne ponavlja istega giba samo zato, da zapolni načrtovani blok."
-                        ),
+                        "message_en": "The additional MetCon slot was omitted because no second suitable movement was available. ATENA does not repeat the same exercise just to fill the block.",
+                        "message_sl": "Dodatni MetCon del je izpuščen, ker ni na voljo druge primerne vaje. ATENA ne ponavlja iste vaje samo zato, da zapolni blok.",
+                        "message": "Dodatni MetCon del je izpuščen, ker ni na voljo druge primerne vaje. ATENA ne ponavlja iste vaje samo zato, da zapolni blok.",
                     })
                     continue
                 candidates = distinct_candidates
@@ -2593,6 +2592,8 @@ def generate_program(
                         if any(item["prescription"].get("conditioning_format") == "AMRAP" for item in selected)
                         else "Alternate the selected movements, one per minute, then repeat the sequence. Keep every interval controlled; "
                         "movement quality comes before the number of rounds."
+                        if len([item for item in selected if item.get("program_component") == "metcon"]) > 1
+                        else "Repeat the selected movement once per minute at a controlled pace; do not add another movement if no distinct suitable option is available."
                         if any(item.get("program_component") == "metcon" for item in selected)
                         else "Perform the selected aerobic modality for the prescribed work and recovery intervals."
                     ),
@@ -2930,14 +2931,16 @@ def generate_program(
         "movement_adaptation": {
             "source": (
                 "structured_six_pattern_decisions"
-                if movement_decisions_by_pattern else "self_reported_movement_assessment"
+                if movement_decisions_by_pattern else
+                "self_reported_movement_assessment"
+                if movement_summary is not None else "program_selection"
             ),
             "is_diagnosis": False,
             "automatic_progression": "learning_checklist_alone_does_not_trigger_capacity_development",
             "events": movement_adaptation_events,
             "summary": movement_summary,
             "structured_decisions": movement_decisions_by_pattern,
-        } if movement_summary is not None or movement_decisions_by_pattern else None,
+        } if movement_summary is not None or movement_decisions_by_pattern or movement_adaptation_events else None,
         "goal": p["goal"],
         "training_emphasis": p["training_emphasis"],
         "metcon_format": p["metcon_format"],
