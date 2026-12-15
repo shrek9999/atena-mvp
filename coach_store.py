@@ -455,6 +455,7 @@ def set_health_data_consent(profile_id: str, token: str, consent: bool):
             for session_id, session_json in rows:
                 record = _decode_json(session_json)
                 record.pop("discomfort_reported", None)
+                record.pop("discomfort_details", None)
                 conditioning = record.get("conditioning")
                 if isinstance(conditioning, list):
                     for block in conditioning:
