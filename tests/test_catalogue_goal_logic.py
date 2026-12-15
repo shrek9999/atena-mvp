@@ -35,13 +35,16 @@ def test_functional_week_prioritises_fundamental_patterns_and_controlled_conditi
     week = [_session_patterns(i, 2, "functional") for i in range(2)]
     patterns = {pattern for session in week for pattern in session}
     assert {"squat", "hinge", "horizontal_push", "horizontal_pull", "conditioning"} <= patterns
-    assert {"lunge", "locomotion"} <= patterns
+    assert "lunge" in patterns
+    assert all(session.count("conditioning") == 2 for session in week)
     assert "jump" not in patterns
 
 
-def test_fat_loss_sessions_combine_strength_and_conditioning():
+def test_fat_loss_sessions_default_to_strength_without_metcon():
     week = [_session_patterns(i, 2, "fat_loss") for i in range(2)]
-    assert all("squat" in session and "hinge" in session and "conditioning" in session for session in week)
+    assert all("squat" in session and "hinge" in session for session in week)
+    assert all("conditioning" not in session for session in week)
+    assert all("locomotion" in session for session in week)
 
 
 def test_less_experienced_strength_and_hypertrophy_share_practical_dose():
@@ -91,7 +94,8 @@ def test_functional_sessions_are_compact_and_cover_main_patterns():
     assert all(len(session) <= 6 for session in week)
     patterns = {pattern for session in week for pattern in session}
     assert {"squat", "hinge", "horizontal_push", "horizontal_pull",
-            "lunge", "locomotion", "conditioning"} <= patterns
+            "lunge", "conditioning"} <= patterns
+    assert all(session.count("conditioning") == 2 for session in week)
     assert "jump" not in patterns
 
 
@@ -112,11 +116,14 @@ def test_generated_functional_program_fits_a_normal_session():
     assert all(session["estimated_minutes"] <= 60 for session in result["sessions"])
     patterns = {item["pattern"] for session in result["sessions"] for item in session["exercises"]}
     assert {"squat", "hinge", "horizontal_push", "horizontal_pull", "conditioning"} <= patterns
-    assert {"lunge", "locomotion"} <= patterns
-    assert "jump" not in patterns
+    assert "lunge" in patterns
+    assert all(
+        len([item for item in session["exercises"] if item.get("program_component") == "metcon"]) == 2
+        for session in result["sessions"]
+    )
 
 
-def test_generated_fat_loss_program_keeps_strength_and_conditioning_together():
+def test_generated_fat_loss_program_defaults_to_strength_without_metcon():
     from training.program import generate_program
     result = generate_program({
         "goal": "fat_loss", "experience": "intermediate",
@@ -125,8 +132,10 @@ def test_generated_fat_loss_program_keeps_strength_and_conditioning_together():
                       "bench", "cable", "pull_up_bar"],
     })
     for session in result["sessions"]:
-        patterns = {item["pattern"] for item in session["exercises"]}
-        assert "squat" in patterns and "hinge" in patterns and "conditioning" in patterns
+        exercises = session["exercises"]
+        patterns = {item["pattern"] for item in exercises}
+        assert "squat" in patterns and "hinge" in patterns
+        assert not any(item.get("program_component") == "metcon" for item in exercises)
 
 
 def test_generated_mobility_program_contains_strength_through_range():

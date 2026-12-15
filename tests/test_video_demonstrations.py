@@ -217,3 +217,32 @@ def test_step_up_interval_conditioning_uses_the_approved_step_up_video():
     assert videos[0]["content_scope"] == "exact_exercise_demonstration"
     assert videos[0]["review_status"] == "owner_approved"
     assert videos[0]["embed_allowed"] is True
+
+
+def test_core_metcon_demos_are_mapped_to_the_exact_exercises():
+    expected = {
+        "barbell_thruster": "4cQ3A5vP_uk",
+        "box_jump": "Fmon15EtYjw",
+        "burpee": "bSDVD3HkYj8",
+        "walking_lunge": "UkH_dNa9wm0",
+        "step_up_intervals": "UdzT3ilGn5U",
+    }
+    for exercise_id, video_id in expected.items():
+        videos = get_video_demonstrations(exercise_id=exercise_id)
+        assert any(
+            video["video_id"] == video_id
+            and video["content_scope"] == "exact_exercise_demonstration"
+            and video["review_status"] == "owner_approved"
+            and video["embed_allowed"] is True
+            for video in videos
+        ), exercise_id
+
+
+def test_overhead_press_general_video_is_not_mapped_to_an_unverified_exact_exercise():
+    video = next(
+        item for item in get_video_demonstrations()
+        if item["video_id"] == "_J1G7--TRus"
+    )
+    assert video["movement_pattern"] == "vertical_push"
+    assert video["exercise_id"] is None
+    assert video["content_scope"] == "general_multi_pattern_demonstration"

@@ -921,6 +921,29 @@ VIDEO_DEMONSTRATIONS: dict[str, dict[str, Any]] = {
         "review_notes": "Trener je potrdil, da gre za demonstracijo veslanja z drogom v predklonu; povezava je odobrena za uporabo v pilotu. Predvajanje v Preview je treba še preveriti.",
         "active": True,
     },
+    "atena_j1g7_overhead_press": {
+        "video_id": "_J1G7--TRus",
+        "provider": "youtube",
+        "channel_name": "ATENA",
+        "title": "OVERHEAD PRESS",
+        "source_title": "OVERHEAD PRESS",
+        "source_title_verified": True,
+        "source_url": "https://www.youtube.com/watch?v=_J1G7--TRus",
+        "embed_url": "https://www.youtube-nocookie.com/embed/_J1G7--TRus",
+        "movement_pattern": "vertical_push",
+        "exercise_id": None,
+        "exercise_variant_id": None,
+        "learning_method_id": None,
+        "content_scope": "general_multi_pattern_demonstration",
+        "duration_seconds": None,
+        "language": "en",
+        "rights_status": "owner_approved",
+        "embed_allowed": True,
+        "review_status": "owner_approved",
+        "review_notes": "General overhead-press demonstration from the ATENA library. Keep it as a general vertical-push reference; do not map it to a specific implement or exact exercise until the footage has been reviewed.",
+        "active": True,
+    },
+
 }
 
 # Future catalogue taxonomy. These are intentionally not video records:
