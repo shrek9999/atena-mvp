@@ -97,3 +97,42 @@ def test_invalid_or_incomplete_criterion_sets_are_rejected():
     )
     assert normalized is None
     assert "horizontal_pull" in invalid
+
+
+def test_vertical_press_learning_progress_uses_the_shared_tolerated_rom_criterion():
+    expected = {
+        "tempo",
+        "press_path",
+        "scapular_control",
+        "trunk_control",
+        "bilateral_control",
+        "tolerated_rom",
+    }
+    assert LEARNING_CONTROL_CRITERIA["vertical_push"] == expected
+
+    valid = {
+        "vertical_push": {
+            "status": "completed",
+            "criteria": {criterion: True for criterion in expected},
+        }
+    }
+    normalized, invalid = _validate_learning_progress_patterns(
+        valid, allow_in_progress=True, allow_partial=True
+    )
+    assert invalid == []
+    assert set(normalized["vertical_push"]["criteria"]) == expected
+
+    legacy = {
+        "vertical_push": {
+            "status": "completed",
+            "criteria": {
+                **{criterion: True for criterion in expected if criterion != "tolerated_rom"},
+                "tolerated_load_rom": True,
+            },
+        }
+    }
+    normalized, invalid = _validate_learning_progress_patterns(
+        legacy, allow_in_progress=True, allow_partial=True
+    )
+    assert normalized is None
+    assert invalid == ["vertical_push"]
