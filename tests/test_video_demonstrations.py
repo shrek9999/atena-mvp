@@ -278,3 +278,23 @@ def test_overhead_press_general_video_is_not_mapped_to_an_unverified_exact_exerc
     assert video["movement_pattern"] == "vertical_push"
     assert video["exercise_id"] is None
     assert video["content_scope"] == "general_vertical_push_demonstration"
+
+
+
+def test_supported_split_squat_reuses_only_its_explicitly_declared_base_demo():
+    from training.program import _exercise_demonstrations
+    from training.catalogue import get_exercise
+
+    exercise = get_exercise("supported_split_squat")
+    assert exercise["demonstration_reference_id"] == "split_squat"
+
+    videos = _exercise_demonstrations(
+        "supported_split_squat",
+        exercise["demonstration_reference_id"],
+    )
+    assert len(videos) == 1
+    assert videos[0]["video_id"] == "YxSJB_5rozM"
+    assert videos[0]["channel_name"] == "ATENA"
+    assert videos[0]["reference_exercise_id"] == "split_squat"
+    assert "base split squat" in videos[0]["reference_note_en"].lower()
+    assert "hand support" in videos[0]["reference_note_en"].lower()
