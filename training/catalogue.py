@@ -166,6 +166,19 @@ def validate_catalogue(exercises: object) -> None:
 
     by_id = {exercise["id"]: exercise for exercise in exercises}
     for exercise in exercises:
+        reference_id = exercise.get("demonstration_reference_id")
+        if reference_id is not None:
+            reference = by_id.get(reference_id)
+            if (
+                not isinstance(reference_id, str)
+                or reference is None
+                or reference["pattern"] != exercise["pattern"]
+                or reference_id == exercise["id"]
+                or reference.get("demonstration_reference_id") is not None
+            ):
+                raise CatalogueValidationError(
+                    f"{exercise['id']}: demonstration_reference_id mora kazati na neposredno osnovno vajo istega vzorca."
+                )
         for target_id in exercise.get("progression_ids", []):
             target = by_id.get(target_id)
             if target is None:
