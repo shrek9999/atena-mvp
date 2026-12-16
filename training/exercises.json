@@ -709,7 +709,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "demonstration_reference_id": "split_squat"
   },
   {
     "id": "reverse_lunge",
@@ -1629,16 +1630,16 @@
       "adjustment": "Skrajšaj spodnji ali zgornji del amplitude, če se pojavi bolečina, zdrs opore ali izteg skozi ledveni del."
     },
     "cues_en": [
-      "Keep your ribs stacked over your pelvis.",
-      "Reach the top position through hip extension, not lower-back extension.",
-      "Lower under control."
+      "Position your upper back against the edge of a stable bench or sturdy chair, with both feet flat on the floor.",
+      "Drive through both feet to extend your hips until your trunk and thighs are approximately aligned; keep your ribs stacked over your pelvis.",
+      "Lower under control. Do not finish the movement by arching your lower back. Both legs work together."
     ],
     "warnings_en": [
-      "The back support must be stable."
+      "The bench or chair must be stable and must not slide or tip. Stop if pain occurs."
     ],
     "common_errors_en": [
       "Excessive extension through the lower back.",
-      "Pushing mainly through the toes."
+      "Using an unstable back support or pushing mainly through the toes."
     ],
     "regressions_en": [
       "Glute bridge"
@@ -1667,21 +1668,21 @@
       }
     },
     "execution_steps_en": [
-      "Keep your ribs stacked over your pelvis.",
-      "Reach the top position through hip extension, not lower-back extension.",
-      "Lower under control."
+      "Position your upper back against the edge of a stable bench or sturdy chair, with both feet flat on the floor.",
+      "Drive through both feet to extend your hips until your trunk and thighs are approximately aligned; keep your ribs stacked over your pelvis.",
+      "Lower under control. Do not finish the movement by arching your lower back. Both legs work together."
     ],
     "technique_guidance_en": {
       "instructions": [
-        "Keep your ribs stacked over your pelvis.",
-        "Reach the top position through hip extension, not lower-back extension.",
-        "Lower under control."
+        "Position your upper back against the edge of a stable bench or sturdy chair, with both feet flat on the floor.",
+        "Drive through both feet to extend your hips until your trunk and thighs are approximately aligned; keep your ribs stacked over your pelvis.",
+        "Lower under control. Do not finish the movement by arching your lower back. Both legs work together."
       ],
       "common_errors": [
         "Excessive extension through the lower back.",
-        "Pushing mainly through the toes."
+        "Using an unstable back support or pushing mainly through the toes."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Reach hip extension without arching the lower back or losing contact with the stable support."
     },
     "safety_guidance_en": [
       "The back support must be stable."
@@ -3766,16 +3767,16 @@
       "adjustment": "Približaj stopala, zmanjša višino dviga ali skrajšaj amplitudo, če se pojavi krč, bolečina ali pretiran izteg v križu."
     },
     "cues_en": [
-      "Position your feet so your shins are approximately vertical at the top.",
-      "Lift your pelvis by extending your hips.",
-      "Reach the top without excessively arching your lower back."
+      "Lie on your back on the floor with both feet flat, about hip-width apart, and your knees bent.",
+      "Press through both feet and lift your pelvis by extending your hips; keep your shoulders and upper back on the floor.",
+      "Finish by contracting your glutes without arching your lower back, then lower under control. Both legs work together."
     ],
     "warnings_en": [
-      "Use a stable, non-slip surface and keep the area around you clear. Stop if you feel pain or persistent cramping."
+      "Use a stable, non-slip floor surface. Stop if you feel pain or persistent cramping."
     ],
     "common_errors_en": [
-      "Excessive extension through the lower back.",
-      "Pushing mainly through the toes."
+      "Lifting the pelvis by arching the lower back.",
+      "Pushing mainly through the toes instead of keeping the whole foot stable."
     ],
     "regressions_en": [
       "Use a shorter bridge range"
@@ -3804,21 +3805,21 @@
       }
     },
     "execution_steps_en": [
-      "Position your feet so your shins are approximately vertical at the top.",
-      "Lift your pelvis by extending your hips.",
-      "Reach the top without excessively arching your lower back."
+      "Lie on your back on the floor with both feet flat, about hip-width apart, and your knees bent.",
+      "Press through both feet and lift your pelvis by extending your hips; keep your shoulders and upper back on the floor.",
+      "Finish by contracting your glutes without arching your lower back, then lower under control. Both legs work together."
     ],
     "technique_guidance_en": {
       "instructions": [
-        "Position your feet so your shins are approximately vertical at the top.",
-        "Lift your pelvis by extending your hips.",
-        "Reach the top without excessively arching your lower back."
+        "Lie on your back on the floor with both feet flat, about hip-width apart, and your knees bent.",
+        "Press through both feet and lift your pelvis by extending your hips; keep your shoulders and upper back on the floor.",
+        "Finish by contracting your glutes without arching your lower back, then lower under control. Both legs work together."
       ],
       "common_errors": [
-        "Excessive extension through the lower back.",
-        "Pushing mainly through the toes."
+        "Lifting the pelvis by arching the lower back.",
+        "Pushing mainly through the toes instead of keeping the whole foot stable."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Lift only as high as you can while extending the hips without arching the lower back."
     },
     "safety_guidance_en": [
       "Use a stable, non-slip surface and keep the area around you clear. Stop if you feel pain or persistent cramping."
@@ -7244,8 +7245,8 @@
   },
   {
     "id": "long_lever_glute_bridge",
-    "name": "Most z dolgim vzvodom (poudarek zadnja loža)",
-    "name_en": "Long-lever glute bridge",
+    "name": "Most za zadnjo ložo z dolgim vzvodom",
+    "name_en": "Long-lever hamstring bridge",
     "pattern": "hip_extension",
     "joint_type": "multi_joint",
     "goals": [
@@ -7260,6 +7261,7 @@
       "gluteus_maximus"
     ],
     "secondary_muscles": [
+      "gluteus_maximus",
       "trunk"
     ],
     "cues": [
@@ -7316,15 +7318,16 @@
       "adjustment": "Približaj pete, če se pojavijo krči zadnje lože ali izguba višine medenice; vzvod podaljšuj postopno."
     },
     "cues_en": [
-      "Place your heels farther away from your hips.",
-      "Lift your pelvis without excessively extending your lower back."
+      "Lie on your back on the floor with both heels on the floor, placed farther from your hips than in a standard glute bridge.",
+      "Press both heels down and lift your pelvis by extending your hips; keep your ribs over your pelvis and avoid arching your lower back.",
+      "Use both legs together. Bring your heels slightly closer if your hamstrings cramp or you lose pelvic control."
     ],
     "warnings_en": [
-      "Shorten the lever if you lose control or experience cramping."
+      "Start with both legs working together. Shorten the lever if you cramp or lose control; stop if pain occurs."
     ],
     "common_errors_en": [
-      "Hamstring cramping because the lever is too long.",
-      "Driving the movement through the lower back."
+      "Letting the hamstrings cramp because the lever is too long.",
+      "Lifting the pelvis by arching the lower back."
     ],
     "regressions_en": [
       "glute_bridge"
@@ -7351,19 +7354,21 @@
       }
     },
     "execution_steps_en": [
-      "Place your heels farther away from your hips.",
-      "Lift your pelvis without excessively extending your lower back."
+      "Lie on your back on the floor with both heels on the floor, placed farther from your hips than in a standard glute bridge.",
+      "Press both heels down and lift your pelvis by extending your hips; keep your ribs over your pelvis and avoid arching your lower back.",
+      "Use both legs together. Bring your heels slightly closer if your hamstrings cramp or you lose pelvic control."
     ],
     "technique_guidance_en": {
       "instructions": [
-        "Place your heels farther away from your hips.",
-        "Lift your pelvis without excessively extending your lower back."
+        "Lie on your back on the floor with both heels on the floor, placed farther from your hips than in a standard glute bridge.",
+        "Press both heels down and lift your pelvis by extending your hips; keep your ribs over your pelvis and avoid arching your lower back.",
+        "Use both legs together. Bring your heels slightly closer if your hamstrings cramp or you lose pelvic control."
       ],
       "common_errors": [
-        "Hamstring cramping because the lever is too long.",
-        "Driving the movement through the lower back."
+        "Letting the hamstrings cramp because the lever is too long.",
+        "Lifting the pelvis by arching the lower back."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Lift only as high as you can while keeping the pelvis and lower back controlled."
     },
     "safety_guidance_en": [
       "Shorten the lever if you lose control or experience cramping."
@@ -7374,8 +7379,8 @@
   },
   {
     "id": "elevated_heel_hip_lift",
-    "name": "Dvig bokov s petami na stolu (skoraj iztegnjena kolena)",
-    "name_en": "Elevated heel hip lift",
+    "name": "Most za zadnjo ložo s petami na stolu",
+    "name_en": "Elevated heel hamstring bridge",
     "pattern": "hip_extension",
     "joint_type": "multi_joint",
     "goals": [
@@ -7448,16 +7453,16 @@
       "adjustment": "Znižaj podlago ali pokrči kolena, če izgubiš nadzor ali se pojavijo krči; ne uporabljaj nestabilnega stola."
     },
     "cues_en": [
-      "Place your heels on a stable support.",
-      "Keep your knees almost straight, but do not lock them.",
-      "Lift your pelvis under control."
+      "Lie on your back on the floor and place both heels on a stable chair or bench positioned against a wall.",
+      "Keep both knees almost straight but unlocked. Press both heels into the support and lift your pelvis under control.",
+      "Both legs work together by default. Keep your ribs over your pelvis and do not arch your lower back."
     ],
     "warnings_en": [
-      "The chair or support must be stable, placed against a wall and unable to move."
+      "Use a low, stable chair or bench that cannot slide or tip; place it against a wall. Start with both legs and stop if pain or cramping occurs."
     ],
     "common_errors_en": [
-      "Excessive arching through the lower back.",
-      "Using an unstable support."
+      "Using a support that can slide or tip.",
+      "Lifting the pelvis by arching the lower back."
     ],
     "regressions_en": [
       "long_lever_glute_bridge"
@@ -7484,21 +7489,21 @@
       }
     },
     "execution_steps_en": [
-      "Place your heels on a stable support.",
-      "Keep your knees almost straight, but do not lock them.",
-      "Lift your pelvis under control."
+      "Lie on your back on the floor and place both heels on a stable chair or bench positioned against a wall.",
+      "Keep both knees almost straight but unlocked. Press both heels into the support and lift your pelvis under control.",
+      "Both legs work together by default. Keep your ribs over your pelvis and do not arch your lower back."
     ],
     "technique_guidance_en": {
       "instructions": [
-        "Place your heels on a stable support.",
-        "Keep your knees almost straight, but do not lock them.",
-        "Lift your pelvis under control."
+        "Lie on your back on the floor and place both heels on a stable chair or bench positioned against a wall.",
+        "Keep both knees almost straight but unlocked. Press both heels into the support and lift your pelvis under control.",
+        "Both legs work together by default. Keep your ribs over your pelvis and do not arch your lower back."
       ],
       "common_errors": [
-        "Excessive arching through the lower back.",
-        "Using an unstable support."
+        "Using a support that can slide or tip.",
+        "Lifting the pelvis by arching the lower back."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Lift only as high as you can while keeping the pelvis and lower back controlled."
     },
     "safety_guidance_en": [
       "The chair or support must be stable, placed against a wall and unable to move."
