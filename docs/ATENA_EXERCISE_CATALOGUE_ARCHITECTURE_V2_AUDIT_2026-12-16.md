@@ -1,0 +1,451 @@
+# ATENA — Exercise Catalogue Architecture v2.0
+## Audit and canonicalization proposal (decision draft)
+
+**Date:** 2026-12-16  
+**Repository:** `shrek9999/atena-mvp`  
+**Source branch:** `feat/strict-six-pattern-program-gate-20261203`  
+**Source file:** `training/exercises.json`  
+**Source blob:** `f659b48c2c4b743206bf8cac0c6d7b67f5972e51`  
+**Working branch:** `docs/exercise-catalogue-v2-audit-20261216`  
+**Scope:** documentation and audit only. No application code, catalogue data, generator rules, deployments, or production resources changed.
+
+---
+
+## 1. Executive decision
+
+The current catalogue contains **128 records**. The recommendation is to move from a catalogue of largely separately named exercise variants to a **canonical movement-family model**:
+
+- a small, curated set of canonical exercise definitions;
+- explicit, separately identified variants only where biomechanics, setup, equipment mechanics, skill demand, or safety materially differ;
+- structured regressions and progressions;
+- configurable execution parameters where the movement remains the same;
+- demonstration references attached to the canonical exercise or a materially distinct variant;
+- programming prescriptions (sets, reps, intervals, rest) kept separate from exercise identity.
+
+**Do not delete or rename existing exercise IDs in this phase.** First map all current IDs to canonical families and define compatibility aliases. Existing IDs may be referenced by stored plans, tests, analytics, demonstrations, or user records.
+
+The exact final number of active catalogue records is intentionally **not fixed yet**. It must result from the reviewed mapping and impact analysis, not from an arbitrary target.
+
+## 2. Important verified findings
+
+The source file contains 128 records, with the following distribution:
+
+| Current pattern | Records |
+|---|---:|
+| squat | 15 |
+| lunge | 10 |
+| hinge | 7 |
+| hip_extension | 4 |
+| horizontal_push | 7 |
+| vertical_push | 7 |
+| vertical_pull | 5 |
+| horizontal_pull | 8 |
+| carry | 5 |
+| anti_rotation | 1 |
+| trunk_stability | 8 |
+| accessory | 7 |
+| jump | 3 |
+| hinge_power | 1 |
+| knee_flexion | 2 |
+| locomotion | 4 |
+| conditioning | 13 |
+| mobility | 14 |
+| mobility_stretch | 4 |
+| balance | 1 |
+| coordination | 2 |
+| **Total** | **128** |
+
+Additional verified facts:
+
+- 62 records have `training_role=main`.
+- 40 machine-readable `progression_ids` links exist across 28 source records.
+- There are 155 free-text regression entries, 151 free-text progression entries and 68 free-text alternatives. These are not equivalent to validated machine-readable links.
+- All 40 existing progression IDs resolve to a record and remain within the same current `pattern`; no missing IDs or pattern-crossing links were found in this pass.
+- 63 records have all four structured Slovenian ROM guidance fields. 65 do not.
+- All 128 records have English cue and warning fields, but **all 128 currently have Slovenian review status `needs_review`**. Do not treat presence of translated text as approved Slovenian content.
+- The current catalogue has no populated `demonstration_reference_id` on its 128 records. Demonstration mapping is maintained separately in the video registries.
+- The video audit dated 2026-12-10 records 27 ATENA video IDs in the frontend library, 41 backend registry records, and identifies specific exercises with no exact approved video. Registry consistency does not prove that videos play in Preview.
+
+### Documentation conflicts to resolve
+
+The existing audit documents are not fully synchronized with the current source:
+- `PROGRESSION_LINK_AUDIT.md` refers to 127 records and 40 links.
+- `RANGE_OF_MOTION_GUIDANCE_AUDIT.md` describes 34 covered records.
+- The current JSON contains 128 records and 63 structured ROM records.
+
+The current JSON snapshot is the counting source for this audit. Historical audit documents must be reconciled before they are treated as authoritative.
+
+## 3. Canonical model — proposed
+
+### 3.1 Entity layers
+
+1. **Movement family** — broad movement identity, e.g. squat, hinge, horizontal push.
+2. **Canonical exercise** — the primary named movement definition used for coaching and selection.
+3. **Exercise variant** — a materially distinct setup or movement execution that needs its own coaching, prerequisites, equipment rules or safety notes.
+4. **Execution parameters** — adjustable values that do not change the movement identity.
+5. **Prescription** — sets, reps, time, load target, rest, interval structure and progression policy. This is not part of the exercise definition.
+6. **Demonstration asset** — exact exercise video, approved family-level demonstration, or explicit “no exact demo available” state.
+
+### 3.2 Parameters that may be configurable
+
+Only expose a parameter when its safe range and effect have been defined for that exercise:
+
+- ROM: partial / controlled working range / full available controlled range; use exercise-specific criteria, not universal angles.
+- Tempo: eccentric / pause / concentric / transition, using explicit notation and allowed ranges.
+- External load: load type, amount, increment and position.
+- Support or assistance: none / stable hand support / band assistance / foot assistance, with direction and amount where measurable.
+- Incline or support height: actual height or normalized setting, where relevant.
+- Stance and grip: only where the change does not create a materially different exercise.
+- Leverage and body angle: e.g. row angle or push-up incline.
+- Unilateral / bilateral mode: separate only if the stability, loading or coordination demand materially changes.
+
+**Do not make every parameter universally available on every exercise.** Each canonical exercise must declare allowed parameters, safe bounds, dependencies, and what the app should do when the user cannot meet them.
+
+### 3.3 Regression and progression rules
+
+- Regression and progression are directional, explicit, and exercise-specific.
+- A parameter change is preferred over an exercise swap when the movement identity and technical demands remain the same.
+- A new exercise ID is required when the movement, loading mechanics, support strategy, skill requirement or safety profile materially changes.
+- A regression is not simply a lower training level. It must identify what demand is reduced: ROM, load, leverage, balance, stability, assistance, or complexity.
+- A progression requires readiness evidence. Repetition completion alone is insufficient; use technique quality, symptom response, tolerance and prior-session feedback.
+- Never automatically remove an accommodation (e.g. heel elevation or support) without confirming that it is no longer needed.
+- Free-text labels are coaching notes only. They must not be used by the generator as executable swap instructions.
+
+### 3.4 Demonstration policy
+
+- One exact primary demonstration per canonical exercise wherever possible.
+- A variant gets a separate video only if its setup or execution cannot be accurately taught by the canonical demonstration plus concise parameter instructions.
+- Family-level videos must be labelled as general references, never presented as exact demonstrations of a specific variant.
+- Missing exact videos remain explicitly missing; do not silently substitute an inaccurate clip.
+- A video asset is reusable across dose formats (e.g. ordinary step-up and step-up intervals) when the movement itself is identical.
+
+## 4. Exercise-by-exercise disposition proposal
+
+Legend:
+- **KEEP** — retain as a distinct canonical exercise.
+- **PARAMETERIZE** — absorb into a canonical exercise as an execution option, preserving its old ID as a compatibility alias until migration is safe.
+- **VARIANT** — retain a separate variant because the difference is meaningful, but group it under a canonical family.
+- **SPECIAL** — retain outside the default exercise pool; select only for a specific goal, profile, prerequisite or assessment.
+- **DOSE TEMPLATE** — not a separate exercise; represent the interval or programming method in prescription logic.
+- **REVIEW** — retain provisionally; do not auto-select until coaching, safety and purpose are reviewed.
+
+### 4.1 Squat — 15 records
+
+| Existing ID | Proposal | Rationale |
+|---|---|---|
+| `air_squat` | KEEP / canonical | Primary unloaded squat pattern. |
+| `squat_goblet` | VARIANT | External load held anteriorly; useful default loaded squat. |
+| `back_squat` | VARIANT | Barbell/rack setup and distinct loading demands. |
+| `front_squat` | VARIANT | Distinct rack position, trunk and mobility demands. |
+| `two_dumbbell_squat` | PARAMETERIZE | Dumbbell front-loaded squat option; assess overlap with front-rack DB squat. |
+| `dumbbell_squat_front_rack` | PARAMETERIZE / merge candidate | Likely overlaps `two_dumbbell_squat`; compare execution and equipment metadata before choosing one canonical ID. |
+| `dumbbell_squat_side` | VARIANT | Dumbbells at sides change load position and trunk demand; may be a load-position option if coaching remains equivalent. |
+| `loaded_deep_squat` | PARAMETERIZE / merge candidate | Depth and load are likely parameters of a loaded squat, not a separate identity. Confirm exact execution. |
+| `chair_sit_to_stand` | SPECIAL | Functional sit-to-stand regression/task; retain for beginner and functional profiles, not as the generic squat itself. |
+| `supported_squat` | PARAMETERIZE / VARIANT | Support/assistance option; retain distinct if support materially changes execution or setup. |
+| `heel_elevated_squat` | SPECIAL | Preserve as an intentional accommodation or quad-bias option. Never remove heel elevation automatically. |
+| `reaching_squat` | SPECIAL | Movement-learning / counterbalance / trunk-bracing drill, not a loaded hypertrophy squat. |
+| `cossack_squat` | KEEP | Distinct lateral squat and adductor/hip mobility demand. |
+| `single_leg_box_squat` | VARIANT | Unilateral squat with target-height control; distinct balance and strength demand. |
+| `pistol_squat` | SPECIAL | Advanced unilateral skill; exclude from default recreational selection. |
+
+### 4.2 Lunge and step — 10 records
+
+| Existing ID | Proposal | Rationale |
+|---|---|---|
+| `split_squat` | KEEP / canonical | Static split-stance knee-dominant pattern. |
+| `supported_split_squat` | PARAMETERIZE | Support/assistance setting of split squat, if the same movement can be coached safely. Preserve alias. |
+| `reverse_lunge` | KEEP | Distinct dynamic step-back pattern; also a core learning module. |
+| `forward_lunge` | VARIANT | Different step direction and loading response. |
+| `rear_foot_elevated_split_squat` | VARIANT | Distinct rear-foot elevation and balance demands. |
+| `atg_split_squat` | SPECIAL | Specific long-ROM progression; requires prerequisites and individualized ROM. |
+| `walking_lunge` | VARIANT | Continuous locomotor/unilateral pattern. |
+| `lateral_lunge` | KEEP | Distinct frontal-plane pattern. |
+| `step_up` | KEEP | Distinct step-height task; height and load are parameters. |
+| `patrick_step` | SPECIAL / REVIEW | Retain for targeted knee-control programming, not generic strength selection; validate clinical/rehab wording and prerequisites. |
+
+### 4.3 Hip hinge — 7 records
+
+| Existing ID | Proposal | Rationale |
+|---|---|---|
+| `bodyweight_hip_hinge` | KEEP / skill canonical | Unloaded hinge learning drill; preserve ID for stored programme compatibility. |
+| `dumbbell_deadlift` | PARAMETERIZE / VARIANT | Implement option of deadlift; assess whether start height and load path differ from barbell deadlift. |
+| `romanian_deadlift` | KEEP / canonical | Hip-dominant hinge with distinct start/end range and hamstring loading. |
+| `deadlift` | KEEP | Conventional deadlift remains distinct from RDL. |
+| `supported_single_leg_rdl` | PARAMETERIZE | Support/assistance setting of single-leg RDL. |
+| `single_leg_rdl` | VARIANT | Unilateral hinge with distinct balance demand. |
+| `kettlebell_lateral_deadlift` | SPECIAL / REVIEW | Preserve lateral stance/load path if the movement is genuinely lateral; verify name, purpose and distinction from conventional hinge. |
+
+### 4.4 Hip extension — 4 records
+
+| Existing ID | Proposal | Rationale |
+|---|---|---|
+| `glute_bridge` | KEEP / canonical | Floor-based hip extension. |
+| `hip_thrust` | VARIANT | Elevated upper-back support and greater loading potential; not merely a bridge load setting. |
+| `long_lever_glute_bridge` | VARIANT | Longer lever shifts demand toward hamstrings; not interchangeable with glute bridge. |
+| `elevated_heel_hip_lift` | VARIANT / SPECIAL | Hamstring-focused heel-elevated bridge; retain distinct. |
+
+### 4.5 Horizontal push — 7 records
+
+| Existing ID | Proposal | Rationale |
+|---|---|---|
+| `push_up` | KEEP / canonical | Main horizontal bodyweight push. |
+| `push_up_incline` | PARAMETERIZE | Incline height is a regression parameter of the push-up when setup and execution remain the same. |
+| `push_up_decline` | PARAMETERIZE / VARIANT | Foot elevation changes loading and shoulder angle; treat as a distinct advanced setting if parameter bounds are explicit. |
+| `dumbbell_bench_press` | KEEP / canonical loaded press | DB pressing with independent arm loading. |
+| `barbell_bench_press` | VARIANT | Barbell mechanics, grip and shared load differ from DB press. |
+| `dumbbell_floor_press` | VARIANT | Floor limits ROM and changes shoulder extension; keep distinct. |
+| `bench_dip` | SPECIAL / REVIEW | Remove from default pool pending explicit shoulder tolerance, setup and safety review; do not silently equate it with a push-up. |
+
+### 4.6 Vertical push — 7 records
+
+| Existing ID | Proposal | Rationale |
+|---|---|---|
+| `overhead_press` | KEEP / canonical family | Canonical vertical press with explicit implement choice only where mechanics are compatible. |
+| `barbell_overhead_press` | VARIANT / alias candidate | Keep a distinct barbell-specific record if grip, rack, trunk or loading rules differ; otherwise alias to canonical overhead press. |
+| `band_overhead_press` | VARIANT | Band resistance profile and anchor/setup differ. |
+| `plate_overhead_press` | PARAMETERIZE / VARIANT | Plate is an implement option; keep distinct only if its grip and load path need separate coaching. |
+| `pike_push_up` | KEEP | Bodyweight vertical push with a distinct inverted position and shoulder demand. |
+| `parallel_bar_dip` | SPECIAL | Advanced closed-chain vertical push; requires prerequisites and shoulder tolerance. |
+| `band_assisted_parallel_bar_dip` | PARAMETERIZE | Assistance setting of dip; preserve as a compatibility alias if merged. |
+
+**Non-negotiable learning rule:** the overhead-press learning module remains a very-light-load overhead press. It must not be replaced by an unloaded arm raise.
+
+### 4.7 Vertical pull — 5 records
+
+| Existing ID | Proposal | Rationale |
+|---|---|---|
+| `band_lat_pulldown` | KEEP | Vertical pull option without a pull-up bar; anchor and band setup are essential. |
+| `foot_assisted_pull_up` | PARAMETERIZE | Assistance method for pull-up; requires secure rack/bar setup. |
+| `band_assisted_pull_up` | PARAMETERIZE | Assistance method for pull-up; band type/assistance must be explicit. |
+| `pull_up` | KEEP / canonical | Main overhand vertical pull. |
+| `chin_up` | VARIANT | Grip changes elbow-flexor contribution and may affect tolerance; retain as a named variant. |
+
+### 4.8 Horizontal pull — 8 records
+
+| Existing ID | Proposal | Rationale |
+|---|---|---|
+| `one_arm_row` | KEEP / canonical | Single-arm supported/free dumbbell row baseline. |
+| `kettlebell_one_arm_row` | PARAMETERIZE | Kettlebell implement option if movement mechanics and coaching are equivalent. |
+| `band_row` | VARIANT | Resistance-band line of pull and anchor are distinct. |
+| `dumbbell_bent_over_row` | VARIANT | Unsupported bilateral hinge position and trunk demand. |
+| `barbell_bent_over_row` | VARIANT | Barbell loading and grip differ; keep if coaching/setup differs materially. |
+| `trx_row` | PARAMETERIZE / VARIANT | Body angle and suspension support are adjustable difficulty parameters. |
+| `ring_row` | PARAMETERIZE / VARIANT | Similar to suspension row; merge only after confirming handle, stability and coaching equivalence. |
+| `inverted_row_table` | SPECIAL / VARIANT | Household-table setup requires explicit structural safety; never recommend an unverified table. |
+
+### 4.9 Carries — 5 records
+
+| Existing ID | Proposal | Rationale |
+|---|---|---|
+| `farmer_carry` | KEEP / canonical | Bilateral carry with external load. |
+| `farmer_carry_bodyweight` | PARAMETERIZE | Household-object/backpack load source; not a separate movement. |
+| `suitcase_carry` | KEEP | Unilateral offset loading is a different trunk-control demand. |
+| `front_rack_carry` | KEEP | Distinct load position and upper-body/trunk demand. |
+| `overhead_carry` | SPECIAL | Advanced overhead stability; require shoulder control and load prerequisites. |
+
+### 4.10 Trunk and anti-rotation — 9 records
+
+| Existing ID | Proposal | Rationale |
+|---|---|---|
+| `pallof_press` | KEEP | Anti-rotation with band/cable; anchor and resistance are parameters. |
+| `dead_bug` | KEEP / canonical | Supine trunk-control pattern. |
+| `dead_bug_band` | PARAMETERIZE | Resistance option of dead bug. |
+| `seated_leg_lift` | SPECIAL / REGRESSION | Retain as a low-complexity compression/hip-flexion drill where appropriate; do not mislabel it as equivalent to all trunk work. |
+| `tuck_sit` | PARAMETERIZE / REGRESSION | Entry-level leverage setting for L-sit. |
+| `l_sit` | SPECIAL | Advanced isometric skill; require prerequisites. |
+| `hollow_body_hold` | KEEP | Distinct anti-extension body position. |
+| `copenhagen_plank` | SPECIAL | Advanced adductor/trunk isometric; require progression and setup review. |
+| `superman` | REVIEW / OPTIONAL | Keep out of default selection until purpose, coaching and benefit are reviewed against alternatives. |
+
+### 4.11 Accessories — 7 records
+
+| Existing ID | Proposal | Rationale |
+|---|---|---|
+| `lateral_raise` | KEEP / OPTIONAL | Accessory shoulder hypertrophy. |
+| `biceps_curl` | KEEP / OPTIONAL | Accessory elbow flexion. |
+| `triceps_pressdown` | KEEP / OPTIONAL | Accessory elbow extension; cable required. |
+| `calf_raise_full_rom` | KEEP / OPTIONAL | Calf strength through controlled ROM. |
+| `tibialis_raise` | KEEP / OPTIONAL | Anterior lower-leg accessory. |
+| `reverse_nordic_curl` | SPECIAL / OPTIONAL | Advanced knee-extensor loading; prerequisite and tolerance controls. |
+| `sissy_squat` | SPECIAL / OPTIONAL | Advanced knee-dominant accessory; explicit tolerance and support rules. |
+
+### 4.12 Power, jumps and hinge power — 4 records
+
+| Existing ID | Proposal | Rationale |
+|---|---|---|
+| `box_jump` | KEEP / SPECIAL | Power and landing skill; box height is a parameter but landing demand must remain appropriate. |
+| `squat_jump` | KEEP / SPECIAL | Vertical jump from squat; not equivalent to box jump. |
+| `standing_broad_jump` | KEEP / SPECIAL | Horizontal power vector; distinct from vertical jump. |
+| `kettlebell_swing` | KEEP / SPECIAL | Ballistic hip hinge; requires technique prerequisites and exact demonstration. |
+
+### 4.13 Knee flexion — 2 records
+
+| Existing ID | Proposal | Rationale |
+|---|---|---|
+| `slider_leg_curl` | KEEP | Sliding knee-flexion loading with adjustable lever/ROM. |
+| `nordic_hamstring_curl` | SPECIAL | High eccentric demand; use assistance and ROM as parameters, require prerequisites. |
+
+### 4.14 Locomotion — 4 records
+
+| Existing ID | Proposal | Rationale |
+|---|---|---|
+| `running_easy` | KEEP | Aerobic locomotion modality. |
+| `brisk_walking` | KEEP | Low-impact aerobic modality; pace/grade/duration are prescription parameters. |
+| `cycling` | KEEP | Distinct low-impact aerobic modality. |
+| `bear_crawl` | SPECIAL | Whole-body locomotion/coordination; not a default Z2 substitute. |
+
+### 4.15 Conditioning — 13 records
+
+| Existing ID | Proposal | Rationale |
+|---|---|---|
+| `jump_rope` | KEEP | Conditioning modality/skill. |
+| `burpee` | KEEP / SPECIAL | Composite movement; use controlled regressions and profile-specific eligibility. |
+| `sled_push` | KEEP | Distinct resisted locomotion. |
+| `rower_intervals` | DOSE TEMPLATE / modality | The rower is the modality; intervals belong in the prescription, not in a separate exercise identity. |
+| `mountain_climber` | KEEP / SPECIAL | Dynamic trunk/conditioning movement. |
+| `ski_erg_intervals` | DOSE TEMPLATE / modality | SkiErg is the modality; interval format is prescription data. |
+| `air_bike_intervals` | DOSE TEMPLATE / modality | Air bike is the modality; interval format is prescription data. |
+| `shuttle_run` | KEEP / SPECIAL | Change-of-direction running; requires space and appropriate readiness. |
+| `step_up_intervals` | DOSE TEMPLATE | Reuse `step_up`; interval structure is prescription data. |
+| `box_jump_intervals` | DOSE TEMPLATE | Reuse `box_jump`; interval structure is prescription data. |
+| `sled_backward_drag` | KEEP | Distinct backward resisted locomotion; not interchangeable with sled push. |
+| `barbell_thruster` | KEEP / SPECIAL | Distinct squat-to-press compound power exercise; advanced and requires barbell skill. |
+| `jumping_jacks` | KEEP / REGRESSION OPTION | Low-complexity conditioning movement; step-out option can be parameterized if mechanically equivalent. |
+
+### 4.16 Mobility — 18 records
+
+Mobility work is not to be collapsed into strength-exercise variants merely to reduce record count. Preserve targeted movement identity; use dose and ROM parameters.
+
+| Existing ID | Proposal |
+|---|---|
+| `deep_squat_hold` | KEEP / mobility position |
+| `ankle_knee_to_wall` | KEEP |
+| `hip_90_90_switch` | KEEP |
+| `shinbox_getup` | KEEP |
+| `thoracic_rotation_quadruped` | KEEP |
+| `shoulder_car` | KEEP |
+| `shoulder_pass_through_stick` | KEEP |
+| `wall_slide` | KEEP |
+| `dead_hang` | SPECIAL / prerequisite and shoulder tolerance |
+| `hip_90_90_ir_isometric` | KEEP |
+| `crab_reach` | KEEP |
+| `elevated_pigeon_hinge` | KEEP |
+| `straight_leg_hip_hinge` | KEEP / skill-mobility |
+| `wall_butterfly` | KEEP |
+| `couch_stretch` | KEEP |
+| `supine_hamstring_stretch` | KEEP |
+| `doorway_pec_stretch` | KEEP |
+| `calf_wall_stretch` | KEEP |
+
+### 4.17 Balance and coordination — 3 records
+
+| Existing ID | Proposal |
+|---|---|
+| `single_leg_balance_reach` | KEEP; support/reach distance can be parameterized. |
+| `lateral_shuffle` | KEEP / SPECIAL; speed and distance are dose parameters. |
+| `controlled_lateral_step` | KEEP; distinct low-speed control task, not a synonym for lateral shuffle. |
+
+---
+
+## 5. Proposed active-selection tiers
+
+Do not equate “kept in the catalogue” with “available to every programme”.
+
+- **Tier 1 — foundational:** core squat, hinge, lunge, horizontal push/pull and vertical push/pull options; basic hip extension; basic trunk-control and mobility.
+- **Tier 2 — goal-specific accessory:** carries, calf/tibialis, arms/shoulders, knee-flexion work, selected mobility and stability.
+- **Tier 3 — conditional / advanced:** pistol squat, ATG split squat, dips, overhead carry, L-sit, Copenhagen plank, Nordic curl, sissy squat, jumps, kettlebell swing, thruster, shuttle run and other high-skill/high-impact movements.
+- **Tier 4 — learning / assessment only:** bodyweight hinge drill, reaching squat, selected supported variants and movement-screening tasks. These must not be inserted as ordinary work sets unless the programme goal calls for them.
+
+A programme must select from tiers using goal, profile, equipment, movement competency, session duration, symptoms/feedback and previous-session response.
+
+## 6. Canonical schema requirements
+
+The v2 schema should separate the following fields. This is a conceptual contract, not an instruction to implement immediately.
+
+### Exercise identity
+- `id` — immutable canonical ID.
+- `family_id` — canonical movement family.
+- `variant_of` — optional canonical parent.
+- `legacy_ids` — old IDs retained as aliases during migration.
+- `display_name_en`, `display_name_sl` — locale-specific names with independent review status.
+- `selection_tier` — foundational / accessory / conditional / learning.
+
+### Movement and selection
+- `movement_pattern`, `movement_family`, `training_role`, `training_purposes`.
+- `primary_muscles`, `secondary_muscles`.
+- `unilateral`, `joint_type`, `skill_prerequisites`.
+- `equipment_required`, `equipment_optional`, `setup_safety`.
+
+### Parameter definitions
+For each allowed parameter:
+- parameter key and type;
+- permitted values or minimum/maximum;
+- default;
+- progression direction;
+- regression direction;
+- safety constraints;
+- dependencies (e.g. equipment, readiness, technique);
+- user-facing instruction.
+
+### Coaching and safety
+- English canonical instructions, execution steps, tempo, ROM, control points, common errors and warnings.
+- Slovenian reviewed translation, not auto-approved translation.
+- ROM guidance with start position, target range, control criteria and adjustment.
+- Explicit stop/modify criteria where appropriate.
+
+### Progression graph
+- `regression_ids` and `progression_ids` as validated IDs, not free text.
+- `parameter_regressions` and `parameter_progressions` for within-exercise changes.
+- Preconditions, readiness evidence and disallowed transitions.
+- Graph validation: target exists, compatible family/pattern, equipment available, skill prerequisite met, no unsafe loop or automatic removal of an accommodation.
+
+### Demonstration
+- `demonstration_ref` to an approved registry entry.
+- `demonstration_scope`: exact_variant / canonical_exercise / family_reference.
+- `demo_status`: approved / pending / missing / playback_verified.
+- Locale, owner approval and embed permission.
+- Never infer exact demonstration coverage from a generic video title.
+
+## 7. Non-negotiable constraints
+
+1. Preserve all existing IDs until references and stored data have been migrated and verified.
+2. Do not change the six movement-learning modules or their prescribed demonstrations as a side effect of catalogue consolidation.
+3. The overhead-press learning test remains a light-load press, not an unloaded arm raise.
+4. Do not weaken existing exercise selection, technique or safety gates to make tests pass.
+5. Do not automatically progress a user from support, heel elevation, reduced ROM or assistance without evidence and confirmation where the accommodation may be intentional.
+6. Do not substitute an exercise with a different movement pattern simply because it is available without equipment.
+7. Do not use tempo as a substitute for load progression unless a separate, reviewed training rule explicitly allows it.
+8. Keep conditioning interval dose separate from exercise identity.
+9. Keep camera movement-assessment tasks separate from the training exercise catalogue where their purpose and execution differ.
+10. No production writes, database migrations, destructive catalogue changes or deployment in this audit phase.
+
+## 8. Required validation before implementation
+
+- [ ] Review all 128 disposition proposals with exercise-level technical judgement.
+- [ ] Resolve the overlap candidates identified above by comparing full coaching instructions, setup, loading mechanics, warnings and equipment.
+- [ ] Confirm the canonical family and variant relationships.
+- [ ] Map every legacy ID to exactly one canonical ID or explicitly mark it as a retired-but-resolvable record.
+- [ ] Validate regression and progression directions with explicit preconditions.
+- [ ] Reconcile English and Slovenian review status; all current Slovenian records are still `needs_review`.
+- [ ] Reconcile ROM audit documentation against the 63 structured entries in the current JSON.
+- [ ] Reconcile backend and frontend demonstration registries; verify exact demo playback separately in Preview.
+- [ ] Confirm all six learning modules and their video references remain unchanged.
+- [ ] Run generator tests for no-equipment, kettlebell, beginner and regular recreational profiles.
+- [ ] Test at least two consecutive sessions per profile to verify progression and recovery logic.
+- [ ] Only after approval, create an implementation branch and migrate the catalogue with compatibility tests.
+
+## 9. Recommended next action
+
+The next review should focus on the **overlap and merge candidates**, not on adding more exercises. In particular:
+
+1. squat: `two_dumbbell_squat` vs `dumbbell_squat_front_rack`; `loaded_deep_squat` vs loaded squat parameters;
+2. lunge: `supported_split_squat` as support parameter;
+3. hinge: `dumbbell_deadlift` and `supported_single_leg_rdl` as implement/support parameters;
+4. push-up: incline and decline as incline/lever parameters;
+5. overhead press: generic, barbell, plate and band implementations;
+6. row: TRX, rings and table row as body-angle/support settings;
+7. trunk: banded dead bug and tuck-sit/L-sit relationships;
+8. conditioning: interval-only records as prescription templates.
+
+**Status: AUDIT DRAFT — not yet approved as the final canonical catalogue.** This document records a structured recommendation from the current source snapshot. It does not authorize code changes or deletion of catalogue entries.
