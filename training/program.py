@@ -66,11 +66,31 @@ def _learning_task_videos(pattern: str, method_id: str | None, exercise_id: str 
     ]
     return generic
 
-def _exercise_demonstrations(exercise_id: str) -> list[dict]:
-    """Return only approved videos linked to this exact exercise ID."""
+def _exercise_demonstrations(
+    exercise_id: str,
+    demonstration_reference_id: str | None = None,
+) -> list[dict]:
+    """Return an exact exercise demo, or an explicitly approved base-variation reference."""
     videos = get_video_demonstrations(exercise_id=exercise_id)
-    return [
-        {
+    uses_reference = False
+    if not videos and demonstration_reference_id:
+        videos = get_video_demonstrations(exercise_id=demonstration_reference_id)
+        uses_reference = True
+
+    demonstrations = []
+    for video in videos:
+        if not (
+            video.get("active") is True
+            and video.get("review_status") == "owner_approved"
+            and video.get("rights_status") in {"owner_approved", "youtube_platform_embed_only"}
+            and video.get("embed_allowed") is True
+            and isinstance(video.get("source_url"), str)
+            and video["source_url"].startswith("https://")
+            and isinstance(video.get("embed_url"), str)
+            and video["embed_url"].startswith("https://")
+        ):
+            continue
+        demonstration = {
             "video_id": video["video_id"],
             "title": video.get("title") or video.get("source_title") or "Demonstracija vaje",
             "language": video.get("language", "en"),
@@ -80,16 +100,16 @@ def _exercise_demonstrations(exercise_id: str) -> list[dict]:
             "embed_url": video["embed_url"],
             "content_scope": video.get("content_scope"),
         }
-        for video in videos
-        if video.get("active") is True
-        and video.get("review_status") == "owner_approved"
-        and video.get("rights_status") in {"owner_approved", "youtube_platform_embed_only"}
-        and video.get("embed_allowed") is True
-        and isinstance(video.get("source_url"), str)
-        and video["source_url"].startswith("https://")
-        and isinstance(video.get("embed_url"), str)
-        and video["embed_url"].startswith("https://")
-    ]
+        if uses_reference:
+            demonstration["reference_exercise_id"] = demonstration_reference_id
+            demonstration["reference_note_en"] = (
+                "This video shows the base split squat. Use light hand support as described for this variation."
+            )
+            demonstration["reference_note_sl"] = (
+                "Videoposnetek prikazuje osnovni izpadni počep na mestu. Pri tej različici se rahlo oprimi stabilne opore."
+            )
+        demonstrations.append(demonstration)
+    return demonstrations
 
 
 SUPPORTED_GOALS = {"hypertrophy", "strength", "strength_hypertrophy", "fat_loss", "general_fitness", "functional", "power", "endurance", "mobility"}
@@ -715,6 +735,20 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         "tempo_description": tempo_description,
         "tempo_seconds_per_rep": tempo_seconds,
     }
+    # Keep one practical recovery window for normal resistance work. The
+    # midpoint remains the duration-estimation value; the UI presents the
+    # flexible 1–2 minute range rather than implying an exact mandatory rest.
+    if (
+        exercise.get("training_role") == "main"
+        and pattern in {
+            "squat", "lunge", "hinge", "hip_extension",
+            "horizontal_push", "horizontal_pull", "vertical_push", "vertical_pull",
+        }
+        and goal in {"strength", "hypertrophy", "strength_hypertrophy", "fat_loss", "functional"}
+        and rest <= 120
+    ):
+        prescription["rest_range_seconds"] = [60, 120]
+
     # A low-load bodyweight squat can require a higher repetition range to
     # reach the intended effort reserve without adding equipment. This is a
     # dosing adjustment, not an automatic progression to a harder variation.
@@ -2311,7 +2345,7 @@ def generate_program(
                 "common_errors": candidate["common_errors"],
                 "common_errors_sl": candidate["common_errors"],
                 "common_errors_en": candidate.get("common_errors_en", []),
-                "demonstrations": _exercise_demonstrations(candidate["id"]),
+                "demonstrations": _exercise_demonstrations(candidate["id"], candidate.get("demonstration_reference_id")),
                 "range_of_motion": candidate.get("range_of_motion") or "",
                 "range_of_motion_en": candidate.get("range_of_motion_en") or "",
                 "range_of_motion_sl": candidate.get("range_of_motion") or "",
