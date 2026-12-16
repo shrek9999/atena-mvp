@@ -448,4 +448,111 @@ The next review should focus on the **overlap and merge candidates**, not on add
 7. trunk: banded dead bug and tuck-sit/L-sit relationships;
 8. conditioning: interval-only records as prescription templates.
 
+
+## 10. Detailed resolution of the eight overlap groups
+
+**Evidence base:** each decision below was checked against the full exercise objects in the source snapshot, including English execution cues, common errors, warnings, equipment, level, loading mode, ROM guidance and progression links. Source blob: `f659b48c2c4b743206bf8cac0c6d7b67f5972e51`. These are architecture decisions for review, not code changes.
+
+### 10.1 Squat — two dumbbell records and loaded deep squat
+
+| Existing ID | Refined decision | Evidence and implementation rule |
+|---|---|---|
+| `dumbbell_squat_front_rack` | **Canonical dumbbell squat; parameterized load position** | Its instructions specify a secure front-rack position, elbow control and shoulder/wrist tolerance. Keep front-rack as the default named execution. |
+| `two_dumbbell_squat` | **Compatibility alias / legacy record; do not keep as a second exercise** | Its English name says “Dumbbell front squat”, but its cues allow dumbbells either at shoulders or by sides, while its ROM text also mixes both positions. This is an internally ambiguous duplicate. Map front-rack use to the canonical record; expose “at sides” only as a distinct `load_position` option after its coaching and demo are explicitly validated. Preserve the old ID until references are migrated. |
+| `loaded_deep_squat` | **SPECIAL — loaded squat-depth / counterbalance drill** | Its purpose and cues explicitly use a light load as counterbalance or resistance and emphasize the greatest individually controlled depth. Do not collapse it into a generic ROM slider on every loaded squat; keep it out of ordinary strength selection unless the goal calls for this specific drill. |
+
+**Decision:** one ordinary dumbbell squat identity, with load position as a controlled parameter; retain loaded deep squat as a special drill. No ID deletion in this phase.
+
+### 10.2 Split squat support
+
+| Existing ID | Refined decision | Evidence and implementation rule |
+|---|---|---|
+| `supported_split_squat` | **PARAMETERIZE under `split_squat`** | The same split stance, both legs actively contributing and same knee-dominant pattern are retained. The support is explicitly for balance, not pulling up. Add a `support_level` parameter (none / light hand contact / greater balance assistance) and preserve the stable-support warning and stop-if-symptomatic rule. |
+
+**Decision:** not a separate movement identity. Its progression to unsupported split squat is a reduction in assistance, not an automatic level-up. The current record's progression link to `reverse_lunge` should not be treated as an automatic next step; reverse lunge changes the movement task.
+
+### 10.3 Hinge — dumbbell deadlift and supported single-leg RDL
+
+| Existing ID | Refined decision | Evidence and implementation rule |
+|---|---|---|
+| `dumbbell_deadlift` | **VARIANT of deadlift; retain as distinct setup variant** | Dumbbells start outside the feet, require secure independent grip and may be awkward to pick up; the record warns that grip can limit loading and says it is not the default strength/muscle-building choice. This is more than changing the implement label. Start height and grip constraints must be explicit. Do not silently substitute it for RDL. |
+| `supported_single_leg_rdl` | **PARAMETERIZE under `single_leg_rdl`** | It is the same unilateral hip hinge with the same pelvic-control criteria; the support is explicitly for balance, not pulling. Add support as an assistance parameter and preserve its regression path. |
+| `single_leg_rdl` | **Canonical unilateral RDL** | Keep the unilateral balance and pelvic-control demands. Add optional light fingertip support rather than requiring a separate supported exercise record. |
+
+**Decision:** dumbbell deadlift remains a named setup variant; supported single-leg RDL becomes a support setting of single-leg RDL. Do not link conventional deadlift and RDL as interchangeable merely because both are hinges.
+
+### 10.4 Push-up — incline and decline
+
+| Existing ID | Refined decision | Evidence and implementation rule |
+|---|---|---|
+| `push_up` | **Canonical push-up** | Its coaching already says to adjust support height. |
+| `push_up_incline` | **PARAMETERIZE** | Hands elevated on a stable support; height reduces difficulty. Add `hand_support_height` with safe stable-surface requirements. |
+| `push_up_decline` | **PARAMETERIZE as a separate axis** | Feet elevated; higher foot support increases difficulty and changes shoulder demand. Add `foot_support_height`, with conservative bounds and an advanced-readiness gate. Do not confuse it with hand elevation. |
+
+**Decision:** one push-up family and identity with two distinct setup parameters: hand elevation (regression) and foot elevation (advanced progression). Keep exact demo references for each setup if the canonical video does not show it accurately.
+
+### 10.5 Overhead press — implement variants
+
+| Existing ID | Refined decision | Evidence and implementation rule |
+|---|---|---|
+| `overhead_press` | **Canonical vertical press family entry; split implementation options explicitly** | Current record groups barbell, dumbbell and kettlebell but includes a kettlebell-specific cue. The generic label is not sufficient as a complete coaching definition for all three implements. |
+| `barbell_overhead_press` | **Keep as a named variant** | Requires barbell rack/start-position and safe return-to-rack instructions; bar path and balance over mid-foot are specific. |
+| `plate_overhead_press` | **Keep as a light-load implement variant for now** | Two-handed plate grip and plate-control warning are materially specific. It can later be merged only if the canonical overhead-press definition supports this grip and has an exact demonstration. |
+| `band_overhead_press` | **Keep as a distinct resistance variant** | Band anchor/condition, resistance profile and recoil risk are unique. Preserve its safety warning and explicit band setup. |
+
+**Decision:** group all under one vertical-press family, but do not flatten them into one generic implementation yet. The canonical schema must include implement-specific setup, loading, safety and demonstration. Dumbbell and kettlebell execution still need separate verification because the current generic entry combines them. **The six-module overhead-press learning test remains a very-light-load press; never replace it with an unloaded arm raise.**
+
+### 10.6 Horizontal row — suspension, rings and table
+
+| Existing ID | Refined decision | Evidence and implementation rule |
+|---|---|---|
+| `trx_row` | **Canonical suspension row** | Body angle is explicitly the difficulty control; requires purpose-built, secure straps and anchor. |
+| `ring_row` | **PARAMETERIZE as a suspension-handle variant, pending demo check** | Same body-line row action and body-angle difficulty, but ring height, independent handles and anchor setup are distinct. Keep handle type and exact demonstration as variant metadata; do not claim the same demo is exact unless verified. |
+| `inverted_row_table` | **SPECIAL — do not merge into generic suspension row** | The table is a household structure with a unique tipping/structural failure risk. The warning says not to perform if stability cannot be confirmed. Keep outside automatic no-equipment selection unless the user can verify a suitable structure; safer alternatives should be preferred. |
+
+**Decision:** TRX and rings may share the suspension-row family with an explicit handle/setup parameter; table row remains a separate special setup with strict structural safety exclusion.
+
+### 10.7 Trunk — banded dead bug and tuck-sit / L-sit
+
+| Existing ID | Refined decision | Evidence and implementation rule |
+|---|---|---|
+| `dead_bug` | **Canonical dead bug** | Supine trunk-control task; ROM is limited by pelvic/lumbar control. |
+| `dead_bug_band` | **PARAMETERIZE** | Same movement and control criteria, with added band anchor and resistance. Make anchor location/direction and resistance explicit; preserve secure-anchor warning. |
+| `tuck_sit` | **Keep as a distinct prerequisite exercise** | It is a support-based compression hold with active shoulder depression, wrist/shoulder tolerance and different body position. |
+| `l_sit` | **SPECIAL advanced skill** | Straight-knee support hold with high shoulder and active hip-compression demands. Tuck sit is its regression/progression prerequisite, not simply a numeric ROM or tempo setting. |
+
+**Decision:** merge banded dead bug as a resistance parameter. Keep tuck-sit and L-sit as separate linked skill levels; require prerequisite readiness and short, high-quality holds. Do not auto-progress on hold duration alone.
+
+### 10.8 Conditioning — interval records
+
+| Existing ID | Refined decision | Evidence and implementation rule |
+|---|---|---|
+| `rower_intervals` | **Legacy dose-template ID → rowing modality + interval prescription** | Keep rowing as a distinct modality with its own technique instructions. Store work/rest, duration, intensity and progression in prescription data. |
+| `ski_erg_intervals` | **Legacy dose-template ID → SkiErg modality + interval prescription** | Keep distinct from rowing and air bike; movement mechanics and technique cues differ. |
+| `air_bike_intervals` | **Legacy dose-template ID → air-bike modality + interval prescription** | Keep distinct modality; store interval dose separately. |
+| `step_up_intervals` | **Legacy dose-template ID → `step_up` + interval prescription** | The movement itself is the existing step-up. Step height, leading-leg alternation and stable non-slip surface remain exercise/setup controls; intervals are dose only. |
+| `box_jump_intervals` | **Legacy dose-template ID → `box_jump` + restricted interval prescription** | Do not create a second exercise identity. Preserve its advanced/high-impact gate, low box, quiet landing, step-down rule, adequate rest and stop-on-quality-loss rule as prescription constraints. It must not be used as default aerobic/Z2 work. |
+
+**Decision:** interval format is never an exercise identity. Rowing, SkiErg and air bike remain three distinct conditioning modalities; only their interval structure is separated from the modality. Step-up and box-jump intervals reuse their underlying movement IDs with explicit dose templates. Preserve all old IDs as aliases until references and stored plans are migrated.
+
+---
+
+## 11. Consolidated result and remaining gates
+
+The eight overlap groups now have a concrete proposed resolution:
+
+- **Merge/parameterize:** supported split squat, push-up incline/decline, supported single-leg RDL, banded dead bug, ring row (with handle metadata), step-up intervals and box-jump intervals.
+- **Retain as named variants:** dumbbell deadlift, barbell overhead press, plate overhead press, band overhead press; table row remains special.
+- **Compatibility alias / duplicate cleanup candidate:** `two_dumbbell_squat` maps to the dumbbell front-rack squat, with its “by sides” instruction unresolved until separately coached and demonstrated.
+- **Keep special:** loaded deep squat, tuck sit, L-sit, inverted table row.
+- **Dose templates, not exercise identities:** all interval formats.
+
+Before implementation, three source-data defects must be addressed in a separate approved change:
+1. `two_dumbbell_squat` has conflicting load-position cues and must be clarified.
+2. `overhead_press` combines several implements but its cue set is not complete for all of them; implement-specific instructions and demos must be explicit.
+3. Several free-text progressions conflict with the refined model (notably supported split squat → reverse lunge); executable progression edges must be re-authored and validated rather than copied as-is.
+
+No exercise ID, learning module, demonstration, generator rule, database record or deployment was changed by this audit. The catalogue remains a decision draft pending owner review, exact demo mapping, Slovenian translation review and compatibility analysis.
+
+
 **Status: AUDIT DRAFT — not yet approved as the final canonical catalogue.** This document records a structured recommendation from the current source snapshot. It does not authorize code changes or deletion of catalogue entries.
