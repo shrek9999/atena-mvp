@@ -258,3 +258,20 @@ def test_c4_bodyweight_beginner_keeps_stick_learning_tasks_and_omits_unloaded_pu
     for method_id, video_id in expected_videos.items():
         task = next(task for task in learning if task["method_id"] == method_id)
         assert [video["video_id"] for video in task["demonstration_videos"]] == [video_id]
+
+
+
+def test_unilateral_resistance_sets_show_per_side_reps_and_flexible_rest_range():
+    from training.program import _prescription
+
+    supported_split_squat = get_exercise("supported_split_squat")
+    prescription = _prescription(
+        "strength_hypertrophy",
+        "beginner",
+        "lunge",
+        supported_split_squat,
+        session_minutes=30,
+    )
+    assert prescription["rep_unit"] == "per_side"
+    assert prescription["rest_seconds"] in {60, 75, 90, 120}
+    assert prescription["rest_range_seconds"] == [60, 120]
