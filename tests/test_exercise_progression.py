@@ -425,7 +425,9 @@ def test_unilateral_variant_requires_separate_lunge_capacity():
     with_lunge = apply_exercise_progression(
         plan(), recommendation, profile=profile, capacity_ready_patterns={"squat", "lunge"}
     )
-    assert with_lunge["sessions"][0]["exercises"][0]["exercise_id"] == "single_leg_box_squat"
+    # The single-leg box squat is an internal legacy support variant, not an
+    # automatic progression in the owner-approved public exercise selection.
+    assert with_lunge["sessions"][0]["exercises"][0]["exercise_id"] == "air_squat"
 
 
 def test_progress_variation_without_equipment_uses_tempo_not_invented_load_or_gear():
