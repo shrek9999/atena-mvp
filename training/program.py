@@ -988,7 +988,7 @@ def generate_program(
         raise ProgramValidationError("Jezik programa mora biti 'en' ali 'sl'.")
     p = validate_profile(profile)
     reference_catalogue = get_exercises(
-        include_accessories=True, include_learning=True, language=language
+        include_accessories=True, include_learning=True, include_internal=True, language=language
     )
     if not reference_catalogue:
         raise ProgramSafetyBlock(
@@ -1299,6 +1299,7 @@ def generate_program(
             equipment=p["equipment"],
             include_accessories=p["include_accessories"],
             purposes=allowed_purposes,
+            include_internal=True,
             language=language,
         ):
             catalogue_by_id[exercise["id"]] = exercise
@@ -1310,6 +1311,7 @@ def generate_program(
             equipment=p["equipment"],
             include_accessories=p["include_accessories"],
             purposes={"stability"},
+            include_internal=True,
             language=language,
         ):
             catalogue_by_id[exercise["id"]] = exercise
@@ -1407,6 +1409,30 @@ def generate_program(
     by_pattern: dict[str, list[dict]] = {}
     for exercise in catalogue:
         by_pattern.setdefault(exercise["pattern"], []).append(exercise)
+    # Publicly active exercises are preferred. Hidden internal-support variants
+    # are considered only when no active option matches the user's equipment and
+    # experience level for that pattern.
+    level_rank_for_selection = {"beginner": 0, "intermediate": 1, "advanced": 2}
+    target_level_for_selection = level_rank_for_selection[p["experience"]]
+    selectable_resistance_patterns = {
+        "squat", "lunge", "hinge", "hip_extension",
+        "horizontal_push", "horizontal_pull", "vertical_push", "vertical_pull",
+    }
+    for pattern_key in selectable_resistance_patterns:
+        options = by_pattern.get(pattern_key, [])
+        active_compatible = [
+            item for item in options
+            if item.get("catalogue_status", "active") == "active"
+            and level_rank_for_selection.get(item.get("level"), 0) <= target_level_for_selection
+        ]
+        if active_compatible:
+            by_pattern[pattern_key] = active_compatible
+        else:
+            by_pattern[pattern_key] = [
+                item for item in options
+                if item.get("catalogue_status") == "internal_support"
+                and level_rank_for_selection.get(item.get("level"), 0) <= target_level_for_selection
+            ]
 
     def metcon_dependencies_ready(exercise: dict) -> bool:
         """A conditioning slot must never bypass an explicitly unready or unassessed required pattern."""
