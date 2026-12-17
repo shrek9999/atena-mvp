@@ -1881,8 +1881,8 @@ def generate_program(
                         "message": "Predklon z nevtralno hrbtenico najprej utrdi kot učno nalogo s palico ali metlo. Učna naloga ne šteje kot delovna serija.",
                     })
                     continue
-                if target is None or target.get("catalogue_status") != "active" or target["pattern"] != pattern:
-                    raise ProgramValidationError(f"Izbrana učna različica {target_id} za {pattern} ni v aktivnem katalogu.")
+                if target is None or target["pattern"] != pattern:
+                    raise ProgramValidationError(f"Izbrana učna različica {target_id} za {pattern} ni v katalogu.")
                 candidates = [target]
 
             # A main hinge work set must be a genuinely loaded bilateral hinge.
