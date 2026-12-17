@@ -180,6 +180,30 @@ def test_kettlebell_profile_uses_loaded_squat_and_hinge_options():
         assert set(item["equipment"]).issubset({"bodyweight", "kettlebell"})
 
 
+def test_loaded_deep_squat_requires_confirmed_stable_heel_support():
+    profile = {
+        **BASE,
+        "goal": "mobility",
+        "experience": "intermediate",
+        "equipment": ["dumbbell", "kettlebell"],
+        "session_minutes": 60,
+    }
+    without_support = generate_program(profile)
+    without_ids = {
+        item["exercise_id"] for session in without_support["sessions"] for item in session["exercises"]
+    }
+    assert "loaded_deep_squat" not in without_ids
+
+    with_support = generate_program({
+        **profile,
+        "equipment": ["dumbbell", "kettlebell", "stable_heel_support"],
+    })
+    with_ids = {
+        item["exercise_id"] for session in with_support["sessions"] for item in session["exercises"]
+    }
+    assert "loaded_deep_squat" in with_ids
+
+
 def test_no_equipment_profile_can_generate_a_bodyweight_strength_session():
     profile = {**BASE, "experience": "beginner", "equipment": ["bodyweight"]}
     plan = generate_program(profile)
