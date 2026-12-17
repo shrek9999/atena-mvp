@@ -628,3 +628,30 @@ Before code changes:
 - [ ] Preserve the six learning modules, including the very-light-load overhead-press test; do not replace it with an unloaded arm raise.
 
 **Approval status:** owner-approved architecture and selection principles. **Implementation status:** not started by this document update. No application code, catalogue JSON, database, generator, deployment or production resource was changed.
+
+
+## 13. Implementation phase 1 — 2026-12-17
+
+Implementation work began on the isolated branch `feat/loaded-strength-selection-v2-20261217`; no production branch or deployment was changed.
+
+Completed in this phase:
+- Added `catalogue_status` to all 128 records: 118 active, 10 legacy-inactive.
+- Default `get_exercises()` excludes legacy-inactive records. Historical lookup through `get_exercise()` and full audit through `load_catalogue()` still retain every original ID.
+- Removed active progression/alternative references to the ten retired IDs.
+- The strength/hypertrophy main hinge slot now accepts only bilateral, externally loaded `romanian_deadlift`, `deadlift` or `dumbbell_deadlift`; it cannot be filled by bodyweight hinge learning, supported/single-leg RDL, bridge or leg-curl substitutions.
+- If the selected equipment cannot support a loaded bilateral hinge, the work slot is omitted and the limitation is reported.
+- `supported_single_leg_rdl` and `single_leg_rdl` now have a stability role; `bodyweight_hip_hinge` remains skill-only.
+- Clarified the two-dumbbell front squat versus one-dumbbell/kettlebell front-rack squat.
+- Renamed the rear-foot-elevated split squat to Bulgarian split squat without changing its ID.
+- Added mandatory stable heel-support setup metadata and a generator gate for `loaded_deep_squat`.
+- Updated regression tests for the owner-approved active list and the loaded-hinge rule.
+
+Still pending:
+- Complete the canonical family/variant execution model for overhead press, suspension rows and conditioning dose templates.
+- Implement and test the bilateral/single-leg execution parameter for glute bridge in the generator/UI.
+- Verify all active exercise demonstration references and actual playback in Preview.
+- Run the full offline suite and fix any failures without weakening the approved training methodology.
+- Test actual generated programmes for no-equipment, dumbbell/kettlebell and full-gym profiles, including two consecutive sessions.
+- No merge, production database write or deployment is authorized by this phase.
+
+**Current implementation status:** phase 1 code and catalogue changes are on the isolated feature branch; CI is running. This section supersedes the earlier statement that implementation had not yet started.
