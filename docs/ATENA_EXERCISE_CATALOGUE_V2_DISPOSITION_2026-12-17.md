@@ -3,11 +3,11 @@
 **Date:** 2026-12-17  
 **Source:** `training/exercises.json` (128 records)  
 **Implementation branch:** `feat/loaded-strength-selection-v2-20261217`  
-**Status:** Owner-approved selection map; legacy records are preserved.
+**Status:** Owner-approved selection map; 118 records are active and 10 legacy records are preserved but excluded from default selection.
 
 ## Rules
 
-- The owner-approved list is the active selection target. Omitted source records are legacy/inactive for new default programme selection; do not delete or rename their IDs until stored plans, analytics, tests, video references and other dependencies are audited.
+- The owner-approved list is the active selection target. Each source record now has `catalogue_status=active` or `catalogue_status=legacy_inactive`. The default catalogue selector excludes legacy-inactive records; `get_exercise()` and `load_catalogue()` still resolve them for historical references. Do not delete or rename their IDs until stored plans, analytics, tests, video references and other dependencies are audited.
 - A movement family is not an extra selectable exercise beside its variants.
 - Learning, stability, balance, conditional and dose-template roles must remain explicit; they are not interchangeable with main loaded strength work.
 - Preserve the six movement-learning modules and their exact assessment intent. The overhead-press learning task remains a very-light-load press, never an unloaded arm raise.
@@ -178,7 +178,10 @@ The same role principle applies across the catalogue: a main strength/hypertroph
 - [x] Loaded bilateral hinge guard added to the generator.
 - [x] One-leg hinge variants moved to stability role; bodyweight hinge remains skill-only.
 - [x] Misleading automatic RDL progression to single-leg RDL removed.
-- [ ] Complete remaining catalogue status enforcement for all legacy omissions and family/dose-template mappings.
+- [x] Enforce active/legacy status in the default catalogue selector while preserving historical ID lookup.
+- [x] Remove active progression/alternative references to the ten legacy-inactive records.
+- [x] Require explicit `stable_heel_support` setup before selecting `loaded_deep_squat`.
+- [ ] Complete family/dose-template mappings for overhead press, suspension rows and conditioning intervals.
 - [ ] Verify every selected exercise's exact demonstration in Preview.
 - [ ] Run full offline test suite and review generated programmes for all required profiles.
 - [ ] Only after passing tests, open a review PR; do not merge or deploy without final verification.
