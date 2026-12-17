@@ -3751,8 +3751,7 @@
       "Krajši obseg mostu"
     ],
     "progressions": [
-      "Enonožna izvedba ob potrjeni stabilnosti",
-      "Most za zadnjico z ročko na medenici"
+      "Enonožna izvedba po potrjeni kontroli medenice"
     ],
     "alternatives": [
       "hip_thrust"
@@ -3806,8 +3805,7 @@
       "Use a shorter bridge range"
     ],
     "progressions_en": [
-      "Single-leg version after stable bilateral control",
-      "Glute bridge with a dumbbell across the pelvis"
+      "Single-leg version only after pelvic control is demonstrated"
     ],
     "alternatives_en": [
       "hip_thrust"
@@ -3852,7 +3850,18 @@
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
-    "catalogue_status": "active"
+    "catalogue_status": "active",
+    "execution_parameters": {
+      "leg_mode": {
+        "type": "enum",
+        "allowed": [
+          "bilateral",
+          "single_leg"
+        ],
+        "default": "bilateral",
+        "single_leg_readiness": "Use only after the user can maintain pelvic control and a stable trunk through the full bilateral range."
+      }
+    }
   },
   {
     "id": "dumbbell_floor_press",
@@ -4163,7 +4172,9 @@
       "Izguba stabilnega položaja hrbtenice.",
       "Dvigovanje ramen proti ušesom."
     ],
-    "regressions": [],
+    "regressions": [
+      "one_arm_row"
+    ],
     "progressions": [
       "Veslanje z večjo obremenitvijo ročk"
     ],
@@ -4213,7 +4224,9 @@
       "Losing a stable spinal position.",
       "Shrugging the shoulders towards the ears."
     ],
-    "regressions_en": [],
+    "regressions_en": [
+      "Supported one-arm dumbbell row"
+    ],
     "progressions_en": [
       "Bent-over row with heavier dumbbells"
     ],
