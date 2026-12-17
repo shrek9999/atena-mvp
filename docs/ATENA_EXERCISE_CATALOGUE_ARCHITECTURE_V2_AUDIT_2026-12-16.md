@@ -57,21 +57,21 @@ The source file contains 128 records, with the following distribution:
 
 Additional verified facts:
 
-- 62 records have `training_role=main`.
-- 40 machine-readable `progression_ids` links exist across 28 source records.
+- 61 records have `training_role=main`.
+- 31 machine-readable `progression_ids` links exist across 24 source records.
 - There are 155 free-text regression entries, 151 free-text progression entries and 68 free-text alternatives. These are not equivalent to validated machine-readable links.
 - All 40 existing progression IDs resolve to a record and remain within the same current `pattern`; no missing IDs or pattern-crossing links were found in this pass.
-- 63 records have all four structured Slovenian ROM guidance fields. 65 do not.
+- 64 records have all four structured Slovenian ROM guidance fields. 64 do not; all 61 main-role exercises are covered.
 - All 128 records have English cue and warning fields, but **all 128 currently have Slovenian review status `needs_review`**. Do not treat presence of translated text as approved Slovenian content.
-- The current catalogue has no populated `demonstration_reference_id` on its 128 records. Demonstration mapping is maintained separately in the video registries.
+- One record (`supported_split_squat`) has a populated `demonstration_reference_id`; the broader demonstration registry remains separately maintained. This field alone does not prove that the linked video plays in Preview.
 - The video audit dated 2026-12-10 records 27 ATENA video IDs in the frontend library, 41 backend registry records, and identifies specific exercises with no exact approved video. Registry consistency does not prove that videos play in Preview.
 
 ### Documentation conflicts to resolve
 
 The existing audit documents are not fully synchronized with the current source:
-- `PROGRESSION_LINK_AUDIT.md` refers to 127 records and 40 links.
-- `RANGE_OF_MOTION_GUIDANCE_AUDIT.md` describes 34 covered records.
-- The current JSON contains 128 records and 63 structured ROM records.
+- `PROGRESSION_LINK_AUDIT.md` has been reconciled to 128 records and 31 explicit progression links.
+- `RANGE_OF_MOTION_GUIDANCE_AUDIT.md` has been reconciled to 64 structured Slovenian ROM records.
+- The current JSON contains 128 records and 64 structured Slovenian ROM records.
 
 The current JSON snapshot is the counting source for this audit. Historical audit documents must be reconciled before they are treated as authoritative.
 
@@ -428,7 +428,7 @@ For each allowed parameter:
 - [ ] Map every legacy ID to exactly one canonical ID or explicitly mark it as a retired-but-resolvable record.
 - [ ] Validate regression and progression directions with explicit preconditions.
 - [ ] Reconcile English and Slovenian review status; all current Slovenian records are still `needs_review`.
-- [ ] Reconcile ROM audit documentation against the 63 structured entries in the current JSON.
+- [x] Reconcile ROM audit documentation against the 64 structured entries in the current JSON.
 - [ ] Reconcile backend and frontend demonstration registries; verify exact demo playback separately in Preview.
 - [ ] Confirm all six learning modules and their video references remain unchanged.
 - [ ] Run generator tests for no-equipment, kettlebell, beginner and regular recreational profiles.
