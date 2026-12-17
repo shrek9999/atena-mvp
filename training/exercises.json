@@ -9,7 +9,8 @@
       "hypertrophy",
       "strength",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "beginner",
@@ -162,7 +163,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [
       "barbell",
@@ -298,7 +300,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "hypertrophy",
-      "strength"
+      "strength",
+      "fat_loss"
     ],
     "equipment": [
       "barbell",
@@ -431,7 +434,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "beginner",
@@ -576,7 +580,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [
       "household_support"
@@ -726,7 +731,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "beginner",
@@ -866,7 +872,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "intermediate",
@@ -1005,7 +1012,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "hypertrophy",
-      "strength"
+      "strength",
+      "fat_loss"
     ],
     "equipment": [
       "household_support"
@@ -1147,7 +1155,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "mobility"
+      "mobility",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "advanced",
@@ -1574,7 +1583,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "hypertrophy",
-      "strength"
+      "strength",
+      "fat_loss"
     ],
     "equipment": [
       "bench"
@@ -1707,7 +1717,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [
       "bodyweight"
@@ -1846,7 +1857,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "hypertrophy",
-      "strength"
+      "strength",
+      "fat_loss"
     ],
     "equipment": [
       "dumbbell",
@@ -1979,7 +1991,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "strength",
-      "hypertrophy"
+      "hypertrophy",
+      "fat_loss"
     ],
     "equipment": [
       "barbell",
@@ -2122,7 +2135,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "hypertrophy",
-      "strength"
+      "strength",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "beginner",
@@ -2262,7 +2276,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "hypertrophy",
-      "strength"
+      "strength",
+      "fat_loss"
     ],
     "equipment": [
       "pull_up_bar"
@@ -2396,7 +2411,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "hypertrophy",
-      "strength"
+      "strength",
+      "fat_loss"
     ],
     "equipment": [
       "dumbbell"
@@ -3590,7 +3606,8 @@
     "goals": [
       "strength",
       "hypertrophy",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "intermediate",
@@ -3729,7 +3746,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "beginner",
@@ -3873,7 +3891,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "hypertrophy",
-      "strength"
+      "strength",
+      "fat_loss"
     ],
     "equipment": [
       "dumbbell"
@@ -4009,7 +4028,8 @@
       "hypertrophy",
       "strength",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [
       "resistance_band",
@@ -4148,7 +4168,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "hypertrophy",
-      "strength"
+      "strength",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "intermediate",
@@ -4305,7 +4326,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [
       "resistance_band",
@@ -4873,7 +4895,8 @@
       "hypertrophy",
       "strength",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "beginner",
@@ -5170,7 +5193,8 @@
     "pattern": "squat",
     "joint_type": "multi_joint",
     "goals": [
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "beginner",
@@ -5300,7 +5324,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "beginner",
@@ -5453,7 +5478,8 @@
       "hypertrophy",
       "strength",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "intermediate",
@@ -5598,7 +5624,8 @@
       "hypertrophy",
       "strength",
       "mobility",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "intermediate",
@@ -5733,7 +5760,8 @@
       "hypertrophy",
       "strength",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [
       "step"
@@ -5982,7 +6010,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "hypertrophy",
-      "strength"
+      "strength",
+      "fat_loss"
     ],
     "equipment": [
       "dip_bars"
@@ -6116,7 +6145,8 @@
       "hypertrophy",
       "strength",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [
       "suspension_trainer"
@@ -6248,7 +6278,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [
       "gymnastic_rings"
@@ -6380,7 +6411,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [
       "household_support"
@@ -6508,7 +6540,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "hypertrophy",
-      "strength"
+      "strength",
+      "fat_loss"
     ],
     "equipment": [
       "kettlebell"
@@ -6637,7 +6670,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "hypertrophy",
-      "strength"
+      "strength",
+      "fat_loss"
     ],
     "equipment": [
       "pull_up_bar"
@@ -6765,7 +6799,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [
       "barbell",
@@ -6925,7 +6960,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "hypertrophy",
-      "strength"
+      "strength",
+      "fat_loss"
     ],
     "equipment": [
       "barbell"
@@ -7055,7 +7091,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [
       "resistance_band"
@@ -7322,7 +7359,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "beginner",
@@ -7457,7 +7495,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [
       "chair"
@@ -7592,7 +7631,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "hypertrophy",
-      "strength"
+      "strength",
+      "fat_loss"
     ],
     "equipment": [
       "towel"
@@ -7720,7 +7760,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "hypertrophy",
-      "strength"
+      "strength",
+      "fat_loss"
     ],
     "equipment": [
       "secure_ankle_anchor"
@@ -8470,7 +8511,8 @@
       "endurance",
       "general_fitness",
       "power",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [
       "jump_rope"
@@ -8601,7 +8643,8 @@
     "goals": [
       "endurance",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "intermediate",
@@ -8748,7 +8791,8 @@
       "endurance",
       "strength",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [
       "sled"
@@ -8879,7 +8923,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "endurance",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [
       "rowing_machine"
@@ -9000,7 +9045,8 @@
     "goals": [
       "endurance",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "beginner",
@@ -9371,7 +9417,8 @@
       "mobility",
       "strength",
       "hypertrophy",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "intermediate",
@@ -9505,7 +9552,8 @@
     "goals": [
       "strength",
       "hypertrophy",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [],
     "equipment_any": [
@@ -10116,7 +10164,8 @@
     "goals": [
       "mobility",
       "strength",
-      "hypertrophy"
+      "hypertrophy",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "intermediate",
@@ -10731,7 +10780,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [
       "chair"
@@ -10867,7 +10917,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "intermediate",
@@ -10997,7 +11048,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [
       "pull_up_bar",
@@ -11126,7 +11178,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "hypertrophy",
-      "strength"
+      "strength",
+      "fat_loss"
     ],
     "equipment": [
       "barbell"
@@ -11487,7 +11540,8 @@
     "goals": [
       "endurance",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [
       "ski_erg"
@@ -11613,7 +11667,8 @@
     "goals": [
       "endurance",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [
       "air_bike"
@@ -11738,7 +11793,8 @@
     "goals": [
       "endurance",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "intermediate",
@@ -11867,7 +11923,8 @@
     "goals": [
       "endurance",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "intermediate",
@@ -11993,7 +12050,8 @@
     "goals": [
       "endurance",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [
       "step"
@@ -12124,7 +12182,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [
       "dip_bars",
@@ -12256,7 +12315,8 @@
     "goals": [
       "endurance",
       "general_fitness",
-      "power"
+      "power",
+      "fat_loss"
     ],
     "equipment": [
       "box"
@@ -12859,7 +12919,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [
       "household_support"
@@ -12991,7 +13052,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [
       "household_support"
@@ -13859,7 +13921,8 @@
       "strength",
       "hypertrophy",
       "mobility",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [
       "step"
@@ -14128,7 +14191,8 @@
       "endurance",
       "strength",
       "functional",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [
       "sled"
@@ -14801,7 +14865,8 @@
       "strength",
       "hypertrophy",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [],
     "equipment_any": [
@@ -16030,7 +16095,8 @@
       "strength",
       "hypertrophy",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "beginner",
@@ -16313,7 +16379,8 @@
       "strength",
       "hypertrophy",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [
       "kettlebell"
@@ -16461,7 +16528,8 @@
       "strength",
       "hypertrophy",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [
       "weight_plate"
@@ -16602,7 +16670,8 @@
       "hypertrophy",
       "strength",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "beginner",
