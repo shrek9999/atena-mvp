@@ -626,8 +626,8 @@ def test_strength_program_uses_loaded_bilateral_hinge_not_single_leg_balance_var
     assert hinge
     assert all(
         ex["exercise_id"] in {"romanian_deadlift", "deadlift", "dumbbell_deadlift"}
-        and ex["loading_mode"] == "external_load"
-        and ex.get("unilateral") is not True
+        and get_exercise(ex["exercise_id"])["loading_mode"] == "external_load"
+        and get_exercise(ex["exercise_id"]).get("unilateral") is not True
         for ex in hinge
     )
     assert not any(
