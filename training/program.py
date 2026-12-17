@@ -2842,9 +2842,19 @@ def generate_program(
         estimated = _estimated_minutes(selected, warm_up_minutes)
         if estimated > p["session_minutes"]:
             exercise_names = ", ".join(item.get("name", item.get("exercise_id", "vaja")) for item in selected)
+            dose_summary = []
+            for item in selected:
+                dose = item.get("prescription", {})
+                sides = 2 if dose.get("rep_unit") == "per_side" else 1
+                if dose.get("work_seconds") is not None:
+                    dose_text = f"{dose.get('sets')} × {dose.get('work_seconds')} s × {sides} stran(i)"
+                else:
+                    dose_text = f"{dose.get('sets')} × {dose.get('reps')} ponovitev; odmor {dose.get('rest_seconds')} s"
+                dose_summary.append(f"{item.get('exercise_id')}: {dose_text}")
             raise ProgramValidationError(
                 f"Z razpoložljivim časom {p['session_minutes']} min ni mogoče sestaviti uravnoteženega treninga "
-                f"(ocena {estimated} min; izbrane vaje: {exercise_names}). Povečaj čas ali zmanjša zahtevnost cilja."
+                f"(ocena {estimated} min; izbrane vaje: {exercise_names}; odmerek: {'; '.join(dose_summary)}). "
+                "Povečaj čas ali zmanjša zahtevnost cilja."
             )
         if movement_decisions is not None:
             learning_pattern_scope = (
