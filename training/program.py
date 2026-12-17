@@ -1532,7 +1532,7 @@ def generate_program(
             }
             and not has_loaded_hinge_gear
             and "hip_extension" not in p["excluded_patterns"]
-            and ({"squat", "lunge", "hinge"} & set(patterns))
+            and ({"squat", "lunge", "hinge", "horizontal_push", "horizontal_pull", "vertical_push", "vertical_pull"} & set(patterns))
         ):
             # Hip extension is a distinct posterior-chain pattern, not a hinge
             # substitute. It may keep a bodyweight/band session balanced while
