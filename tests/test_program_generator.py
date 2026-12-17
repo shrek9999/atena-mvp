@@ -175,7 +175,8 @@ def test_kettlebell_profile_uses_loaded_squat_and_hinge_options():
     exercises = [item for session in plan["sessions"] for item in session["exercises"]]
     exercise_ids = {item["exercise_id"] for item in exercises}
     assert "squat_goblet" in exercise_ids
-    assert exercise_ids & {"romanian_deadlift", "kettlebell_lateral_deadlift"}
+    assert "romanian_deadlift" in exercise_ids
+    assert not ({"single_leg_rdl", "supported_single_leg_rdl", "bodyweight_hip_hinge", "kettlebell_lateral_deadlift"} & exercise_ids)
     for item in exercises:
         assert set(item["equipment"]).issubset({"bodyweight", "kettlebell"})
 
@@ -363,7 +364,8 @@ def test_two_day_home_and_kettlebell_users_receive_distinct_sessions(experience,
     if "kettlebell" in equipment:
         all_ids = first_ids | second_ids
         assert "squat_goblet" in all_ids
-        assert all_ids & {"romanian_deadlift", "kettlebell_lateral_deadlift", "single_leg_rdl"}
+        assert "romanian_deadlift" in all_ids
+        assert not ({"single_leg_rdl", "supported_single_leg_rdl", "kettlebell_lateral_deadlift"} & all_ids)
 
 
 def test_weekly_summary_reports_actual_pattern_exposure():
@@ -411,7 +413,9 @@ def test_vertical_pull_band_option_requires_a_safe_anchor_point():
     without_anchor = {ex["id"] for ex in get_exercises(goal="hypertrophy", equipment={"resistance_band"})}
     with_anchor = {ex["id"] for ex in get_exercises(goal="hypertrophy", equipment={"resistance_band", "anchor_point"})}
     assert "band_lat_pulldown" not in without_anchor
-    assert "band_lat_pulldown" in with_anchor
+    assert "band_lat_pulldown" not in with_anchor
+    legacy_with_anchor = {ex["id"] for ex in get_exercises(goal="hypertrophy", equipment={"resistance_band", "anchor_point"}, include_legacy=True)}
+    assert "band_lat_pulldown" in legacy_with_anchor
 
 
 def test_hypertrophy_defaults_to_compound_work_without_stability_exercises():
@@ -475,8 +479,7 @@ def test_band_vertical_pull_is_selected_only_with_explicit_anchor_equipment():
         ex for session in plan["sessions"] for ex in session["exercises"]
         if ex["pattern"] == "vertical_pull"
     ]
-    assert any(ex["exercise_id"] == "band_lat_pulldown" for ex in vertical_pulls)
-    assert all("anchor_point" in ex["equipment"] for ex in vertical_pulls if ex["exercise_id"] == "band_lat_pulldown")
+    assert not vertical_pulls
 
 
 def test_hip_thrust_and_glute_bridge_are_classified_as_hip_extension():
@@ -553,14 +556,17 @@ def test_beginner_hypertrophy_uses_foundational_repetition_range():
 
 
 
-def test_beginner_without_weights_still_practises_the_hinge_pattern():
+def test_beginner_without_weights_does_not_receive_a_balance_drill_as_loaded_hinge_work():
     plan = generate_program({
         **BASE, "goal": "strength", "experience": "beginner",
         "equipment": [], "session_minutes": 60,
     })
     hinge = [ex for session in plan["sessions"] for ex in session["exercises"] if ex["pattern"] == "hinge"]
-    assert hinge
-    assert all(ex["exercise_id"] == "supported_single_leg_rdl" for ex in hinge)
+    assert not hinge
+    assert not any(ex["exercise_id"] in {"bodyweight_hip_hinge", "supported_single_leg_rdl", "single_leg_rdl"}
+                   for session in plan["sessions"] for ex in session["exercises"])
+    assert any(event["action"] == "omitted_no_loaded_hinge_available"
+               for event in plan["movement_adaptation_events"])
 
 
 def test_beginner_with_dumbbells_uses_a_loaded_beginner_hinge():
@@ -674,7 +680,7 @@ def test_hypertrophy_without_weights_uses_scalable_posterior_chain_options():
     assert all(exercise["exercise_id"] != "bodyweight_hip_hinge" for exercise in posterior)
     assert all(exercise["loading_potential"] in {"moderate", "high"} for exercise in posterior)
     assert not any(exercise["exercise_id"] == "inverted_row_table" for exercise in exercises)
-    assert any(exercise["exercise_id"] == "single_leg_box_squat" for exercise in exercises)
+    assert not any(exercise["exercise_id"] == "single_leg_box_squat" for exercise in exercises)
 
 
 def test_endurance_goal_generates_timed_aerobic_and_interval_work():
