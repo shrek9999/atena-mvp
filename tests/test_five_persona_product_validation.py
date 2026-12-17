@@ -171,7 +171,11 @@ def test_occasional_user_gets_a_conservative_two_day_plan():
 def test_home_user_without_equipment_gets_only_bodyweight_exercises():
     plan = generate_program(PERSONAS["home_no_equipment"])
     assert len(plan["sessions"]) == 2
-    assert {"squat", "hinge", "horizontal_push"}.issubset(_patterns(plan))
+    assert {"squat", "horizontal_push"}.issubset(_patterns(plan))
+    assert "hinge" not in _patterns(plan)
+    assert "hinge" in plan["weekly_summary"]["unfilled_patterns"]
+    assert any(event["action"] == "omitted_no_loaded_hinge_available"
+               for event in plan["movement_adaptation"]["events"])
     # With bodyweight alone, ATENA must not fake a horizontal pull pattern.
     assert "horizontal_pull" in plan["weekly_summary"]["unfilled_patterns"]
     assert any("horizontalnega potega" in item for item in plan["limitations"])
