@@ -202,7 +202,7 @@ def test_c4_all_learn_bodyweight_beginner_30_uses_three_balanced_work_patterns()
     assert first["working_patterns"] == sorted({"lunge", "horizontal_push", "hip_extension"})
     assert second["working_patterns"] == sorted({"lunge", "horizontal_push", "hip_extension"})
     assert {task["movement_pattern"] for task in first["learning_tasks"]} == {
-        "squat", "hinge", "horizontal_push"
+        "squat", "hinge", "horizontal_push", "lunge"
     }
     assert {task["movement_pattern"] for task in second["learning_tasks"]} == {
         "lunge", "horizontal_pull", "vertical_push"
