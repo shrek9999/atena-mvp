@@ -1627,11 +1627,11 @@ def generate_program(
         )
     )
     compact_work_patterns = (
-        ["squat", "horizontal_push", "hip_extension"],
+        ["lunge", "horizontal_push", "hip_extension"],
         ["lunge", "horizontal_push", "hip_extension"],
     )
     compact_learning_patterns = (
-        ["squat", "hinge", "horizontal_push"],
+        ["squat", "hinge", "horizontal_push", "lunge"],
         ["lunge", "horizontal_pull", "vertical_push"],
     )
 
