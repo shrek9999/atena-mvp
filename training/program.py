@@ -1523,15 +1523,23 @@ def generate_program(
             # Preserve a confirmed horizontal press on a session where vertical
             # pressing is unassessable (common in bodyweight-only C4 profiles).
             patterns.append("horizontal_push")
+        supplemental_work_patterns = set()
+        has_loaded_hinge_gear = bool(LOADED_HINGE_EQUIPMENT & set(p["equipment"]))
         if (
-            planning_goal in {"hypertrophy", "strength_hypertrophy"}
-            and movement_decisions_by_pattern.get("hinge", {}).get("decision") == "LEARN"
-            and not ({"barbell", "dumbbell", "kettlebell"} & set(p["equipment"]))
-            and "hip_extension" not in patterns
+            planning_goal in {
+                "strength", "hypertrophy", "strength_hypertrophy",
+                "functional", "general_fitness", "fat_loss",
+            }
+            and not has_loaded_hinge_gear
+            and "hip_extension" not in p["excluded_patterns"]
+            and ({"squat", "lunge", "hinge"} & set(patterns))
         ):
-            # Keep a trainable posterior-chain pattern in the work programme
-            # while the unloaded hinge remains a separate learning task.
-            patterns.append("hip_extension")
+            # Hip extension is a distinct posterior-chain pattern, not a hinge
+            # substitute. It may keep a bodyweight/band session balanced while
+            # the loaded hinge slot remains explicitly unfilled.
+            if "hip_extension" not in patterns:
+                patterns.append("hip_extension")
+            supplemental_work_patterns.add("hip_extension")
         if (
             planning_goal in {"strength", "hypertrophy"}
             and p["experience"] == "advanced"
@@ -1561,6 +1569,32 @@ def generate_program(
                     patterns.append(learning_pattern)
         if compact_bodyweight_beginner:
             patterns = list(compact_work_patterns[session_index])
+            if "hip_extension" in patterns:
+                supplemental_work_patterns.add("hip_extension")
+        if (
+            not has_loaded_hinge_gear
+            and planning_goal in {
+                "strength", "hypertrophy", "strength_hypertrophy",
+                "functional", "general_fitness", "fat_loss",
+            }
+            and "hinge" not in patterns
+        ):
+            missing_patterns.add("hinge")
+            if not any(
+                event.get("pattern") == "hinge"
+                and event.get("action") == "omitted_no_loaded_hinge_available"
+                for event in movement_adaptation_events
+            ):
+                movement_adaptation_events.append({
+                    "pattern": "hinge",
+                    "tasks": movement_tasks_by_pattern.get("hinge", []),
+                    "action": "omitted_no_loaded_hinge_available",
+                    "message": (
+                        "Za glavno obremenjeno vajo predklona ni ustreznega zunanjega bremena. "
+                        "ATENA ne bo uporabila enonožnega predklona ali ravnotežne vaje kot nadomestila. "
+                        "Učni predklon ostane ločena naloga; dodaj ročko, kettlebell ali drog za obremenjeno različico."
+                    ),
+                })
         warm_up_minutes = 5 if p["session_minutes"] <= 30 else (7 if p["session_minutes"] <= 60 else 10)
         camera_coordination_block = None
         if camera_coordination_exercise is not None:
@@ -1683,6 +1717,7 @@ def generate_program(
             if (
                 structured_decision
                 and structured_decision.get("omission_reason") == "not_selected_for_current_programme"
+                and pattern not in supplemental_work_patterns
             ):
                 # An untouched pattern is deliberately absent, not a negative movement finding.
                 continue
