@@ -475,3 +475,24 @@ def test_band_row_requires_a_confirmed_anchor_point():
     )
     assert "band_row" not in {item["id"] for item in without_anchor}
     assert "band_row" in {item["id"] for item in with_anchor}
+
+
+def test_explicit_ready_selection_cannot_force_low_potential_unloaded_squat_into_loaded_work():
+    from training.program import ProgramValidationError
+    import pytest
+
+    ready = build_movement_decision(
+        "squat", "READY",
+        selected_exercise_id="air_squat",
+        user_report={"status": "movement_controlled", "movement_control": {
+            "confirmed_by_user": True, "repeatable": True,
+            "criteria": {
+                "tempo": True, "balance": True, "knee_hip_foot_control": True,
+                "lumbopelvic_control": True, "tolerated_rom": True,
+            },
+        }},
+        decision_reason="The explicit selection is deliberately tested against the equipped work-set gate.",
+    )
+    ready["training_phase"] = "capacity_development"
+    with pytest.raises(ProgramValidationError, match="glavni obremenjeni sklop"):
+        generate_program(BASE, movement_decisions={"squat": ready})
