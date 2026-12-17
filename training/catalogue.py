@@ -7,7 +7,7 @@ from typing import Iterable
 
 CATALOGUE_PATH = Path(__file__).with_name("exercises.json")
 REQUIRED_FIELDS = {
-    "id", "name", "name_en", "pattern", "joint_type", "goals", "equipment", "equipment_any", "catalogue_status", "loading_mode",
+    "id", "name", "name_en", "pattern", "joint_type", "goals", "equipment", "equipment_any", "catalogue_status", "loading_mode", "unilateral",
     "movement_pattern", "training_purposes", "stability_role", "stability_focus",
     "level", "primary_muscles", "secondary_muscles", "cues", "common_errors",
     "regressions", "progressions", "alternatives", "warnings", "single_joint",
@@ -110,6 +110,8 @@ def validate_catalogue(exercises: object) -> None:
             raise CatalogueValidationError(f"{exercise_id}: loading_potential mora biti low, moderate ali high.")
         if exercise.get("loading_mode") not in VALID_LOADING_MODES:
             raise CatalogueValidationError(f"{exercise_id}: loading_mode ni veljaven.")
+        if not isinstance(exercise.get("unilateral"), bool):
+            raise CatalogueValidationError(f"{exercise_id}: unilateral mora biti true ali false.")
         if (
             exercise.get("loading_mode") == "external_load"
             and isinstance(exercise.get("equipment"), list)
