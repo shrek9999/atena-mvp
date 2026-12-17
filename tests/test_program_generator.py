@@ -380,7 +380,6 @@ def test_two_day_home_and_kettlebell_users_receive_distinct_sessions(experience,
     second_patterns = {item["pattern"] for item in second["exercises"]}
 
     assert first_ids != second_ids
-    assert first_ids != second_ids
     # Bodyweight-only plans may repeat a small number of safe foundational
     # exercises; variation in the selected exercises is the important gate.
     assert len(first_ids & second_ids) <= 3
