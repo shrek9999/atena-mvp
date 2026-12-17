@@ -5070,7 +5070,7 @@
       "Počep do stola"
     ],
     "progressions": [
-      "Postopno zmanjšuj pomoč protiuteži le, če ohraniš stabilno stopalo, koleno in nadzor trupa."
+      "Počep z lastno težo (air squat), ko je vzorec izveden stabilno brez potrebe po protiuteži."
     ],
     "alternatives": [],
     "warnings": [
@@ -5083,7 +5083,7 @@
       "weight_plate"
     ],
     "loading_potential": "low",
-    "training_role": "mobility",
+    "training_role": "main",
     "time_based": false,
     "target_regions": [
       "shoulder"
@@ -5108,7 +5108,9 @@
       "balance",
       "coordination"
     ],
-    "progression_ids": [],
+    "progression_ids": [
+      "air_squat"
+    ],
     "cues_en": [
       "Reach your arms forwards or overhead, depending on your mobility and control.",
       "If useful, hold a light plate (for example, a 5 kg bumper plate) in front of your body as a counterbalance; loading is not the goal of this drill.",
@@ -5128,7 +5130,7 @@
       "Squat to a chair"
     ],
     "progressions_en": [
-      "Gradually reduce the counterbalance only while foot, knee and trunk control remain stable."
+      "Air squat once the pattern is controlled without needing a counterbalance."
     ],
     "alternatives_en": [],
     "canonical_language": "en",
