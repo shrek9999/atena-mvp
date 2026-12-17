@@ -635,12 +635,12 @@ Before code changes:
 Implementation work began on the isolated branch `feat/loaded-strength-selection-v2-20261217`; no production branch or deployment was changed.
 
 Completed in this phase:
-- Added `catalogue_status` to all 128 records: 118 active, 10 legacy-inactive.
-- Default `get_exercises()` excludes legacy-inactive records. Historical lookup through `get_exercise()` and full audit through `load_catalogue()` still retain every original ID.
+- Added `catalogue_status` to all 128 records: 118 owner-approved active records, 5 hidden internal-support variants and 5 legacy-inactive records.
+- Default `get_exercises()` exposes only the 118 owner-approved active records. Generator internals can request the five hidden support variants as fallbacks when no active option fits equipment and experience; the five legacy-inactive records remain excluded. Historical lookup through `get_exercise()` and full audit through `load_catalogue()` still retain every original ID.
 - Removed active progression/alternative references to the ten retired IDs.
-- The strength/hypertrophy main hinge slot now accepts only bilateral, externally loaded `romanian_deadlift`, `deadlift` or `dumbbell_deadlift`; it cannot be filled by bodyweight hinge learning, supported/single-leg RDL, bridge or leg-curl substitutions.
-- If the selected equipment cannot support a loaded bilateral hinge, the work slot is omitted and the limitation is reported.
-- `supported_single_leg_rdl` and `single_leg_rdl` now have a stability role; `bodyweight_hip_hinge` remains skill-only.
+- The strength/hypertrophy and fat-loss main hinge slot now accepts only bilateral, externally loaded `romanian_deadlift`, `deadlift` or `dumbbell_deadlift`; it cannot be filled by bodyweight hinge learning, supported/single-leg RDL, bridge or leg-curl substitutions.
+- If the selected equipment cannot support a loaded bilateral hinge, the work slot is omitted and the limitation is reported. Other genuine work patterns may be added separately; they are never relabelled as a hinge substitute.
+- `supported_single_leg_rdl` and `single_leg_rdl` now have a stability role; `bodyweight_hip_hinge` remains skill-only. Hidden internal support variants are available only as compatible fallbacks, not in the default picker.
 - Clarified the two-dumbbell front squat versus one-dumbbell/kettlebell front-rack squat.
 - Renamed the rear-foot-elevated split squat to Bulgarian split squat without changing its ID.
 - Added mandatory stable heel-support setup metadata and a generator gate for `loaded_deep_squat`.
