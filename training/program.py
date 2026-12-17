@@ -1572,14 +1572,18 @@ def generate_program(
             # omitted loaded hinge or an unavailable pull.
             fallback_patterns = (
                 []
-                if planning_goal == "fat_loss" and p["session_minutes"] <= 30
+                if planning_goal == "fat_loss" and p["sessions_per_week"] >= 3 and session_index >= 2
                 else (
-                    (["hip_extension"] if session_index % 2 == 0 else ["lunge"])
-                    if planning_goal == "fat_loss"
+                    (["squat", "horizontal_push"] if session_index % 2 == 1 else [])
+                    if planning_goal == "fat_loss" and p["session_minutes"] <= 30
                     else (
                         ["hip_extension", "lunge"]
-                        if session_index % 2 == 0
-                        else ["horizontal_push", "squat"]
+                        if planning_goal == "fat_loss"
+                        else (
+                            ["hip_extension", "lunge"]
+                            if session_index % 2 == 0
+                            else ["horizontal_push", "squat"]
+                        )
                     )
                 )
             )
@@ -2018,6 +2022,11 @@ def generate_program(
             # an exercise that can be started with a light, individually selected load.
 
             def selection_priority(item: dict) -> int:
+                if planning_goal == "fat_loss" and pattern == "locomotion":
+                    if item["id"] == "brisk_walking":
+                        return -20
+                    if item["id"] == "running_easy" and p["experience"] == "beginner":
+                        return 20
                 if pattern == "conditioning" and planning_goal == "functional" and item.get("metcon_eligible"):
                     # Build a varied two-movement block: one core movement and one
                     # additional movement, rotating which tier appears first.
