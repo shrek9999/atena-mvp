@@ -2017,8 +2017,16 @@ def generate_program(
                     # or quad bias.
                     if item["id"] == "heel_elevated_squat":
                         return 50
-                    if item["id"] in {"dumbbell_squat_front_rack", "squat_goblet"} and {"dumbbell", "kettlebell"} & available_equipment:
-                        return -10
+                    if "kettlebell" in available_equipment and "dumbbell" not in available_equipment:
+                        if item["id"] == "squat_goblet":
+                            return -12
+                        if item["id"] == "dumbbell_squat_front_rack":
+                            return -8
+                    if "dumbbell" in available_equipment:
+                        if item["id"] == "dumbbell_squat_front_rack":
+                            return -12
+                        if item["id"] == "squat_goblet":
+                            return -10
                     if item["id"] in {"dumbbell_squat_side", "two_dumbbell_squat"}:
                         return 40
                 if pattern == "lunge":
