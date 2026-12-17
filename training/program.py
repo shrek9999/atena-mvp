@@ -768,7 +768,7 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         })
     if goal == "fat_loss" and pattern == "locomotion":
         prescription.update({
-            "work_seconds": max(600, min(1200, session_minutes * 20)) if integrated_z2 else max(900, (session_minutes - 15) * 60),
+            "work_seconds": (480 if session_minutes <= 30 else max(600, min(1200, session_minutes * 20))) if integrated_z2 else max(900, (session_minutes - 15) * 60),
             "time_label": "aerobnega dela",
         })
     if session_minutes <= 30 and pattern in {
@@ -788,7 +788,7 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         prescription.update({"work_seconds": 12, "time_label": "koordinacijskega intervala"})
     if goal == "fat_loss" and pattern == "locomotion":
         prescription.update({
-            "work_seconds": max(600, min(1200, session_minutes * 20)) if integrated_z2 else max(900, (session_minutes - 15) * 60),
+            "work_seconds": (480 if session_minutes <= 30 else max(600, min(1200, session_minutes * 20))) if integrated_z2 else max(900, (session_minutes - 15) * 60),
             "time_label": "aerobnega dela v območju Z2",
             "intensity_zone": "Z2",
             "effort_target": "Enakomeren pogovorni tempo; dihanje je pospešeno, vendar lahko govoriš v celih stavkih.",
