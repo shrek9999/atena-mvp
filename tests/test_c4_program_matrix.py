@@ -188,8 +188,10 @@ def test_c4_all_learn_bodyweight_beginner_30_uses_three_balanced_work_patterns()
     )
 
     first, second = plan["sessions"]
+    # Squat is explicitly LEARN and low-potential/unloaded, so it remains
+    # a learning task. The work block uses three genuine resistance patterns.
     assert {item["pattern"] for item in first["exercises"]} == {
-        "squat", "horizontal_push", "hip_extension"
+        "lunge", "horizontal_push", "hip_extension"
     }
     assert {item["pattern"] for item in second["exercises"]} == {
         "lunge", "horizontal_push", "hip_extension"
@@ -197,7 +199,7 @@ def test_c4_all_learn_bodyweight_beginner_30_uses_three_balanced_work_patterns()
     assert "squat" not in {item["pattern"] for item in second["exercises"]}
     assert first["session_focus"] == "targeted"
     assert second["session_focus"] == "targeted"
-    assert first["working_patterns"] == sorted({"squat", "horizontal_push", "hip_extension"})
+    assert first["working_patterns"] == sorted({"lunge", "horizontal_push", "hip_extension"})
     assert second["working_patterns"] == sorted({"lunge", "horizontal_push", "hip_extension"})
     assert {task["movement_pattern"] for task in first["learning_tasks"]} == {
         "squat", "hinge", "horizontal_push"
