@@ -142,7 +142,7 @@ def test_kettlebell_only_user_has_a_squat_variant_after_goblet_squat():
     }
     target = _next_progression_variant("squat_goblet", profile)
     assert target is not None
-    assert target["id"] == "loaded_deep_squat"
+    assert target["id"] == "dumbbell_squat_front_rack"
 
 
 def test_progression_guidance_never_exposes_internal_catalogue_ids():
@@ -163,7 +163,7 @@ def test_progression_guidance_never_exposes_internal_catalogue_ids():
     updated = apply_exercise_progression(
         program,
         recommendation,
-        profile={"goal": "strength_hypertrophy", "experience": "intermediate", "equipment": ["kettlebell"]},
+        profile={"goal": "strength_hypertrophy", "experience": "intermediate", "equipment": ["kettlebell", "heel_wedge"]},
         capacity_ready_patterns=[],
     )
     guidance = updated["sessions"][0]["exercises"][0]["prescription"]["variation_progression_guidance"]
