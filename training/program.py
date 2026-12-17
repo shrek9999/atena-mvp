@@ -41,14 +41,20 @@ def _is_strength_work_candidate(exercise: dict, has_external_resistance: bool) -
     if exercise.get("training_role") != "main":
         return False
     if exercise.get("loading_potential") not in {"moderate", "high"}:
-        # A low-potential bodyweight starting drill may be used only when the
-        # user has no external resistance equipment. It must still be a main
-        # exercise with a strength/hypertrophy purpose (never a skill/balance drill).
-        if not (
+        # A low-potential exercise is acceptable only if it is still genuinely
+        # externally loaded, or if it is a foundational bodyweight main exercise
+        # for a profile with no external resistance. A light counterbalance or
+        # balance/learning drill does not become a work set.
+        low_potential_external = (
             exercise.get("loading_potential") == "low"
+            and exercise.get("loading_mode") == "external_load"
+        )
+        low_potential_bodyweight_only = (
+            exercise.get("loading_potential") == "low"
+            and exercise.get("loading_mode") == "bodyweight_or_fixed_environment"
             and not has_external_resistance
-            and bool({"strength", "hypertrophy"} & set(exercise.get("training_purposes", [])))
-        ):
+        )
+        if not (low_potential_external or low_potential_bodyweight_only):
             return False
     if not ({"strength", "hypertrophy"} & set(exercise.get("training_purposes", []))):
         return False
