@@ -196,6 +196,13 @@ def test_every_catalogue_entry_has_scaling_and_role_metadata():
         assert isinstance(item.get("time_based", False), bool), item["id"]
 
 
+def test_bent_over_row_supports_dumbbell_and_kettlebell_implements():
+    row = get_exercise("dumbbell_bent_over_row")
+    assert set(row["equipment_any"]) == {"dumbbell", "kettlebell"}
+    assert row["execution_parameters"]["implement_mode"]["allowed"] == ["dumbbells", "kettlebells"]
+    assert row["loading_mode"] == "external_load"
+
+
 def test_loaded_deep_squat_declares_mandatory_heel_support():
     item = get_exercise("loaded_deep_squat")
     assert item["required_setup"] == ["stable_heel_support"]
