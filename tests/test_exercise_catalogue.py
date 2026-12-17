@@ -107,7 +107,9 @@ def test_equipment_filter_does_not_return_unavailable_gear():
 def test_pattern_filter_supports_lunge_variants():
     records = get_exercises(goal="hypertrophy", patterns={"lunge"})
     ids = {item["id"] for item in records}
-    assert {"split_squat", "supported_split_squat", "reverse_lunge", "forward_lunge", "rear_foot_elevated_split_squat", "atg_split_squat", "walking_lunge", "lateral_lunge", "forward_lunge", "rear_foot_elevated_split_squat", "atg_split_squat"} <= ids
+    assert {"split_squat", "supported_split_squat", "reverse_lunge", "forward_lunge", "rear_foot_elevated_split_squat", "atg_split_squat", "walking_lunge"} <= ids
+    assert "lateral_lunge" not in ids
+    assert "lateral_lunge" in {item["id"] for item in get_exercises(goal="hypertrophy", patterns={"lunge"}, include_legacy=True)}
 
 
 def test_lookup_returns_none_for_unknown_id():
@@ -190,6 +192,8 @@ def test_unilateral_metadata_must_be_boolean():
 def test_every_catalogue_entry_has_scaling_and_role_metadata():
     for item in load_catalogue():
         assert item["loading_potential"] in {"low", "moderate", "high"}, item["id"]
+        assert item["loading_mode"] in {"external_load", "mixed", "bodyweight_or_fixed_environment"}, item["id"]
+        assert item["catalogue_status"] in {"active", "legacy_only"}, item["id"]
         assert item["training_role"] in {"main", "accessory", "mobility", "conditioning", "stability", "power", "skill"}, item["id"]
         assert isinstance(item.get("time_based", False), bool), item["id"]
 
@@ -204,8 +208,10 @@ def test_bodyweight_hip_hinge_is_marked_as_a_low_load_skill_drill():
 def test_household_supports_enable_safe_home_variants_in_catalogue():
     available = {"bodyweight", "chair", "towel", "wall", "household_support", "household_load"}
     ids = {item["id"] for item in get_exercises(equipment=available, include_accessories=True)}
-    assert {"single_leg_box_squat", "inverted_row_table", "slider_leg_curl", "elevated_heel_hip_lift", "farmer_carry_bodyweight"} <= ids
-    assert "kettlebell_one_arm_row" not in ids
+    assert {"slider_leg_curl", "elevated_heel_hip_lift", "farmer_carry_bodyweight"} <= ids
+    assert not ({"single_leg_box_squat", "inverted_row_table", "kettlebell_one_arm_row"} & ids)
+    legacy_ids = {item["id"] for item in get_exercises(equipment=available, include_accessories=True, include_legacy=True)}
+    assert {"single_leg_box_squat", "inverted_row_table"} <= legacy_ids
 
 
 def test_endurance_and_mobility_pools_are_distinct_and_present():
@@ -237,10 +243,13 @@ def test_push_up_has_a_catalogue_backed_height_progression_and_dumbbell_row_need
     push_up = get_exercise("push_up")
     assert set(push_up["regressions"]) == {"push_up_incline"}
     assert get_exercise("wall_push_up") is None
-    assert "push_up_decline" in push_up["progressions"]
-    assert "push_up_incline" in {item["id"] for item in get_exercises(equipment={"bodyweight", "household_support"})}
-    assert "push_up_decline" in {item["id"] for item in get_exercises(equipment={"bodyweight", "household_support"})}
-    assert "one_arm_row" in {item["id"] for item in get_exercises(goal="hypertrophy", equipment={"dumbbell"})}
+    assert "push_up_decline" not in push_up.get("progression_ids", [])
+    assert any("stopal" in value.lower() for value in push_up["progressions"])
+    active_ids = {item["id"] for item in get_exercises(equipment={"bodyweight", "household_support"})}
+    assert "push_up_incline" in active_ids
+    assert "push_up_decline" not in active_ids
+    assert "push_up_decline" in {item["id"] for item in get_exercises(equipment={"bodyweight", "household_support"}, include_legacy=True)}
+    assert "one_arm_row" not in {item["id"] for item in get_exercises(goal="hypertrophy", equipment={"dumbbell"})}
 
 
 
@@ -513,3 +522,31 @@ def test_language_specific_catalogue_filter_excludes_unreviewed_guidance(tmp_pat
     slovenian_ids = {item["id"] for item in get_exercises(path=path, language="sl")}
     assert blocked_id not in english_ids
     assert not slovenian_ids
+
+
+def test_owner_approved_catalogue_has_117_active_and_11_legacy_only_records():
+    active = get_exercises(include_accessories=True, include_learning=True)
+    all_records = get_exercises(include_accessories=True, include_learning=True, include_legacy=True)
+    active_ids = {item["id"] for item in active}
+    assert len(active_ids) == 117
+    assert len(all_records) == 128
+    assert {
+        "one_arm_row", "dumbbell_floor_press", "band_lat_pulldown",
+        "dumbbell_squat_side", "lateral_lunge", "inverted_row_table",
+        "kettlebell_one_arm_row", "long_lever_glute_bridge",
+        "single_leg_box_squat", "push_up_decline", "kettlebell_lateral_deadlift",
+    }.isdisjoint(active_ids)
+
+
+def test_single_leg_hinge_variants_are_stability_roles_not_main_strength_lifts():
+    for exercise_id in ("supported_single_leg_rdl", "single_leg_rdl"):
+        item = get_exercise(exercise_id)
+        assert item["training_role"] == "stability"
+        assert item["stability_role"] == "primary"
+    assert get_exercise("bodyweight_hip_hinge")["training_role"] == "skill"
+
+
+def test_main_hinge_exercises_require_external_loading_mode():
+    for item in load_catalogue():
+        if item["pattern"] == "hinge" and item["training_role"] == "main":
+            assert item["loading_mode"] == "external_load", item["id"]
