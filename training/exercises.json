@@ -5070,8 +5070,7 @@
       "Počep do stola"
     ],
     "progressions": [
-      "air_squat",
-      "squat_goblet"
+      "Postopno zmanjšuj pomoč protiuteži le, če ohraniš stabilno stopalo, koleno in nadzor trupa."
     ],
     "alternatives": [],
     "warnings": [
@@ -5109,10 +5108,7 @@
       "balance",
       "coordination"
     ],
-    "progression_ids": [
-      "air_squat",
-      "squat_goblet"
-    ],
+    "progression_ids": [],
     "cues_en": [
       "Reach your arms forwards or overhead, depending on your mobility and control.",
       "If useful, hold a light plate (for example, a 5 kg bumper plate) in front of your body as a counterbalance; loading is not the goal of this drill.",
@@ -5132,8 +5128,7 @@
       "Squat to a chair"
     ],
     "progressions_en": [
-      "air_squat",
-      "squat_goblet"
+      "Gradually reduce the counterbalance only while foot, knee and trunk control remain stable."
     ],
     "alternatives_en": [],
     "canonical_language": "en",
