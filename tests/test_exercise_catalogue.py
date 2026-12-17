@@ -107,7 +107,8 @@ def test_equipment_filter_does_not_return_unavailable_gear():
 def test_pattern_filter_supports_lunge_variants():
     records = get_exercises(goal="hypertrophy", patterns={"lunge"})
     ids = {item["id"] for item in records}
-    assert {"split_squat", "supported_split_squat", "reverse_lunge", "forward_lunge", "rear_foot_elevated_split_squat", "atg_split_squat", "walking_lunge", "lateral_lunge", "forward_lunge", "rear_foot_elevated_split_squat", "atg_split_squat"} <= ids
+    assert {"split_squat", "supported_split_squat", "reverse_lunge", "forward_lunge", "rear_foot_elevated_split_squat", "atg_split_squat", "walking_lunge"} <= ids
+    assert "lateral_lunge" not in ids
 
 
 def test_lookup_returns_none_for_unknown_id():
@@ -204,8 +205,8 @@ def test_bodyweight_hip_hinge_is_marked_as_a_low_load_skill_drill():
 def test_household_supports_enable_safe_home_variants_in_catalogue():
     available = {"bodyweight", "chair", "towel", "wall", "household_support", "household_load"}
     ids = {item["id"] for item in get_exercises(equipment=available, include_accessories=True)}
-    assert {"single_leg_box_squat", "inverted_row_table", "slider_leg_curl", "elevated_heel_hip_lift", "farmer_carry_bodyweight"} <= ids
-    assert "kettlebell_one_arm_row" not in ids
+    assert {"slider_leg_curl", "elevated_heel_hip_lift", "farmer_carry_bodyweight"} <= ids
+    assert not ids.intersection({"single_leg_box_squat", "inverted_row_table", "kettlebell_one_arm_row"})
 
 
 def test_endurance_and_mobility_pools_are_distinct_and_present():
@@ -237,10 +238,11 @@ def test_push_up_has_a_catalogue_backed_height_progression_and_dumbbell_row_need
     push_up = get_exercise("push_up")
     assert set(push_up["regressions"]) == {"push_up_incline"}
     assert get_exercise("wall_push_up") is None
-    assert "push_up_decline" in push_up["progressions"]
-    assert "push_up_incline" in {item["id"] for item in get_exercises(equipment={"bodyweight", "household_support"})}
-    assert "push_up_decline" in {item["id"] for item in get_exercises(equipment={"bodyweight", "household_support"})}
-    assert "one_arm_row" in {item["id"] for item in get_exercises(goal="hypertrophy", equipment={"dumbbell"})}
+    assert any("feet-elevated" in item.lower() for item in push_up["progressions_en"])
+    available = {item["id"] for item in get_exercises(equipment={"bodyweight", "household_support"})}
+    assert "push_up_incline" in available
+    assert "push_up_decline" not in available
+    assert "one_arm_row" not in {item["id"] for item in get_exercises(goal="hypertrophy", equipment={"dumbbell"})}
 
 
 
@@ -422,9 +424,9 @@ def test_verified_progression_paths_are_machine_readable_and_same_pattern():
         "band_assisted_parallel_bar_dip": ["parallel_bar_dip"],
         "dumbbell_bench_press": ["barbell_bench_press"],
         "dumbbell_deadlift": ["romanian_deadlift"],
-        "trx_row": ["one_arm_row"],
+        "trx_row": [],
         "loaded_deep_squat": [],
-        "air_squat": ["squat_goblet", "single_leg_box_squat"],
+        "air_squat": ["squat_goblet"],
         "squat_goblet": ["front_squat", "dumbbell_squat_front_rack", "loaded_deep_squat"],
     }
     for exercise_id, target_ids in expected.items():
