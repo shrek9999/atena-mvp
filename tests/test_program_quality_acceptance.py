@@ -345,21 +345,22 @@ def test_c4_actual_programmes_cover_bodyweight_and_kettlebell_profiles(capsys):
                 assert "romanian_deadlift" in ids, (persona, ids)
             else:
                 assert "squat_goblet" in ids, (persona, ids)
-                assert "single_leg_rdl" in ids, (persona, ids)
+                assert "romanian_deadlift" in ids, (persona, ids)
+                assert "single_leg_rdl" not in ids, (persona, ids)
             assert "loaded_deep_squat" not in ids, (persona, ids)
         else:
             assert not ids.intersection({
-                "squat_goblet", "loaded_deep_squat", "romanian_deadlift", "single_leg_rdl",
+                "squat_goblet", "loaded_deep_squat", "romanian_deadlift", "single_leg_rdl", "supported_single_leg_rdl",
                 "kettlebell_lateral_deadlift", "dumbbell_floor_press", "dumbbell_squat_front_rack",
             }), (persona, ids)
             assert ids.intersection({
-                "glute_bridge", "long_lever_glute_bridge", "elevated_heel_hip_lift",
+                "glute_bridge", "elevated_heel_hip_lift",
             }), (persona, ids)
             if profile["experience"] == "beginner":
                 assert "air_squat" in ids, (persona, ids)
                 assert "single_leg_box_squat" not in ids, (persona, ids)
             else:
-                assert "single_leg_box_squat" in ids, (persona, ids)
+                assert "single_leg_box_squat" not in ids, (persona, ids)
 
         with capsys.disabled():
             print(f"\nC4 AUDIT — {persona}")
