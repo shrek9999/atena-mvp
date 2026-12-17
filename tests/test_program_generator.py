@@ -564,7 +564,7 @@ def test_strength_program_without_external_load_does_not_substitute_a_balance_hi
     ]
     assert hinge == []
     event = next(
-        item for item in plan["movement_adaptation_events"]
+        item for item in plan["movement_adaptation"]["events"]
         if item.get("pattern") == "hinge"
     )
     assert event["action"] == "omitted_no_loaded_hinge_available"
