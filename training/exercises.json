@@ -5040,10 +5040,8 @@
     "pattern": "squat",
     "joint_type": "multi_joint",
     "goals": [
-      "hypertrophy",
-      "mobility",
-      "general_fitness",
-      "functional"
+      "functional",
+      "mobility"
     ],
     "equipment": [],
     "level": "beginner",
@@ -5086,7 +5084,7 @@
       "weight_plate"
     ],
     "loading_potential": "low",
-    "training_role": "mobility",
+    "training_role": "skill",
     "time_based": false,
     "target_regions": [
       "shoulder"
@@ -5097,14 +5095,9 @@
     "functional_components": [],
     "movement_pattern": "squat",
     "training_purposes": [
-      "mobility",
-      "general_fitness",
+      "skill",
       "functional_fitness",
-      "stability",
-      "trunk_bracing",
-      "balance",
-      "coordination",
-      "skill"
+      "mobility"
     ],
     "stability_role": "supporting",
     "stability_focus": [
