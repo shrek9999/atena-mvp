@@ -669,8 +669,9 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
             # sets, 5x5, with a full five-minute recovery for main compound lifts.
             sets, reps, rir, rest = 5, "5", 2, 300
         elif level == "advanced" and pattern in {"horizontal_pull", "vertical_pull"}:
-            # Slightly more pulling volume offsets the heavier 5x5 press work.
-            sets, reps, rir, rest = 4, "6–8", 2, 90
+            # Keep auxiliary pulling strong but compact so two 5x5 main lifts
+            # can retain their full five-minute recovery inside a 60-minute session.
+            sets, reps, rir, rest = 3, "6–8", 2, 90
         elif pattern in {"squat", "hinge"}:
             if level == "beginner":
                 sets, reps, rir, rest = 3, "8–12", 3, 120
@@ -2578,8 +2579,12 @@ def generate_program(
                 optional_equipment = [item for item in optional_equipment if item != "bodyweight"]
             selected_equipment = candidate["equipment"] + optional_equipment[:1]
             regressions = safe_references(candidate["regressions"], candidate["id"], effective_pattern)
+            progression_values = (
+                list(candidate.get("progression_ids") or [])
+                + list(candidate.get("progressions") or [])
+            )
             progressions = safe_references(
-                candidate.get("progression_ids") or candidate["progressions"],
+                progression_values,
                 candidate["id"],
                 effective_pattern,
             )
