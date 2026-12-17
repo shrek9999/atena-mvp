@@ -1577,7 +1577,9 @@ def generate_program(
                     (["squat", "horizontal_push"] if session_index % 2 == 1 else [])
                     if planning_goal == "fat_loss" and p["sessions_per_week"] == 2 and p["session_minutes"] <= 30
                     else (
-                        (["hip_extension"] if session_index % 2 == 0 else ["lunge"])
+                        (["hip_extension", "lunge"] if session_index % 2 == 0 else ["lunge", "hip_extension"])
+                        if planning_goal == "fat_loss" and p["sessions_per_week"] >= 3 and p["session_minutes"] <= 30
+                        else (["squat", "horizontal_push"] if session_index % 2 == 1 else [])
                         if planning_goal == "fat_loss" and p["session_minutes"] <= 30
                         else (
                             ["hip_extension", "lunge"]
@@ -2665,6 +2667,16 @@ def generate_program(
                 selected[:] = paired_order + [
                     item for item in selected if item["exercise_id"] not in paired_ids
                 ]
+
+        if planning_goal == "fat_loss" and p["session_minutes"] <= 30:
+            # Compact dose: preserve the session's main work and Z2 block without
+            # allowing the added bodyweight patterns to exceed the time budget.
+            for selected_item in selected:
+                prescription = selected_item.get("prescription") or {}
+                if isinstance(prescription.get("sets"), int):
+                    prescription["sets"] = min(prescription["sets"], 2)
+                if isinstance(prescription.get("rest_seconds"), int):
+                    prescription["rest_seconds"] = min(prescription["rest_seconds"], 60)
 
         estimated = _estimated_minutes(selected, warm_up_minutes)
         if estimated > p["session_minutes"]:
