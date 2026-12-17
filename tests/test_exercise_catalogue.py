@@ -578,6 +578,7 @@ def test_full_catalogue_mapping_covers_all_128_exercises_and_loading_metadata():
             "external_load", "mixed", "bodyweight_or_fixed_environment"
         }, item["id"]
         assert item["loading_potential"] in {"low", "moderate", "high"}, item["id"]
+        assert isinstance(item["unilateral"], bool), item["id"]
         assert item["training_purposes"], item["id"]
         assert item["equipment"] or item["equipment_any"], item["id"]
 
