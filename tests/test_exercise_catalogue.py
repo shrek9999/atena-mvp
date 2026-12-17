@@ -147,7 +147,7 @@ def test_progression_ids_reject_unknown_and_cross_pattern_targets():
 def test_progression_ids_reject_main_to_mobility_role_transition():
     records = load_catalogue()
     chair_sit = next(item for item in records if item["id"] == "chair_sit_to_stand")
-    chair_sit["progression_ids"] = ["reaching_squat"]
+    chair_sit["progression_ids"] = ["ankle_knee_to_wall"]
     with pytest.raises(CatalogueValidationError, match="združljiva z gibalnim vzorcem in vlogo"):
         validate_catalogue(records)
 
