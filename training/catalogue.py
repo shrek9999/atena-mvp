@@ -7,7 +7,7 @@ from typing import Iterable
 
 CATALOGUE_PATH = Path(__file__).with_name("exercises.json")
 REQUIRED_FIELDS = {
-    "id", "name", "name_en", "pattern", "joint_type", "goals", "equipment", "equipment_any",
+    "id", "name", "name_en", "pattern", "joint_type", "goals", "equipment", "equipment_any", "catalogue_status",
     "movement_pattern", "training_purposes", "stability_role", "stability_focus",
     "level", "primary_muscles", "secondary_muscles", "cues", "common_errors",
     "regressions", "progressions", "alternatives", "warnings", "single_joint",
@@ -20,6 +20,7 @@ VALID_LEVELS = {"beginner", "intermediate", "advanced"}
 VALID_GUIDANCE_REVIEW_STATUSES = {"needs_review", "reviewed", "approved"}
 VALID_LOADING_POTENTIALS = {"low", "moderate", "high"}
 VALID_TRAINING_ROLES = {"main", "accessory", "mobility", "conditioning", "stability", "power", "skill"}
+VALID_CATALOGUE_STATUSES = {"active", "legacy_inactive"}
 VALID_ENDURANCE_TYPES = {"aerobic", "anaerobic", "muscular"}
 VALID_MOVEMENT_PATTERNS = {
     "squat", "lunge", "hinge", "hip_extension", "push", "pull", "carry", "trunk_control",
@@ -99,6 +100,8 @@ def validate_catalogue(exercises: object) -> None:
             raise CatalogueValidationError(f"{exercise_id}: stability_focus mora biti prazen, ko je stability_role none.")
         if exercise["stability_role"] != "none" and not exercise["stability_focus"]:
             raise CatalogueValidationError(f"{exercise_id}: stability_focus ne sme biti prazen, ko je stabilnostni namen določen.")
+        if exercise.get("catalogue_status") not in VALID_CATALOGUE_STATUSES:
+            raise CatalogueValidationError(f"{exercise_id}: catalogue_status mora biti active ali legacy_inactive.")
         if exercise.get("loading_potential") not in VALID_LOADING_POTENTIALS:
             raise CatalogueValidationError(f"{exercise_id}: loading_potential mora biti low, moderate ali high.")
         if exercise.get("training_role") not in VALID_TRAINING_ROLES:
@@ -267,6 +270,8 @@ def get_exercises(
     wanted_purposes = set(purposes or [])
     result = []
     for exercise in records:
+        if exercise.get("catalogue_status", "active") != "active":
+            continue
         if exercise.get("training_role") == "skill" and not include_learning:
             continue
         if language is not None and not has_reviewed_guidance(exercise, language):
