@@ -1,4 +1,7 @@
-# C1 – audit strukturiranih navodil za amplitudo
+# C1 — audit strukturiranih navodil za amplitudo
+
+**Source:** `training/exercises.json` on `feat/loaded-strength-selection-v2-20261217`  
+**Current snapshot:** 128 unique exercise records.
 
 ## Namen
 
@@ -6,28 +9,33 @@ Navodila za amplitudo morajo uporabniku povedati, kje se gib začne, do kod naj 
 
 ## Podatkovni model
 
-Vsaka pokrita vaja uporablja lokalizirano polje `range_of_motion_guidance_sl` z natanko štirimi obveznimi besedilnimi ključi:
+Vsaka pokrita vaja uporablja lokalizirano polje `range_of_motion_guidance_sl` s štirimi obveznimi besedilnimi ključi:
 
 - `start_position`: začetni položaj in izhodiščna postavitev;
 - `target_range`: ciljna pot oziroma merilo končne točke;
 - `control_criteria`: vidni/občuteni kriteriji, ki morajo ostati izpolnjeni;
 - `adjustment`: kako obseg zmanjšati, povečati ali vajo prekiniti.
 
-Obstoječe besedilno polje `range_of_motion` ostane kot združljiv povzetek za starejše odjemalce. Backend v odgovoru kataloga posreduje tudi strukturirano polje.
+Združljivo besedilno polje `range_of_motion` ostane za starejše odjemalce. Angleško polje `range_of_motion_en` je ločeno; slovensko besedilo se ne sme samodejno prikazati kot angleški prevod.
 
-## Pokritost
+## Pokritost — preverjeno 17. 12. 2026
 
-Na trenutni C1 veji je strukturirana slovenska amplitudna usmeritev dodana za **34 vaj** iz šestih osnovnih gibalnih vzorcev. To vključuje začetni sklop in dodatne pilotne različice brez opreme, z domačo oporo ter s kettlebellom.
+- 128 zapisov v katalogu, 128 enoličnih ID-jev.
+- 64 zapisov ima popolna štiri polja v `range_of_motion_guidance_sl`.
+- Vseh 61 vaj z vlogo `main` ima popolno strukturirano slovensko ROM-usmeritev in združljivo polje `range_of_motion`.
+- 3 dodatni ne-glavni zapisi imajo popolno strukturirano slovensko ROM-usmeritev.
+- 64 zapisov še nima popolne strukturirane slovenske ROM-usmeritve.
+- Samo 6 zapisov ima trenutno `range_of_motion_en`; angleška amplitudna navodila manjkajo pri 55 od 61 glavnih vaj.
+- Vseh 128 zapisov ima angleške cues, common errors, warnings, execution steps, technique guidance in safety guidance.
+- Angleški vsebinski status je označen kot reviewed; slovenski lokalizacijski status je pri vseh 128 zapisih še vedno `needs_review`. Prisotnost slovenskega besedila ni dokaz potrjenega prevoda.
 
-Pokrite so med drugim:
-- počepi: z lastno težo, goblet, z oporo, do stola, enonožne in globlje obremenjene različice;
-- predklon/hinge: učna različica ob steni, lastna teža, RDL, enonožne različice in kettlebell deadlift/row kombinacije;
-- horizontalni potisk: skleca, skleca ob steni, na povišani opori in z nogami na opori;
-- horizontalni poteg: enoročno veslanje s kettlebellom, pod stabilno mizo, TRX in krogi;
-- vertikalni potisk: potisk nad glavo in pike skleca;
-- izpadni vzorec: izpadni počep, koraki naprej/nazaj, bolgarski in ATG izpadni počep, bočni ter hodni izpadni koraki.
+## Pokritost glavnih vzorcev
 
-Natančen seznam je mogoče preveriti neposredno v `training/exercises.json`; avtomatiziran test preverja vsa štiri polja za osnovni in razširjeni pilotni seznam.
+Vseh 61 glavnih vaj ima štiri strukturirane slovenske ROM-elemente. Pokritost vključuje počep, izpadni vzorec, hinge, hip extension, horizontalni/vertikalni potisk in poteg ter druge glavne vaje, ki so del kataloga.
+
+Posebej dopolnjeno v tej fazi:
+- `reaching_squat`: dodana je specifična ciljna amplituda, kontrolna merila, začetni položaj in prilagoditev. Lahek kolut je izrecno opredeljen kot protiutež, ne kot cilj obremenitve.
+- `reaching_squat` ima tudi povezavo `progression_ids=["air_squat"]`; ta je gibalna progresija, ne dovoljenje, da se reaching squat uporabi kot glavna obremenjena vaja.
 
 ## Varnostna in vsebinska pravila
 
@@ -38,14 +46,12 @@ Natančen seznam je mogoče preveriti neposredno v `training/exercises.json`; av
 - Napredovanje pomeni postopno širjenje obsega ob ohranjeni kakovosti izvedbe.
 - Pri domači opremi (npr. miza, stol ali opora) mora biti stabilnost konstrukcije potrjena; sicer vaja ni primerna.
 - Pri zahtevnejših različicah (npr. pistol squat, dips, step-up) mora program upoštevati predznanje in dejansko razpoložljivo opremo.
+- Učna ali ravnotežna vaja ne sme zapolniti glavne obremenjene delovne serije samo zato, ker ima enak splošni gibalni vzorec.
 
-## Izrecno izven osnovnega pilotnega nabora
+## Odprte naloge
 
-Navodila še niso dodana za vaje, ki zahtevajo dodatno ali specializirano opremo oziroma so napredne in niso privzete v pilotu: počep z ročkama ob telesu, step-up, dips na bradlji, pistol squat, Patrick step in počep s podprtimi petami. Preden katera od teh vaj postane del pilotnega izbora, je treba dodati in vsebinsko pregledati njeno amplitudno navodilo.
-
-## Omejitve in naslednji koraki
-
-- Pokrit je osnovni pilotni nabor, ne vseh 128 vaj.
-- Angleška strukturirana navodila še niso dodana; angleški izhod mora ostati zaprt.
-- Frontend še ne prikazuje štirih strukturiranih elementov ločeno. To je treba povezati in preveriti v skupni razvojni različici.
-- Pred formalnim zaključkom C1 je treba vse opise vsebinsko potrditi, preveriti dejanski izbor vaj, ki ga generira pilot, in opraviti integracijske ter uporabniške teste.
+1. Dodati in strokovno pregledati `range_of_motion_en` za preostalih 55 glavnih vaj. Ne označiti jih kot reviewed, dokler ni opravljen vsebinski pregled.
+2. Dopolniti strukturirana slovenska ROM-navodila za preostalih 64 ne-glavnih zapisov, kadar jih uporabniški prikaz ali generator dejansko potrebuje.
+3. V angleškem uporabniškem vmesniku ne prikazovati slovenskega `range_of_motion` kot nadomestnega angleškega besedila.
+4. Preveriti, da Preview prikazuje štiri elemente ločeno in da generator ohrani varnostne omejitve pri prilagajanju amplitude.
+5. Pred formalnim zaključkom C1 opraviti vsebinsko potrditev in integracijske teste; ta dokument sam po sebi ni dokaz, da je ROM UI pravilno povezan.
