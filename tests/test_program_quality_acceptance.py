@@ -349,7 +349,7 @@ def test_c4_actual_programmes_cover_bodyweight_and_kettlebell_profiles(capsys):
             assert "loaded_deep_squat" not in ids, (persona, ids)
         else:
             assert not ids.intersection({
-                "squat_goblet", "loaded_deep_squat", "romanian_deadlift", "single_leg_rdl",
+                "squat_goblet", "loaded_deep_squat", "romanian_deadlift", "single_leg_rdl", "single_leg_box_squat",
                 "kettlebell_lateral_deadlift", "dumbbell_floor_press", "dumbbell_squat_front_rack",
             }), (persona, ids)
             assert ids.intersection({
@@ -357,9 +357,9 @@ def test_c4_actual_programmes_cover_bodyweight_and_kettlebell_profiles(capsys):
             }), (persona, ids)
             if profile["experience"] == "beginner":
                 assert "air_squat" in ids, (persona, ids)
-                assert "single_leg_box_squat" not in ids, (persona, ids)
-            else:
-                assert "single_leg_box_squat" in ids, (persona, ids)
+            # The single-leg box squat was intentionally removed from the
+            # owner-approved active selection; retain its legacy ID only.
+            assert "single_leg_box_squat" not in ids, (persona, ids)
 
         with capsys.disabled():
             print(f"\nC4 AUDIT — {persona}")
