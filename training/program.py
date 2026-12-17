@@ -2680,8 +2680,10 @@ def generate_program(
 
         estimated = _estimated_minutes(selected, warm_up_minutes)
         if estimated > p["session_minutes"]:
+            exercise_names = ", ".join(item.get("name", item.get("exercise_id", "vaja")) for item in selected)
             raise ProgramValidationError(
-                f"Z razpoložljivim časom {p['session_minutes']} min ni mogoče sestaviti uravnoteženega treninga. Povečaj čas ali zmanjša zahtevnost cilja."
+                f"Z razpoložljivim časom {p['session_minutes']} min ni mogoče sestaviti uravnoteženega treninga "
+                f"(ocena {estimated} min; izbrane vaje: {exercise_names}). Povečaj čas ali zmanjša zahtevnost cilja."
             )
         if movement_decisions is not None:
             learning_pattern_scope = (
