@@ -628,3 +628,29 @@ Before code changes:
 - [ ] Preserve the six learning modules, including the very-light-load overhead-press test; do not replace it with an unloaded arm raise.
 
 **Approval status:** owner-approved architecture and selection principles. **Implementation status:** not started by this document update. No application code, catalogue JSON, database, generator, deployment or production resource was changed.
+
+
+## 13. Implementation progress — 2026-12-17
+
+The owner-approved mapping is implemented in a dedicated feature branch, not in the production/default branch.
+
+### Applied changes
+
+- Added `catalogue_status` to all 128 exercise records: 117 active, 11 legacy-only. Legacy records and IDs remain resolvable; default candidate selection excludes legacy-only records.
+- Added validation for `loading_mode`, `catalogue_status`, and the rule that a main hinge record must have `external_load`.
+- Corrected equipment filtering so an explicitly empty equipment list means no equipment is available. Unspecified equipment remains an unfiltered catalogue query.
+- Added mandatory heel-support metadata and equipment gating for `loaded_deep_squat`.
+- Clarified `two_dumbbell_squat` as two dumbbells at the shoulders and `dumbbell_squat_front_rack` as one dumbbell or kettlebell in a single front-rack position.
+- Reclassified `supported_single_leg_rdl` and `single_leg_rdl` as stability-role variants. `bodyweight_hip_hinge` remains skill-only.
+- Removed single-leg RDL as an automatic progression from the bilateral Romanian deadlift.
+- Restricted main hinge work in strength-oriented and general training programmes to approved externally loaded bilateral hinge exercises. When suitable equipment or readiness is missing, the slot is omitted with a visible explanation; there is no fallback to a single-leg balance drill, hip extension or knee flexion.
+- Added a bilateral-default / single-leg option to the `glute_bridge` record.
+- Enabled kettlebell equipment for the bent-over row definition requested by the owner.
+
+### Known open verification
+
+- The current video registry has no matching approved exercise-specific demonstration for `dumbbell_bent_over_row`. The app must not present the barbell-row video as an exact substitute.
+- Automated tests have been updated, but a full test run is still pending.
+- No production/default branch merge, database migration, deployment or production data write has been performed.
+
+**Current state: implementation branch in progress; not release-ready until CI passes and the demonstration gap is resolved or explicitly accepted.**
