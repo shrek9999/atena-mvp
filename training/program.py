@@ -18,6 +18,58 @@ from training.movement_coaching import (
 from training.video_demonstrations import get_video_demonstrations
 
 
+STRENGTH_RESISTANCE_GOALS = frozenset({"strength", "hypertrophy", "strength_hypertrophy", "fat_loss"})
+STRENGTH_RESISTANCE_PATTERNS = frozenset({
+    "squat", "hinge", "lunge", "horizontal_push", "horizontal_pull",
+    "vertical_push", "vertical_pull", "hip_extension",
+})
+EXTERNAL_RESISTANCE_EQUIPMENT = frozenset({
+    "barbell", "dumbbell", "kettlebell", "resistance_band", "cable",
+    "weight_plate", "household_load", "backpack",
+})
+
+
+def _has_external_resistance_available(equipment: set[str]) -> bool:
+    """Whether the profile has a genuine external resistance implement."""
+    return bool(EXTERNAL_RESISTANCE_EQUIPMENT & set(equipment))
+
+
+def _is_strength_work_candidate(exercise: dict, has_external_resistance: bool) -> bool:
+    """Fail closed: only a real, scalable main resistance exercise can fill a work slot."""
+    if not isinstance(exercise, dict):
+        return False
+    if exercise.get("training_role") != "main":
+        return False
+    if exercise.get("loading_potential") not in {"moderate", "high"}:
+        # A low-potential bodyweight starting drill may be used only when the
+        # user has no external resistance equipment. It must still be a main
+        # exercise with a strength/hypertrophy purpose (never a skill/balance drill).
+        if not (
+            exercise.get("loading_potential") == "low"
+            and not has_external_resistance
+            and bool({"strength", "hypertrophy"} & set(exercise.get("training_purposes", [])))
+        ):
+            return False
+    if not ({"strength", "hypertrophy"} & set(exercise.get("training_purposes", []))):
+        return False
+    return exercise.get("loading_mode") in {
+        "external_load", "mixed", "bodyweight_or_fixed_environment"
+    }
+
+
+def _exercise_equipment_is_available(exercise: dict, equipment: set[str]) -> bool:
+    """Validate mandatory, optional and explicitly required setup for a chosen item."""
+    available = set(equipment) | {"bodyweight"}
+    required = set(exercise.get("equipment", []))
+    optional = set(exercise.get("equipment_any", []))
+    required_setup = set(exercise.get("required_setup", []))
+    return (
+        required.issubset(available)
+        and (not optional or bool(optional & available))
+        and required_setup.issubset(set(equipment))
+    )
+
+
 def _learning_task_videos(pattern: str, method_id: str | None, exercise_id: str | None) -> list[dict]:
     """Prefer exact method/exercise videos; allow a clearly generic pattern demo as fallback."""
     exact = []
@@ -1995,6 +2047,50 @@ def generate_program(
                             "ustrezne obremenjene dvostranske vaje. ATENA ne bo uporabila enonožnega "
                             "predklona, vaje za ravnotežje ali neobremenjene učne naloge kot nadomestila. "
                             "Dodaj ustrezno utež oziroma izberi drug varen obremenjen vzorec."
+                        ),
+                    })
+                    continue
+
+            # Universal work-set gate: the main resistance block may contain
+            # only genuine main-role strength/hypertrophy exercises. Learning,
+            # balance, stability, mobility, power and accessory roles never
+            # backfill a missing work slot. Low-potential drills are permitted
+            # only for bodyweight-only profiles and only when explicitly tagged
+            # for strength/hypertrophy.
+            if planning_goal in STRENGTH_RESISTANCE_GOALS and pattern in STRENGTH_RESISTANCE_PATTERNS:
+                has_external_resistance = _has_external_resistance_available(set(p["equipment"]))
+                if structured_decision and structured_decision.get("decision") == "READY":
+                    explicitly_selected = next(
+                        (item for item in candidates
+                         if item.get("id") == structured_decision.get("selected_exercise_id")),
+                        None,
+                    )
+                    if explicitly_selected is not None and (
+                        not _exercise_equipment_is_available(explicitly_selected, set(p["equipment"]))
+                        or not _is_strength_work_candidate(explicitly_selected, has_external_resistance)
+                    ):
+                        raise ProgramValidationError(
+                            f"Izbrana vaja {explicitly_selected['id']} ni primerna za glavni obremenjeni sklop "
+                            "ali zahteva opremo, ki ni na voljo. Izberi potrjeno glavno vajo z ustreznim "
+                            "potencialom obremenitve; učna, ravnotežna in stabilizacijska vaja ne morejo biti nadomestilo."
+                        )
+                candidates = [
+                    item for item in candidates
+                    if _exercise_equipment_is_available(item, set(p["equipment"]))
+                    and _is_strength_work_candidate(item, has_external_resistance)
+                ]
+                if not candidates:
+                    missing_patterns.add(pattern)
+                    movement_adaptation_events.append({
+                        "pattern": pattern,
+                        "tasks": affected_tasks,
+                        "action": "omitted_no_eligible_strength_work_exercise",
+                        "message": (
+                            f"Za glavni obremenjeni sklop vzorca {pattern} ni ustrezne vaje, "
+                            "ki bi bila potrjena kot glavna vaja za moč/mišično maso, imela "
+                            "ustrezen potencial obremenitve in bila izvedljiva z razpoložljivo opremo. "
+                            "ATENA sklopa ne bo zapolnila z učno, ravnotežno, stabilizacijsko, "
+                            "mobilnostno ali drugo neustrezno vajo."
                         ),
                     })
                     continue
