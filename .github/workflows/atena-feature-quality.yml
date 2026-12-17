@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - "feature/atena-coach-core-v3"
+      - "feat/loaded-strength-gate-catalogue-v2-20261217"
     paths:
       - "tests/**"
       - "training/**"
