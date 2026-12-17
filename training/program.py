@@ -2315,6 +2315,13 @@ def generate_program(
             if candidate["equipment"]:
                 optional_equipment = [item for item in optional_equipment if item != "bodyweight"]
             selected_equipment = candidate["equipment"] + optional_equipment[:1]
+            if candidate.get("heel_support_required"):
+                heel_support = sorted(
+                    set(candidate.get("heel_support_options", [])) & set(p["equipment"])
+                )
+                for support_item in heel_support[:1]:
+                    if support_item not in selected_equipment:
+                        selected_equipment.append(support_item)
             regressions = safe_references(candidate["regressions"], candidate["id"], effective_pattern)
             progressions = safe_references(candidate["progressions"], candidate["id"], effective_pattern)
             alternatives = [
