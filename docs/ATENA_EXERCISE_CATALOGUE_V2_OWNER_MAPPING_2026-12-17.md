@@ -229,3 +229,22 @@ These are **legacy-only pending dependency audit**, not deleted records. Keep th
 ## 6. Implementation status
 
 This file is the approved mapping for the 128-record source snapshot. It does not by itself modify the catalogue or generator. The implementation branch must add explicit regression tests for the loaded hinge gate and must retain compatibility with existing IDs.
+
+
+## 7. Implementation progress — working branch
+
+The first implementation slice is now applied in branch `feat/loaded-strength-gate-catalogue-v2-20261217`:
+
+- All 128 records now carry `catalogue_status`: 117 owner-selected records are `active`; the 11 omitted records are `legacy_only`. Legacy records and IDs remain in the data for compatibility, but default exercise selection excludes them.
+- `get_exercises` now distinguishes an unspecified equipment filter from an explicitly empty equipment list. An empty list means no external equipment is available; it no longer accidentally returns weighted exercises.
+- `loading_mode` is validated. A catalogue record marked as a main hinge must use `external_load`.
+- `supported_single_leg_rdl` and `single_leg_rdl` are now stability-role exercises, not main hinge lifts. `bodyweight_hip_hinge` remains a skill/learning drill.
+- Main hinge work in strength, hypertrophy, combined strength/hypertrophy, functional, general-fitness and fat-loss programmes is restricted to the approved loaded bilateral hinge IDs (`romanian_deadlift`, `deadlift`, `dumbbell_deadlift`) with an external implement. If none is available, the hinge work slot is omitted and an explicit reason is returned. No fallback silently relabels hip-extension or knee-flexion work as hinge work.
+- A READY decision selecting a single-leg stability variant cannot force it into the main loaded hinge slot; a compatible loaded bilateral hinge is used instead when available.
+- `romanian_deadlift` no longer treats single-leg RDL as an automatic progression or regression.
+- `two_dumbbell_squat` now explicitly means two dumbbells at the shoulders. `dumbbell_squat_front_rack` now means one dumbbell or one kettlebell in a single front-rack position.
+- `loaded_deep_squat` now requires a stable elevated heel support; it is excluded when the selected equipment does not include one of the declared heel-support options.
+- `glute_bridge` remains one ID and declares bilateral (default) and single-leg execution modes.
+- `dumbbell_bent_over_row` now supports either dumbbells or kettlebells as the same bent-over row setup. **Exact demonstration still needs verification; the current video registry does not contain a matching approved exercise-specific demonstration for this ID.** Do not substitute the barbell-row video as though it were exact.
+
+Tests have been added or updated for the active/legacy split, equipment filtering, heel support, squat implement setup, kettlebell row availability, and the loaded-hinge exclusion. The full test suite has not yet been executed in this environment; CI verification remains an open gate.
