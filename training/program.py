@@ -1627,7 +1627,11 @@ def generate_program(
         )
     )
     compact_work_patterns = (
-        ["lunge", "horizontal_push", "hip_extension"],
+        (
+            ["lunge", "horizontal_push", "hip_extension"]
+            if movement_decisions_by_pattern.get("squat", {}).get("decision") == "LEARN"
+            else ["squat", "horizontal_push", "hip_extension"]
+        ),
         ["lunge", "horizontal_push", "hip_extension"],
     )
     compact_learning_patterns = (
