@@ -26,14 +26,14 @@ def _exercises(plan, pattern):
     ]
 
 
-def test_needs_support_selects_a_verified_simpler_squat_variant_and_reduces_dose():
+def test_needs_support_does_not_fill_loaded_squat_work_with_an_unloaded_drill():
     plan = generate_program(BASE, movement_assessment={"squat": "needs_support"})
-    squats = _exercises(plan, "squat")
-    assert squats
-    assert all(exercise["exercise_id"] in {"supported_squat", "chair_sit_to_stand", "reaching_squat", "air_squat"} for exercise in squats)
-    assert all(exercise["prescription"]["sets"] <= 2 for exercise in squats)
-    assert all(exercise["prescription"]["rir"] >= 3 for exercise in squats)
-    assert all(exercise["prescription"]["adjustment_note"] for exercise in squats)
+    assert not _exercises(plan, "squat")
+    assert any(
+        event["pattern"] == "squat"
+        and event["action"] == "omitted_no_verified_supported_variant"
+        for event in plan["movement_adaptation"]["events"]
+    )
     assert plan["movement_adaptation"]["automatic_progression"] == "learning_checklist_alone_does_not_trigger_capacity_development"
     assert plan["movement_adaptation"]["is_diagnosis"] is False
 
@@ -48,17 +48,19 @@ def test_needs_support_hinge_uses_bodyweight_learning_variant_not_loaded_rdl():
     assert all("palico ali metlo" in event["message"] for event in hinge_events)
 
 
-def test_easy_feedback_does_not_progress_a_pattern_marked_needs_support():
+def test_easy_feedback_does_not_override_a_needs_support_squat_omission():
     plan = generate_program(
         BASE,
         feedback={"difficulty": "easy", "discomfort": "no"},
         movement_assessment={"squat": "needs_support"},
     )
-    squats = _exercises(plan, "squat")
-    assert squats
-    assert all(exercise["prescription"]["sets"] <= 2 for exercise in squats)
-    assert all("lažja različica" in exercise["prescription"]["adjustment_note"] for exercise in squats)
-    assert all("prelahek" not in exercise["prescription"]["adjustment_note"] for exercise in squats)
+    assert not _exercises(plan, "squat")
+    event = next(
+        event for event in plan["movement_adaptation"]["events"]
+        if event["pattern"] == "squat"
+    )
+    assert event["action"] == "omitted_no_verified_supported_variant"
+    assert "prelahek" not in event["message"].lower()
 
 
 def test_uncertain_omits_pattern_until_user_can_confirm_safe_execution():
