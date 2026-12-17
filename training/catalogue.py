@@ -265,6 +265,7 @@ def get_exercises(
     if language is not None and language not in {"en", "sl"}:
         raise CatalogueValidationError("language mora biti 'en' ali 'sl'.")
     records = load_catalogue(path)
+    equipment_provided = equipment is not None
     available = set(equipment or [])
     wanted_patterns = set(patterns or [])
     wanted_purposes = set(purposes or [])
@@ -289,6 +290,9 @@ def get_exercises(
                 continue
         required = set(exercise["equipment"])
         optional_match = set(exercise["equipment_any"])
+        required_setup = set(exercise.get("required_setup", []))
+        if equipment_provided and not required_setup.issubset(available):
+            continue
         if available:
             if not required.issubset(available | {"bodyweight"}):
                 continue
