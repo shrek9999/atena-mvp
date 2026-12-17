@@ -2124,6 +2124,26 @@ def generate_program(
             # an exercise that can be started with a light, individually selected load.
 
             def selection_priority(item: dict) -> int:
+                if pattern == "horizontal_push":
+                    # When a full-ROM external press is available, prefer it
+                    # over bodyweight push-ups for an equipped strength session.
+                    # If no suitable bench setup exists, push-ups remain a valid
+                    # loaded-by-bodyweight option; the shortened floor press is
+                    # not promoted merely because dumbbells are present.
+                    has_full_rom_loaded_press = any(
+                        candidate.get("loading_mode") == "external_load"
+                        and candidate.get("training_role") == "main"
+                        and candidate.get("loading_potential") in {"moderate", "high"}
+                        and candidate.get("id") in {"dumbbell_bench_press", "barbell_bench_press"}
+                        for candidate in candidates
+                    )
+                    if has_full_rom_loaded_press:
+                        if item["id"] == "barbell_bench_press":
+                            return -25 if planning_goal == "strength" else -15
+                        if item["id"] == "dumbbell_bench_press":
+                            return -20
+                        if item["id"] == "push_up":
+                            return 10
                 if planning_goal == "fat_loss" and pattern == "locomotion":
                     if item["id"] == "brisk_walking":
                         return -20
