@@ -1734,7 +1734,7 @@
       "push_up_incline"
     ],
     "progressions": [
-      "push_up_decline"
+      "Povečaj višino opore pod stopali samo ob stabilni izvedbi sklece."
     ],
     "alternatives": [
       "dumbbell_bench_press"
@@ -1762,9 +1762,7 @@
     "stability_focus": [
       "trunk_control"
     ],
-    "progression_ids": [
-      "push_up_decline"
-    ],
+    "progression_ids": [],
     "range_of_motion_guidance_sl": {
       "start_position": "Začni v opori na dlaneh in stopalih; telo ohrani v enotni liniji.",
       "target_range": "Spusti prsni koš proti tlom do najnižje točke, pri kateri ohraniš nadzor trupa in ramen.",
@@ -1789,7 +1787,7 @@
       "wall_push_up"
     ],
     "progressions_en": [
-      "push_up_decline"
+      "Increase foot-support height only after the standard push-up is consistently controlled."
     ],
     "alternatives_en": [
       "dumbbell_bench_press"
