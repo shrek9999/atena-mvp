@@ -4123,17 +4123,15 @@
   },
   {
     "id": "dumbbell_bent_over_row",
-    "name": "Veslanje z dvema ročkama v predklonu",
-    "name_en": "Bent-over dumbbell row",
+    "name": "Veslanje z ročkama ali kettlebelli v predklonu",
+    "name_en": "Bent-over dumbbell/kettlebell row",
     "pattern": "horizontal_pull",
     "joint_type": "multi_joint",
     "goals": [
       "hypertrophy",
       "strength"
     ],
-    "equipment": [
-      "dumbbell"
-    ],
+    "equipment": [],
     "level": "intermediate",
     "primary_muscles": [
       "latissimus_dorsi",
@@ -4147,7 +4145,7 @@
     ],
     "cues": [
       "Kolena rahlo pokrči in izvedi predklon z nevtralno hrbtenico.",
-      "Trup ohrani stabilen, ročki naj visita pod rameni.",
+      "Trup ohrani stabilen, uteži naj visita pod rameni.",
       "Komolca vodi nazaj, nato ročki nadzorovano spusti."
     ],
     "common_errors": [
@@ -4166,10 +4164,13 @@
       "band_row"
     ],
     "warnings": [
-      "Izberi obremenitev, pri kateri lahko ves čas ohranjaš stabilen predklon."
+      "Izberi obremenitev, pri kateri lahko ves čas ohranjaš stabilen predklon in varen oprijem."
     ],
     "single_joint": false,
-    "equipment_any": [],
+    "equipment_any": [
+      "dumbbell",
+      "kettlebell"
+    ],
     "training_role": "main",
     "loading_potential": "high",
     "time_based": false,
@@ -4195,11 +4196,11 @@
     },
     "cues_en": [
       "Bend your knees slightly and hinge at the hips while maintaining your natural spinal position.",
-      "Keep your trunk stable and let the dumbbells hang below your shoulders.",
+      "Keep your trunk stable and let the dumbbells or kettlebells hang below your shoulders.",
       "Drive your elbows backwards, then lower the dumbbells under control."
     ],
     "warnings_en": [
-      "Choose a load that lets you maintain a stable hip-hinged position throughout."
+      "Choose a load that lets you maintain a stable hip-hinged position and secure grip throughout."
     ],
     "common_errors_en": [
       "Swinging the trunk.",
