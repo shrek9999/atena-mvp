@@ -13,12 +13,19 @@ REQUIRED_FIELDS = {
     "regressions", "progressions", "alternatives", "warnings", "single_joint",
     "cues_en", "common_errors_en", "warnings_en", "canonical_language",
     "review_status", "review_status_en", "review_status_sl", "localization_status",
+    "loading_mode", "catalogue_status",
     "technique_review_status", "safety_review_status", "guidance_review",
 }
 VALID_JOINT_TYPES = {"multi_joint", "single_joint"}
 VALID_LEVELS = {"beginner", "intermediate", "advanced"}
 VALID_GUIDANCE_REVIEW_STATUSES = {"needs_review", "reviewed", "approved"}
 VALID_LOADING_POTENTIALS = {"low", "moderate", "high"}
+VALID_LOADING_MODES = {"external_load", "mixed", "bodyweight_or_fixed_environment"}
+VALID_CATALOGUE_STATUSES = {"active", "legacy_only"}
+EXTERNAL_RESISTANCE_EQUIPMENT = {
+    "barbell", "dumbbell", "kettlebell", "resistance_band", "weight_plate",
+    "household_load", "backpack", "cable", "medicine_ball", "sled", "sandbag",
+}
 VALID_TRAINING_ROLES = {"main", "accessory", "mobility", "conditioning", "stability", "power", "skill"}
 VALID_ENDURANCE_TYPES = {"aerobic", "anaerobic", "muscular"}
 VALID_MOVEMENT_PATTERNS = {
@@ -101,8 +108,21 @@ def validate_catalogue(exercises: object) -> None:
             raise CatalogueValidationError(f"{exercise_id}: stability_focus ne sme biti prazen, ko je stabilnostni namen določen.")
         if exercise.get("loading_potential") not in VALID_LOADING_POTENTIALS:
             raise CatalogueValidationError(f"{exercise_id}: loading_potential mora biti low, moderate ali high.")
+        if exercise.get("loading_mode") not in VALID_LOADING_MODES:
+            raise CatalogueValidationError(f"{exercise_id}: neveljaven loading_mode.")
+        if exercise.get("catalogue_status") not in VALID_CATALOGUE_STATUSES:
+            raise CatalogueValidationError(f"{exercise_id}: catalogue_status mora biti active ali legacy_only.")
+        if exercise["loading_mode"] == "external_load" and not (
+            (set(exercise["equipment"]) | set(exercise["equipment_any"])) & EXTERNAL_RESISTANCE_EQUIPMENT
+        ):
+            raise CatalogueValidationError(f"{exercise_id}: external_load zahteva opredeljeno zunanjo obremenitev.")
         if exercise.get("training_role") not in VALID_TRAINING_ROLES:
             raise CatalogueValidationError(f"{exercise_id}: training_role ni veljaven.")
+        if exercise["pattern"] == "hinge" and exercise["training_role"] == "main" and exercise["loading_mode"] != "external_load":
+            raise CatalogueValidationError(
+                f"{exercise_id}: glavna hinge vaja mora imeti preverjeno zunanjo obremenitev; "
+                "neobremenjene in enonožne stabilizacijske različice niso glavne vaje za moč."
+            )
         if "metcon_eligible" in exercise:
             if not isinstance(exercise["metcon_eligible"], bool):
                 raise CatalogueValidationError(f"{exercise_id}: metcon_eligible mora biti true ali false.")
@@ -253,6 +273,7 @@ def get_exercises(
     purposes: Iterable[str] | None = None,
     include_learning: bool = False,
     language: str | None = None,
+    include_legacy: bool = False,
 ) -> list[dict]:
     """Return deterministic matches; accessory work is opt-in by design.
 
@@ -267,6 +288,8 @@ def get_exercises(
     wanted_purposes = set(purposes or [])
     result = []
     for exercise in records:
+        if exercise.get("catalogue_status") == "legacy_only" and not include_legacy:
+            continue
         if exercise.get("training_role") == "skill" and not include_learning:
             continue
         if language is not None and not has_reviewed_guidance(exercise, language):
