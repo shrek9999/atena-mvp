@@ -553,14 +553,22 @@ def test_beginner_hypertrophy_uses_foundational_repetition_range():
 
 
 
-def test_beginner_without_weights_still_practises_the_hinge_pattern():
+def test_strength_program_without_external_load_does_not_substitute_a_balance_hinge():
     plan = generate_program({
         **BASE, "goal": "strength", "experience": "beginner",
         "equipment": [], "session_minutes": 60,
     })
-    hinge = [ex for session in plan["sessions"] for ex in session["exercises"] if ex["pattern"] == "hinge"]
-    assert hinge
-    assert all(ex["exercise_id"] == "supported_single_leg_rdl" for ex in hinge)
+    hinge = [
+        ex for session in plan["sessions"] for ex in session["exercises"]
+        if ex["pattern"] == "hinge"
+    ]
+    assert hinge == []
+    event = next(
+        item for item in plan["movement_adaptation_events"]
+        if item.get("pattern") == "hinge"
+    )
+    assert event["action"] == "omitted_no_loaded_hinge_available"
+    assert "enonožnega predklona" in event["message"]
 
 
 def test_beginner_with_dumbbells_uses_a_loaded_beginner_hinge():
@@ -571,6 +579,37 @@ def test_beginner_with_dumbbells_uses_a_loaded_beginner_hinge():
     hinge = [ex for session in plan["sessions"] for ex in session["exercises"] if ex["pattern"] == "hinge"]
     assert hinge
     assert all(ex["exercise_id"] == "romanian_deadlift" for ex in hinge)
+
+
+
+
+
+@pytest.mark.parametrize("experience", ["beginner", "intermediate", "advanced"])
+@pytest.mark.parametrize("equipment", [
+    ["dumbbell", "bench"],
+    ["kettlebell"],
+    ["barbell", "rack"],
+])
+def test_strength_program_uses_loaded_bilateral_hinge_not_single_leg_balance_variants(experience, equipment):
+    plan = generate_program({
+        **BASE, "goal": "strength_hypertrophy", "experience": experience,
+        "equipment": equipment, "session_minutes": 75,
+    })
+    hinge = [
+        ex for session in plan["sessions"] for ex in session["exercises"]
+        if ex["pattern"] == "hinge"
+    ]
+    assert hinge
+    assert all(
+        ex["exercise_id"] in {"romanian_deadlift", "deadlift", "dumbbell_deadlift"}
+        and ex["loading_mode"] == "external_load"
+        and ex.get("unilateral") is not True
+        for ex in hinge
+    )
+    assert not any(
+        ex["exercise_id"] in {"bodyweight_hip_hinge", "supported_single_leg_rdl", "single_leg_rdl"}
+        for ex in hinge
+    )
 
 
 def test_hard_feedback_updates_beginner_rir_range_consistently():
