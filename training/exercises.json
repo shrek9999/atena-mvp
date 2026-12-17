@@ -150,7 +150,8 @@
     "endurance_type": "muscular",
     "metcon_requires_patterns": [
       "squat"
-    ]
+    ],
+    "catalogue_status": "active"
   },
   {
     "id": "back_squat",
@@ -286,7 +287,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "front_squat",
@@ -417,7 +419,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "split_squat",
@@ -561,7 +564,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "supported_split_squat",
@@ -710,7 +714,8 @@
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
-    "demonstration_reference_id": "split_squat"
+    "demonstration_reference_id": "split_squat",
+    "catalogue_status": "active"
   },
   {
     "id": "reverse_lunge",
@@ -849,7 +854,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "forward_lunge",
@@ -988,7 +994,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "rear_foot_elevated_split_squat",
@@ -1128,7 +1135,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "atg_split_squat",
@@ -1269,7 +1277,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "romanian_deadlift",
@@ -1304,15 +1313,13 @@
       "Iskanje globine z upogibanjem hrbtenice."
     ],
     "regressions": [
-      "bodyweight_hip_hinge",
-      "supported_single_leg_rdl"
+      "bodyweight_hip_hinge"
     ],
     "progressions": [
       "deadlift",
       "single_leg_rdl"
     ],
     "alternatives": [
-      "supported_single_leg_rdl",
       "deadlift"
     ],
     "warnings": [
@@ -1346,7 +1353,6 @@
       "trunk_control"
     ],
     "progression_ids": [
-      "single_leg_rdl",
       "deadlift"
     ],
     "range_of_motion_guidance_sl": {
@@ -1369,15 +1375,12 @@
       "Seeking more depth by bending the spine."
     ],
     "regressions_en": [
-      "bodyweight_hip_hinge",
-      "supported_single_leg_rdl"
+      "bodyweight_hip_hinge"
     ],
     "progressions_en": [
-      "deadlift",
-      "single_leg_rdl"
+      "deadlift"
     ],
     "alternatives_en": [
-      "supported_single_leg_rdl",
       "deadlift"
     ],
     "canonical_language": "en",
@@ -1419,7 +1422,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "deadlift",
@@ -1558,7 +1562,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "hip_thrust",
@@ -1689,7 +1694,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "push_up",
@@ -1830,7 +1836,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "dumbbell_bench_press",
@@ -1962,7 +1969,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "barbell_bench_press",
@@ -2104,7 +2112,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "overhead_press",
@@ -2243,7 +2252,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "pull_up",
@@ -2376,7 +2386,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "one_arm_row",
@@ -2512,7 +2523,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "legacy_only"
   },
   {
     "id": "farmer_carry",
@@ -2662,7 +2674,8 @@
     "metcon_eligible": true,
     "metcon_priority": "additional",
     "endurance_type": "muscular",
-    "metcon_requires_patterns": []
+    "metcon_requires_patterns": [],
+    "catalogue_status": "active"
   },
   {
     "id": "pallof_press",
@@ -2796,7 +2809,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "dead_bug",
@@ -2923,7 +2937,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "lateral_raise",
@@ -3040,7 +3055,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "biceps_curl",
@@ -3158,7 +3174,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "triceps_pressdown",
@@ -3273,7 +3290,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "box_jump",
@@ -3419,7 +3437,8 @@
     "endurance_type": "anaerobic",
     "metcon_requires_patterns": [
       "squat"
-    ]
+    ],
+    "catalogue_status": "active"
   },
   {
     "id": "kettlebell_swing",
@@ -3560,7 +3579,8 @@
     "endurance_type": "anaerobic",
     "metcon_requires_patterns": [
       "hinge"
-    ]
+    ],
+    "catalogue_status": "active"
   },
   {
     "id": "two_dumbbell_squat",
@@ -3690,7 +3710,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "glute_bridge",
@@ -3826,7 +3847,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "dumbbell_floor_press",
@@ -3959,7 +3981,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "legacy_only"
   },
   {
     "id": "band_row",
@@ -4097,7 +4120,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "dumbbell_bent_over_row",
@@ -4234,7 +4258,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "band_lat_pulldown",
@@ -4369,7 +4394,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "legacy_only"
   },
   {
     "id": "dumbbell_deadlift",
@@ -4505,7 +4531,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "bodyweight_hip_hinge",
@@ -4643,7 +4670,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "supported_single_leg_rdl",
@@ -4698,7 +4726,7 @@
     "single_joint": false,
     "unilateral": true,
     "loading_potential": "moderate",
-    "training_role": "main",
+    "training_role": "stability",
     "time_based": false,
     "movement_family": "hip_hinge",
     "loading_mode": "bodyweight_or_fixed_environment",
@@ -4711,9 +4739,10 @@
     "training_purposes": [
       "strength",
       "functional_fitness",
-      "balance"
+      "balance",
+      "stability"
     ],
-    "stability_role": "incidental",
+    "stability_role": "primary",
     "stability_focus": [
       "trunk_control",
       "balance"
@@ -4798,7 +4827,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "air_squat",
@@ -4948,7 +4978,8 @@
     "endurance_type": "muscular",
     "metcon_requires_patterns": [
       "squat"
-    ]
+    ],
+    "catalogue_status": "active"
   },
   {
     "id": "reaching_squat",
@@ -5100,7 +5131,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "dumbbell_squat_side",
@@ -5227,7 +5259,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "legacy_only"
   },
   {
     "id": "dumbbell_squat_front_rack",
@@ -5377,7 +5410,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "walking_lunge",
@@ -5521,7 +5555,8 @@
     "endurance_type": "muscular",
     "metcon_requires_patterns": [
       "lunge"
-    ]
+    ],
+    "catalogue_status": "active"
   },
   {
     "id": "lateral_lunge",
@@ -5655,7 +5690,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "legacy_only"
   },
   {
     "id": "step_up",
@@ -5790,7 +5826,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "bench_dip",
@@ -5904,7 +5941,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "parallel_bar_dip",
@@ -6035,7 +6073,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "trx_row",
@@ -6171,7 +6210,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "ring_row",
@@ -6302,7 +6342,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "inverted_row_table",
@@ -6430,7 +6471,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "legacy_only"
   },
   {
     "id": "kettlebell_one_arm_row",
@@ -6558,7 +6600,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "legacy_only"
   },
   {
     "id": "chin_up",
@@ -6684,7 +6727,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "foot_assisted_pull_up",
@@ -6844,7 +6888,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "barbell_overhead_press",
@@ -6972,7 +7017,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "band_overhead_press",
@@ -7099,7 +7145,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "single_leg_rdl",
@@ -7134,11 +7181,10 @@
       "Rotacija trupa za večji obseg."
     ],
     "regressions": [
-      "bodyweight_hip_hinge"
+      "supported_single_leg_rdl"
     ],
     "progressions": [
-      "romanian_deadlift",
-      "dumbbell_deadlift"
+      "Zmanjšaj oporo samo, če ravnotežje in nadzor medenice ostaneta stabilna."
     ],
     "alternatives": [],
     "warnings": [
@@ -7152,7 +7198,7 @@
     ],
     "unilateral": true,
     "loading_potential": "moderate",
-    "training_role": "main",
+    "training_role": "stability",
     "time_based": false,
     "movement_family": "hip_hinge",
     "loading_mode": "mixed",
@@ -7167,9 +7213,10 @@
       "strength",
       "mobility",
       "functional_fitness",
-      "balance"
+      "balance",
+      "stability"
     ],
-    "stability_role": "incidental",
+    "stability_role": "primary",
     "stability_focus": [
       "trunk_control",
       "balance"
@@ -7195,11 +7242,10 @@
       "Rotating the trunk to create more range."
     ],
     "regressions_en": [
-      "bodyweight_hip_hinge"
+      "supported_single_leg_rdl"
     ],
     "progressions_en": [
-      "romanian_deadlift",
-      "dumbbell_deadlift"
+      "Reduce hand support only while balance and pelvic control remain consistent."
     ],
     "alternatives_en": [],
     "canonical_language": "en",
@@ -7241,7 +7287,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "long_lever_glute_bridge",
@@ -7375,7 +7422,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "legacy_only"
   },
   {
     "id": "elevated_heel_hip_lift",
@@ -7510,7 +7558,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "slider_leg_curl",
@@ -7637,7 +7686,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "nordic_hamstring_curl",
@@ -7759,7 +7809,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "farmer_carry_bodyweight",
@@ -7888,7 +7939,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "suitcase_carry",
@@ -8014,7 +8066,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "running_easy",
@@ -8138,7 +8191,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "brisk_walking",
@@ -8259,7 +8313,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "cycling",
@@ -8376,7 +8431,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "jump_rope",
@@ -8507,7 +8563,8 @@
     "metcon_priority": "core",
     "metcon_requires_patterns": [
       "squat"
-    ]
+    ],
+    "catalogue_status": "active"
   },
   {
     "id": "burpee",
@@ -8652,7 +8709,8 @@
     "metcon_requires_patterns": [
       "squat",
       "horizontal_push"
-    ]
+    ],
+    "catalogue_status": "active"
   },
   {
     "id": "sled_push",
@@ -8784,7 +8842,8 @@
     "metcon_requires_patterns": [
       "squat",
       "horizontal_push"
-    ]
+    ],
+    "catalogue_status": "active"
   },
   {
     "id": "rower_intervals",
@@ -8903,7 +8962,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "mountain_climber",
@@ -9033,7 +9093,8 @@
     "metcon_priority": "additional",
     "metcon_requires_patterns": [
       "horizontal_push"
-    ]
+    ],
+    "catalogue_status": "active"
   },
   {
     "id": "deep_squat_hold",
@@ -9156,7 +9217,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "ankle_knee_to_wall",
@@ -9270,7 +9332,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "cossack_squat",
@@ -9404,7 +9467,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "pistol_squat",
@@ -9562,7 +9626,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "hip_90_90_switch",
@@ -9678,7 +9743,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "shinbox_getup",
@@ -9794,7 +9860,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "thoracic_rotation_quadruped",
@@ -9909,7 +9976,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "shoulder_car",
@@ -10022,7 +10090,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "loaded_deep_squat",
@@ -10145,7 +10214,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "calf_raise_full_rom",
@@ -10263,7 +10333,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "tibialis_raise",
@@ -10376,7 +10447,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "copenhagen_plank",
@@ -10502,7 +10574,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "dead_bug_band",
@@ -10622,7 +10695,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "single_leg_box_squat",
@@ -10757,7 +10831,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "legacy_only"
   },
   {
     "id": "pike_push_up",
@@ -10886,7 +10961,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "band_assisted_pull_up",
@@ -11015,7 +11091,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "barbell_bent_over_row",
@@ -11139,7 +11216,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "shoulder_pass_through_stick",
@@ -11255,7 +11333,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "wall_slide",
@@ -11372,7 +11451,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "ski_erg_intervals",
@@ -11497,7 +11577,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "air_bike_intervals",
@@ -11621,7 +11702,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "shuttle_run",
@@ -11749,7 +11831,8 @@
     "metcon_priority": "additional",
     "metcon_requires_patterns": [
       "lunge"
-    ]
+    ],
+    "catalogue_status": "active"
   },
   {
     "id": "bear_crawl",
@@ -11874,7 +11957,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "step_up_intervals",
@@ -12004,7 +12088,8 @@
     "metcon_priority": "core",
     "metcon_requires_patterns": [
       "lunge"
-    ]
+    ],
+    "catalogue_status": "active"
   },
   {
     "id": "band_assisted_parallel_bar_dip",
@@ -12135,7 +12220,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "box_jump_intervals",
@@ -12263,7 +12349,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "couch_stretch",
@@ -12381,7 +12468,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "supine_hamstring_stretch",
@@ -12498,7 +12586,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "doorway_pec_stretch",
@@ -12615,7 +12704,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "calf_wall_stretch",
@@ -12733,7 +12823,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "push_up_incline",
@@ -12867,7 +12958,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "push_up_decline",
@@ -12997,7 +13089,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "legacy_only"
   },
   {
     "id": "dead_hang",
@@ -13116,7 +13209,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "hip_90_90_ir_isometric",
@@ -13236,7 +13330,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "crab_reach",
@@ -13360,7 +13455,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "elevated_pigeon_hinge",
@@ -13483,7 +13579,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "straight_leg_hip_hinge",
@@ -13605,7 +13702,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "wall_butterfly",
@@ -13727,7 +13825,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "patrick_step",
@@ -13873,7 +13972,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "reverse_nordic_curl",
@@ -13994,7 +14094,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "sled_backward_drag",
@@ -14127,7 +14228,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "front_rack_carry",
@@ -14264,7 +14366,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "overhead_carry",
@@ -14402,7 +14505,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "squat_jump",
@@ -14536,7 +14640,8 @@
     "endurance_type": "anaerobic",
     "metcon_requires_patterns": [
       "squat"
-    ]
+    ],
+    "catalogue_status": "active"
   },
   {
     "id": "standing_broad_jump",
@@ -14662,7 +14767,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "heel_elevated_squat",
@@ -14827,7 +14933,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "sissy_squat",
@@ -14953,7 +15060,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "l_sit",
@@ -15089,7 +15197,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "single_leg_balance_reach",
@@ -15225,7 +15334,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "lateral_shuffle",
@@ -15360,7 +15470,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "pattern": "trunk_stability",
@@ -15489,7 +15600,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "pattern": "trunk_stability",
@@ -15620,7 +15732,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "pattern": "trunk_stability",
@@ -15746,7 +15859,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "controlled_lateral_step",
@@ -15882,7 +15996,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "chair_sit_to_stand",
@@ -16031,7 +16146,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "superman",
@@ -16163,7 +16279,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "kettlebell_lateral_deadlift",
@@ -16310,7 +16427,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "legacy_only"
   },
   {
     "id": "plate_overhead_press",
@@ -16450,7 +16568,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "supported_squat",
@@ -16615,7 +16734,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "barbell_thruster",
@@ -16765,7 +16885,8 @@
     "metcon_requires_patterns": [
       "squat",
       "vertical_push"
-    ]
+    ],
+    "catalogue_status": "active"
   },
   {
     "id": "jumping_jacks",
@@ -16911,6 +17032,7 @@
     "metcon_priority": "additional",
     "metcon_requires_patterns": [
       "squat"
-    ]
+    ],
+    "catalogue_status": "active"
   }
 ]
