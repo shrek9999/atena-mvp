@@ -195,6 +195,20 @@ def test_every_catalogue_entry_has_scaling_and_role_metadata():
         assert isinstance(item.get("time_based", False), bool), item["id"]
 
 
+def test_owner_retired_exercises_remain_resolvable_but_are_not_in_default_selection():
+    legacy_ids = {
+        "one_arm_row", "band_lat_pulldown", "dumbbell_squat_side", "lateral_lunge",
+        "inverted_row_table", "kettlebell_one_arm_row", "long_lever_glute_bridge",
+        "single_leg_box_squat", "push_up_decline", "kettlebell_lateral_deadlift",
+    }
+    by_id = {item["id"]: item for item in load_catalogue()}
+    assert len(by_id) == 128
+    assert all(by_id[exercise_id]["catalogue_status"] == "legacy_inactive" for exercise_id in legacy_ids)
+    selected_ids = {item["id"] for item in get_exercises(include_accessories=True, include_learning=True)}
+    assert not selected_ids.intersection(legacy_ids)
+    assert all(get_exercise(exercise_id) is not None for exercise_id in legacy_ids)
+
+
 def test_bodyweight_hip_hinge_is_marked_as_a_low_load_skill_drill():
     item = get_exercise("bodyweight_hip_hinge")
     assert item["loading_potential"] == "low"
