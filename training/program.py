@@ -1865,6 +1865,27 @@ def generate_program(
                     raise ProgramValidationError(f"Izbrana učna različica {target_id} za {pattern} ni v potrjenem katalogu.")
                 candidates = [target]
 
+            if pattern == "squat":
+                available_setup = set(p["equipment"])
+                explicitly_selected_id = (
+                    structured_decision.get("selected_exercise_id")
+                    if structured_decision and structured_decision.get("decision") == "READY"
+                    else None
+                )
+                selected_item = next(
+                    (item for item in candidates if item.get("id") == explicitly_selected_id),
+                    None,
+                )
+                if selected_item and not set(selected_item.get("required_setup", [])).issubset(available_setup):
+                    raise ProgramValidationError(
+                        "Obremenjeni globoki počep zahteva potrjeno stabilno podporo pod obema petama. "
+                        "Brez te opreme vaje ni mogoče izbrati."
+                    )
+                candidates = [
+                    item for item in candidates
+                    if set(item.get("required_setup", [])).issubset(available_setup)
+                ]
+
             if (
                 planning_goal in {"strength", "hypertrophy", "strength_hypertrophy"}
                 and pattern == "hinge"
