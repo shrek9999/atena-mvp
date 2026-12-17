@@ -433,8 +433,8 @@ def test_hypertrophy_core_patterns_are_available_in_the_catalogue():
 
 def test_vertical_pull_band_option_requires_a_safe_anchor_point():
     from training.catalogue import get_exercises
-    without_anchor = {ex["id"] for ex in get_exercises(goal="hypertrophy", equipment={"resistance_band"})}
-    with_anchor = {ex["id"] for ex in get_exercises(goal="hypertrophy", equipment={"resistance_band", "anchor_point"})}
+    without_anchor = {ex["id"] for ex in get_exercises(goal="hypertrophy", equipment={"resistance_band"}, include_internal=True)}
+    with_anchor = {ex["id"] for ex in get_exercises(goal="hypertrophy", equipment={"resistance_band", "anchor_point"}, include_internal=True)}
     assert "band_lat_pulldown" not in without_anchor
     assert "band_lat_pulldown" in with_anchor
 
