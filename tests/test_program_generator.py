@@ -566,7 +566,7 @@ def test_beginner_without_weights_does_not_receive_a_balance_drill_as_loaded_hin
     assert not any(ex["exercise_id"] in {"bodyweight_hip_hinge", "supported_single_leg_rdl", "single_leg_rdl"}
                    for session in plan["sessions"] for ex in session["exercises"])
     assert any(event["action"] == "omitted_no_loaded_hinge_available"
-               for event in plan["movement_adaptation_events"])
+               for event in plan["movement_adaptation"]["events"])
 
 
 def test_beginner_with_dumbbells_uses_a_loaded_beginner_hinge():
