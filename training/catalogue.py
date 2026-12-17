@@ -20,7 +20,7 @@ VALID_LEVELS = {"beginner", "intermediate", "advanced"}
 VALID_GUIDANCE_REVIEW_STATUSES = {"needs_review", "reviewed", "approved"}
 VALID_LOADING_POTENTIALS = {"low", "moderate", "high"}
 VALID_TRAINING_ROLES = {"main", "accessory", "mobility", "conditioning", "stability", "power", "skill"}
-VALID_CATALOGUE_STATUSES = {"active", "legacy_inactive"}
+VALID_CATALOGUE_STATUSES = {"active", "internal_support", "legacy_inactive"}
 VALID_ENDURANCE_TYPES = {"aerobic", "anaerobic", "muscular"}
 VALID_MOVEMENT_PATTERNS = {
     "squat", "lunge", "hinge", "hip_extension", "push", "pull", "carry", "trunk_control",
@@ -101,7 +101,7 @@ def validate_catalogue(exercises: object) -> None:
         if exercise["stability_role"] != "none" and not exercise["stability_focus"]:
             raise CatalogueValidationError(f"{exercise_id}: stability_focus ne sme biti prazen, ko je stabilnostni namen določen.")
         if exercise.get("catalogue_status") not in VALID_CATALOGUE_STATUSES:
-            raise CatalogueValidationError(f"{exercise_id}: catalogue_status mora biti active ali legacy_inactive.")
+            raise CatalogueValidationError(f"{exercise_id}: catalogue_status ni veljaven.")
         if exercise.get("loading_potential") not in VALID_LOADING_POTENTIALS:
             raise CatalogueValidationError(f"{exercise_id}: loading_potential mora biti low, moderate ali high.")
         if exercise.get("training_role") not in VALID_TRAINING_ROLES:
@@ -255,6 +255,7 @@ def get_exercises(
     path: Path | str = CATALOGUE_PATH,
     purposes: Iterable[str] | None = None,
     include_learning: bool = False,
+    include_internal: bool = False,
     language: str | None = None,
 ) -> list[dict]:
     """Return deterministic matches; accessory work is opt-in by design.
@@ -271,7 +272,8 @@ def get_exercises(
     wanted_purposes = set(purposes or [])
     result = []
     for exercise in records:
-        if exercise.get("catalogue_status", "active") != "active":
+        status = exercise.get("catalogue_status", "active")
+        if status == "legacy_inactive" or (status == "internal_support" and not include_internal):
             continue
         if exercise.get("training_role") == "skill" and not include_learning:
             continue
