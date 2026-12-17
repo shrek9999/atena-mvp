@@ -113,6 +113,8 @@ def _exercise_demonstrations(
 
 
 SUPPORTED_GOALS = {"hypertrophy", "strength", "strength_hypertrophy", "fat_loss", "general_fitness", "functional", "power", "endurance", "mobility"}
+LOADED_HINGE_STRENGTH_IDS = {"romanian_deadlift", "deadlift", "dumbbell_deadlift"}
+LOADED_HINGE_EQUIPMENT = {"barbell", "dumbbell", "kettlebell"}
 SUPPORTED_LEVELS = {"beginner", "intermediate", "advanced"}
 SUPPORTED_SESSIONS = {2, 3, 4}
 PATTERN_LABELS = {
@@ -988,7 +990,7 @@ def generate_program(
         raise ProgramValidationError("Jezik programa mora biti 'en' ali 'sl'.")
     p = validate_profile(profile)
     reference_catalogue = get_exercises(
-        include_accessories=True, include_learning=True, language=language
+        include_accessories=True, include_learning=True, language=language, include_legacy=True
     )
     if not reference_catalogue:
         raise ProgramSafetyBlock(
@@ -1393,7 +1395,7 @@ def generate_program(
                 if value not in resolved:
                     resolved.append(value)
                 continue
-            if reference.get("training_role") == "skill":
+            if reference.get("catalogue_status") == "legacy_only" or reference.get("training_role") == "skill":
                 continue
             if reference["id"] == current_id or reference["pattern"] not in compatible_patterns:
                 continue
@@ -1466,28 +1468,6 @@ def generate_program(
                 or item["id"] == "brisk_walking"
             )
         ]
-
-    # A beginner's unsupported bodyweight hinge drill is useful for learning,
-    # but it is not a reliable main strength/hypertrophy stimulus. When no external
-    # load is available, prefer a mechanically demanding hip-extension / knee-flexion
-    # option that can actually approach the target effort reserve.
-    if planning_goal in {"hypertrophy", "strength_hypertrophy"}:
-        has_external_load = bool({"barbell", "dumbbell", "kettlebell"} & set(p["equipment"]))
-        hinge_candidates = [
-            item for item in by_pattern.get("hinge", [])
-            if item.get("loading_potential") in {"moderate", "high"}
-            and (
-                has_external_load
-                or (
-                    p["experience"] != "beginner"
-                    and item["id"] != "single_leg_rdl"
-                )
-            )
-        ]
-        if not hinge_candidates:
-            hinge_candidates = by_pattern.get("hip_extension", []) + by_pattern.get("knee_flexion", [])
-        if hinge_candidates:
-            by_pattern["hinge"] = hinge_candidates
 
     plans = []
     used_counts: Counter[str] = Counter()
@@ -1802,6 +1782,7 @@ def generate_program(
                 supported_candidates = [
                     item for item in reference_catalogue
                     if item["id"] in preferred_ids
+                    and item.get("catalogue_status") == "active"
                     and item["pattern"] == pattern
                     and not (pattern == "horizontal_push" and item["id"] == "wall_push_up")
                     and not item["single_joint"]
@@ -1835,7 +1816,7 @@ def generate_program(
                      if item["id"] == structured_decision["selected_exercise_id"]),
                     None,
                 )
-                if target is None or target["pattern"] != pattern:
+                if target is None or target.get("catalogue_status") != "active" or target["pattern"] != pattern:
                     raise ProgramValidationError(
                         f"Izbrana vaja {structured_decision['selected_exercise_id']} za {pattern} ni v potrjenem katalogu."
                     )
@@ -1865,9 +1846,67 @@ def generate_program(
                         "message": "Predklon z nevtralno hrbtenico najprej utrdi kot učno nalogo s palico ali metlo. Učna naloga ne šteje kot delovna serija.",
                     })
                     continue
-                if target is None or target["pattern"] != pattern:
-                    raise ProgramValidationError(f"Izbrana učna različica {target_id} za {pattern} ni v potrjenem katalogu.")
+                if target is None or target.get("catalogue_status") != "active" or target["pattern"] != pattern:
+                    raise ProgramValidationError(f"Izbrana učna različica {target_id} za {pattern} ni v aktivnem katalogu.")
                 candidates = [target]
+
+            # A main hinge work set must be a genuinely loaded bilateral hinge.
+            # Single-leg RDL variants are retained for balance/stability work, not
+            # used as substitutes for the programme's loaded deadlift/RDL slot.
+            if pattern == "hinge" and planning_goal in {
+                "strength", "hypertrophy", "strength_hypertrophy",
+                "functional", "general_fitness", "fat_loss",
+            }:
+                def is_loaded_main_hinge(item: dict) -> bool:
+                    return (
+                        item.get("id") in LOADED_HINGE_STRENGTH_IDS
+                        and item.get("training_role") == "main"
+                        and item.get("loading_mode") == "external_load"
+                    )
+
+                candidates = [item for item in candidates if is_loaded_main_hinge(item)]
+                # A READY movement decision may have selected a stability variant.
+                # That choice cannot occupy the main loaded slot; use a compatible
+                # approved bilateral loaded hinge instead when readiness is READY.
+                if (
+                    not candidates
+                    and structured_decision
+                    and structured_decision.get("decision") == "READY"
+                    and movement_status != "needs_support"
+                ):
+                    candidates = [
+                        item for item in by_pattern.get("hinge", [])
+                        if is_loaded_main_hinge(item)
+                    ]
+                if not candidates:
+                    missing_patterns.add("hinge")
+                    movement_not_ready = movement_status == "needs_support"
+                    has_hinge_implement = bool(LOADED_HINGE_EQUIPMENT & set(p["equipment"]))
+                    action = (
+                        "omitted_hinge_not_ready_for_loaded_work"
+                        if movement_not_ready else
+                        "omitted_no_loaded_hinge_available"
+                        if not has_hinge_implement else
+                        "omitted_no_verified_loaded_hinge"
+                    )
+                    message = (
+                        "Obremenjena vaja predklona je izpuščena, ker je pri učenju vzorca še potrebna opora. "
+                        "Podprti enonožni predklon ostane vaja ravnotežja, ne delovna serija za moč."
+                        if movement_not_ready else
+                        "Za glavno obremenjeno vajo predklona ni ustreznega zunanjega bremena. "
+                        "ATENA ne bo uporabila enonožnega predklona ali ravnotežne vaje kot nadomestila. "
+                        "Dodaj ročko, kettlebell ali drog; učenje predklona ostane ločeno."
+                        if not has_hinge_implement else
+                        "Za trenutno opremo in stanje pripravljenosti ni potrjene glavne obremenjene vaje predklona. "
+                        "ATENA ne bo nadomestila delovne serije z enonožno stabilizacijsko vajo."
+                    )
+                    movement_adaptation_events.append({
+                        "pattern": "hinge",
+                        "tasks": affected_tasks,
+                        "action": action,
+                        "message": message,
+                    })
+                    continue
 
             if not candidates:
                 # A vertical pull requires a safely available bar, band anchor or equivalent equipment.
