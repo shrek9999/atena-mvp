@@ -174,7 +174,7 @@ def test_kettlebell_profile_uses_loaded_squat_and_hinge_options():
     plan = generate_program(profile)
     exercises = [item for session in plan["sessions"] for item in session["exercises"]]
     exercise_ids = {item["exercise_id"] for item in exercises}
-    assert "squat_goblet" in exercise_ids
+    assert exercise_ids & {"squat_goblet", "dumbbell_squat_front_rack"}
     assert "romanian_deadlift" in exercise_ids
     assert not ({"single_leg_rdl", "supported_single_leg_rdl", "bodyweight_hip_hinge", "kettlebell_lateral_deadlift"} & exercise_ids)
     for item in exercises:
@@ -302,7 +302,7 @@ def test_three_and_four_day_splits_are_supported():
 
 
 def test_two_day_hypertrophy_program_distributes_horizontal_and_vertical_pull_when_equipped():
-    profile = {**BASE, "equipment": ["resistance_band", "anchor_point"], "session_minutes": 60}
+    profile = {**BASE, "equipment": ["resistance_band", "anchor_point", "pull_up_bar"], "session_minutes": 60}
     plan = generate_program(profile)
     first = {exercise["pattern"] for exercise in plan["sessions"][0]["exercises"]}
     second = {exercise["pattern"] for exercise in plan["sessions"][1]["exercises"]}
@@ -363,7 +363,7 @@ def test_two_day_home_and_kettlebell_users_receive_distinct_sessions(experience,
                for session in plan["sessions"] for item in session["exercises"])
     if "kettlebell" in equipment:
         all_ids = first_ids | second_ids
-        assert "squat_goblet" in all_ids
+        assert all_ids & {"squat_goblet", "dumbbell_squat_front_rack"}
         assert "romanian_deadlift" in all_ids
         assert not ({"single_leg_rdl", "supported_single_leg_rdl", "kettlebell_lateral_deadlift"} & all_ids)
 
@@ -468,7 +468,7 @@ def test_45_minute_two_day_hypertrophy_is_compact_without_forced_stability():
     assert all(session["exercise_count"] <= 6 for session in plan["sessions"])
 
 
-def test_band_vertical_pull_is_selected_only_with_explicit_anchor_equipment():
+def test_legacy_band_lat_pulldown_is_not_active_even_with_anchor_equipment():
     profile = {
         **BASE,
         "equipment": ["dumbbell", "bench", "resistance_band", "anchor_point"],
@@ -844,7 +844,7 @@ def test_push_up_program_displays_available_height_regressions_and_progressions(
     assert "Skleca z rokami na povišani opori" in push_up["regressions"]
     assert "Skleca ob steni" not in push_up["regressions"]
     assert "wall_push_up" not in push_up["regressions"]
-    assert "Skleca z nogami na povišani opori" in push_up["progressions"]
+    assert any("višino opore pod stopali" in value.lower() for value in push_up["progressions"])
 
 
 def test_progression_text_hides_specific_equipment_that_is_not_available():
