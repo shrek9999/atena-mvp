@@ -192,6 +192,7 @@ def test_every_catalogue_entry_has_scaling_and_role_metadata():
     for item in load_catalogue():
         assert item["loading_potential"] in {"low", "moderate", "high"}, item["id"]
         assert item["training_role"] in {"main", "accessory", "mobility", "conditioning", "stability", "power", "skill"}, item["id"]
+        assert item["catalogue_status"] in {"active", "internal_support", "legacy_inactive"}, item["id"]
         assert isinstance(item.get("time_based", False), bool), item["id"]
 
 
