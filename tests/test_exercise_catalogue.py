@@ -563,3 +563,36 @@ def test_language_specific_catalogue_filter_excludes_unreviewed_guidance(tmp_pat
     slovenian_ids = {item["id"] for item in get_exercises(path=path, language="sl")}
     assert blocked_id not in english_ids
     assert not slovenian_ids
+
+
+def test_full_catalogue_mapping_covers_all_128_exercises_and_loading_metadata():
+    records = load_catalogue()
+    assert len(records) >= 128
+    assert len({item["id"] for item in records}) == len(records)
+    for item in records:
+        assert item["pattern"], item["id"]
+        assert item["training_role"] in {
+            "main", "accessory", "mobility", "conditioning", "stability", "power", "skill"
+        }, item["id"]
+        assert item["loading_mode"] in {
+            "external_load", "mixed", "bodyweight_or_fixed_environment"
+        }, item["id"]
+        assert item["loading_potential"] in {"low", "moderate", "high"}, item["id"]
+        assert item["training_purposes"], item["id"]
+        assert item["equipment"] or item["equipment_any"], item["id"]
+
+
+def test_catalogue_rejects_unknown_loading_mode():
+    records = load_catalogue()
+    records[0]["loading_mode"] = "unloaded_skill"
+    with pytest.raises(CatalogueValidationError, match="loading_mode"):
+        validate_catalogue(records)
+
+
+def test_external_load_mode_must_declare_a_real_external_implement():
+    records = load_catalogue()
+    item = next(item for item in records if item["loading_mode"] == "external_load")
+    item["equipment"] = ["bodyweight"]
+    item["equipment_any"] = []
+    with pytest.raises(CatalogueValidationError, match="zunanji upor"):
+        validate_catalogue(records)
