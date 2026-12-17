@@ -1290,7 +1290,8 @@
       "hypertrophy",
       "strength",
       "general_fitness",
-      "mobility"
+      "mobility",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "beginner",
@@ -1432,7 +1433,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "strength",
-      "hypertrophy"
+      "hypertrophy",
+      "fat_loss"
     ],
     "equipment": [
       "barbell"
@@ -4423,7 +4425,8 @@
     "goals": [
       "strength",
       "hypertrophy",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [
       "dumbbell"
