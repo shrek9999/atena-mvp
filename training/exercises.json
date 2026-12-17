@@ -150,7 +150,8 @@
     "endurance_type": "muscular",
     "metcon_requires_patterns": [
       "squat"
-    ]
+    ],
+    "catalogue_status": "active"
   },
   {
     "id": "back_squat",
@@ -286,7 +287,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "front_squat",
@@ -417,7 +419,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "split_squat",
@@ -561,7 +564,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "supported_split_squat",
@@ -710,7 +714,8 @@
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
-    "demonstration_reference_id": "split_squat"
+    "demonstration_reference_id": "split_squat",
+    "catalogue_status": "active"
   },
   {
     "id": "reverse_lunge",
@@ -849,7 +854,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "forward_lunge",
@@ -988,12 +994,13 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "rear_foot_elevated_split_squat",
     "name": "Bolgarski počep",
-    "name_en": "Rear-foot elevated split squat",
+    "name_en": "Bulgarian split squat",
     "pattern": "lunge",
     "joint_type": "multi_joint",
     "goals": [
@@ -1128,7 +1135,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "atg_split_squat",
@@ -1269,7 +1277,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "romanian_deadlift",
@@ -1412,7 +1421,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "deadlift",
@@ -1551,7 +1561,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "hip_thrust",
@@ -1682,7 +1693,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "push_up",
@@ -1721,7 +1733,7 @@
       "push_up_incline"
     ],
     "progressions": [
-      "push_up_decline"
+      "Feet-elevated push-up (advanced foot-elevation setting)"
     ],
     "alternatives": [
       "dumbbell_bench_press"
@@ -1749,9 +1761,7 @@
     "stability_focus": [
       "trunk_control"
     ],
-    "progression_ids": [
-      "push_up_decline"
-    ],
+    "progression_ids": [],
     "range_of_motion_guidance_sl": {
       "start_position": "Začni v opori na dlaneh in stopalih; telo ohrani v enotni liniji.",
       "target_range": "Spusti prsni koš proti tlom do najnižje točke, pri kateri ohraniš nadzor trupa in ramen.",
@@ -1776,7 +1786,7 @@
       "wall_push_up"
     ],
     "progressions_en": [
-      "push_up_decline"
+      "Feet-elevated push-up as an advanced foot-elevation setting."
     ],
     "alternatives_en": [
       "dumbbell_bench_press"
@@ -1823,7 +1833,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "dumbbell_bench_press",
@@ -1955,7 +1966,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "barbell_bench_press",
@@ -2097,7 +2109,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "overhead_press",
@@ -2236,7 +2249,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "pull_up",
@@ -2369,7 +2383,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "one_arm_row",
@@ -2505,7 +2520,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "legacy_inactive"
   },
   {
     "id": "farmer_carry",
@@ -2655,7 +2671,8 @@
     "metcon_eligible": true,
     "metcon_priority": "additional",
     "endurance_type": "muscular",
-    "metcon_requires_patterns": []
+    "metcon_requires_patterns": [],
+    "catalogue_status": "active"
   },
   {
     "id": "pallof_press",
@@ -2789,7 +2806,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "dead_bug",
@@ -2916,7 +2934,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "lateral_raise",
@@ -3033,7 +3052,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "biceps_curl",
@@ -3151,7 +3171,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "triceps_pressdown",
@@ -3266,7 +3287,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "box_jump",
@@ -3412,7 +3434,8 @@
     "endurance_type": "anaerobic",
     "metcon_requires_patterns": [
       "squat"
-    ]
+    ],
+    "catalogue_status": "active"
   },
   {
     "id": "kettlebell_swing",
@@ -3553,20 +3576,21 @@
     "endurance_type": "anaerobic",
     "metcon_requires_patterns": [
       "hinge"
-    ]
+    ],
+    "catalogue_status": "active"
   },
   {
     "id": "two_dumbbell_squat",
-    "name": "Počep z dvema ročkama – alternativna izvedba",
-    "name_en": "Dumbbell front squat",
+    "name": "Sprednji počep z dvema ročkama",
+    "name_en": "Two-dumbbell front squat",
     "pattern": "squat",
     "joint_type": "multi_joint",
     "goals": [
+      "strength",
+      "hypertrophy",
       "general_fitness"
     ],
-    "equipment": [
-      "dumbbell"
-    ],
+    "equipment": [],
     "level": "intermediate",
     "primary_muscles": [
       "quadriceps",
@@ -3577,9 +3601,10 @@
       "trunk"
     ],
     "cues": [
-      "Ročki drži ob ramenih ali ob straneh v stabilnem položaju.",
-      "Spuščaj se nadzorovano in ohrani celotno stopalo na tleh.",
-      "Kolena vodi v smeri prstov."
+      "Obe ročki namesti na ramena v stabilen sprednji položaj.",
+      "Komolce usmeri rahlo naprej in ohrani trup čvrst.",
+      "Spuščaj se nadzorovano; stopala ostanejo v celoti na tleh.",
+      "Kolena vodi v smeri stopal."
     ],
     "common_errors": [
       "Izguba stabilnosti trupa.",
@@ -3599,7 +3624,9 @@
       "Obremenitev izberi tako, da lahko ročki varno namestiš in odložiš."
     ],
     "single_joint": false,
-    "equipment_any": [],
+    "equipment_any": [
+      "dumbbell"
+    ],
     "training_role": "main",
     "loading_potential": "high",
     "time_based": false,
@@ -3609,6 +3636,8 @@
     "functional_components": [],
     "movement_pattern": "squat",
     "training_purposes": [
+      "strength",
+      "hypertrophy",
       "general_fitness"
     ],
     "stability_role": "incidental",
@@ -3617,15 +3646,16 @@
     ],
     "range_of_motion": "Spusti se do najnižje globine, pri kateri ostanejo stopala stabilna, kolena sledijo smeri stopal in trup ohrani nadzor. Ročki ostaneta ob telesu ali v potrjenem položaju ob ramenih.",
     "range_of_motion_guidance_sl": {
-      "start_position": "Stoj pokončno z ročkama ob telesu, stopala v udobni širini in trup čvrst.",
-      "target_range": "Spuščaj se v nadzorovan počep do globine, ki jo lahko ponoviš brez izgube položaja.",
-      "control_criteria": "Celotno stopalo ostane na tleh, kolena sledijo stopalom, ročki ne zanihata in trup ostane stabilen.",
-      "adjustment": "Zmanjšaj globino ali breme, če se pete dvigujejo, stopala izgubljajo stik ali se trup sesede."
+      "start_position": "Začni stoje z eno ročko ob vsakem ramenu; komolci so rahlo naprej, trup čvrst.",
+      "target_range": "Spusti se do najnižje ponovljive globine, pri kateri ohraniš celotno stopalo na tleh in nadzor trupa.",
+      "control_criteria": "Obe ročki ostaneta ob ramenih; kolena sledijo stopalom, trup in medenica ostaneta stabilna.",
+      "adjustment": "Zmanjšaj globino ali breme, če izgubiš položaj ročk, stik stopal ali nadzor trupa."
     },
     "cues_en": [
-      "Hold the dumbbells securely at your shoulders or by your sides.",
-      "Lower under control and keep your whole foot on the floor.",
-      "Guide your knees in the direction of your toes."
+      "Hold one dumbbell securely at each shoulder in a front-rack position.",
+      "Keep your elbows slightly forward and brace your trunk.",
+      "Lower under control while keeping your whole foot in contact with the floor.",
+      "Guide your knees in the direction of your feet."
     ],
     "warnings_en": [
       "Choose a load you can safely position and put down."
@@ -3662,28 +3692,31 @@
       }
     },
     "execution_steps_en": [
-      "Hold the dumbbells securely at your shoulders or by your sides.",
-      "Lower under control and keep your whole foot on the floor.",
-      "Guide your knees in the direction of your toes."
+      "Hold one dumbbell securely at each shoulder in a front-rack position.",
+      "Keep your elbows slightly forward and brace your trunk.",
+      "Lower under control while keeping your whole foot in contact with the floor.",
+      "Guide your knees in the direction of your feet."
     ],
     "technique_guidance_en": {
       "instructions": [
-        "Hold the dumbbells securely at your shoulders or by your sides.",
-        "Lower under control and keep your whole foot on the floor.",
-        "Guide your knees in the direction of your toes."
+        "Hold one dumbbell securely at each shoulder in a front-rack position.",
+        "Keep your elbows slightly forward and brace your trunk.",
+        "Lower under control while keeping your whole foot in contact with the floor.",
+        "Guide your knees in the direction of your feet."
       ],
       "common_errors": [
         "Losing trunk stability.",
         "Shifting weight towards the forefoot."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Use the deepest repeatable range in which the whole foot stays grounded and trunk and knee control are maintained."
     },
     "safety_guidance_en": [
       "Choose a load you can safely position and put down."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "glute_bridge",
@@ -3718,8 +3751,8 @@
       "Krajši obseg mostu"
     ],
     "progressions": [
-      "Most za zadnjico z ročko na medenici",
-      "Most z dolgim vzvodom (poudarek zadnja loža)"
+      "Enonožna izvedba ob potrjeni stabilnosti",
+      "Most za zadnjico z ročko na medenici"
     ],
     "alternatives": [
       "hip_thrust"
@@ -3749,9 +3782,7 @@
     "stability_focus": [
       "trunk_control"
     ],
-    "progression_ids": [
-      "long_lever_glute_bridge"
-    ],
+    "progression_ids": [],
     "range_of_motion": "Medenico dvigni do iztega kolkov, pri katerem so ramena, boki in kolena približno poravnani. Spusti jo do tal ali tik nad tla, ne da bi izgubil nadzor nad rebri in medenico.",
     "range_of_motion_guidance_sl": {
       "start_position": "Lezi na hrbet s pokrčenimi koleni in stopali na tleh; izberi položaj, v katerem so goleni približno navpične v vrhu giba.",
@@ -3775,7 +3806,8 @@
       "Use a shorter bridge range"
     ],
     "progressions_en": [
-      "Glute bridge with a dumbbell on the pelvis"
+      "Single-leg version after stable bilateral control",
+      "Glute bridge with a dumbbell across the pelvis"
     ],
     "alternatives_en": [
       "hip_thrust"
@@ -3819,7 +3851,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "dumbbell_floor_press",
@@ -3952,7 +3985,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "band_row",
@@ -3996,7 +4030,8 @@
       "Veslanje z močnejšo elastiko ali daljšim vzvodom"
     ],
     "alternatives": [
-      "one_arm_row"
+      "trx_row",
+      "ring_row"
     ],
     "warnings": [
       "Pred vadbo preveri obrabo elastike in varnost pritrditve."
@@ -4049,7 +4084,8 @@
       "Use a stronger band or a longer lever"
     ],
     "alternatives_en": [
-      "one_arm_row"
+      "Suspension trainer row",
+      "Ring row"
     ],
     "canonical_language": "en",
     "review_status": "reviewed",
@@ -4090,7 +4126,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "dumbbell_bent_over_row",
@@ -4126,15 +4163,14 @@
       "Izguba stabilnega položaja hrbtenice.",
       "Dvigovanje ramen proti ušesom."
     ],
-    "regressions": [
-      "one_arm_row"
-    ],
+    "regressions": [],
     "progressions": [
       "Veslanje z večjo obremenitvijo ročk"
     ],
     "alternatives": [
-      "one_arm_row",
-      "band_row"
+      "band_row",
+      "trx_row",
+      "ring_row"
     ],
     "warnings": [
       "Izberi obremenitev, pri kateri lahko ves čas ohranjaš stabilen predklon."
@@ -4177,15 +4213,14 @@
       "Losing a stable spinal position.",
       "Shrugging the shoulders towards the ears."
     ],
-    "regressions_en": [
-      "Resistance-band row"
-    ],
+    "regressions_en": [],
     "progressions_en": [
       "Bent-over row with heavier dumbbells"
     ],
     "alternatives_en": [
-      "one_arm_row",
-      "band_row"
+      "Resistance band row",
+      "Suspension trainer row",
+      "Ring row"
     ],
     "canonical_language": "en",
     "review_status": "reviewed",
@@ -4227,7 +4262,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "band_lat_pulldown",
@@ -4362,7 +4398,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "legacy_inactive"
   },
   {
     "id": "dumbbell_deadlift",
@@ -4502,7 +4539,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "bodyweight_hip_hinge",
@@ -4636,7 +4674,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "supported_single_leg_rdl",
@@ -4789,7 +4828,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "air_squat",
@@ -4826,9 +4866,7 @@
       "Reaching squat"
     ],
     "progressions": [
-      "Enonožni počep do stola ali klopi",
-      "Goblet počep",
-      "Počep s podprtimi petami"
+      "Goblet squat with gradually increased external load"
     ],
     "alternatives": [],
     "warnings": [
@@ -4863,8 +4901,7 @@
       "trunk_control"
     ],
     "progression_ids": [
-      "squat_goblet",
-      "single_leg_box_squat"
+      "squat_goblet"
     ],
     "range_of_motion_guidance_sl": {
       "start_position": "Začni stoje s stopali v stabilni, udobni širini.",
@@ -4889,8 +4926,7 @@
       "Reaching squat"
     ],
     "progressions_en": [
-      "single_leg_box_squat",
-      "squat_goblet"
+      "Goblet squat with gradually increased external load"
     ],
     "alternatives_en": [],
     "range_of_motion_en": "Choose the deepest position you can control. Stop before your heels lift, balance shifts or your lower back rounds.",
@@ -4939,7 +4975,8 @@
     "endurance_type": "muscular",
     "metcon_requires_patterns": [
       "squat"
-    ]
+    ],
+    "catalogue_status": "active"
   },
   {
     "id": "reaching_squat",
@@ -5091,7 +5128,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "dumbbell_squat_side",
@@ -5218,12 +5256,13 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "legacy_inactive"
   },
   {
     "id": "dumbbell_squat_front_rack",
-    "name": "Počep z ročkama na ramenih",
-    "name_en": "Dumbbell front-rack squat",
+    "name": "Enoročni sprednji počep z ročko ali kettlebellom",
+    "name_en": "Single-dumbbell or kettlebell front-rack squat",
     "pattern": "squat",
     "joint_type": "multi_joint",
     "goals": [
@@ -5231,9 +5270,7 @@
       "strength",
       "general_fitness"
     ],
-    "equipment": [
-      "dumbbell"
-    ],
+    "equipment": [],
     "level": "beginner",
     "primary_muscles": [
       "quadriceps",
@@ -5245,10 +5282,10 @@
       "rhomboids"
     ],
     "cues": [
-      "Ročki namesti ob ramena v stabilen sprednji položaj.",
-      "Trup ohrani čvrst in čim bolj pokončen glede na tvojo telesno zgradbo in gibljivost.",
-      "Spuščaj se v največjo nadzorovano amplitudo, ki jo lahko ohraniš brez bolečine.",
-      "Stopala naj ostanejo stabilna, kolena pa naj sledijo smeri prstov."
+      "Eno ročko ali kettlebell namesti v stabilen položaj ob sprednjem delu rame.",
+      "Trup ohrani čvrst in prepreči nagib ali rotacijo proti bremenu.",
+      "Spuščaj se v največjo nadzorovano amplitudo.",
+      "Stopala naj ostanejo stabilna, kolena pa sledijo smeri stopal."
     ],
     "common_errors": [
       "Pretiran izteg v ledvenem delu.",
@@ -5270,7 +5307,10 @@
       "Položaj ročk prilagodi gibljivosti ramen in zapestij; ne sili komolcev v neprijeten položaj."
     ],
     "single_joint": false,
-    "equipment_any": [],
+    "equipment_any": [
+      "dumbbell",
+      "kettlebell"
+    ],
     "loading_potential": "high",
     "training_role": "main",
     "time_based": false,
@@ -5303,9 +5343,9 @@
       "adjustment": "Zmanjšaj breme ali globino, če komolci padejo ali se trup sesede."
     },
     "cues_en": [
-      "Position the dumbbells securely at your shoulders in a front-rack position.",
-      "Keep your trunk braced and as upright as your build and mobility allow.",
-      "Lower through the greatest controlled range you can maintain without pain.",
+      "Hold one dumbbell or kettlebell securely in a front-rack position at one shoulder.",
+      "Brace your trunk and resist leaning or rotating towards the loaded side.",
+      "Lower through the greatest controlled range you can maintain.",
       "Keep your feet stable and guide your knees in the direction of your toes."
     ],
     "warnings_en": [
@@ -5345,30 +5385,31 @@
       }
     },
     "execution_steps_en": [
-      "Position the dumbbells securely at your shoulders in a front-rack position.",
-      "Keep your trunk braced and as upright as your build and mobility allow.",
-      "Lower through the greatest controlled range you can maintain without pain.",
+      "Hold one dumbbell or kettlebell securely in a front-rack position at one shoulder.",
+      "Brace your trunk and resist leaning or rotating towards the loaded side.",
+      "Lower through the greatest controlled range you can maintain.",
       "Keep your feet stable and guide your knees in the direction of your toes."
     ],
     "technique_guidance_en": {
       "instructions": [
-        "Position the dumbbells securely at your shoulders in a front-rack position.",
-        "Keep your trunk braced and as upright as your build and mobility allow.",
-        "Lower through the greatest controlled range you can maintain without pain.",
+        "Hold one dumbbell or kettlebell securely in a front-rack position at one shoulder.",
+        "Brace your trunk and resist leaning or rotating towards the loaded side.",
+        "Lower through the greatest controlled range you can maintain.",
         "Keep your feet stable and guide your knees in the direction of your toes."
       ],
       "common_errors": [
         "Excessive extension through the lower back.",
         "Allowing the elbows to drop."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Use the greatest controlled squat range without losing foot pressure or trunk position."
     },
     "safety_guidance_en": [
       "Adjust the dumbbell position to your shoulder and wrist mobility; do not force your elbows into an uncomfortable position."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "walking_lunge",
@@ -5512,7 +5553,8 @@
     "endurance_type": "muscular",
     "metcon_requires_patterns": [
       "lunge"
-    ]
+    ],
+    "catalogue_status": "active"
   },
   {
     "id": "lateral_lunge",
@@ -5646,7 +5688,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "legacy_inactive"
   },
   {
     "id": "step_up",
@@ -5781,7 +5824,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "bench_dip",
@@ -5895,7 +5939,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "parallel_bar_dip",
@@ -6026,7 +6071,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "trx_row",
@@ -6065,8 +6111,7 @@
       "band_row"
     ],
     "progressions": [
-      "Bolj vodoraven položaj telesa",
-      "Enoročno veslanje"
+      "Bolj vodoraven položaj telesa ob ohranjeni liniji trupa"
     ],
     "alternatives": [],
     "warnings": [
@@ -6096,9 +6141,7 @@
     "stability_focus": [
       "trunk_control"
     ],
-    "progression_ids": [
-      "one_arm_row"
-    ],
+    "progression_ids": [],
     "range_of_motion_guidance_sl": {
       "start_position": "Začni v nagnjenem položaju z iztegnjenimi rokami, telo v enotni liniji in trakova napeta.",
       "target_range": "Potegni prsni koš proti ročajem do točke, ko komolci potujejo ob telesu in lopatici ostaneta nadzorovani.",
@@ -6121,8 +6164,7 @@
       "band_row"
     ],
     "progressions_en": [
-      "Use a more horizontal body position",
-      "Single-arm row"
+      "Use a more horizontal body angle while maintaining a straight body line"
     ],
     "alternatives_en": [],
     "canonical_language": "en",
@@ -6162,7 +6204,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "ring_row",
@@ -6293,7 +6336,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "inverted_row_table",
@@ -6421,7 +6465,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "legacy_inactive"
   },
   {
     "id": "kettlebell_one_arm_row",
@@ -6549,7 +6594,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "legacy_inactive"
   },
   {
     "id": "chin_up",
@@ -6675,7 +6721,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "foot_assisted_pull_up",
@@ -6835,7 +6882,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "barbell_overhead_press",
@@ -6963,7 +7011,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "band_overhead_press",
@@ -7090,7 +7139,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "single_leg_rdl",
@@ -7228,7 +7278,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "long_lever_glute_bridge",
@@ -7362,7 +7413,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "legacy_inactive"
   },
   {
     "id": "elevated_heel_hip_lift",
@@ -7396,7 +7448,7 @@
       "Nestabilna podlaga."
     ],
     "regressions": [
-      "long_lever_glute_bridge"
+      "Glute bridge"
     ],
     "progressions": [
       "Enonožna izvedba"
@@ -7452,7 +7504,7 @@
       "Lifting the pelvis by arching the lower back."
     ],
     "regressions_en": [
-      "long_lever_glute_bridge"
+      "Glute bridge"
     ],
     "progressions_en": [
       "Single-leg variation or sliding leg curl"
@@ -7497,7 +7549,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "slider_leg_curl",
@@ -7624,7 +7677,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "nordic_hamstring_curl",
@@ -7746,7 +7800,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "farmer_carry_bodyweight",
@@ -7875,7 +7930,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "suitcase_carry",
@@ -8001,7 +8057,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "running_easy",
@@ -8125,7 +8182,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "brisk_walking",
@@ -8246,7 +8304,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "cycling",
@@ -8363,7 +8422,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "jump_rope",
@@ -8494,7 +8554,8 @@
     "metcon_priority": "core",
     "metcon_requires_patterns": [
       "squat"
-    ]
+    ],
+    "catalogue_status": "active"
   },
   {
     "id": "burpee",
@@ -8639,7 +8700,8 @@
     "metcon_requires_patterns": [
       "squat",
       "horizontal_push"
-    ]
+    ],
+    "catalogue_status": "active"
   },
   {
     "id": "sled_push",
@@ -8771,7 +8833,8 @@
     "metcon_requires_patterns": [
       "squat",
       "horizontal_push"
-    ]
+    ],
+    "catalogue_status": "active"
   },
   {
     "id": "rower_intervals",
@@ -8890,7 +8953,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "mountain_climber",
@@ -9020,7 +9084,8 @@
     "metcon_priority": "additional",
     "metcon_requires_patterns": [
       "horizontal_push"
-    ]
+    ],
+    "catalogue_status": "active"
   },
   {
     "id": "deep_squat_hold",
@@ -9143,7 +9208,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "ankle_knee_to_wall",
@@ -9257,7 +9323,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "cossack_squat",
@@ -9391,7 +9458,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "pistol_squat",
@@ -9430,18 +9498,11 @@
       "Koleno izgubi smer nad stopalom.",
       "Siljenje v globino kljub izgubi nadzora."
     ],
-    "regressions": [
-      "single_leg_box_squat",
-      "cossack_squat",
-      "air_squat"
-    ],
+    "regressions": [],
     "progressions": [
       "Enonožni počep z ročko"
     ],
-    "alternatives": [
-      "single_leg_box_squat",
-      "cossack_squat"
-    ],
+    "alternatives": [],
     "warnings": [
       "Zelo zahtevna unilateralna različica; primerna samo za napredne vadeče z ustrezno jakostjo, ravnotežjem in mobilnostjo.",
       "Ob izgubi nadzora izberi regresijo; ne izvajaj skozi bolečino."
@@ -9493,18 +9554,11 @@
       "The knee drifting out of line with the foot.",
       "Forcing depth despite loss of control."
     ],
-    "regressions_en": [
-      "single_leg_box_squat",
-      "cossack_squat",
-      "air_squat"
-    ],
+    "regressions_en": [],
     "progressions_en": [
       "Pistol squat with a dumbbell"
     ],
-    "alternatives_en": [
-      "single_leg_box_squat",
-      "cossack_squat"
-    ],
+    "alternatives_en": [],
     "canonical_language": "en",
     "review_status": "reviewed",
     "technique_review_status": "reviewed",
@@ -9549,7 +9603,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "hip_90_90_switch",
@@ -9665,7 +9720,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "shinbox_getup",
@@ -9781,7 +9837,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "thoracic_rotation_quadruped",
@@ -9896,7 +9953,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "shoulder_car",
@@ -10009,7 +10067,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "loaded_deep_squat",
@@ -10033,8 +10092,9 @@
       "trunk"
     ],
     "cues": [
-      "Uporabi lahkotno breme kot protiutež ali zunanjo obremenitev.",
-      "Ohrani nadzor skozi celotno tolerirano amplitudo."
+      "Pred izvedbo namesti obe peti na stabilno, nedrsečo in enako visoko podporo.",
+      "Uporabi lahko breme kot protiutež ali zunanjo obremenitev.",
+      "Ohrani nadzor skozi celotno tolerirano amplitudo; globine ne išči z izgubo položaja hrbtenice."
     ],
     "common_errors": [
       "Prisiljevanje globine z izgubo položaja."
@@ -10047,7 +10107,8 @@
     ],
     "alternatives": [],
     "warnings": [
-      "Polna amplituda pomeni največjo nadzorovano amplitudo posameznika, ne univerzalne globine."
+      "Obe peti morata biti na stabilni, nedrseči podpori enake višine; brez nje vaje ne izvajaj.",
+      "Breme naj bo lahko in ga moraš ves čas varno nadzorovati."
     ],
     "single_joint": false,
     "equipment_any": [
@@ -10073,18 +10134,20 @@
     ],
     "progression_ids": [],
     "range_of_motion_guidance_sl": {
-      "start_position": "Začni stoje z lahkim kettlebellom ali ročko blizu prsnega koša, stopala v udobni širini.",
-      "target_range": "Spusti se v najgloblji počep, pri katerem ohraniš stabilna stopala, nadzor kolen in udoben položaj trupa.",
-      "control_criteria": "Globina je individualna; ne zahtevaj stika zadnjice s petami in ne išči dodatne globine z izgubo položaja hrbtenice ali dvigom pet.",
-      "adjustment": "Zmanjšaj breme ali globino, če se pojavijo kompenzacije; globino in breme povečuj ločeno, postopno in ob ponovljivi izvedbi."
+      "start_position": "Obe peti postavi na stabilno, nedrsečo podporo enake višine; breme drži blizu prsnega koša.",
+      "target_range": "Spusti se do najgloblje točke, pri kateri ohraniš stabilna stopala, nadzor kolen in položaj trupa.",
+      "control_criteria": "Pet ne odlepi od podpore; kolena sledijo stopalom, hrbtenica ostane nadzorovana.",
+      "adjustment": "Če podpora pod petami ni na voljo ali je nestabilna, vaje ne izvajaj. Zmanjšaj globino ali breme ob izgubi nadzora."
     },
     "range_of_motion": "Spusti se v najgloblji počep, pri katerem ohraniš stabilna stopala, nadzor kolen in udoben položaj trupa. Globina je individualna; ne zahtevaj stika zadnjice s petami in ne išči dodatne globine z izgubo položaja hrbtenice ali dvigom pet.",
     "cues_en": [
+      "Place both heels on a stable, non-slip support of equal height before starting.",
       "Use a light load as a counterbalance or external resistance.",
-      "Maintain control throughout your available range of motion."
+      "Maintain control throughout your available range; do not seek depth by losing spinal position."
     ],
     "warnings_en": [
-      "Full range means the greatest range you can control; it does not mean a universal squat depth."
+      "Both heels must remain on stable, non-slip supports of equal height; do not perform this exercise without them.",
+      "Use only a light load that you can control safely throughout the movement."
     ],
     "common_errors_en": [
       "Forcing depth while losing position."
@@ -10114,25 +10177,32 @@
       }
     },
     "execution_steps_en": [
+      "Place both heels on a stable, non-slip support of equal height before starting.",
       "Use a light load as a counterbalance or external resistance.",
-      "Maintain control throughout your available range of motion."
+      "Maintain control throughout your available range; do not seek depth by losing spinal position."
     ],
     "technique_guidance_en": {
       "instructions": [
+        "Place both heels on a stable, non-slip support of equal height before starting.",
         "Use a light load as a counterbalance or external resistance.",
-        "Maintain control throughout your available range of motion."
+        "Maintain control throughout your available range; do not seek depth by losing spinal position."
       ],
       "common_errors": [
         "Forcing depth while losing position."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Both heels remain supported; descend only through a controlled, individually available range."
     },
     "safety_guidance_en": [
-      "Full range means the greatest range you can control; it does not mean a universal squat depth."
+      "Both heels must remain on stable, non-slip supports of equal height; do not perform this exercise without them.",
+      "Use only a light load that you can control safely throughout the movement."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "required_setup": [
+      "stable_heel_support"
+    ]
   },
   {
     "id": "calf_raise_full_rom",
@@ -10250,7 +10320,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "tibialis_raise",
@@ -10363,7 +10434,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "copenhagen_plank",
@@ -10489,7 +10561,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "dead_bug_band",
@@ -10609,7 +10682,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "single_leg_box_squat",
@@ -10744,7 +10818,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "legacy_inactive"
   },
   {
     "id": "pike_push_up",
@@ -10873,7 +10948,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "band_assisted_pull_up",
@@ -11002,7 +11078,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "barbell_bent_over_row",
@@ -11126,7 +11203,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "shoulder_pass_through_stick",
@@ -11242,7 +11320,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "wall_slide",
@@ -11359,7 +11438,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "ski_erg_intervals",
@@ -11484,7 +11564,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "air_bike_intervals",
@@ -11608,7 +11689,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "shuttle_run",
@@ -11736,7 +11818,8 @@
     "metcon_priority": "additional",
     "metcon_requires_patterns": [
       "lunge"
-    ]
+    ],
+    "catalogue_status": "active"
   },
   {
     "id": "bear_crawl",
@@ -11861,7 +11944,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "step_up_intervals",
@@ -11991,7 +12075,8 @@
     "metcon_priority": "core",
     "metcon_requires_patterns": [
       "lunge"
-    ]
+    ],
+    "catalogue_status": "active"
   },
   {
     "id": "band_assisted_parallel_bar_dip",
@@ -12122,7 +12207,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "box_jump_intervals",
@@ -12250,7 +12336,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "couch_stretch",
@@ -12368,7 +12455,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "supine_hamstring_stretch",
@@ -12485,7 +12573,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "doorway_pec_stretch",
@@ -12602,7 +12691,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "calf_wall_stretch",
@@ -12720,7 +12810,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "push_up_incline",
@@ -12760,7 +12851,7 @@
     ],
     "progressions": [
       "Skleca",
-      "Skleca z nogami na povišani opori"
+      "Skleca z nogami na povišani opori (napredna nastavitev)"
     ],
     "alternatives": [],
     "warnings": [
@@ -12784,10 +12875,7 @@
     "stability_focus": [
       "trunk_control"
     ],
-    "progression_ids": [
-      "push_up",
-      "push_up_decline"
-    ],
+    "progression_ids": [],
     "range_of_motion_guidance_sl": {
       "start_position": "Začni z dlanmi na stabilni, nepremični in nedrseči povišani opori; telo je v ravni liniji.",
       "target_range": "Spusti prsni koš proti robu opore do točke, ko ohraniš položaj trupa in nadzor ramen.",
@@ -12811,8 +12899,8 @@
       "wall_push_up"
     ],
     "progressions_en": [
-      "push_up",
-      "push_up_decline"
+      "Floor push-up",
+      "Feet-elevated push-up as an advanced foot-elevation setting."
     ],
     "alternatives_en": [],
     "canonical_language": "en",
@@ -12854,7 +12942,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "push_up_decline",
@@ -12984,7 +13073,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "legacy_inactive"
   },
   {
     "id": "dead_hang",
@@ -13103,7 +13193,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "hip_90_90_ir_isometric",
@@ -13223,7 +13314,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "crab_reach",
@@ -13347,7 +13439,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "elevated_pigeon_hinge",
@@ -13470,7 +13563,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "straight_leg_hip_hinge",
@@ -13592,7 +13686,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "wall_butterfly",
@@ -13714,7 +13809,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "patrick_step",
@@ -13860,7 +13956,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "reverse_nordic_curl",
@@ -13981,7 +14078,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "sled_backward_drag",
@@ -14114,7 +14212,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "front_rack_carry",
@@ -14251,7 +14350,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "overhead_carry",
@@ -14389,7 +14489,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "squat_jump",
@@ -14523,7 +14624,8 @@
     "endurance_type": "anaerobic",
     "metcon_requires_patterns": [
       "squat"
-    ]
+    ],
+    "catalogue_status": "active"
   },
   {
     "id": "standing_broad_jump",
@@ -14649,7 +14751,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "heel_elevated_squat",
@@ -14814,7 +14917,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "sissy_squat",
@@ -14940,7 +15044,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "l_sit",
@@ -15076,7 +15181,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "single_leg_balance_reach",
@@ -15212,7 +15318,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "lateral_shuffle",
@@ -15347,7 +15454,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "pattern": "trunk_stability",
@@ -15476,7 +15584,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "pattern": "trunk_stability",
@@ -15607,7 +15716,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "pattern": "trunk_stability",
@@ -15733,7 +15843,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "controlled_lateral_step",
@@ -15869,7 +15980,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "chair_sit_to_stand",
@@ -16018,7 +16130,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "superman",
@@ -16150,7 +16263,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "kettlebell_lateral_deadlift",
@@ -16297,7 +16411,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "legacy_inactive"
   },
   {
     "id": "plate_overhead_press",
@@ -16437,7 +16552,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "supported_squat",
@@ -16602,7 +16718,8 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active"
   },
   {
     "id": "barbell_thruster",
@@ -16752,7 +16869,8 @@
     "metcon_requires_patterns": [
       "squat",
       "vertical_push"
-    ]
+    ],
+    "catalogue_status": "active"
   },
   {
     "id": "jumping_jacks",
@@ -16898,6 +17016,7 @@
     "metcon_priority": "additional",
     "metcon_requires_patterns": [
       "squat"
-    ]
+    ],
+    "catalogue_status": "active"
   }
 ]
