@@ -4142,17 +4142,15 @@
   },
   {
     "id": "dumbbell_bent_over_row",
-    "name": "Veslanje z dvema ročkama v predklonu",
-    "name_en": "Bent-over dumbbell row",
+    "name": "Predklonjeno veslanje z ročkami ali kettlebelli",
+    "name_en": "Bent-over dumbbell/kettlebell row",
     "pattern": "horizontal_pull",
     "joint_type": "multi_joint",
     "goals": [
       "hypertrophy",
       "strength"
     ],
-    "equipment": [
-      "dumbbell"
-    ],
+    "equipment": [],
     "level": "intermediate",
     "primary_muscles": [
       "latissimus_dorsi",
@@ -4165,9 +4163,10 @@
       "trunk"
     ],
     "cues": [
-      "Kolena rahlo pokrči in izvedi predklon z nevtralno hrbtenico.",
-      "Trup ohrani stabilen, ročki naj visita pod rameni.",
-      "Komolca vodi nazaj, nato ročki nadzorovano spusti."
+      "V bokih se nagni naprej, kolena naj bodo rahlo pokrčena, hrbtenica pa v nevtralnem položaju.",
+      "Uporabi par ročk ali kettlebellov; breme naj visi pod rameni.",
+      "Komolce potegni nazaj ob trupu, nato breme nadzorovano spusti.",
+      "Trup in medenica ostaneta stabilna; ne ustvarjaj zagona z ledvenim delom."
     ],
     "common_errors": [
       "Zamahovanje s trupom.",
@@ -4189,7 +4188,10 @@
       "Izberi obremenitev, pri kateri lahko ves čas ohranjaš stabilen predklon."
     ],
     "single_joint": false,
-    "equipment_any": [],
+    "equipment_any": [
+      "dumbbell",
+      "kettlebell"
+    ],
     "training_role": "main",
     "loading_potential": "high",
     "time_based": false,
@@ -4214,9 +4216,10 @@
       "adjustment": "Zmanjšaj breme ali kot predklona, če ne moreš ohraniti položaja; amplitudo določa nadzor lopatic in trupa."
     },
     "cues_en": [
-      "Bend your knees slightly and hinge at the hips while maintaining your natural spinal position.",
-      "Keep your trunk stable and let the dumbbells hang below your shoulders.",
-      "Drive your elbows backwards, then lower the dumbbells under control."
+      "Hinge at the hips with a slight knee bend and maintain a neutral spinal position.",
+      "Use a pair of dumbbells or kettlebells and let the loads hang below your shoulders.",
+      "Drive your elbows back close to your torso, then lower the loads under control.",
+      "Keep your trunk and pelvis stable; do not generate momentum through your lower back."
     ],
     "warnings_en": [
       "Choose a load that lets you maintain a stable hip-hinged position throughout."
@@ -4255,22 +4258,24 @@
       }
     },
     "execution_steps_en": [
-      "Bend your knees slightly and hinge at the hips while maintaining your natural spinal position.",
-      "Keep your trunk stable and let the dumbbells hang below your shoulders.",
-      "Drive your elbows backwards, then lower the dumbbells under control."
+      "Hinge at the hips with a slight knee bend and maintain a neutral spinal position.",
+      "Use a pair of dumbbells or kettlebells and let the loads hang below your shoulders.",
+      "Drive your elbows back close to your torso, then lower the loads under control.",
+      "Keep your trunk and pelvis stable; do not generate momentum through your lower back."
     ],
     "technique_guidance_en": {
       "instructions": [
-        "Bend your knees slightly and hinge at the hips while maintaining your natural spinal position.",
-        "Keep your trunk stable and let the dumbbells hang below your shoulders.",
-        "Drive your elbows backwards, then lower the dumbbells under control."
+        "Hinge at the hips with a slight knee bend and maintain a neutral spinal position.",
+        "Use a pair of dumbbells or kettlebells and let the loads hang below your shoulders.",
+        "Drive your elbows back close to your torso, then lower the loads under control.",
+        "Keep your trunk and pelvis stable; do not generate momentum through your lower back."
       ],
       "common_errors": [
         "Swinging the trunk.",
         "Losing a stable spinal position.",
         "Shrugging the shoulders towards the ears."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Use a controlled range that allows the elbows to travel back without trunk rotation or lumbar extension."
     },
     "safety_guidance_en": [
       "Choose a load that lets you maintain a stable hip-hinged position throughout."
@@ -4278,7 +4283,18 @@
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
-    "catalogue_status": "active"
+    "catalogue_status": "active",
+    "execution_parameters": {
+      "implement_mode": {
+        "type": "enum",
+        "allowed": [
+          "dumbbells",
+          "kettlebells"
+        ],
+        "default": "dumbbells",
+        "setup_requirement": "Use a pair of the selected implement; if only one kettlebell is available, use the internal single-arm supported row fallback."
+      }
+    }
   },
   {
     "id": "band_lat_pulldown",
