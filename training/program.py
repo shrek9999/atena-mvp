@@ -1575,14 +1575,18 @@ def generate_program(
                 if planning_goal == "fat_loss" and p["sessions_per_week"] >= 3 and session_index >= 2
                 else (
                     (["squat", "horizontal_push"] if session_index % 2 == 1 else [])
-                    if planning_goal == "fat_loss" and p["session_minutes"] <= 30
+                    if planning_goal == "fat_loss" and p["sessions_per_week"] == 2 and p["session_minutes"] <= 30
                     else (
-                        ["hip_extension", "lunge"]
-                        if planning_goal == "fat_loss"
+                        (["hip_extension"] if session_index % 2 == 0 else ["lunge"])
+                        if planning_goal == "fat_loss" and p["session_minutes"] <= 30
                         else (
                             ["hip_extension", "lunge"]
-                            if session_index % 2 == 0
-                            else ["horizontal_push", "squat"]
+                            if planning_goal == "fat_loss"
+                            else (
+                                ["hip_extension", "lunge"]
+                                if session_index % 2 == 0
+                                else ["horizontal_push", "squat"]
+                            )
                         )
                     )
                 )
