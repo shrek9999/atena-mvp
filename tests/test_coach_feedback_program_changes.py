@@ -136,16 +136,21 @@ def test_discomfort_still_blocks_automatic_adaptation():
         )
 
 
-def test_intermediate_bodyweight_strength_uses_cossack_squat_and_single_leg_hinge():
+def test_intermediate_bodyweight_strength_uses_cossack_squat_without_balance_hinge_substitution():
     plan = generate_program(
         profile("strength", "intermediate", equipment=["bodyweight"])
     )
     chosen = exercises(plan)
     squat = next(x for x in chosen if x["pattern"] == "squat")
-    hinge = next(x for x in chosen if x["pattern"] == "hinge")
+    hinge = [x for x in chosen if x["pattern"] == "hinge"]
 
     assert squat["exercise_id"] == "cossack_squat"
-    assert hinge["exercise_id"] == "single_leg_rdl"
+    assert hinge == []
+    event = next(
+        item for item in plan["movement_adaptation"]["events"]
+        if item.get("pattern") == "hinge"
+    )
+    assert event["action"] == "omitted_no_loaded_hinge_available"
 
 
 def test_advanced_bodyweight_strength_uses_cossack_until_pistol_skill_is_confirmed():
@@ -197,14 +202,19 @@ def test_strength_and_hypertrophy_select_different_horizontal_pull_variants():
     assert hypertrophy_pull["exercise_id"] in {"dumbbell_bent_over_row", "one_arm_row", "kettlebell_one_arm_row"}
 
 
-def test_beginner_bodyweight_strength_uses_supported_single_leg_hinge_and_discloses_load_limit():
+def test_beginner_bodyweight_strength_does_not_use_supported_single_leg_hinge_as_loaded_work():
     plan = generate_program(
         profile("strength", "beginner", equipment=["bodyweight"])
     )
-    hinge = next(x for x in exercises(plan) if x["pattern"] == "hinge")
+    hinge = [x for x in exercises(plan) if x["pattern"] == "hinge"]
 
-    assert hinge["exercise_id"] == "supported_single_leg_rdl"
-    assert any("Brez zunanjih bremen" in note for note in plan["limitations"])
+    assert hinge == []
+    assert not any(
+        item["exercise_id"] in {"bodyweight_hip_hinge", "supported_single_leg_rdl", "single_leg_rdl"}
+        for item in exercises(plan)
+    )
+    assert any("obremenjene dvostranske vaje" in event.get("message", "")
+               for event in plan["movement_adaptation"]["events"])
 
 
 def test_dumbbell_only_program_prefers_romanian_deadlift_over_dumbbell_deadlift():
