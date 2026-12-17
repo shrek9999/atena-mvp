@@ -5084,7 +5084,7 @@
       "weight_plate"
     ],
     "loading_potential": "low",
-    "training_role": "skill",
+    "training_role": "mobility",
     "time_based": false,
     "target_regions": [
       "shoulder"
@@ -5095,9 +5095,13 @@
     "functional_components": [],
     "movement_pattern": "squat",
     "training_purposes": [
+      "stability",
+      "trunk_bracing",
+      "balance",
+      "coordination",
       "skill",
-      "functional_fitness",
-      "mobility"
+      "mobility",
+      "functional_fitness"
     ],
     "stability_role": "supporting",
     "stability_focus": [
