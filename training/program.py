@@ -1571,12 +1571,16 @@ def generate_program(
             # session. These are additional patterns, never substitutes for the
             # omitted loaded hinge or an unavailable pull.
             fallback_patterns = (
-                ["hip_extension"]
+                []
                 if planning_goal == "fat_loss" and p["session_minutes"] <= 30
                 else (
-                    ["hip_extension", "lunge"]
-                    if session_index % 2 == 0
-                    else ["horizontal_push", "squat"]
+                    (["hip_extension"] if session_index % 2 == 0 else ["lunge"])
+                    if planning_goal == "fat_loss"
+                    else (
+                        ["hip_extension", "lunge"]
+                        if session_index % 2 == 0
+                        else ["horizontal_push", "squat"]
+                    )
                 )
             )
             for fallback_pattern in fallback_patterns:
