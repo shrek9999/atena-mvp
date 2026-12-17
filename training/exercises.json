@@ -36,7 +36,7 @@
     "progressions": [
       "Sprednji počep",
       "Sprednji počep z dvema ročkama",
-      "Obremenjeni globoki počep skozi polno amplitudo"
+      "Obremenjeni globoki počep samo s stabilno podporo pod petami in potrjeno pripravljenostjo"
     ],
     "alternatives": [
       "Počep do klopi"
@@ -73,8 +73,7 @@
     ],
     "progression_ids": [
       "front_squat",
-      "dumbbell_squat_front_rack",
-      "loaded_deep_squat"
+      "dumbbell_squat_front_rack"
     ],
     "range_of_motion_guidance_sl": {
       "start_position": "Začni stoje, breme drži blizu prsnega koša, stopala v udobni širini.",
@@ -100,7 +99,8 @@
     ],
     "progressions_en": [
       "front_squat",
-      "Double-dumbbell front squat"
+      "Double-dumbbell front squat",
+      "Loaded full-range squat only with stable heel support and confirmed readiness"
     ],
     "alternatives_en": [
       "Squat to a bench"
@@ -1733,7 +1733,7 @@
       "push_up_incline"
     ],
     "progressions": [
-      "Feet-elevated push-up (advanced foot-elevation setting)"
+      "Skleca z nogami na povišani opori (napredna nastavitev višine)"
     ],
     "alternatives": [
       "dumbbell_bench_press"
@@ -1786,7 +1786,7 @@
       "wall_push_up"
     ],
     "progressions_en": [
-      "Feet-elevated push-up as an advanced foot-elevation setting."
+      "Feet-elevated push-up as an advanced foot-elevation setting"
     ],
     "alternatives_en": [
       "dumbbell_bench_press"
@@ -4866,7 +4866,7 @@
       "Reaching squat"
     ],
     "progressions": [
-      "Goblet squat with gradually increased external load"
+      "Goblet počep s postopnim povečevanjem zunanje obremenitve"
     ],
     "alternatives": [],
     "warnings": [
