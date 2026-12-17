@@ -820,7 +820,7 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         })
     if goal == "fat_loss" and pattern == "locomotion":
         prescription.update({
-            "work_seconds": (480 if session_minutes <= 30 else max(600, min(1200, session_minutes * 20))) if integrated_z2 else max(900, (session_minutes - 15) * 60),
+            "work_seconds": (600 if session_minutes <= 30 else max(600, min(1200, session_minutes * 20))) if integrated_z2 else max(900, (session_minutes - 15) * 60),
             "time_label": "aerobnega dela",
         })
     if session_minutes <= 30 and pattern in {
@@ -1289,10 +1289,33 @@ def generate_program(
                 "resolved_exercise_id": target_id,
                 "learning_only": bool(method and method.get("learning_only") is True),
                 "learning_task_only": bool(
-                    (method and method.get("learning_only") is True and target_id is None)
+                    (
+                        decision == "LEARN"
+                        and (
+                            method is None
+                            or method.get("learning_only") is True
+                            or target_id is None
+                            or (
+                                target_id is not None
+                                and (
+                                    next((item for item in reference_catalogue if item["id"] == target_id), {}).get("training_role") == "skill"
+                                    or (
+                                        next((item for item in reference_catalogue if item["id"] == target_id), {}).get("loading_potential") == "low"
+                                        and next((item for item in reference_catalogue if item["id"] == target_id), {}).get("loading_mode") == "bodyweight_or_fixed_environment"
+                                    )
+                                )
+                            )
+                        )
+                    )
                     or (
-                        target_id is not None
-                        and next((item for item in reference_catalogue if item["id"] == target_id), {}).get("training_role") == "skill"
+                        decision == "REGRESS"
+                        and (
+                            (method and method.get("learning_only") is True and target_id is None)
+                            or (
+                                target_id is not None
+                                and next((item for item in reference_catalogue if item["id"] == target_id), {}).get("training_role") == "skill"
+                            )
+                        )
                     )
                 ),
                 "learning_task_visible": bool(
@@ -1622,29 +1645,20 @@ def generate_program(
             # Add other genuine work patterns to keep a useful bodyweight/band
             # session. These are additional patterns, never substitutes for the
             # omitted loaded hinge or an unavailable pull.
-            fallback_patterns = (
-                []
-                if planning_goal == "fat_loss" and p["sessions_per_week"] >= 3 and session_index >= 2
-                else (
-                    (["squat", "horizontal_push"] if session_index % 2 == 1 else [])
-                    if planning_goal == "fat_loss" and p["sessions_per_week"] == 2 and p["session_minutes"] <= 30
-                    else (
-                        (["hip_extension", "lunge"] if session_index % 2 == 0 else ["lunge", "hip_extension"])
-                        if planning_goal == "fat_loss" and p["sessions_per_week"] >= 3 and p["session_minutes"] <= 30
-                        else (["squat", "horizontal_push"] if session_index % 2 == 1 else [])
-                        if planning_goal == "fat_loss" and p["session_minutes"] <= 30
-                        else (
-                            ["hip_extension", "lunge"]
-                            if planning_goal == "fat_loss"
-                            else (
-                                ["hip_extension", "lunge"]
-                                if session_index % 2 == 0
-                                else ["horizontal_push", "squat"]
-                            )
-                        )
-                    )
+            if planning_goal == "fat_loss" and p["sessions_per_week"] >= 3 and session_index >= 2:
+                fallback_patterns = []
+            elif planning_goal == "fat_loss":
+                fallback_patterns = (
+                    ["hip_extension", "lunge"]
+                    if session_index % 2 == 0
+                    else ["lunge", "hip_extension"]
                 )
-            )
+            else:
+                fallback_patterns = (
+                    ["hip_extension", "lunge"]
+                    if session_index % 2 == 0
+                    else ["lunge", "hip_extension"]
+                )
             for fallback_pattern in fallback_patterns:
                 if fallback_pattern not in patterns and len(patterns) < 6:
                     patterns.append(fallback_pattern)
@@ -1981,7 +1995,14 @@ def generate_program(
                     })
                     continue
                 target = next((item for item in reference_catalogue if item["id"] == target_id), None)
-                if target is not None and target.get("training_role") == "skill":
+                if target is not None and (
+                    target.get("training_role") == "skill"
+                    or (
+                        structured_decision["decision"] == "LEARN"
+                        and target.get("loading_potential") == "low"
+                        and target.get("loading_mode") == "bodyweight_or_fixed_environment"
+                    )
+                ):
                     movement_adaptation_events.append({
                         "pattern": pattern,
                         "tasks": affected_tasks,
@@ -2542,7 +2563,11 @@ def generate_program(
                 optional_equipment = [item for item in optional_equipment if item != "bodyweight"]
             selected_equipment = candidate["equipment"] + optional_equipment[:1]
             regressions = safe_references(candidate["regressions"], candidate["id"], effective_pattern)
-            progressions = safe_references(candidate["progressions"], candidate["id"], effective_pattern)
+            progressions = safe_references(
+                candidate.get("progression_ids") or candidate["progressions"],
+                candidate["id"],
+                effective_pattern,
+            )
             alternatives = [
                 value for value in safe_references(candidate["alternatives"], candidate["id"], effective_pattern)
                 if value not in regressions
