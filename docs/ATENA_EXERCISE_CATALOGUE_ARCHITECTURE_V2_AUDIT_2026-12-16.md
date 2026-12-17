@@ -3,7 +3,8 @@
 
 **Date:** 2026-12-16  
 **Repository:** `shrek9999/atena-mvp`  
-**Source branch:** `feat/strict-six-pattern-program-gate-20261203`  
+**Original audit source branch:** `feat/strict-six-pattern-program-gate-20261203`  
+**Reconciled data snapshot:** `feat/loaded-strength-selection-v2-20261217`, 17 December 2026  
 **Source file:** `training/exercises.json`  
 **Source blob:** `f659b48c2c4b743206bf8cac0c6d7b67f5972e51`  
 **Working branch:** `docs/exercise-catalogue-v2-audit-20261216`  
@@ -58,6 +59,8 @@ The source file contains 128 records, with the following distribution:
 Additional verified facts:
 
 - 61 records have `training_role=main`.
+- All 128 records have explicit `movement_pattern`, `movement_family` and boolean `unilateral` metadata; 34 are marked unilateral/per-side and 94 bilateral/default.
+- Catalogue validation now rejects missing or invalid program patterns, movement families, loading modes and laterality flags.
 - 31 machine-readable `progression_ids` links exist across 24 source records.
 - There are 155 free-text regression entries, 151 free-text progression entries and 68 free-text alternatives. These are not equivalent to validated machine-readable links.
 - All 31 current progression IDs resolve to a record and remain within the same current `pattern` and training role; no missing IDs or pattern-crossing links were found in this pass.
