@@ -66,7 +66,7 @@
 | `bodyweight_hip_hinge` | Bodyweight hip hinge | hinge | ACTIVE — learning/skill only; never a main strength work set. |
 | `supported_single_leg_rdl` | Supported single-leg hip hinge | hinge | ACTIVE — balance/stability role only; never a substitute for loaded bilateral hinge work. |
 | `air_squat` | Air squat | squat | ACTIVE |
-| `reaching_squat` | Reaching squat | squat | ACTIVE — mobility/skill learning only; not eligible for a loaded strength work set. |
+| `reaching_squat` | Reaching squat | squat | ACTIVE — functional/mobility learning only; excluded from strength, hypertrophy and fat-loss work-set selection. |
 | `dumbbell_squat_side` | Dumbbell squat at sides | squat | LEGACY — excluded from default selection; retain record and ID until references/dependency migration is audited |
 | `dumbbell_squat_front_rack` | Dumbbell front-rack squat | squat | ACTIVE — one dumbbell or one kettlebell in a front-rack position; distinct from the two-dumbbell version. |
 | `walking_lunge` | Walking lunge | lunge | ACTIVE |
