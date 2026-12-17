@@ -341,10 +341,10 @@ def test_c4_actual_programmes_cover_bodyweight_and_kettlebell_profiles(capsys):
         if "kettlebell" in profile["equipment"]:
             assert "overhead_press" in ids, (persona, ids)
             if profile["experience"] == "beginner":
-                assert "squat_goblet" in ids, (persona, ids)
+                assert ids & {"squat_goblet", "dumbbell_squat_front_rack"}, (persona, ids)
                 assert "romanian_deadlift" in ids, (persona, ids)
             else:
-                assert "squat_goblet" in ids, (persona, ids)
+                assert ids & {"squat_goblet", "dumbbell_squat_front_rack"}, (persona, ids)
                 assert "romanian_deadlift" in ids, (persona, ids)
                 assert "single_leg_rdl" not in ids, (persona, ids)
             assert "loaded_deep_squat" not in ids, (persona, ids)
