@@ -120,8 +120,14 @@ def validate_catalogue(exercises: object) -> None:
             or any(not isinstance(value, str) or not value.strip() for value in exercise["heel_support_options"])
         ):
             raise CatalogueValidationError(f"{exercise_id}: obvezna podpora pet mora imeti določene možnosti opore.")
-        if exercise["loading_mode"] == "external_load" and not (
-            (set(exercise["equipment"]) | set(exercise["equipment_any"])) & EXTERNAL_RESISTANCE_EQUIPMENT
+        if (
+            exercise["loading_mode"] == "external_load"
+            and isinstance(exercise.get("equipment"), list)
+            and isinstance(exercise.get("equipment_any"), list)
+            and not (
+                (set(exercise["equipment"]) | set(exercise["equipment_any"]))
+                & EXTERNAL_RESISTANCE_EQUIPMENT
+            )
         ):
             raise CatalogueValidationError(f"{exercise_id}: external_load zahteva opredeljeno zunanjo obremenitev.")
         if exercise.get("training_role") not in VALID_TRAINING_ROLES:
