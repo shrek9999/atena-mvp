@@ -60,7 +60,7 @@ Additional verified facts:
 - 61 records have `training_role=main`.
 - 31 machine-readable `progression_ids` links exist across 24 source records.
 - There are 155 free-text regression entries, 151 free-text progression entries and 68 free-text alternatives. These are not equivalent to validated machine-readable links.
-- All 40 existing progression IDs resolve to a record and remain within the same current `pattern`; no missing IDs or pattern-crossing links were found in this pass.
+- All 31 current progression IDs resolve to a record and remain within the same current `pattern` and training role; no missing IDs or pattern-crossing links were found in this pass.
 - 64 records have all four structured Slovenian ROM guidance fields. 64 do not; all 61 main-role exercises are covered.
 - All 128 records have English cue and warning fields, but **all 128 currently have Slovenian review status `needs_review`**. Do not treat presence of translated text as approved Slovenian content.
 - One record (`supported_split_squat`) has a populated `demonstration_reference_id`; the broader demonstration registry remains separately maintained. This field alone does not prove that the linked video plays in Preview.
