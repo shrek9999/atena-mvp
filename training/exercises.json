@@ -5170,7 +5170,7 @@
         "Allowing the trunk to collapse.",
         "Using a plate that is too heavy and losing trunk or positional control."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Lower only as far as you can keep your feet stable, balance and trunk control. Reach your arms forward as a counterbalance; use a light plate only if it improves control, not to add training load. Stop before your heels lift, balance is lost or your trunk collapses."
     },
     "safety_guidance_en": [
       "The light plate is a counterbalance to help organise the position, not a load to compete with. Do not force depth or an arm position that causes pain."
@@ -5178,7 +5178,15 @@
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
-    "catalogue_status": "active"
+    "catalogue_status": "active",
+    "range_of_motion": "Spusti se v nadzorovano globino, v kateri ohraniš stabilna stopala, ravnotežje in nadzor trupa. Roke iztegni naprej kot protiutež; lahek kolut uporabi samo, če izboljša nadzor, ne za dodatno obremenitev. Končaj gib pred dvigom pet, izgubo ravnotežja ali sesedanjem trupa.",
+    "range_of_motion_en": "Lower only as far as you can keep your feet stable, balance and trunk control. Reach your arms forward as a counterbalance; use a light plate only if it improves control, not to add training load. Stop before your heels lift, balance is lost or your trunk collapses.",
+    "range_of_motion_guidance_sl": {
+      "start_position": "Začni stoje s stopali v udobni širini, trupom pod nadzorom in rokami iztegnjenimi naprej.",
+      "target_range": "Spusti se samo do globine, pri kateri ohraniš stabilna stopala, ravnotežje in nadzor trupa.",
+      "control_criteria": "Pete ostanejo na tleh, kolena sledijo smeri stopal, trup se ne sesede. Roke ali lahek kolut služijo kot protiutež, ne kot cilj obremenitve.",
+      "adjustment": "Zmanjšaj globino ali uporabi stabilno oporo, če izgubiš ravnotežje. Kolut odstrani, če poslabša nadzor; preidi na počep z lastno težo šele, ko protiutež ni več potrebna."
+    }
   },
   {
     "id": "dumbbell_squat_side",
