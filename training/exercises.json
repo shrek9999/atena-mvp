@@ -1304,15 +1304,12 @@
       "Iskanje globine z upogibanjem hrbtenice."
     ],
     "regressions": [
-      "bodyweight_hip_hinge",
-      "supported_single_leg_rdl"
+      "bodyweight_hip_hinge"
     ],
     "progressions": [
-      "deadlift",
-      "single_leg_rdl"
+      "deadlift"
     ],
     "alternatives": [
-      "supported_single_leg_rdl",
       "deadlift"
     ],
     "warnings": [
@@ -1346,7 +1343,6 @@
       "trunk_control"
     ],
     "progression_ids": [
-      "single_leg_rdl",
       "deadlift"
     ],
     "range_of_motion_guidance_sl": {
@@ -1369,15 +1365,12 @@
       "Seeking more depth by bending the spine."
     ],
     "regressions_en": [
-      "bodyweight_hip_hinge",
-      "supported_single_leg_rdl"
+      "bodyweight_hip_hinge"
     ],
     "progressions_en": [
-      "deadlift",
-      "single_leg_rdl"
+      "deadlift"
     ],
     "alternatives_en": [
-      "supported_single_leg_rdl",
       "deadlift"
     ],
     "canonical_language": "en",
@@ -4378,6 +4371,8 @@
     "pattern": "hinge",
     "joint_type": "multi_joint",
     "goals": [
+      "strength",
+      "hypertrophy",
       "general_fitness"
     ],
     "equipment": [
@@ -4427,6 +4422,8 @@
     "functional_components": [],
     "movement_pattern": "hinge",
     "training_purposes": [
+      "strength",
+      "hypertrophy",
       "general_fitness"
     ],
     "stability_role": "incidental",
@@ -4514,8 +4511,6 @@
     "pattern": "hinge",
     "joint_type": "multi_joint",
     "goals": [
-      "hypertrophy",
-      "strength",
       "general_fitness",
       "functional"
     ],
@@ -4566,9 +4561,7 @@
     ],
     "movement_pattern": "hinge",
     "training_purposes": [
-      "hypertrophy",
-      "strength",
-      "general_fitness",
+      "skill",
       "functional_fitness"
     ],
     "stability_role": "incidental",
@@ -4652,7 +4645,6 @@
     "pattern": "hinge",
     "joint_type": "multi_joint",
     "goals": [
-      "strength",
       "functional"
     ],
     "equipment": [],
@@ -4698,7 +4690,7 @@
     "single_joint": false,
     "unilateral": true,
     "loading_potential": "moderate",
-    "training_role": "main",
+    "training_role": "stability",
     "time_based": false,
     "movement_family": "hip_hinge",
     "loading_mode": "bodyweight_or_fixed_environment",
@@ -4709,7 +4701,6 @@
     ],
     "movement_pattern": "hinge",
     "training_purposes": [
-      "strength",
       "functional_fitness",
       "balance"
     ],
@@ -7108,8 +7099,6 @@
     "pattern": "hinge",
     "joint_type": "multi_joint",
     "goals": [
-      "hypertrophy",
-      "strength",
       "mobility",
       "functional"
     ],
@@ -7152,7 +7141,7 @@
     ],
     "unilateral": true,
     "loading_potential": "moderate",
-    "training_role": "main",
+    "training_role": "stability",
     "time_based": false,
     "movement_family": "hip_hinge",
     "loading_mode": "mixed",
@@ -7163,8 +7152,6 @@
     ],
     "movement_pattern": "hinge",
     "training_purposes": [
-      "hypertrophy",
-      "strength",
       "mobility",
       "functional_fitness",
       "balance"
