@@ -112,6 +112,14 @@ def validate_catalogue(exercises: object) -> None:
             raise CatalogueValidationError(f"{exercise_id}: neveljaven loading_mode.")
         if exercise.get("catalogue_status") not in VALID_CATALOGUE_STATUSES:
             raise CatalogueValidationError(f"{exercise_id}: catalogue_status mora biti active ali legacy_only.")
+        if "heel_support_required" in exercise and not isinstance(exercise["heel_support_required"], bool):
+            raise CatalogueValidationError(f"{exercise_id}: heel_support_required mora biti true ali false.")
+        if exercise.get("heel_support_required") is True and (
+            not isinstance(exercise.get("heel_support_options"), list)
+            or not exercise["heel_support_options"]
+            or any(not isinstance(value, str) or not value.strip() for value in exercise["heel_support_options"])
+        ):
+            raise CatalogueValidationError(f"{exercise_id}: obvezna podpora pet mora imeti določene možnosti opore.")
         if exercise["loading_mode"] == "external_load" and not (
             (set(exercise["equipment"]) | set(exercise["equipment_any"])) & EXTERNAL_RESISTANCE_EQUIPMENT
         ):
@@ -283,7 +291,9 @@ def get_exercises(
     if language is not None and language not in {"en", "sl"}:
         raise CatalogueValidationError("language mora biti 'en' ali 'sl'.")
     records = load_catalogue(path)
+    equipment_filter_supplied = equipment is not None
     available = set(equipment or [])
+    available_with_bodyweight = available | {"bodyweight"}
     wanted_patterns = set(patterns or [])
     wanted_purposes = set(purposes or [])
     result = []
@@ -307,10 +317,14 @@ def get_exercises(
                 continue
         required = set(exercise["equipment"])
         optional_match = set(exercise["equipment_any"])
-        if available:
-            if not required.issubset(available | {"bodyweight"}):
+        if equipment_filter_supplied:
+            if not required.issubset(available_with_bodyweight):
                 continue
-            if optional_match and not (optional_match & (available | {"bodyweight"})):
+            if optional_match and not (optional_match & available_with_bodyweight):
+                continue
+            if exercise.get("heel_support_required") is True and not (
+                set(exercise.get("heel_support_options", [])) & available
+            ):
                 continue
         result.append(exercise)
     return result
