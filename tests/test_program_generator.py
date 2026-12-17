@@ -1459,6 +1459,12 @@ def test_strength_work_gate_rejects_skill_balance_mobility_and_low_potential_wit
         "training_purposes": ["strength"],
         "loading_mode": "bodyweight_or_fixed_environment",
     }, True)
+    assert _is_strength_work_candidate({
+        "training_role": "main",
+        "loading_potential": "low",
+        "training_purposes": ["strength"],
+        "loading_mode": "external_load",
+    }, True)
 
 
 def test_bodyweight_only_beginner_can_keep_a_foundational_squat_work_set():
