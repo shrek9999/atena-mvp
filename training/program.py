@@ -1947,6 +1947,13 @@ def generate_program(
                     and set(item["equipment"]).issubset(available_for_regression)
                     and (not item["equipment_any"] or bool(set(item["equipment_any"]) & available_for_regression))
                     and bool(set(item["training_purposes"]) & allowed_purposes)
+                    and (
+                        planning_goal not in STRENGTH_RESISTANCE_GOALS
+                        or _is_strength_work_candidate(
+                            item,
+                            _has_external_resistance_available(set(p["equipment"])),
+                        )
+                    )
                     and item["pattern"] not in p["excluded_patterns"]
                     and item["id"] not in p["excluded_exercise_ids"]
                 ]
