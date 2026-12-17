@@ -1402,3 +1402,96 @@ def test_generated_exercises_include_reviewed_english_names():
     assert exercises
     assert all(exercise["name_en"].strip() for exercise in exercises)
     assert all(exercise["name_en"] != exercise["name"] or exercise["name"].isascii() for exercise in exercises)
+
+
+STRENGTH_WORK_PATTERNS = {
+    "squat", "hinge", "lunge", "horizontal_push", "horizontal_pull",
+    "vertical_push", "vertical_pull", "hip_extension",
+}
+
+
+@pytest.mark.parametrize("goal", ["strength", "strength_hypertrophy", "hypertrophy", "fat_loss"])
+def test_equipped_strength_pathways_never_fill_main_work_with_learning_or_low_load_drills(goal):
+    profile = {
+        **BASE,
+        "goal": goal,
+        "experience": "intermediate",
+        "equipment": [
+            "bodyweight", "barbell", "rack", "dumbbell", "kettlebell",
+            "bench", "pull_up_bar", "resistance_band", "anchor_point",
+        ],
+        "session_minutes": 60,
+    }
+    plan = generate_program(profile)
+    work = [
+        item
+        for session in plan["sessions"]
+        for item in session["exercises"]
+        if item["pattern"] in STRENGTH_WORK_PATTERNS
+        and item.get("program_component") != "metcon"
+    ]
+    assert work
+    for item in work:
+        assert item["training_role"] == "main", item["exercise_id"]
+        assert {"strength", "hypertrophy"} & set(item["training_purposes"]), item["exercise_id"]
+        assert item["loading_potential"] in {"moderate", "high"}, item["exercise_id"]
+
+
+def test_strength_work_gate_rejects_skill_balance_mobility_and_low_potential_with_weights():
+    from training.program import _is_strength_work_candidate
+
+    for role in ("skill", "stability", "mobility", "conditioning", "power", "accessory"):
+        assert not _is_strength_work_candidate({
+            "training_role": role,
+            "loading_potential": "high",
+            "training_purposes": ["strength"],
+            "loading_mode": "external_load",
+        }, True)
+    assert not _is_strength_work_candidate({
+        "training_role": "main",
+        "loading_potential": "low",
+        "training_purposes": ["strength"],
+        "loading_mode": "bodyweight_or_fixed_environment",
+    }, True)
+    assert _is_strength_work_candidate({
+        "training_role": "main",
+        "loading_potential": "moderate",
+        "training_purposes": ["strength"],
+        "loading_mode": "bodyweight_or_fixed_environment",
+    }, True)
+
+
+def test_bodyweight_only_beginner_can_keep_a_foundational_squat_work_set():
+    plan = generate_program({
+        **BASE,
+        "goal": "strength_hypertrophy",
+        "experience": "beginner",
+        "equipment": ["bodyweight"],
+    })
+    squats = [
+        item
+        for session in plan["sessions"]
+        for item in session["exercises"]
+        if item["pattern"] == "squat"
+    ]
+    assert squats
+    assert all(item["training_role"] == "main" for item in squats)
+    assert all("strength" in item["training_purposes"] or "hypertrophy" in item["training_purposes"] for item in squats)
+
+
+def test_strength_without_external_hinge_equipment_never_substitutes_a_skill_or_balance_drill():
+    plan = generate_program({
+        **BASE,
+        "goal": "strength_hypertrophy",
+        "experience": "beginner",
+        "equipment": ["bodyweight"],
+    })
+    hinge_work = [
+        item
+        for session in plan["sessions"]
+        for item in session["exercises"]
+        if item["pattern"] == "hinge"
+    ]
+    assert all(item["exercise_id"] not in {
+        "bodyweight_hip_hinge", "single_leg_rdl", "supported_single_leg_rdl"
+    } for item in hinge_work)
