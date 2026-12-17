@@ -555,4 +555,76 @@ Before implementation, three source-data defects must be addressed in a separate
 No exercise ID, learning module, demonstration, generator rule, database record or deployment was changed by this audit. The catalogue remains a decision draft pending owner review, exact demo mapping, Slovenian translation review and compatibility analysis.
 
 
-**Status: AUDIT DRAFT — not yet approved as the final canonical catalogue.** This document records a structured recommendation from the current source snapshot. It does not authorize code changes or deletion of catalogue entries.
+
+## 12. Owner-approved catalogue decisions — 2026-12-17
+
+The owner reviewed the curated catalogue and explicitly approved the recommendations in the preceding review. This section supersedes any conflicting earlier proposal in this document. It records the approved target direction; it does not authorize immediate deletion of legacy IDs or changes to application code.
+
+### 12.1 Approved exercise selection and naming
+
+The owner-approved active selection is the curated list supplied on 2026-12-17, with these explicit clarifications:
+
+- `two_dumbbell_squat`: **two dumbbells held at the shoulders**. This is a distinct two-dumbbell front-loaded squat.
+- `dumbbell_squat_front_rack`: **one dumbbell or one kettlebell in a front-rack position**. This is a distinct unilateral/asymmetrically loaded squat. Do not merge it with the two-dumbbell squat.
+- `loaded_deep_squat`: retain as a special loaded full-range squat drill; **heels must be supported/elevated** in its prescribed setup.
+- `rear_foot_elevated_split_squat`: user-facing canonical name **Bulgarian split squat**. Preserve the existing ID.
+- `dumbbell_deadlift`: user-facing name may state **dumbbell/kettlebell deadlift** only after the actual implement setup and coaching have been verified. Preserve the existing ID; do not create an ID containing a slash.
+- `glute_bridge`: one exercise with an explicit execution parameter for bilateral or single-leg mode, subject to readiness and coaching.
+- `bodyweight_hip_hinge`, `supported_single_leg_rdl`, and `single_leg_rdl`: move out of the ordinary loaded hinge/strength selection list and classify under learning, balance or stability roles as appropriate. They must not be used as automatic substitutes for loaded hinge work.
+- The owner-approved list intentionally omits several records from the current 128-record source catalogue. These are not to be silently reintroduced into the active selection. Preserve their legacy records and IDs until a separate reference/dependency audit approves archival or deactivation.
+
+### 12.2 Approved canonical family and variant rules
+
+- A movement family groups related exercises; it is not itself an executable exercise and must not appear as a selectable duplicate beside its variants.
+- A canonical exercise may have named variants when setup, loading mechanics, skill demand, coaching or safety materially differ.
+- Parameterize only genuine within-exercise adjustments: support, assistance, hand/foot elevation, bilateral/unilateral bridge mode, load position where validated, and dose.
+- TRX row and ring row may share a suspension-row family, but retain distinct setup metadata and exact demonstration mapping.
+- Overhead press is the vertical-press family; barbell, band and plate implementations remain distinct named variants. Dumbbell and kettlebell implementations require explicit verification before being presented as supported options.
+- Conditioning interval formats are prescription templates, not separate movement identities. Rowing, SkiErg and Air Bike remain distinct modalities.
+- Keep existing IDs stable. No rename, delete, merge or alias migration until all code references, saved plans, tests, analytics and video mappings have been audited.
+
+### 12.3 Critical programming rule — loaded strength work must remain loaded strength work
+
+**This is a non-negotiable generator requirement.** When the user selects a strength or muscle-mass programme and a loaded working set is prescribed, ATENA must select an exercise that genuinely trains the intended strength pattern under an appropriate, progressive resistance. It must not fill a loaded strength slot with a balance, coordination, mobility or unloaded motor-learning drill.
+
+Examples of prohibited substitutions:
+- Do not replace a loaded hinge/deadlift working exercise with `bodyweight_hip_hinge`.
+- Do not replace a loaded bilateral hinge with `single_leg_rdl` or `supported_single_leg_rdl` merely because those exercises are available or appear to be a progression.
+- Do not replace a loaded squat, press or row with an unloaded movement-screening or balance exercise simply to complete the programme template.
+- Do not treat a harder balance demand, longer tempo or more complex coordination task as equivalent to an increase in external resistance.
+
+Required selection logic:
+1. Identify the programme goal and the slot's intended movement pattern and training role (main strength/hypertrophy, accessory, skill/learning, stability/balance, mobility or conditioning).
+2. For a main strength/hypertrophy slot, require a valid resistance-bearing exercise with an explicit loading mode and a dose that can be progressed (e.g. external weight, band resistance, machine/cable resistance, or a suitably scalable bodyweight resistance exercise when it genuinely meets the slot's intent).
+3. Confirm that the user's available equipment supports the selected loading mode. The generator must not invent equipment or assume an anchor, rack, bench or safe household structure.
+4. Prescribe an explicit starting load or resistance target where the exercise supports it, together with sets, reps, tempo/ROM as applicable, rest and a progression rule. “Use a comfortable load” alone is not a sufficient prescription.
+5. Keep learning and stability drills in their own designated roles. They may precede, accompany or temporarily replace a loaded exercise only when a movement competency or safety gate requires it; explain the reason and do not represent the drill as equivalent strength work.
+6. If no suitable loaded option exists for the selected equipment/profile, state the limitation and select the closest genuinely loadable alternative only if it preserves the intended pattern and goal. Otherwise ask for equipment or disclose that the requested loaded work cannot be prescribed safely. Never silently substitute a balance drill.
+7. Validate that consecutive sessions progress through load, repetitions, sets, ROM or another goal-appropriate resistance variable while preserving technique and recovery. Do not use exercise complexity as a proxy for load progression.
+
+Every exercise eligible for a main strength/hypertrophy slot must therefore expose validated metadata for:
+- `training_role` and permitted programme goals;
+- `loading_mode` (external load, band/cable resistance, scalable bodyweight resistance, or unloaded skill only);
+- required/optional equipment and setup constraints;
+- load prescription capability and increment guidance;
+- rep/set/rest prescription bounds;
+- prerequisites, stop criteria and progression variables.
+
+**Hard exclusion:** exercises marked `unloaded_skill_only`, `balance_stability_only`, `mobility_only` or `coordination_only` cannot be selected to satisfy a main loaded strength/hypertrophy slot. A single-leg hinge may be selected for unilateral stability or accessory work when appropriate, but not as a substitute for the programme's loaded deadlift/hinge work.
+
+### 12.4 Implementation and verification gates
+
+Before code changes:
+- [ ] Convert the owner-approved list into a complete ID-by-ID disposition map covering all 128 source records: active distinct exercise, parameterized variant, learning/stability-only, conditional/special, or inactive legacy record.
+- [ ] Reconcile the list's explicit omissions against stored references; do not delete legacy records.
+- [ ] Correct the squat mapping: two dumbbells at shoulders versus one dumbbell/kettlebell front rack.
+- [ ] Verify Bulgarian split squat naming without changing its ID.
+- [ ] Verify dumbbell/kettlebell deadlift equipment setup and preserve `dumbbell_deadlift`.
+- [ ] Encode the loaded-strength selection gate and hard exclusions above.
+- [ ] Verify all main strength/hypertrophy exercises have valid loading modes, equipment requirements and prescription fields.
+- [ ] Verify generator output for no-equipment, kettlebell/dumbbell and fully equipped profiles; distinguish genuinely loadable bodyweight options from unloaded skill drills.
+- [ ] Add regression tests proving that bodyweight hinge and single-leg balance/stability drills cannot fill a main loaded hinge slot.
+- [ ] Review actual generated Strength & Muscle Mass programmes and at least two consecutive sessions per profile before implementation is considered complete.
+- [ ] Preserve the six learning modules, including the very-light-load overhead-press test; do not replace it with an unloaded arm raise.
+
+**Approval status:** owner-approved architecture and selection principles. **Implementation status:** not started by this document update. No application code, catalogue JSON, database, generator, deployment or production resource was changed.
