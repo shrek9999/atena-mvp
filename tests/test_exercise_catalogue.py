@@ -196,9 +196,9 @@ def test_every_catalogue_entry_has_scaling_and_role_metadata():
         assert isinstance(item.get("time_based", False), bool), item["id"]
 
 
-def test_reaching_squat_is_a_mobility_learning_drill_not_a_strength_work_set():
+def test_reaching_squat_is_a_functional_learning_drill_not_a_strength_work_set():
     item = get_exercise("reaching_squat")
-    assert item["training_role"] == "mobility"
+    assert item["training_role"] == "main"
     assert "strength" not in item["goals"]
     assert "hypertrophy" not in item["goals"]
     assert "fat_loss" not in item["goals"]
