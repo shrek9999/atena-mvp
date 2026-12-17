@@ -550,3 +550,41 @@ def test_main_hinge_exercises_require_external_loading_mode():
     for item in load_catalogue():
         if item["pattern"] == "hinge" and item["training_role"] == "main":
             assert item["loading_mode"] == "external_load", item["id"]
+
+
+def test_explicit_empty_equipment_means_no_external_equipment_is_available():
+    records = get_exercises(goal="strength", equipment=[], include_accessories=True)
+    assert all(item["loading_mode"] != "external_load" for item in records)
+
+
+def test_loaded_deep_squat_requires_stable_elevated_heel_support():
+    without_support = {
+        item["id"] for item in get_exercises(
+            goal="hypertrophy", equipment={"kettlebell"}, include_accessories=True
+        )
+    }
+    with_support = {
+        item["id"] for item in get_exercises(
+            goal="hypertrophy", equipment={"kettlebell", "heel_wedge"}, include_accessories=True
+        )
+    }
+    assert "loaded_deep_squat" not in without_support
+    assert "loaded_deep_squat" in with_support
+
+
+def test_owner_squat_implement_definitions_are_unambiguous():
+    two_dumbbells = get_exercise("two_dumbbell_squat")
+    single_front_rack = get_exercise("dumbbell_squat_front_rack")
+    assert two_dumbbells["load_configuration"] == "two_dumbbells_at_shoulders"
+    assert "both dumbbells" in " ".join(two_dumbbells["cues_en"]).lower()
+    assert single_front_rack["load_configuration"] == "single_implement_front_rack"
+    assert single_front_rack["equipment_any"] == ["dumbbell", "kettlebell"]
+
+
+def test_bent_over_row_supports_dumbbell_or_kettlebell():
+    options = {
+        item["id"] for item in get_exercises(
+            goal="strength", equipment={"kettlebell"}, patterns={"horizontal_pull"}
+        )
+    }
+    assert "dumbbell_bent_over_row" in options
