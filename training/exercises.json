@@ -8085,7 +8085,8 @@
     "goals": [
       "endurance",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "beginner",
@@ -8211,7 +8212,8 @@
       "endurance",
       "general_fitness",
       "functional",
-      "mobility"
+      "mobility",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "beginner",
@@ -8331,7 +8333,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "endurance",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [
       "bicycle"
@@ -9514,9 +9517,11 @@
       "Koleno izgubi smer nad stopalom.",
       "Siljenje v globino kljub izgubi nadzora."
     ],
-    "regressions": [],
+    "regressions": [
+      "Use stable hand support and reduce the depth until the whole foot and knee control remain consistent."
+    ],
     "progressions": [
-      "Enonožni počep z ročko"
+      "Increase controlled range and repeatable repetitions before adding any external load."
     ],
     "alternatives": [],
     "warnings": [
