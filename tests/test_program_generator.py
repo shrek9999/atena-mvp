@@ -1495,3 +1495,22 @@ def test_strength_without_external_hinge_equipment_never_substitutes_a_skill_or_
     assert all(item["exercise_id"] not in {
         "bodyweight_hip_hinge", "single_leg_rdl", "supported_single_leg_rdl"
     } for item in hinge_work)
+
+
+def test_equipped_horizontal_push_prefers_external_full_range_bench_press():
+    plan = generate_program({
+        **BASE,
+        "goal": "strength_hypertrophy",
+        "experience": "intermediate",
+        "equipment": ["bodyweight", "dumbbell", "bench"],
+        "session_minutes": 60,
+    })
+    presses = [
+        item
+        for session in plan["sessions"]
+        for item in session["exercises"]
+        if item["pattern"] == "horizontal_push"
+    ]
+    assert presses
+    assert any(item["exercise_id"] == "dumbbell_bench_press" for item in presses)
+    assert all(item["exercise_id"] != "push_up" for item in presses)
