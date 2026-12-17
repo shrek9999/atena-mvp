@@ -7,7 +7,7 @@ from typing import Iterable
 
 CATALOGUE_PATH = Path(__file__).with_name("exercises.json")
 REQUIRED_FIELDS = {
-    "id", "name", "name_en", "pattern", "joint_type", "goals", "equipment", "equipment_any", "catalogue_status",
+    "id", "name", "name_en", "pattern", "joint_type", "goals", "equipment", "equipment_any", "catalogue_status", "loading_mode",
     "movement_pattern", "training_purposes", "stability_role", "stability_focus",
     "level", "primary_muscles", "secondary_muscles", "cues", "common_errors",
     "regressions", "progressions", "alternatives", "warnings", "single_joint",
@@ -19,6 +19,7 @@ VALID_JOINT_TYPES = {"multi_joint", "single_joint"}
 VALID_LEVELS = {"beginner", "intermediate", "advanced"}
 VALID_GUIDANCE_REVIEW_STATUSES = {"needs_review", "reviewed", "approved"}
 VALID_LOADING_POTENTIALS = {"low", "moderate", "high"}
+VALID_LOADING_MODES = {"external_load", "mixed", "bodyweight_or_fixed_environment"}
 VALID_TRAINING_ROLES = {"main", "accessory", "mobility", "conditioning", "stability", "power", "skill"}
 VALID_CATALOGUE_STATUSES = {"active", "internal_support", "legacy_inactive"}
 VALID_ENDURANCE_TYPES = {"aerobic", "anaerobic", "muscular"}
@@ -107,6 +108,18 @@ def validate_catalogue(exercises: object) -> None:
             raise CatalogueValidationError(f"{exercise_id}: required_setup mora biti seznam ne-praznih nizov.")
         if exercise.get("loading_potential") not in VALID_LOADING_POTENTIALS:
             raise CatalogueValidationError(f"{exercise_id}: loading_potential mora biti low, moderate ali high.")
+        if exercise.get("loading_mode") not in VALID_LOADING_MODES:
+            raise CatalogueValidationError(f"{exercise_id}: loading_mode ni veljaven.")
+        if exercise.get("loading_mode") == "external_load":
+            external_implements = {
+                "barbell", "dumbbell", "kettlebell", "resistance_band",
+                "cable", "weight_plate", "household_load", "backpack",
+            }
+            declared_implements = set(exercise.get("equipment", [])) | set(exercise.get("equipment_any", []))
+            if not (external_implements & declared_implements):
+                raise CatalogueValidationError(
+                    f"{exercise_id}: external_load mora zahtevati ali dovoljevati zunanji upor."
+                )
         if exercise.get("training_role") not in VALID_TRAINING_ROLES:
             raise CatalogueValidationError(f"{exercise_id}: training_role ni veljaven.")
         if "metcon_eligible" in exercise:
