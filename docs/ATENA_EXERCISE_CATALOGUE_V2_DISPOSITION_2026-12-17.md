@@ -196,6 +196,7 @@ If no eligible exercise exists for any required pattern, the slot is omitted wit
 ## Implementation status
 
 - [x] Owner's approved selection list transcribed and compared against all 128 source IDs.
+- [x] All 128 records have explicit pattern, movement-pattern, movement-family, training-role, loading-mode, loading-potential and laterality mappings; catalogue validation enforces these fields.
 - [x] Every current source ID assigned an active or legacy disposition.
 - [x] Universal work-set eligibility gate added for all eight main resistance patterns; bilateral external hinge rule retained.
 - [x] One-leg hinge variants moved to stability role; bodyweight hinge remains skill-only.
@@ -203,7 +204,8 @@ If no eligible exercise exists for any required pattern, the slot is omitted wit
 - [x] Enforce active/internal/legacy status in the default catalogue selector while preserving historical ID lookup.
 - [x] Remove active progression/alternative references to the five legacy-inactive records.
 - [x] Require explicit `stable_heel_support` setup before selecting `loaded_deep_squat`.
-- [ ] Complete family/dose-template mappings for overhead press, suspension rows and conditioning intervals.
+- [x] Complete movement-family mapping for all 128 catalogue records.
+- [ ] Complete separate dose-template mappings for overhead press, suspension rows and conditioning intervals; these are not part of the exercise-ID mapping and remain a C2 task.
 - [ ] Verify every selected exercise's exact demonstration in Preview.
 - [ ] Run full offline test suite successfully and review generated programmes for all required profiles.
 - [x] Review PR #208 opened; not merged or deployed.
