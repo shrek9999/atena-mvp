@@ -1,5 +1,6 @@
 import pytest
 
+from training.catalogue import get_exercise
 from training.program import ProgramValidationError, generate_program, validate_profile
 
 
