@@ -1467,27 +1467,23 @@ def generate_program(
             )
         ]
 
-    # A beginner's unsupported bodyweight hinge drill is useful for learning,
-    # but it is not a reliable main strength/hypertrophy stimulus. When no external
-    # load is available, prefer a mechanically demanding hip-extension / knee-flexion
-    # option that can actually approach the target effort reserve.
-    if planning_goal in {"hypertrophy", "strength_hypertrophy"}:
-        has_external_load = bool({"barbell", "dumbbell", "kettlebell"} & set(p["equipment"]))
+    # A main hinge slot in a strength / hypertrophy programme must remain
+    # an externally loaded, bilateral hinge. Balance and unilateral skill demands
+    # are not substitutes for the intended loaded strength stimulus.
+    if planning_goal in {"strength", "hypertrophy", "strength_hypertrophy"}:
+        available_hinge_load = {"barbell", "dumbbell", "kettlebell"} & set(p["equipment"])
+        loaded_hinge_ids = {"romanian_deadlift", "deadlift", "dumbbell_deadlift"}
         hinge_candidates = [
             item for item in by_pattern.get("hinge", [])
-            if item.get("loading_potential") in {"moderate", "high"}
-            and (
-                has_external_load
-                or (
-                    p["experience"] != "beginner"
-                    and item["id"] != "single_leg_rdl"
-                )
-            )
+            if item.get("id") in loaded_hinge_ids
+            and item.get("training_role") == "main"
+            and item.get("loading_mode") == "external_load"
+            and item.get("unilateral") is not True
+            and available_hinge_load
         ]
-        if not hinge_candidates:
-            hinge_candidates = by_pattern.get("hip_extension", []) + by_pattern.get("knee_flexion", [])
-        if hinge_candidates:
-            by_pattern["hinge"] = hinge_candidates
+        # Never relabel a bridge, leg curl, single-leg balance drill or unloaded
+        # hinge-learning task as the programme's hinge work set.
+        by_pattern["hinge"] = hinge_candidates
 
     plans = []
     used_counts: Counter[str] = Counter()
@@ -1868,6 +1864,43 @@ def generate_program(
                 if target is None or target["pattern"] != pattern:
                     raise ProgramValidationError(f"Izbrana učna različica {target_id} za {pattern} ni v potrjenem katalogu.")
                 candidates = [target]
+
+            if (
+                planning_goal in {"strength", "hypertrophy", "strength_hypertrophy"}
+                and pattern == "hinge"
+            ):
+                loaded_hinge_ids = {"romanian_deadlift", "deadlift", "dumbbell_deadlift"}
+                explicitly_selected_id = (
+                    structured_decision.get("selected_exercise_id")
+                    if structured_decision and structured_decision.get("decision") == "READY"
+                    else None
+                )
+                if explicitly_selected_id and explicitly_selected_id not in loaded_hinge_ids:
+                    raise ProgramValidationError(
+                        f"Vaja {explicitly_selected_id} je učna ali enonožna stabilnostna različica; "
+                        "ne more nadomestiti obremenjene glavne vaje za hinge."
+                    )
+                candidates = [
+                    item for item in candidates
+                    if item.get("id") in loaded_hinge_ids
+                    and item.get("training_role") == "main"
+                    and item.get("loading_mode") == "external_load"
+                    and item.get("unilateral") is not True
+                ]
+                if not candidates:
+                    missing_patterns.add(pattern)
+                    movement_adaptation_events.append({
+                        "pattern": "hinge",
+                        "tasks": affected_tasks,
+                        "action": "omitted_no_loaded_hinge_available",
+                        "message": (
+                            "Za glavni hinge sklop vadbe za moč oziroma mišično maso ni na voljo "
+                            "ustrezne obremenjene dvostranske vaje. ATENA ne bo uporabila enonožnega "
+                            "predklona, vaje za ravnotežje ali neobremenjene učne naloge kot nadomestila. "
+                            "Dodaj ustrezno utež oziroma izberi drug varen obremenjen vzorec."
+                        ),
+                    })
+                    continue
 
             if not candidates:
                 # A vertical pull requires a safely available bar, band anchor or equivalent equipment.
