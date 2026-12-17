@@ -25,21 +25,18 @@ def _pattern_exercises(plan, pattern):
     ]
 
 
-def test_learn_decision_selects_air_squat_and_adds_learning_task():
+def test_learn_decision_keeps_low_potential_air_squat_in_learning_block_not_work_set():
     decision = build_movement_decision(
         "squat", "LEARN",
         selected_learning_method="air_squat_counterweight",
         decision_reason="Najprej utrdi osnovno koordinacijo in ravnotežje.",
     )
     plan = generate_program(BASE, movement_decisions={"squat": decision})
-    squats = _pattern_exercises(plan, "squat")
-    assert squats
-    assert all(item["exercise_id"] == "air_squat" for item in squats)
-    assert all(item["prescription"]["sets"] <= 2 for item in squats)
-    assert all(item["prescription"]["rir"] >= 3 for item in squats)
+    assert not _pattern_exercises(plan, "squat")
     tasks = [task for session in plan["sessions"] for task in session["learning_tasks"]]
     assert tasks
     assert all(task["method_id"] == "air_squat_counterweight" for task in tasks)
+    assert all(task["exercise_id"] == "air_squat" for task in tasks)
 
 
 def test_unselected_core_patterns_remain_unassessed_and_are_omitted_from_the_programme():
@@ -50,7 +47,11 @@ def test_unselected_core_patterns_remain_unassessed_and_are_omitted_from_the_pro
     )
     plan = generate_program(BASE, movement_decisions={"squat": squat})
 
-    assert _pattern_exercises(plan, "squat")
+    assert not _pattern_exercises(plan, "squat")
+    assert any(
+        task["movement_pattern"] == "squat" and task["method_id"] == "bodyweight_squat"
+        for session in plan["sessions"] for task in session["learning_tasks"]
+    )
     for pattern in ("hinge", "horizontal_push", "horizontal_pull", "vertical_push", "lunge"):
         assert not _pattern_exercises(plan, pattern), pattern
         decision = plan["movement_adaptation"]["structured_decisions"][pattern]
@@ -58,18 +59,18 @@ def test_unselected_core_patterns_remain_unassessed_and_are_omitted_from_the_pro
         assert decision["omission_reason"] == "not_selected_for_current_programme"
 
 
-def test_standard_bodyweight_squat_is_primary_and_air_squat_remains_a_regression():
+def test_bodyweight_squat_learn_decision_is_separate_from_resistance_work():
     decision = build_movement_decision(
         "squat", "LEARN",
         selected_learning_method="bodyweight_squat",
         decision_reason="Najprej učenje osnovnega počepa z lastno težo.",
     )
     plan = generate_program(BASE, movement_decisions={"squat": decision})
-    squats = _pattern_exercises(plan, "squat")
-    assert squats
-    assert all(item["exercise_id"] == "air_squat" for item in squats)
+    assert not _pattern_exercises(plan, "squat")
     tasks = [task for session in plan["sessions"] for task in session["learning_tasks"]]
-    assert any(task["method_id"] == "bodyweight_squat" for task in tasks)
+    squat_task = next(task for task in tasks if task["movement_pattern"] == "squat")
+    assert squat_task["method_id"] == "bodyweight_squat"
+    assert squat_task["exercise_id"] == "air_squat"
 
 
 def test_dowel_hinge_learning_task_uses_a_catalogue_supported_low_skill_variant():
@@ -368,7 +369,11 @@ def test_needs_support_without_compatible_equipment_omits_only_that_pattern():
             "vertical_push": vertical_push,
         },
     )
-    assert _pattern_exercises(plan, "squat")
+    assert not _pattern_exercises(plan, "squat")
+    assert any(
+        task["movement_pattern"] == "squat" and task["method_id"] == "bodyweight_squat"
+        for session in plan["sessions"] for task in session["learning_tasks"]
+    )
     assert not _pattern_exercises(plan, "horizontal_pull")
     assert not _pattern_exercises(plan, "vertical_push")
     assert row["decision"] == "LEARN"
