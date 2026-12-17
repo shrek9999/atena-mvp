@@ -669,9 +669,10 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
             # sets, 5x5, with a full five-minute recovery for main compound lifts.
             sets, reps, rir, rest = 5, "5", 2, 300
         elif level == "advanced" and pattern in {"horizontal_pull", "vertical_pull"}:
-            # Keep auxiliary pulling strong but compact so two 5x5 main lifts
-            # can retain their full five-minute recovery inside a 60-minute session.
-            sets, reps, rir, rest = 3, "6–8", 2, 90
+            # At 75+ minutes, four pulling sets balance the weekly volume against
+            # 5x5 pressing without changing the main-lift prescription. Shorter
+            # sessions retain three sets to protect the time budget.
+            sets, reps, rir, rest = (4 if session_minutes >= 75 else 3), "6–8", 2, 90
         elif pattern in {"squat", "hinge"}:
             if level == "beginner":
                 sets, reps, rir, rest = 3, "8–12", 3, 120
@@ -1613,8 +1614,10 @@ def generate_program(
         and not (external_load_items & set(p["equipment"]))
         and all(
             movement_decisions_by_pattern.get(pattern, {}).get("decision") in {"READY", "LEARN"}
-            and movement_decisions_by_pattern.get(pattern, {}).get("learning_task_only") is not True
-
+            and (
+                pattern == "squat"
+                or movement_decisions_by_pattern.get(pattern, {}).get("learning_task_only") is not True
+            )
             for pattern in core_starting_patterns
         )
         and all(
@@ -2787,7 +2790,19 @@ def generate_program(
         if p["session_minutes"] <= 30 and 3 <= len(selected) <= 4:
             current_work_sets = sum(item["prescription"]["sets"] for item in selected)
             if current_work_sets < 7:
-                selected[0]["prescription"]["sets"] += 1
+                # The compact-session minimum applies to resistance work only.
+                # Never add a second aerobic block/set to integrated Z2 merely
+                # because the total work-set count is low.
+                first_resistance = next(
+                    (
+                        item for item in selected
+                        if item.get("program_component") == "resistance"
+                        and item.get("pattern") in STRENGTH_RESISTANCE_PATTERNS
+                    ),
+                    None,
+                )
+                if first_resistance is not None:
+                    first_resistance["prescription"]["sets"] += 1
 
         # Pair complementary compound movements into simple supersets only
         # for the non-advanced combined strength-and-muscle pathway. Advanced
