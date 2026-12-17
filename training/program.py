@@ -826,6 +826,8 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         })
     if goal == "fat_loss" and pattern == "locomotion":
         prescription.update({
+            # One continuous aerobic block, not multiple repeated 10–20 minute sets.
+            "sets": 1,
             "work_seconds": (600 if session_minutes <= 30 else max(600, min(1200, session_minutes * 20))) if integrated_z2 else max(900, (session_minutes - 15) * 60),
             "time_label": "aerobnega dela",
         })
