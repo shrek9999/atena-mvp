@@ -8,7 +8,7 @@ from typing import Iterable
 CATALOGUE_PATH = Path(__file__).with_name("exercises.json")
 REQUIRED_FIELDS = {
     "id", "name", "name_en", "pattern", "joint_type", "goals", "equipment", "equipment_any", "catalogue_status", "loading_mode", "unilateral",
-    "movement_pattern", "training_purposes", "stability_role", "stability_focus",
+    "movement_pattern", "movement_family", "training_purposes", "stability_role", "stability_focus",
     "level", "primary_muscles", "secondary_muscles", "cues", "common_errors",
     "regressions", "progressions", "alternatives", "warnings", "single_joint",
     "cues_en", "common_errors_en", "warnings_en", "canonical_language",
@@ -26,6 +26,19 @@ VALID_ENDURANCE_TYPES = {"aerobic", "anaerobic", "muscular"}
 VALID_MOVEMENT_PATTERNS = {
     "squat", "lunge", "hinge", "hip_extension", "push", "pull", "carry", "trunk_control",
     "locomotion", "conditioning", "mobility", "balance", "coordination", "accessory",
+}
+VALID_MOVEMENT_FAMILIES = {
+    "knee_dominant", "single_leg_knee_dominant", "hip_hinge", "hip_extension",
+    "upper_push", "upper_pull", "loaded_carry", "trunk_control", "accessory",
+    "power", "knee_flexion", "locomotion", "conditioning", "mobility",
+    "balance", "coordination", "squat_to_press",
+}
+VALID_PROGRAM_PATTERNS = {
+    "squat", "lunge", "hinge", "hip_extension", "horizontal_push",
+    "vertical_push", "vertical_pull", "horizontal_pull", "carry",
+    "anti_rotation", "trunk_stability", "accessory", "jump", "hinge_power",
+    "knee_flexion", "locomotion", "conditioning", "mobility",
+    "mobility_stretch", "balance", "coordination",
 }
 # MetCon readiness uses the six user-facing assessed patterns (not the
 # catalogue's coarser movement_pattern taxonomy).
@@ -89,8 +102,12 @@ def validate_catalogue(exercises: object) -> None:
             raise CatalogueValidationError(f"{exercise_id}: progression_ids mora biti seznam enoličnih ID-jev vaj.")
         if "unilateral" in exercise and not isinstance(exercise["unilateral"], bool):
             raise CatalogueValidationError(f"{exercise_id}: unilateral mora biti true ali false.")
+        if exercise["pattern"] not in VALID_PROGRAM_PATTERNS:
+            raise CatalogueValidationError(f"{exercise_id}: neveljaven pattern.")
         if exercise["movement_pattern"] not in VALID_MOVEMENT_PATTERNS:
             raise CatalogueValidationError(f"{exercise_id}: neveljaven movement_pattern.")
+        if exercise["movement_family"] not in VALID_MOVEMENT_FAMILIES:
+            raise CatalogueValidationError(f"{exercise_id}: neveljaven movement_family.")
         if not isinstance(exercise["training_purposes"], list) or not exercise["training_purposes"] or not set(exercise["training_purposes"]).issubset(VALID_TRAINING_PURPOSES):
             raise CatalogueValidationError(f"{exercise_id}: training_purposes vsebuje neveljavne ali manjkajoče oznake.")
         if exercise["stability_role"] not in VALID_STABILITY_ROLES:
