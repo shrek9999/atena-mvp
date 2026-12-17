@@ -102,6 +102,9 @@ def validate_catalogue(exercises: object) -> None:
             raise CatalogueValidationError(f"{exercise_id}: stability_focus ne sme biti prazen, ko je stabilnostni namen določen.")
         if exercise.get("catalogue_status") not in VALID_CATALOGUE_STATUSES:
             raise CatalogueValidationError(f"{exercise_id}: catalogue_status ni veljaven.")
+        required_setup = exercise.get("required_setup", [])
+        if not isinstance(required_setup, list) or not all(isinstance(value, str) and value for value in required_setup):
+            raise CatalogueValidationError(f"{exercise_id}: required_setup mora biti seznam ne-praznih nizov.")
         if exercise.get("loading_potential") not in VALID_LOADING_POTENTIALS:
             raise CatalogueValidationError(f"{exercise_id}: loading_potential mora biti low, moderate ali high.")
         if exercise.get("training_role") not in VALID_TRAINING_ROLES:
