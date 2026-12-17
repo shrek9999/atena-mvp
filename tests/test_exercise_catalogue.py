@@ -204,18 +204,27 @@ def test_loaded_deep_squat_declares_mandatory_heel_support():
     }
 
 
-def test_owner_retired_exercises_remain_resolvable_but_are_not_in_default_selection():
+def test_internal_support_and_legacy_exercises_are_separated_from_public_selection():
+    internal_ids = {
+        "one_arm_row", "band_lat_pulldown", "long_lever_glute_bridge",
+        "single_leg_box_squat", "kettlebell_one_arm_row",
+    }
     legacy_ids = {
-        "one_arm_row", "band_lat_pulldown", "dumbbell_squat_side", "lateral_lunge",
-        "inverted_row_table", "kettlebell_one_arm_row", "long_lever_glute_bridge",
-        "single_leg_box_squat", "push_up_decline", "kettlebell_lateral_deadlift",
+        "dumbbell_squat_side", "lateral_lunge", "inverted_row_table",
+        "push_up_decline", "kettlebell_lateral_deadlift",
     }
     by_id = {item["id"]: item for item in load_catalogue()}
     assert len(by_id) == 128
+    assert all(by_id[exercise_id]["catalogue_status"] == "internal_support" for exercise_id in internal_ids)
     assert all(by_id[exercise_id]["catalogue_status"] == "legacy_inactive" for exercise_id in legacy_ids)
-    selected_ids = {item["id"] for item in get_exercises(include_accessories=True, include_learning=True)}
-    assert not selected_ids.intersection(legacy_ids)
-    assert all(get_exercise(exercise_id) is not None for exercise_id in legacy_ids)
+    public_ids = {item["id"] for item in get_exercises(include_accessories=True, include_learning=True)}
+    assert not public_ids.intersection(internal_ids | legacy_ids)
+    internal_available = {
+        item["id"] for item in get_exercises(include_accessories=True, include_learning=True, include_internal=True)
+    }
+    assert internal_ids <= internal_available
+    assert not internal_available.intersection(legacy_ids)
+    assert all(get_exercise(exercise_id) is not None for exercise_id in internal_ids | legacy_ids)
 
 
 def test_bodyweight_hip_hinge_is_marked_as_a_low_load_skill_drill():
@@ -227,9 +236,9 @@ def test_bodyweight_hip_hinge_is_marked_as_a_low_load_skill_drill():
 
 def test_household_supports_enable_safe_home_variants_in_catalogue():
     available = {"bodyweight", "chair", "towel", "wall", "household_support", "household_load"}
-    ids = {item["id"] for item in get_exercises(equipment=available, include_accessories=True)}
-    assert {"slider_leg_curl", "elevated_heel_hip_lift", "farmer_carry_bodyweight"} <= ids
-    assert not ids.intersection({"single_leg_box_squat", "inverted_row_table", "kettlebell_one_arm_row"})
+    ids = {item["id"] for item in get_exercises(equipment=available, include_accessories=True, include_internal=True)}
+    assert {"slider_leg_curl", "elevated_heel_hip_lift", "farmer_carry_bodyweight", "single_leg_box_squat"} <= ids
+    assert not ids.intersection({"inverted_row_table", "kettlebell_one_arm_row"})
 
 
 def test_endurance_and_mobility_pools_are_distinct_and_present():
