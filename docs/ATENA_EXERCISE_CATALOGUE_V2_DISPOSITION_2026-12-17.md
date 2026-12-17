@@ -159,9 +159,29 @@
 | `barbell_thruster` | Barbell thruster | conditioning | ACTIVE |
 | `jumping_jacks` | Jumping jacks | conditioning | ACTIVE |
 
-## Loaded strength selection gate
+## Universal loaded-strength work-set gate
 
-For `strength`, `hypertrophy` and `strength_hypertrophy` programmes, a main hinge slot must use a bilateral, externally loaded hinge from this approved set:
+For `strength`, `hypertrophy`, `strength_hypertrophy` and resistance work inside `fat_loss` programmes, all eight main resistance patterns are subject to one shared eligibility gate:
+
+- squat
+- hinge
+- lunge
+- horizontal push
+- horizontal pull
+- vertical push
+- vertical pull
+- hip extension
+
+A candidate may fill a main work slot only when:
+1. `training_role == "main"`;
+2. `training_purposes` includes `strength` or `hypertrophy`;
+3. `loading_mode` is a recognized resistance mode;
+4. `loading_potential` is appropriate for the profile; low-potential bodyweight starting drills are allowed only for a bodyweight-only profile, while externally loaded low-potential options remain eligible when the exercise is explicitly a real loaded main exercise;
+5. mandatory equipment, optional equipment and required setup are all compatible with the user's declared equipment.
+
+A `LEARN` decision that resolves to a low-potential unloaded drill remains in the separate learning task. It is not a work set. A pattern marked `needs_support` is omitted from loaded work if no genuinely suitable supported main exercise exists. A valid loaded regression (for example a supported split squat with an external implement) can remain a work exercise.
+
+The hinge slot has an additional strict rule: it must use a bilateral externally loaded hinge. The currently approved main hinge IDs are:
 
 - `romanian_deadlift`
 - `deadlift`
@@ -169,13 +189,15 @@ For `strength`, `hypertrophy` and `strength_hypertrophy` programmes, a main hing
 
 The generator must not use `bodyweight_hip_hinge`, `supported_single_leg_rdl`, `single_leg_rdl`, a bridge, a leg curl, or another balance/skill exercise to fill the main hinge slot. If suitable external resistance is unavailable, the hinge work slot is omitted and the limitation is reported. It is not silently replaced by another movement pattern.
 
-The same role principle applies across the catalogue: a main strength/hypertrophy slot must be filled by a valid work exercise, not by a learning-only, mobility-only, balance-only or coordination-only drill.
+For horizontal push, when a full-ROM external bench-press option is available and appropriate, the generator prefers it over a bodyweight push-up. If the required bench setup is unavailable, a sufficiently demanding push-up remains a valid bodyweight resistance exercise; a shortened floor press is not promoted solely because dumbbells are present.
+
+If no eligible exercise exists for any required pattern, the slot is omitted with a clear reason. It is never backfilled with a learning, balance, stability, mobility, power or accessory drill. Explicit user-selected exercises are checked against the same role, loading and equipment rules.
 
 ## Implementation status
 
 - [x] Owner's approved selection list transcribed and compared against all 128 source IDs.
 - [x] Every current source ID assigned an active or legacy disposition.
-- [x] Loaded bilateral hinge guard added to the generator.
+- [x] Universal work-set eligibility gate added for all eight main resistance patterns; bilateral external hinge rule retained.
 - [x] One-leg hinge variants moved to stability role; bodyweight hinge remains skill-only.
 - [x] Misleading automatic RDL progression to single-leg RDL removed.
 - [x] Enforce active/internal/legacy status in the default catalogue selector while preserving historical ID lookup.
@@ -183,5 +205,7 @@ The same role principle applies across the catalogue: a main strength/hypertroph
 - [x] Require explicit `stable_heel_support` setup before selecting `loaded_deep_squat`.
 - [ ] Complete family/dose-template mappings for overhead press, suspension rows and conditioning intervals.
 - [ ] Verify every selected exercise's exact demonstration in Preview.
-- [ ] Run full offline test suite and review generated programmes for all required profiles.
-- [ ] Only after passing tests, open a review PR; do not merge or deploy without final verification.
+- [ ] Run full offline test suite successfully and review generated programmes for all required profiles.
+- [x] Review PR #208 opened; not merged or deployed.
+- [ ] Complete English ROM guidance for the remaining 55 main exercises and verify exact demonstrations in Preview.
+- [ ] Merge only after all CI checks pass and generated programmes are reviewed across the required equipment/profile matrix.
