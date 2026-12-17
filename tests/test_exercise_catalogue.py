@@ -571,6 +571,8 @@ def test_full_catalogue_mapping_covers_all_128_exercises_and_loading_metadata():
     assert len({item["id"] for item in records}) == len(records)
     for item in records:
         assert item["pattern"], item["id"]
+        assert item["movement_pattern"], item["id"]
+        assert item["movement_family"], item["id"]
         assert item["training_role"] in {
             "main", "accessory", "mobility", "conditioning", "stability", "power", "skill"
         }, item["id"]
@@ -596,4 +598,16 @@ def test_external_load_mode_must_declare_a_real_external_implement():
     item["equipment"] = ["bodyweight"]
     item["equipment_any"] = []
     with pytest.raises(CatalogueValidationError, match="zunanji upor"):
+        validate_catalogue(records)
+
+
+def test_catalogue_rejects_unknown_program_pattern_and_movement_family():
+    records = load_catalogue()
+    records[0]["pattern"] = "balance_skill"
+    with pytest.raises(CatalogueValidationError, match="pattern"):
+        validate_catalogue(records)
+
+    records = load_catalogue()
+    records[0]["movement_family"] = "miscellaneous"
+    with pytest.raises(CatalogueValidationError, match="movement_family"):
         validate_catalogue(records)
