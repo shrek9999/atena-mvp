@@ -1571,9 +1571,13 @@ def generate_program(
             # session. These are additional patterns, never substitutes for the
             # omitted loaded hinge or an unavailable pull.
             fallback_patterns = (
-                ["hip_extension", "lunge"]
-                if session_index % 2 == 0
-                else ["horizontal_push", "squat"]
+                ["hip_extension"]
+                if planning_goal == "fat_loss" and p["session_minutes"] <= 30
+                else (
+                    ["hip_extension", "lunge"]
+                    if session_index % 2 == 0
+                    else ["horizontal_push", "squat"]
+                )
             )
             for fallback_pattern in fallback_patterns:
                 if fallback_pattern not in patterns and len(patterns) < 6:
@@ -1624,6 +1628,17 @@ def generate_program(
                     patterns.append(learning_pattern)
         if compact_bodyweight_beginner:
             patterns = list(compact_work_patterns[session_index])
+            if no_external_hinge_load:
+                movement_adaptation_events.append({
+                    "pattern": "hinge",
+                    "tasks": [],
+                    "action": "omitted_no_loaded_hinge_available",
+                    "message": (
+                        "Za ta trening ni na voljo ustrezne obremenjene dvostranske vaje za hinge. "
+                        "ATENA je zato ohranila ločene učne naloge in izbrala druge primerne delovne vzorce; "
+                        "enonožni predklon ni uporabljen kot nadomestilo."
+                    ),
+                })
         warm_up_minutes = 5 if p["session_minutes"] <= 30 else (7 if p["session_minutes"] <= 60 else 10)
         camera_coordination_block = None
         if camera_coordination_exercise is not None:
