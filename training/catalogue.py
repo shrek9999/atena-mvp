@@ -110,12 +110,16 @@ def validate_catalogue(exercises: object) -> None:
             raise CatalogueValidationError(f"{exercise_id}: loading_potential mora biti low, moderate ali high.")
         if exercise.get("loading_mode") not in VALID_LOADING_MODES:
             raise CatalogueValidationError(f"{exercise_id}: loading_mode ni veljaven.")
-        if exercise.get("loading_mode") == "external_load":
+        if (
+            exercise.get("loading_mode") == "external_load"
+            and isinstance(exercise.get("equipment"), list)
+            and isinstance(exercise.get("equipment_any"), list)
+        ):
             external_implements = {
                 "barbell", "dumbbell", "kettlebell", "resistance_band",
                 "cable", "weight_plate", "household_load", "backpack",
             }
-            declared_implements = set(exercise.get("equipment", [])) | set(exercise.get("equipment_any", []))
+            declared_implements = set(exercise["equipment"]) | set(exercise["equipment_any"])
             if not (external_implements & declared_implements):
                 raise CatalogueValidationError(
                     f"{exercise_id}: external_load mora zahtevati ali dovoljevati zunanji upor."
