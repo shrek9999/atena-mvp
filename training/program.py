@@ -1496,7 +1496,7 @@ def generate_program(
     # A main hinge slot in a strength / hypertrophy programme must remain
     # an externally loaded, bilateral hinge. Balance and unilateral skill demands
     # are not substitutes for the intended loaded strength stimulus.
-    if planning_goal in {"strength", "hypertrophy", "strength_hypertrophy"}:
+    if planning_goal in {"strength", "hypertrophy", "strength_hypertrophy", "fat_loss"}:
         available_hinge_load = {"barbell", "dumbbell", "kettlebell"} & set(p["equipment"])
         loaded_hinge_ids = {"romanian_deadlift", "deadlift", "dumbbell_deadlift"}
         hinge_candidates = [
@@ -1557,6 +1557,27 @@ def generate_program(
             ) and not include_stability, include_stability,
             p["experience"], p["session_minutes"], p["fat_loss_conditioning"]
         )
+        no_external_hinge_load = not bool({"barbell", "dumbbell", "kettlebell"} & set(p["equipment"]))
+        has_safe_horizontal_pull_setup = bool(
+            {"dumbbell", "kettlebell", "barbell", "suspension_trainer", "gymnastic_rings"} & set(p["equipment"])
+            or {"resistance_band", "anchor_point"}.issubset(set(p["equipment"]))
+        )
+        if (
+            planning_goal in {"strength", "hypertrophy", "strength_hypertrophy", "fat_loss"}
+            and no_external_hinge_load
+            and not has_safe_horizontal_pull_setup
+        ):
+            # Add other genuine work patterns to keep a useful bodyweight/band
+            # session. These are additional patterns, never substitutes for the
+            # omitted loaded hinge or an unavailable pull.
+            fallback_patterns = (
+                ["hip_extension", "lunge"]
+                if session_index % 2 == 0
+                else ["horizontal_push", "squat"]
+            )
+            for fallback_pattern in fallback_patterns:
+                if fallback_pattern not in patterns and len(patterns) < 6:
+                    patterns.append(fallback_pattern)
         if (
             movement_decisions_by_pattern.get("horizontal_push", {}).get("decision") == "READY"
             and "horizontal_push" not in patterns
@@ -1913,7 +1934,7 @@ def generate_program(
                 ]
 
             if (
-                planning_goal in {"strength", "hypertrophy", "strength_hypertrophy"}
+                planning_goal in {"strength", "hypertrophy", "strength_hypertrophy", "fat_loss"}
                 and pattern == "hinge"
             ):
                 loaded_hinge_ids = {"romanian_deadlift", "deadlift", "dumbbell_deadlift"}
@@ -1941,7 +1962,7 @@ def generate_program(
                         "tasks": affected_tasks,
                         "action": "omitted_no_loaded_hinge_available",
                         "message": (
-                            "Za glavni hinge sklop vadbe za moč oziroma mišično maso ni na voljo "
+                            "Za glavni hinge sklop vadbe za moč, mišično maso ali zmanjšanje maščobne mase ni na voljo "
                             "ustrezne obremenjene dvostranske vaje. ATENA ne bo uporabila enonožnega "
                             "predklona, vaje za ravnotežje ali neobremenjene učne naloge kot nadomestila. "
                             "Dodaj ustrezno utež oziroma izberi drug varen obremenjen vzorec."
@@ -1950,11 +1971,17 @@ def generate_program(
                     continue
 
             if not candidates:
-                # A vertical pull requires a safely available bar, band anchor or equivalent equipment.
-                if pattern in {"vertical_pull", "vertical_push", "carry", "anti_rotation", "trunk_stability"}:
-                    missing_patterns.add(pattern)
-                    continue
                 missing_patterns.add(pattern)
+                movement_adaptation_events.append({
+                    "pattern": pattern,
+                    "tasks": affected_tasks,
+                    "action": "omitted_no_equipment_compatible_exercise",
+                    "message": (
+                        f"Vzorec {pattern} je izpuščen, ker razpoložljiva oprema in potrjena raven "
+                        "izvedbe ne omogočata ustrezne vaje. ATENA ga ne bo nadomestila z drugim "
+                        "gibalnim vzorcem ali z neustrezno različico."
+                    ),
+                })
                 continue
             # Rank variants by goal, experience and actual available loading.
             available_equipment = set(p["equipment"]) | {"bodyweight"}
