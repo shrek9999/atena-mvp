@@ -3,11 +3,11 @@
 **Date:** 2026-12-17  
 **Source:** `training/exercises.json` (128 records)  
 **Implementation branch:** `feat/loaded-strength-selection-v2-20261217`  
-**Status:** Owner-approved selection map; 118 records are active and 10 legacy records are preserved but excluded from default selection.
+**Status:** Owner-approved selection map; 118 records are active, 5 are hidden internal-support variants, and 5 are legacy-inactive.
 
 ## Rules
 
-- The owner-approved list is the active selection target. Each source record now has `catalogue_status=active` or `catalogue_status=legacy_inactive`. The default catalogue selector excludes legacy-inactive records; `get_exercise()` and `load_catalogue()` still resolve them for historical references. Do not delete or rename their IDs until stored plans, analytics, tests, video references and other dependencies are audited.
+- The owner-approved list is the active selection target. Each source record now has `catalogue_status=active`, `internal_support` or `legacy_inactive`. The default selector exposes only active records; the generator may use internal-support variants only when no active option fits the user's equipment and experience. Legacy-inactive records are excluded from both. `get_exercise()` and `load_catalogue()` still resolve every ID for historical references. Do not delete or rename their IDs until stored plans, analytics, tests, video references and other dependencies are audited.
 - A movement family is not an extra selectable exercise beside its variants.
 - Learning, stability, balance, conditional and dose-template roles must remain explicit; they are not interchangeable with main loaded strength work.
 - Preserve the six movement-learning modules and their exact assessment intent. The overhead-press learning task remains a very-light-load press, never an unloaded arm raise.
@@ -47,7 +47,7 @@
 | `barbell_bench_press` | Barbell bench press | horizontal_push | ACTIVE |
 | `overhead_press` | Overhead press (barbell, dumbbell or kettlebell) | vertical_push | ACTIVE — canonical vertical-press family reference; must resolve the implement and must not be selected as a duplicate beside its specific variant. |
 | `pull_up` | Pull-up | vertical_pull | ACTIVE |
-| `one_arm_row` | Single-arm dumbbell row | horizontal_pull | LEGACY — excluded from default selection; retain record and ID until references/dependency migration is audited |
+| `one_arm_row` | Single-arm dumbbell row | horizontal_pull | INTERNAL SUPPORT — hidden from default picker; generator fallback for supported beginner horizontal pull only when no active option fits. |
 | `farmer_carry` | Farmer's carry | carry | ACTIVE |
 | `pallof_press` | Pallof press | anti_rotation | ACTIVE |
 | `dead_bug` | Dead bug | trunk_stability | ACTIVE |
@@ -61,7 +61,7 @@
 | `dumbbell_floor_press` | Dumbbell floor press | horizontal_push | ACTIVE |
 | `band_row` | Resistance band row | horizontal_pull | ACTIVE |
 | `dumbbell_bent_over_row` | Bent-over dumbbell row | horizontal_pull | ACTIVE |
-| `band_lat_pulldown` | Band lat pulldown | vertical_pull | LEGACY — excluded from default selection; retain record and ID until references/dependency migration is audited |
+| `band_lat_pulldown` | Band lat pulldown | vertical_pull | INTERNAL SUPPORT — hidden from default picker; generator fallback only with a secure band anchor and no active vertical-pull option. |
 | `dumbbell_deadlift` | Dumbbell deadlift | hinge | ACTIVE |
 | `bodyweight_hip_hinge` | Bodyweight hip hinge | hinge | ACTIVE — learning/skill only; never a main strength work set. |
 | `supported_single_leg_rdl` | Supported single-leg hip hinge | hinge | ACTIVE — balance/stability role only; never a substitute for loaded bilateral hinge work. |
@@ -77,13 +77,13 @@
 | `trx_row` | Suspension trainer row | horizontal_pull | ACTIVE — suspension-row family; exact TRX setup/demo. |
 | `ring_row` | Ring row | horizontal_pull | ACTIVE — suspension-row variant; retain exact ring setup/demo. |
 | `inverted_row_table` | Inverted row under sturdy table | horizontal_pull | LEGACY — excluded from default selection; retain record and ID until references/dependency migration is audited |
-| `kettlebell_one_arm_row` | Single-arm kettlebell row | horizontal_pull | LEGACY — excluded from default selection; retain record and ID until references/dependency migration is audited |
+| `kettlebell_one_arm_row` | Single-arm kettlebell row | horizontal_pull | INTERNAL SUPPORT — hidden from default picker; fallback for kettlebell-only profiles when no active row variant fits. |
 | `chin_up` | Chin-up | vertical_pull | ACTIVE |
 | `foot_assisted_pull_up` | Vertical foot-assisted pull-up | vertical_pull | ACTIVE |
 | `barbell_overhead_press` | Barbell overhead press | vertical_push | ACTIVE — barbell-specific vertical-press variant. |
 | `band_overhead_press` | Resistance band overhead press | vertical_push | ACTIVE — band-specific vertical-press variant with anchor requirements. |
 | `single_leg_rdl` | Single-leg Romanian deadlift | hinge | ACTIVE — balance/stability role; may be used for appropriate unilateral accessory/functional work, not as the main loaded hinge. |
-| `long_lever_glute_bridge` | Long-lever hamstring bridge | hip_extension | LEGACY — excluded from default selection; retain record and ID until references/dependency migration is audited |
+| `long_lever_glute_bridge` | Long-lever hamstring bridge | hip_extension | INTERNAL SUPPORT — hidden from default picker; retained for historical progression and explicit internal use. |
 | `elevated_heel_hip_lift` | Elevated heel hamstring bridge | hip_extension | ACTIVE |
 | `slider_leg_curl` | Sliding leg curl | knee_flexion | ACTIVE |
 | `nordic_hamstring_curl` | Nordic hamstring curl | knee_flexion | ACTIVE CONDITIONAL — high eccentric demand and assistance/ROM gate. |
@@ -110,7 +110,7 @@
 | `tibialis_raise` | Tibialis raise | accessory | ACTIVE |
 | `copenhagen_plank` | Copenhagen plank | trunk_stability | ACTIVE CONDITIONAL — advanced adductor/trunk isometric. |
 | `dead_bug_band` | Banded dead bug | trunk_stability | ACTIVE — resistance/anchor parameter of dead bug. |
-| `single_leg_box_squat` | Single-leg box squat | squat | LEGACY — excluded from default selection; retain record and ID until references/dependency migration is audited |
+| `single_leg_box_squat` | Single-leg box squat | squat | INTERNAL SUPPORT — hidden from default picker; only available through an explicit readiness-based progression. |
 | `pike_push_up` | Pike push-up | vertical_push | ACTIVE |
 | `band_assisted_pull_up` | Band-assisted pull-up | vertical_pull | ACTIVE |
 | `barbell_bent_over_row` | Barbell bent-over row | horizontal_pull | ACTIVE |
@@ -178,8 +178,8 @@ The same role principle applies across the catalogue: a main strength/hypertroph
 - [x] Loaded bilateral hinge guard added to the generator.
 - [x] One-leg hinge variants moved to stability role; bodyweight hinge remains skill-only.
 - [x] Misleading automatic RDL progression to single-leg RDL removed.
-- [x] Enforce active/legacy status in the default catalogue selector while preserving historical ID lookup.
-- [x] Remove active progression/alternative references to the ten legacy-inactive records.
+- [x] Enforce active/internal/legacy status in the default catalogue selector while preserving historical ID lookup.
+- [x] Remove active progression/alternative references to the five legacy-inactive records.
 - [x] Require explicit `stable_heel_support` setup before selecting `loaded_deep_squat`.
 - [ ] Complete family/dose-template mappings for overhead press, suspension rows and conditioning intervals.
 - [ ] Verify every selected exercise's exact demonstration in Preview.
