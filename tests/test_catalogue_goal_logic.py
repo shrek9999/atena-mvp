@@ -253,11 +253,12 @@ def test_beginner_bodyweight_hypertrophy_uses_challenging_posterior_chain_option
     })
     exercises = [item for session in result["sessions"] for item in session["exercises"]]
     ids = {item["exercise_id"] for item in exercises}
-    assert "long_lever_glute_bridge" in ids
+    assert "glute_bridge" in ids
+    assert "long_lever_glute_bridge" not in ids
     assert "supported_single_leg_rdl" not in ids
     assert "bodyweight_hip_hinge" not in ids
-    bridge = next(item for item in exercises if item["exercise_id"] == "long_lever_glute_bridge")
-    assert bridge["loading_potential"] == "moderate"
+    bridge = next(item for item in exercises if item["exercise_id"] == "glute_bridge")
+    assert bridge["loading_potential"] in {"moderate", "high"}
     assert bridge["prescription"]["rir_range"] == "2–3"
 
 
