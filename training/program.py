@@ -3108,7 +3108,7 @@ def generate_program(
             "events": movement_adaptation_events,
             "summary": movement_summary,
             "structured_decisions": movement_decisions_by_pattern,
-        } if movement_summary is not None or movement_decisions_by_pattern else None,
+        } if movement_summary is not None or movement_decisions_by_pattern or movement_adaptation_events else None,
         "goal": p["goal"],
         "training_emphasis": p["training_emphasis"],
         "metcon_format": p["metcon_format"],
