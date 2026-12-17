@@ -2521,7 +2521,7 @@
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
-    "catalogue_status": "legacy_inactive"
+    "catalogue_status": "internal_support"
   },
   {
     "id": "farmer_carry",
@@ -4399,7 +4399,7 @@
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
-    "catalogue_status": "legacy_inactive"
+    "catalogue_status": "internal_support"
   },
   {
     "id": "dumbbell_deadlift",
@@ -6595,7 +6595,7 @@
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
-    "catalogue_status": "legacy_inactive"
+    "catalogue_status": "internal_support"
   },
   {
     "id": "chin_up",
@@ -7414,7 +7414,7 @@
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
-    "catalogue_status": "legacy_inactive"
+    "catalogue_status": "internal_support"
   },
   {
     "id": "elevated_heel_hip_lift",
@@ -10819,7 +10819,7 @@
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
-    "catalogue_status": "legacy_inactive"
+    "catalogue_status": "internal_support"
   },
   {
     "id": "pike_push_up",
