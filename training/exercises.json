@@ -1000,7 +1000,7 @@
   {
     "id": "rear_foot_elevated_split_squat",
     "name": "Bolgarski počep",
-    "name_en": "Rear-foot elevated split squat",
+    "name_en": "Bulgarian split squat",
     "pattern": "lunge",
     "joint_type": "multi_joint",
     "goals": [
@@ -3582,8 +3582,8 @@
   },
   {
     "id": "two_dumbbell_squat",
-    "name": "Počep z dvema ročkama – alternativna izvedba",
-    "name_en": "Dumbbell front squat",
+    "name": "Počep z dvema ročkama na ramenih",
+    "name_en": "Two-dumbbell front-rack squat",
     "pattern": "squat",
     "joint_type": "multi_joint",
     "goals": [
@@ -3602,8 +3602,9 @@
       "trunk"
     ],
     "cues": [
-      "Ročki drži ob ramenih ali ob straneh v stabilnem položaju.",
-      "Spuščaj se nadzorovano in ohrani celotno stopalo na tleh.",
+      "Obe ročki drži ob ramenih v stabilnem sprednjem položaju; ne spuščaj ju ob bok.",
+      "Trup ohrani čvrst in stabilen skozi celoten počep.",
+      "Spuščaj se nadzorovano, stopala naj ostanejo stabilna.",
       "Kolena vodi v smeri prstov."
     ],
     "common_errors": [
@@ -3621,7 +3622,7 @@
       "squat_goblet"
     ],
     "warnings": [
-      "Obremenitev izberi tako, da lahko ročki varno namestiš in odložiš."
+      "Obremenitev izberi tako, da lahko obe ročki varno namestiš in odložiš, ne da bi izgubil nadzor nad trupom."
     ],
     "single_joint": false,
     "equipment_any": [],
@@ -3648,12 +3649,13 @@
       "adjustment": "Zmanjšaj globino ali breme, če se pete dvigujejo, stopala izgubljajo stik ali se trup sesede."
     },
     "cues_en": [
-      "Hold the dumbbells securely at your shoulders or by your sides.",
-      "Lower under control and keep your whole foot on the floor.",
+      "Hold both dumbbells securely at your shoulders in a front-rack position; do not hold them by your sides.",
+      "Keep your trunk braced and stable throughout the squat.",
+      "Lower under control while keeping your feet stable.",
       "Guide your knees in the direction of your toes."
     ],
     "warnings_en": [
-      "Choose a load you can safely position and put down."
+      "Choose a load that allows you to position and put down both dumbbells safely without losing trunk control."
     ],
     "common_errors_en": [
       "Losing trunk stability.",
@@ -3709,7 +3711,9 @@
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
-    "catalogue_status": "active"
+    "catalogue_status": "active",
+    "load_configuration": "two_dumbbells_at_shoulders",
+    "implement_count": 2
   },
   {
     "id": "glute_bridge",
@@ -3732,9 +3736,10 @@
       "trunk"
     ],
     "cues": [
-      "Stopala postavi tako, da so goleni približno navpične v vrhu giba.",
-      "Medenico dvigni z iztegovanjem kolkov.",
-      "Vrh giba dosezi brez pretiranega usločenja ledvenega dela."
+      "Lezi na hrbet, stopala postavi približno v širino kolkov; osnovna izvedba je z obema stopaloma na tleh.",
+      "Pritisni skozi stopala in dvigni medenico z iztegovanjem kolkov; ramena in zgornji del hrbta ostanejo na tleh.",
+      "Vrh giba dosezi s krčenjem zadnjice, brez usločenja ledvenega dela; nato se nadzorovano spusti.",
+      "Enonožno različico uporabi šele, ko lahko medenico ohranjaš poravnano brez rotacije."
     ],
     "common_errors": [
       "Pretiran izteg v ledvenem delu.",
@@ -3786,9 +3791,10 @@
       "adjustment": "Približaj stopala, zmanjša višino dviga ali skrajšaj amplitudo, če se pojavi krč, bolečina ali pretiran izteg v križu."
     },
     "cues_en": [
-      "Lie on your back on the floor with both feet flat, about hip-width apart, and your knees bent.",
-      "Press through both feet and lift your pelvis by extending your hips; keep your shoulders and upper back on the floor.",
-      "Finish by contracting your glutes without arching your lower back, then lower under control. Both legs work together."
+      "Lie on your back with your feet about hip-width apart; the default version uses both feet on the floor.",
+      "Press through your feet and lift your pelvis by extending your hips while keeping your shoulders and upper back on the floor.",
+      "Finish by contracting your glutes without arching your lower back, then lower under control.",
+      "Use the single-leg variation only when you can keep your pelvis level without rotation."
     ],
     "warnings_en": [
       "Use a non-slip surface on the floor. Stop if you feel pain or persistent cramping."
@@ -3846,7 +3852,13 @@
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
-    "catalogue_status": "active"
+    "catalogue_status": "active",
+    "execution_variants": [
+      "bilateral",
+      "single_leg"
+    ],
+    "default_execution_variant": "bilateral",
+    "single_leg_variant_gate": "Use the single-leg mode only when the user can keep the pelvis level and trunk controlled without pain or rotation."
   },
   {
     "id": "dumbbell_floor_press",
@@ -5263,8 +5275,8 @@
   },
   {
     "id": "dumbbell_squat_front_rack",
-    "name": "Počep z ročkama na ramenih",
-    "name_en": "Dumbbell front-rack squat",
+    "name": "Enoročni front-rack počep z ročko ali kettlebellom",
+    "name_en": "Single-implement front-rack squat",
     "pattern": "squat",
     "joint_type": "multi_joint",
     "goals": [
@@ -5272,9 +5284,7 @@
       "strength",
       "general_fitness"
     ],
-    "equipment": [
-      "dumbbell"
-    ],
+    "equipment": [],
     "level": "beginner",
     "primary_muscles": [
       "quadriceps",
@@ -5286,10 +5296,10 @@
       "rhomboids"
     ],
     "cues": [
-      "Ročki namesti ob ramena v stabilen sprednji položaj.",
-      "Trup ohrani čvrst in čim bolj pokončen glede na tvojo telesno zgradbo in gibljivost.",
-      "Spuščaj se v največjo nadzorovano amplitudo, ki jo lahko ohraniš brez bolečine.",
-      "Stopala naj ostanejo stabilna, kolena pa naj sledijo smeri prstov."
+      "Eno ročko ali kettlebell namesti ob eno ramo v stabilen front-rack položaj.",
+      "Trup in medenico ohrani stabilna; prepreči nagib ali rotacijo proti bremenu.",
+      "Spuščaj se v največjo amplitudo, ki jo lahko nadzoruješ brez bolečine ali izgube položaja.",
+      "Strani izmenjuj oziroma poskrbi za enako število kakovostnih ponovitev na vsaki strani."
     ],
     "common_errors": [
       "Pretiran izteg v ledvenem delu.",
@@ -5308,10 +5318,13 @@
       "heel_elevated_squat"
     ],
     "warnings": [
-      "Položaj ročk prilagodi gibljivosti ramen in zapestij; ne sili komolcev v neprijeten položaj."
+      "Breme je enostransko. Uporabi ga le, če lahko preprečiš nagib in rotacijo trupa; položaj roke prilagodi gibljivosti rame in zapestja."
     ],
     "single_joint": false,
-    "equipment_any": [],
+    "equipment_any": [
+      "dumbbell",
+      "kettlebell"
+    ],
     "loading_potential": "high",
     "training_role": "main",
     "time_based": false,
@@ -5344,13 +5357,13 @@
       "adjustment": "Zmanjšaj breme ali globino, če komolci padejo ali se trup sesede."
     },
     "cues_en": [
-      "Position the dumbbells securely at your shoulders in a front-rack position.",
-      "Keep your trunk braced and as upright as your build and mobility allow.",
-      "Lower through the greatest controlled range you can maintain without pain.",
-      "Keep your feet stable and guide your knees in the direction of your toes."
+      "Hold one dumbbell or kettlebell at one shoulder in a secure front-rack position.",
+      "Keep your trunk and pelvis stable; resist leaning or rotating towards the load.",
+      "Squat through the greatest range you can control without pain or loss of position.",
+      "Alternate sides or complete the same number of quality repetitions on each side."
     ],
     "warnings_en": [
-      "Adjust the dumbbell position to your shoulder and wrist mobility; do not force your elbows into an uncomfortable position."
+      "The load is asymmetrical. Use it only if you can resist trunk lean and rotation; adjust the arm position to your shoulder and wrist mobility."
     ],
     "common_errors_en": [
       "Excessive extension through the lower back.",
@@ -5410,7 +5423,10 @@
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
-    "catalogue_status": "active"
+    "catalogue_status": "active",
+    "load_configuration": "single_implement_front_rack",
+    "implement_count": 1,
+    "asymmetric_loading": true
   },
   {
     "id": "walking_lunge",
@@ -10114,8 +10130,9 @@
       "trunk"
     ],
     "cues": [
-      "Uporabi lahkotno breme kot protiutež ali zunanjo obremenitev.",
-      "Ohrani nadzor skozi celotno tolerirano amplitudo."
+      "Pete morajo biti ves čas na stabilni, dvignjeni podlagi (klin, poševna deska ali varno nameščene utežne plošče).",
+      "Uporabi lahko breme kot protiutež ali zunanjo obremenitev.",
+      "Ohrani nadzor skozi največjo trenutno tolerirano amplitudo; globine ne sili."
     ],
     "common_errors": [
       "Prisiljevanje globine z izgubo položaja."
@@ -10128,12 +10145,14 @@
     ],
     "alternatives": [],
     "warnings": [
+      "Podpora pod petami je obvezna. Če stabilne dvignjene podpore ni na voljo, te različice ne izvajaj.",
       "Polna amplituda pomeni največjo nadzorovano amplitudo posameznika, ne univerzalne globine."
     ],
     "single_joint": false,
     "equipment_any": [
       "dumbbell",
-      "kettlebell"
+      "kettlebell",
+      "weight_plate"
     ],
     "loading_potential": "moderate",
     "training_role": "main",
@@ -10161,10 +10180,12 @@
     },
     "range_of_motion": "Spusti se v najgloblji počep, pri katerem ohraniš stabilna stopala, nadzor kolen in udoben položaj trupa. Globina je individualna; ne zahtevaj stika zadnjice s petami in ne išči dodatne globine z izgubo položaja hrbtenice ali dvigom pet.",
     "cues_en": [
+      "Keep your heels supported on a stable elevated surface throughout the movement, such as a heel wedge, slant board or securely placed weight plates.",
       "Use a light load as a counterbalance or external resistance.",
-      "Maintain control throughout your available range of motion."
+      "Maintain control through your greatest currently tolerated range; do not force depth."
     ],
     "warnings_en": [
+      "Heel support is mandatory. Do not perform this variation if a stable elevated heel support is unavailable.",
       "Full range means the greatest range you can control; it does not mean a universal squat depth."
     ],
     "common_errors_en": [
@@ -10214,7 +10235,15 @@
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
-    "catalogue_status": "active"
+    "catalogue_status": "active",
+    "heel_support_required": true,
+    "heel_support_options": [
+      "heel_wedge",
+      "slant_board",
+      "weight_plate",
+      "bumper_plate"
+    ],
+    "load_configuration": "counterbalance_or_external_load_with_elevated_heel_support"
   },
   {
     "id": "calf_raise_full_rom",
