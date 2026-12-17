@@ -340,12 +340,12 @@ def test_c4_actual_programmes_cover_bodyweight_and_kettlebell_profiles(capsys):
         assert all(item["prescription"].get("rir") == expected_rir for item in all_exercises), (persona, all_exercises)
         if "kettlebell" in profile["equipment"]:
             assert "overhead_press" in ids, (persona, ids)
-            if profile["experience"] == "beginner":
-                assert "squat_goblet" in ids, (persona, ids)
-                assert "romanian_deadlift" in ids, (persona, ids)
-            else:
-                assert "squat_goblet" in ids, (persona, ids)
-                assert "single_leg_rdl" in ids, (persona, ids)
+            assert "squat_goblet" in ids, (persona, ids)
+            # A loaded strength/hypertrophy hinge stays bilateral and externally
+            # loaded; unilateral RDL is a balance/stability option, not its substitute.
+            assert "romanian_deadlift" in ids, (persona, ids)
+            assert "single_leg_rdl" not in ids, (persona, ids)
+            assert "supported_single_leg_rdl" not in ids, (persona, ids)
             assert "loaded_deep_squat" not in ids, (persona, ids)
         else:
             assert not ids.intersection({
