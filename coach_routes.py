@@ -4504,7 +4504,7 @@ def _normalize_decision_history(value):
             raise ValueError("Datum treninga mora biti v obliki YYYY-MM-DD.")
         raw = item.get("session")
         allowed_session = {
-            "completed", "difficulty", "recovery", "exercises",
+            "completed", "difficulty", "recovery", "exercises", "conditioning",
             "completion_reason", "adaptation_response", "movement_control", "session_key",
             "difficulty_scope", "affected_exercise_id",
         }
@@ -4550,6 +4550,15 @@ def _normalize_decision_history(value):
             if error:
                 raise ValueError(error)
             clean_exercises.append(clean)
+        conditioning = raw.get("conditioning", [])
+        if not isinstance(conditioning, list) or len(conditioning) > 10:
+            raise ValueError("Trening lahko vsebuje največ 10 ločenih kondicijskih sklopov.")
+        clean_conditioning = []
+        for block in conditioning:
+            clean, error = _normalize_conditioning_block(block)
+            if error:
+                raise ValueError(error)
+            clean_conditioning.append(clean)
         session_key = raw.get("session_key")
         if session_key is not None and (
             not isinstance(session_key, str) or not 8 <= len(session_key) <= 180
@@ -4561,6 +4570,7 @@ def _normalize_decision_history(value):
             "recovery": raw["recovery"],
             "movement_control": movement_control,
             "exercises": clean_exercises,
+            "conditioning": clean_conditioning,
         }
         if session_key is not None:
             session["session_key"] = session_key
