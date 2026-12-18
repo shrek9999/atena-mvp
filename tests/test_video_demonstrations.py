@@ -298,3 +298,22 @@ def test_supported_split_squat_reuses_only_its_explicitly_declared_base_demo():
     assert videos[0]["reference_exercise_id"] == "split_squat"
     assert "base split squat" in videos[0]["reference_note_en"].lower()
     assert "hand support" in videos[0]["reference_note_en"].lower()
+
+
+def test_kettlebell_row_never_inherits_a_dowel_learning_or_barbell_demo():
+    from training.catalogue import get_exercise
+    from training.program import _exercise_demonstrations
+
+    single_kettlebell_row = get_exercise("kettlebell_one_arm_row")
+    assert single_kettlebell_row["catalogue_status"] == "internal_support"
+    assert single_kettlebell_row["loading_mode"] == "external_load"
+
+    # No ATENA clip currently demonstrates this exact loaded kettlebell row.
+    # The dowel-learning clip and FZS barbell-row clip must not be cross-applied.
+    assert _exercise_demonstrations("kettlebell_one_arm_row") == []
+    assert _exercise_demonstrations("dumbbell_bent_over_row") == []
+
+    barbell_row = _exercise_demonstrations("barbell_bent_over_row")
+    assert len(barbell_row) == 1
+    assert barbell_row[0]["video_id"] == "2QuHyICgWPU"
+    assert barbell_row[0]["channel_name"] == "Fitnes zveza Slovenije (FZS)"
