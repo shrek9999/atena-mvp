@@ -50,4 +50,4 @@ def test_phase18_migration_links_sessions_to_immutable_program_versions():
 def test_privacy_acknowledgement_default_is_opt_in():
     sql = (MIGRATIONS_DIR / EXPECTED_MIGRATIONS[3]).read_text(encoding="utf-8").lower()
     assert "alter column privacy_acknowledged set default false" in sql
-    assert not re.search(r"\\b(drop\\s+table|truncate)\\b", sql)
+    assert not re.search(r"\b(drop\s+table|truncate)\b", sql)
