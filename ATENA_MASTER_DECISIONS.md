@@ -60,6 +60,7 @@ Do not apply a simplistic rule that every exercise in a strength plan must use e
 - A push-up can be a legitimate main horizontal-push work-set exercise. Its suitability depends on the user's capability, progression and program context; do not reject it automatically because the user selected kettlebell equipment.
 - A glute bridge can be progressively loaded. Do not assume it is always an unloaded drill. Verify whether the generated prescription actually specifies a suitable load and whether the variation can be performed with the user's equipment.
 - Conversely, an unloaded bridge or other low-load variation must not displace a suitable loaded hip-extension main exercise when the program requires one and an appropriate option is available.
+- **CONFIRMED — External-load progression evidence:** for every exercise with `loading_mode=external_load`, progression requires an actual positive `load_kg` recorded for every set in both of the last two comparable exposures. Missing, partial or zero load means `collect_data`; it must never be interpreted as permission to progress to a bodyweight or harder variation. The two exposures must use the same per-set load. ATENA may recommend the smallest available load increment only when all other progression criteria are met; it must not invent or automatically apply kilograms.
 - For every main strength slot, verify the actual variation and prescription, not just the exercise ID or its catalogue label.
 
 ### 3.4 Movement assessment
