@@ -1424,7 +1424,7 @@ def test_old_load_confirmation_before_latest_recommendation_does_not_clear_gate(
             "Redno treniram, imam polno opremljen fitnes in lahko vadim trikrat tedensko po 60 minut. "
             "Pri prejšnjem treningu sem povečal obremenitev za 2 kg."
         )},
-        {"role": "model", "content": "Dobro, pri naslednjem treningu lahko ponovno povečava obremenitev."},
+        {"role": "model", "content": "Pri naslednjem treningu ponovno povečaj obremenitev."},
         {"role": "user", "content": "Tehnika je bila dobra in trening ni bil pretežek."},
     ]
     reply = _coaching_guardrail_reply(messages)
