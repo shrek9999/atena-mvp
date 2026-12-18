@@ -173,7 +173,7 @@ def _valid_range(value, low, high):
     return isinstance(value, int) and not isinstance(value, bool) and low <= value <= high
 
 
-def _classify(history):
+def _classify(history, catalogue_item=None):
     latest = history[0]
     latest_rir = min(latest["rirs"]) if latest["rirs"] else None
     latest_reps = latest["reps"]
@@ -204,6 +204,18 @@ def _classify(history):
     if len(history) < 2:
         return "collect_data", "Za individualno progresijo je za zdaj premalo primerljivih izvedb. Ohrani načrt in zabeleži še naslednji odziv."
     previous = history[1]
+
+    # An exercise whose catalogue definition requires external resistance must
+    # have a real positive load recorded for every set in both comparable
+    # exposures. Missing/zero load must never be treated as bodyweight progress.
+    if isinstance(catalogue_item, dict) and catalogue_item.get("loading_mode") == "external_load":
+        for exposure in (latest, previous):
+            if (
+                not exposure["loads_complete"]
+                or len(exposure["loads"]) != exposure["planned_sets"]
+                or any(load <= 0 for load in exposure["loads"])
+            ):
+                return "collect_data", "Ta vaja zahteva zunanjo obremenitev. Pred presojo progresije mora biti dejanska pozitivna obremenitev zabeležena za vsako serijo v obeh primerljivih izvedbah."
     if previous["tempo_control"] == "not_followed":
         return "technique_review", "V prejšnji izvedbi predpisan tempo ni bil ohranjen. Pred progresijo ga potrdi v naslednjem treningu."
     if previous["tempo_control"] == "inconsistent":
@@ -418,7 +430,7 @@ def recommend_exercise_progression(sessions):
     recommendations = []
     for exercise_id, observations in sorted(by_exercise.items()):
         history = observations[:3]
-        decision, reason = _classify(history)
+        decision, reason = _classify(history, get_exercise(exercise_id) or {})
         latest = history[0]
         recommendations.append({
             "exercise_id": exercise_id,
