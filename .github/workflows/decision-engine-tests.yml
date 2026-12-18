@@ -37,6 +37,11 @@ on:
       - "openapi.json"
       - ".github/workflows/**"
   workflow_dispatch:
+concurrency:
+  # Keep one full regression run per PR/ref; newer commits supersede older runs.
+  group: atena-decision-engine-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 jobs:
