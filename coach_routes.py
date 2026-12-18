@@ -1957,6 +1957,52 @@ def _coaching_guardrail_reply(messages):
             "obremenjeno vajo. Kolikšna je bolečina od 0 do 10?"
         )
 
+    # A recommendation to increase load is not proof that the user tried it.
+    # Only count load-exposure evidence reported after the most recent recommendation.
+    recommendation_pattern = re.compile(
+        r"(?:povečaj|povečanje|povečati|dvigni|zvišaj).{0,80}(?:obremenitv|tež|kg)|"
+        r"(?:obremenitev|teža).{0,80}(?:povečaj|povečanje|dvign)",
+        re.IGNORECASE,
+    )
+    recommendation_indices = [
+        index for index, item in enumerate(messages)
+        if item.get("role") == "model"
+        and isinstance(item.get("content"), str)
+        and recommendation_pattern.search(item["content"])
+    ]
+    last_recommendation_index = max(recommendation_indices, default=-1)
+    progression_was_recommended = last_recommendation_index >= 0
+    followup_user_history = "\n".join(
+        item.get("content", "")
+        for index, item in enumerate(messages)
+        if index > last_recommendation_index
+        and item.get("role") == "user"
+        and isinstance(item.get("content"), str)
+    ).casefold()
+    latest_positive_feedback = bool(re.search(
+        r"(?:tehnik\w*.{0,60}(?:dobr\w*|stabiln\w*)|"
+        r"(?:dobr\w*|stabiln\w*).{0,40}tehnik\w*|"
+        r"trening.{0,50}ni bil pretež\w*|ni bil pretež\w*|ni bilo pretež\w*)",
+        followup_user_history,
+    ))
+    explicit_new_load_exposure = bool(re.search(
+        r"(?:povečal\w*|dvignil\w*|uporabil\w*|preizkusil\w*|poskusil\w*|"
+        r"izvedel\w*|opravil\w*).{0,80}(?:obremenitv\w*|tež\w*|kg)|"
+        r"(?:z|pri)\s+(?:novo|višjo|večjo)\s+(?:obremenitv\w*|tež\w*)",
+        followup_user_history,
+    ))
+    if (
+        progression_was_recommended
+        and latest_positive_feedback
+        and not explicit_new_load_exposure
+        and _has_explicit_safety_clearance(history)
+    ):
+        return (
+            "Dobra tehnika in občutek, da trening ni bil pretežek, sta pozitivna znaka. "
+            "Vendar še ne vem, ali si že preizkusil predlagano višjo obremenitev. "
+            "Ali opisuješ trening s prejšnjo težo ali si že izvedel trening z nekoliko višjo obremenitvijo?"
+        )
+
     # Do not let a language model convert an unanswered safety question into clearance.
     safety_question_count = sum(
         1 for item in assistant_texts
