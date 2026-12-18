@@ -141,6 +141,7 @@ def _exercise_observation(exercise, session, day):
         "date": day.isoformat(),
         "exercise_id": exercise["exercise_id"],
         "pattern": catalogue_item.get("pattern"),
+        "loading_mode": catalogue_item.get("loading_mode"),
         "reps": reps,
         "work_seconds": work,
         "loads": loads,
@@ -245,6 +246,15 @@ def _classify(history):
         return "hold", "Splošna zahtevnost treninga ne potrjuje še dveh stabilnih izpostavitev. Ohrani trenutno dozo."
     if latest["recovery"] == "poor" or previous["recovery"] == "poor":
         return "hold", "Regeneracija ni bila ustrezna v obeh zadnjih izpostavitvah. Progresijo zadrži."
+
+    # Exercises that require external resistance cannot progress from reps
+    # alone: without per-set load records, two sessions are not comparable.
+    # Bodyweight/fixed-environment exercises may still use a rep-first path.
+    if latest.get("loading_mode") == "external_load" and (
+        not latest["loads"] or not previous["loads"]
+        or not latest["loads_complete"] or not previous["loads_complete"]
+    ):
+        return "collect_data", "Pri tej vaji manjka uporabljeno breme za vsako serijo v obeh izvedbah. Brez teh podatkov ne morem zanesljivo primerjati obremenitve ali predlagati progresije."
 
     # Load must remain comparable for every rep-based progression, not only
     # when the user reaches the top of the rep range.
