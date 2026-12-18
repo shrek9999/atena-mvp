@@ -177,11 +177,13 @@ These are not approved behaviours; they are items that must be checked and close
 
 - Complete end-to-end mapping and quality review of all 128 exercises.
 - Confirm all six movement modules have final, owner-approved content visible in the UI.
+- **C1 code-level verification — 18 Dec:** the frontend contains all six modules, each with four teaching steps, four visible grouped checkpoints and Slovenian translations. The six learning demonstrations are owner-approved in the registry. Frontend CI passed 338 tests and 3 Playwright E2E tests; the Pages Preview deployment succeeded. The route is behind private access, so authenticated live UI review and actual playback of all six videos remain unverified. C1 is **not closed** until that smoke test passes.
 - Verify every ATENA-owned demonstration video remains correctly mapped and plays as intended.
 - Audit missing demonstrations and add only suitable supplementary FZS videos.
 - Verify kettlebell strength prescriptions across all main movement patterns, including the actual prescribed loading. Hip-extension gap is now guarded by code; a dedicated, owner-approved kettlebell hip-extension exercise and matching ATENA demonstration are still absent.
 - Review the kettlebell beginner horizontal-pull fallback (`kettlebell_one_arm_row`): it is currently an internal-support catalogue record and has no exact ATENA video mapping. Do not mark this exercise fully approved until technique, safety and demonstration are checked.
 - Verify generator output for bodyweight-only and kettlebell users, beginner and regular recreational profiles, and consecutive sessions.
+- **C4 automated verification — 18 Dec:** backend tests cover bodyweight-only and kettlebell-only profiles at beginner and regular levels, two consecutive sessions and equipment-safe exercise selection. The full backend decision suite passed 1,706 tests. Visual review of the generated programmes in the authenticated Pages Preview remains open.
 - Confirm current database, privacy and persistence safeguards before enabling any user-data saving or other sensitive production behaviour.
 
 ## 10. Standard for every future progress report
