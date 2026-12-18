@@ -287,3 +287,24 @@ def test_unilateral_resistance_sets_show_per_side_reps_and_flexible_rest_range()
     assert prescription["rep_unit"] == "per_side"
     assert prescription["rest_seconds"] in {60, 75, 90, 120}
     assert prescription["rest_range_seconds"] == [60, 120]
+
+
+def test_kettlebell_beginner_strength_uses_a_genuinely_loaded_horizontal_pull():
+    profile = next(item for item in PROFILES if item["case"] == "kettlebell_beginner_45")
+    plan = generate_program(
+        {key: value for key, value in profile.items() if key != "case"},
+        movement_decisions=_movement_decisions(profile),
+    )
+
+    horizontal_pull_work = [
+        exercise
+        for session in plan["sessions"]
+        for exercise in session["exercises"]
+        if exercise["pattern"] == "horizontal_pull"
+    ]
+    assert horizontal_pull_work, "The kettlebell profile must retain horizontal-pull work."
+    for exercise in horizontal_pull_work:
+        assert exercise["training_role"] == "main"
+        assert exercise["loading_mode"] == "external_load"
+        assert "kettlebell" in exercise["equipment"]
+        assert exercise["exercise_id"] in {"kettlebell_one_arm_row", "dumbbell_bent_over_row"}
