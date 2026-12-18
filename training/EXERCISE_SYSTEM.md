@@ -28,7 +28,7 @@ The structured semantic fields `movement_pattern`, `training_purposes`, `stabili
 | Knee flexion | Sliding leg curl, Nordic curl |
 | Horizontal push | Stable elevated-support push-up (table, sturdy chair, sofa or fixed gym support) → floor push-up → decline push-up; no wall or knee push-up as a C1 regression. Also dumbbell press, parallel-bar dips and band-assisted dips where appropriate. |
 | Vertical push | Pike push-up, dumbbell/barbell overhead press, band press |
-| Horizontal pull | One-arm dumbbell/kettlebell row, barbell row, TRX/ring/table row, band row |
+| Horizontal pull | Main loaded work: bilateral bent-over row with a barbell, a pair of dumbbells or two kettlebells; approved suspension/ring rows and a resistance-band row where the anchor is safe. One-arm dumbbell/kettlebell rows remain internal-support options and must not fill the main loaded horizontal-pull slot. In particular, a one-arm kettlebell row does not require its own ATENA demo. The table-row record is legacy-inactive and is not selected by the default generator. |
 | Vertical pull | Pull-up, chin-up, band-assisted and foot-assisted variants |
 | Carry / trunk | Farmer carry, suitcase carry, front-rack carry, overhead carry, Pallof press, dead bug, Copenhagen plank |
 | Locomotion / conditioning | Walk, run, cycle, row, SkiErg, air bike, jump rope, burpee, shuttle run, sled push and backward sled drag, step-up intervals, box-jump intervals, bear crawl |
@@ -155,3 +155,8 @@ The conventional deadlift and Romanian deadlift (RDL) share the broad hip-hinge 
 - Their range of motion, loading profile and distribution of muscular demands differ.
 
 An RDL can preserve a related hinge/posterior-chain training intent when a barbell is unavailable, but do not describe it as completely mimicking a conventional deadlift or assume that the same load, repetitions or stimulus transfer directly.
+
+
+## C2 — prescription and progression alignment (18 Dec 2026)
+
+The catalogue progression audit and the live generator must remain aligned. The current `EXERCISE_SYSTEM.md` guidance above says beginners generally start at 8–12 reps and regular trainees use 6–10 for main squat/hinge patterns, with unilateral work at two sets. The current generator and regression tests also contain a three-set rep-first prescription for general main work (with distinct bodyweight ranges and an advanced-strength exception). This discrepancy is OPEN. Do not change the generator or the methodology text to make them match without reconciling the intended owner-approved prescription first.
