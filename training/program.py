@@ -1144,7 +1144,34 @@ def generate_program(
             # default catalogue example is only a preference: if it does not fit
             # this profile's equipment or experience, choose a compatible starter
             # variation below rather than rejecting the entire programme.
-            if selected_id and selected_id not in available_ids:
+            beginner_bilateral_row_selection = (
+                pattern == "horizontal_pull"
+                and selected_id == "dumbbell_bent_over_row"
+                and p["experience"] == "beginner"
+                and bool({"dumbbell", "kettlebell"} & set(p["equipment"]))
+            )
+            if beginner_bilateral_row_selection:
+                hinge_ready = movement_decisions_by_pattern.get("hinge", {}).get("decision") == "READY"
+                if not hinge_ready:
+                    raise ProgramValidationError(
+                        "Za predklonjeno obojeročno veslanje mora biti gibalni vzorec predklona najprej potrjen kot READY."
+                    )
+                selected_catalogue_item = next(
+                    (item for item in reference_catalogue if item["id"] == selected_id),
+                    None,
+                )
+                if (
+                    selected_catalogue_item is None
+                    or selected_catalogue_item.get("catalogue_status") != "active"
+                    or selected_catalogue_item.get("training_role") != "main"
+                    or selected_catalogue_item.get("loading_mode") != "external_load"
+                    or not ({"dumbbell", "kettlebell"} & set(p["equipment"]) & set(selected_catalogue_item.get("equipment_any", [])))
+                    or not has_reviewed_guidance(selected_catalogue_item, language)
+                ):
+                    raise ProgramValidationError(
+                        f"Vaja {selected_id} ni potrjena za izbrano opremo, jezik ali glavni obremenjeni sklop."
+                    )
+            if selected_id and selected_id not in available_ids and not beginner_bilateral_row_selection:
                 raise ProgramValidationError(
                     f"Vaja {selected_id} za {pattern} ni združljiva z opremo ali izkušnjami v profilu."
                 )
@@ -1519,12 +1546,32 @@ def generate_program(
         "squat", "lunge", "hinge", "hip_extension",
         "horizontal_push", "horizontal_pull", "vertical_push", "vertical_pull",
     }
+    # A beginner may use the bilateral dumbbell/two-kettlebell bent-over row
+    # only after the hinge pattern is explicitly READY. Never promote a
+    # unilateral internal-support row into the main loaded horizontal-pull slot.
+    beginner_bilateral_row_ready = (
+        p["experience"] == "beginner"
+        and bool({"dumbbell", "kettlebell"} & set(p["equipment"]))
+        and movement_decisions_by_pattern.get("hinge", {}).get("decision") == "READY"
+    )
+    non_main_unilateral_pull_ids = {"one_arm_row", "kettlebell_one_arm_row"}
     for pattern_key in selectable_resistance_patterns:
         options = by_pattern.get(pattern_key, [])
         active_compatible = [
             item for item in options
             if item.get("catalogue_status", "active") == "active"
-            and level_rank_for_selection.get(item.get("level"), 0) <= target_level_for_selection
+            and (
+                level_rank_for_selection.get(item.get("level"), 0) <= target_level_for_selection
+                or (
+                    pattern_key == "horizontal_pull"
+                    and item.get("id") == "dumbbell_bent_over_row"
+                    and beginner_bilateral_row_ready
+                )
+            )
+            and not (
+                pattern_key == "horizontal_pull"
+                and item.get("id") in non_main_unilateral_pull_ids
+            )
         ]
         if active_compatible:
             by_pattern[pattern_key] = active_compatible
@@ -1533,6 +1580,10 @@ def generate_program(
                 item for item in options
                 if item.get("catalogue_status") == "internal_support"
                 and level_rank_for_selection.get(item.get("level"), 0) <= target_level_for_selection
+                and not (
+                    pattern_key == "horizontal_pull"
+                    and item.get("id") in non_main_unilateral_pull_ids
+                )
             ]
 
     def metcon_dependencies_ready(exercise: dict) -> bool:
@@ -2077,6 +2128,19 @@ def generate_program(
                     raise ProgramValidationError(
                         f"Izbrana vaja {structured_decision['selected_exercise_id']} za {pattern} ni v potrjenem katalogu."
                     )
+                if pattern == "horizontal_pull" and target["id"] in non_main_unilateral_pull_ids:
+                    raise ProgramValidationError(
+                        "Enoročno veslanje ni dovoljeno kot glavna obremenjena vaja za horizontalni poteg."
+                    )
+                if (
+                    pattern == "horizontal_pull"
+                    and target["id"] == "dumbbell_bent_over_row"
+                    and p["experience"] == "beginner"
+                    and not beginner_bilateral_row_ready
+                ):
+                    raise ProgramValidationError(
+                        "Za predklonjeno obojeročno veslanje mora biti gibalni vzorec predklona najprej potrjen kot READY."
+                    )
                 candidates = [target]
 
             if structured_decision and structured_decision["decision"] in {"LEARN", "REGRESS"}:
@@ -2379,11 +2443,11 @@ def generate_program(
                 if pattern == "horizontal_pull" and planning_goal in {"hypertrophy", "strength", "strength_hypertrophy"}:
                     if planning_goal == "strength" and p["experience"] != "beginner" and item["id"] == "barbell_bent_over_row" and "barbell" in available_equipment:
                         return -10
-                    if planning_goal == "hypertrophy" and session_index % 2 == 0 and item["id"] in {"dumbbell_bent_over_row", "one_arm_row", "kettlebell_one_arm_row"}:
+                    if planning_goal == "hypertrophy" and session_index % 2 == 0 and item["id"] in {"dumbbell_bent_over_row"}:
                         return -10
                     if planning_goal == "hypertrophy" and session_index % 2 == 1 and item["id"] in {"band_row", "trx_row", "ring_row"}:
                         return -10
-                    if session_index % 2 == 0 and item["id"] in {"dumbbell_bent_over_row", "one_arm_row", "kettlebell_one_arm_row"}:
+                    if session_index % 2 == 0 and item["id"] in {"dumbbell_bent_over_row"}:
                         return -5
                     if session_index % 2 == 1 and item["id"] in {"band_row", "trx_row", "ring_row"}:
                         return -5

@@ -1133,9 +1133,15 @@ def test_session_set_volume_uses_flexible_time_bands():
             assert session["work_sets"] == sum(ex["prescription"]["sets"] for ex in session["exercises"])
     longer = generate_program({**BASE, "experience": "beginner", "goal": "strength",
                                "equipment": ["barbell", "rack", "dumbbell", "bench", "pull_up_bar", "kettlebell", "cable", "resistance_band", "box"], "session_minutes": 60})
-    # Two-day A/B training distributes four foundational patterns per session.
-    # Three controlled work sets per pattern give 12 sets on each day.
-    assert sorted(session["work_sets"] for session in longer["sessions"]) == [12, 12]
+    # Do not backfill an unavailable horizontal-pull slot with a unilateral
+    # internal-support row. The resulting 9–12 work sets remain within the
+    # flexible volume band for a 60-minute beginner session.
+    assert sorted(session["work_sets"] for session in longer["sessions"]) == [9, 12]
+    assert not any(
+        ex["exercise_id"] in {"one_arm_row", "kettlebell_one_arm_row"}
+        for session in longer["sessions"]
+        for ex in session["exercises"]
+    )
     assert all(session["estimated_minutes"] <= 60 for session in longer["sessions"])
 
 

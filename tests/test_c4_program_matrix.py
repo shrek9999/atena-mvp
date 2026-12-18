@@ -3,17 +3,20 @@
 from coach_routes import CAPACITY_CONTROL_CRITERIA
 from training.catalogue import get_exercise
 from training.movement_coaching import build_movement_decision
+import pytest
+
 from training.program import (
     STRENGTH_RESISTANCE_PATTERNS,
     _has_external_resistance_available,
     _is_strength_work_candidate,
     generate_program,
+    ProgramValidationError,
 )
 
 
 FULL_GYM = [
     "barbell", "rack", "dumbbell", "bench", "pull_up_bar",
-    "kettlebell", "cable", "resistance_band", "box", "anchor_point",
+    "kettlebell", "resistance_band", "box", "anchor_point",
     "household_support",
 ]
 
@@ -111,9 +114,10 @@ def _exercise_ids(session):
 
 def test_c4_four_profiles_generate_two_distinct_guided_workouts():
     for profile in PROFILES:
+        movement_decisions = _movement_decisions(profile)
         plan = generate_program(
             {key: value for key, value in profile.items() if key != "case"},
-            movement_decisions=_movement_decisions(profile),
+            movement_decisions=movement_decisions,
         )
         assert len(plan["sessions"]) == 2, profile["case"]
 
@@ -148,9 +152,15 @@ def test_c4_four_profiles_generate_two_distinct_guided_workouts():
                 assert not optional or optional.intersection(available), (
                     profile["case"], item["exercise_id"], catalogue_item["equipment_any"]
                 )
-                assert level_rank[catalogue_item["level"]] <= maximum_level, (
-                    profile["case"], item["exercise_id"], catalogue_item["level"]
+                assessed_bilateral_row_exception = (
+                    profile["experience"] == "beginner"
+                    and item["exercise_id"] == "dumbbell_bent_over_row"
+                    and movement_decisions["hinge"]["decision"] == "READY"
                 )
+                assert (
+                    level_rank[catalogue_item["level"]] <= maximum_level
+                    or assessed_bilateral_row_exception
+                ), (profile["case"], item["exercise_id"], catalogue_item["level"])
                 assert catalogue_item["training_role"] != "accessory", profile["case"]
                 if catalogue_item["pattern"] in STRENGTH_RESISTANCE_PATTERNS:
                     assert _is_strength_work_candidate(
@@ -307,4 +317,67 @@ def test_kettlebell_beginner_strength_uses_a_genuinely_loaded_horizontal_pull():
         assert exercise["training_role"] == "main"
         assert exercise["loading_mode"] == "external_load"
         assert "kettlebell" in exercise["equipment"]
-        assert exercise["exercise_id"] in {"kettlebell_one_arm_row", "dumbbell_bent_over_row"}
+        assert exercise["exercise_id"] == "dumbbell_bent_over_row"
+        assert exercise["reps_per_side"] is False
+        catalogue_item = get_exercise(exercise["exercise_id"])
+        assert "kettlebell" in catalogue_item["equipment_any"]
+
+def test_kettlebell_beginner_without_ready_hinge_does_not_get_a_row_work_set():
+    profile = next(item for item in PROFILES if item["case"] == "kettlebell_beginner_45")
+    decisions = _movement_decisions(profile)
+    decisions["hinge"] = build_movement_decision(
+        "hinge",
+        "LEARN",
+        equipment=profile["equipment"],
+        selected_learning_method="dowel_four_point",
+        user_report={"status": "learning_completed_by_user"},
+        decision_reason="The hinge pattern remains a learning task.",
+    )
+    plan = generate_program(
+        {key: value for key, value in profile.items() if key != "case"},
+        movement_decisions=decisions,
+    )
+    horizontal_pull_work = [
+        exercise
+        for session in plan["sessions"]
+        for exercise in session["exercises"]
+        if exercise["pattern"] == "horizontal_pull"
+    ]
+    assert horizontal_pull_work == []
+    assert not any(
+        exercise["exercise_id"] in {"one_arm_row", "kettlebell_one_arm_row"}
+        for session in plan["sessions"]
+        for exercise in session["exercises"]
+    )
+
+def test_kettlebell_beginner_cannot_force_bilateral_row_before_hinge_readiness():
+    profile = next(item for item in PROFILES if item["case"] == "kettlebell_beginner_45")
+    decisions = _movement_decisions(profile)
+    decisions["hinge"] = build_movement_decision(
+        "hinge",
+        "LEARN",
+        equipment=profile["equipment"],
+        selected_learning_method="dowel_four_point",
+        user_report={"status": "learning_completed_by_user"},
+        decision_reason="The hinge pattern remains a learning task.",
+    )
+    decisions["horizontal_pull"] = build_movement_decision(
+        "horizontal_pull",
+        "READY",
+        equipment=profile["equipment"],
+        selected_exercise_id="dumbbell_bent_over_row",
+        user_report={
+            "status": "movement_controlled",
+            "movement_control": {
+                "confirmed_by_user": True,
+                "repeatable": True,
+                "criteria": {key: True for key in CAPACITY_CONTROL_CRITERIA["horizontal_pull"]},
+            },
+        },
+        decision_reason="Horizontal pull is controlled, but hinge readiness is still missing.",
+    )
+    with pytest.raises(ProgramValidationError, match="predklona.*READY"):
+        generate_program(
+            {key: value for key, value in profile.items() if key != "case"},
+            movement_decisions=decisions,
+        )
