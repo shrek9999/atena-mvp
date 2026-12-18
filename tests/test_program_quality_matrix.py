@@ -638,7 +638,7 @@ def test_phase4_recovery_audit_does_not_invent_calendar_spacing():
         ("bodyweight_beginner", "beginner", ["bodyweight"], False),
         ("bodyweight_regular_with_household_support", "intermediate",
          ["bodyweight", "chair", "household_support"], False),
-        ("kettlebell_only_beginner", "beginner", ["bodyweight", "kettlebell"], True),
+        ("kettlebell_only_beginner", "beginner", ["bodyweight", "kettlebell"], False),
         ("kettlebell_only_regular", "intermediate", ["bodyweight", "kettlebell"], True),
     ],
 )
@@ -734,6 +734,19 @@ def test_phase5_four_realistic_profiles_receive_two_distinct_equipment_safe_work
         assert {"squat", "hinge", "horizontal_push", "horizontal_pull"}.issubset(
             weekly_patterns
         ), (profile_name, weekly_patterns)
+    elif "kettlebell" in equipment:
+        # Without an explicit hinge-readiness decision, do not infer that a
+        # beginner can safely hold the bent-over position for loaded rowing.
+        # Never backfill the horizontal-pull slot with a unilateral support row.
+        assert {"squat", "hinge", "horizontal_push"}.issubset(
+            weekly_patterns
+        ), (profile_name, weekly_patterns)
+        assert "horizontal_pull" not in weekly_patterns, (profile_name, weekly_patterns)
+        assert not any(
+            exercise["exercise_id"] in {"one_arm_row", "kettlebell_one_arm_row"}
+            for session in plan["sessions"]
+            for exercise in session["exercises"]
+        ), (profile_name, "unilateral row must not fill main work")
     else:
         assert {"squat", "lunge", "horizontal_push", "hip_extension"}.issubset(
             weekly_patterns
