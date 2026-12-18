@@ -715,9 +715,14 @@ def test_phase5_four_realistic_profiles_receive_two_distinct_equipment_safe_work
     if "kettlebell" in equipment:
         # The current catalogue has no verified kettlebell-specific hip-extension
         # implementation. Do not silently fill that strength slot with the
-        # bodyweight glute bridge; omit the slot until a valid loaded variation
-        # and its coaching/demo assets are added.
+        # bodyweight glute bridge; omit the slot and add another confirmed,
+        # externally loaded main pattern to keep the second session useful.
         assert "glute_bridge" not in set.union(*session_ids), (profile_name, session_ids)
+        session_patterns = [
+            {get_exercise(exercise_id)["pattern"] for exercise_id in ids}
+            for ids in session_ids
+        ]
+        assert "squat" in session_patterns[1], (profile_name, session_patterns)
 
     # Two successive workouts must not be carbon copies. Some foundational
     # movements may repeat, but the exercise selection must meaningfully differ.
