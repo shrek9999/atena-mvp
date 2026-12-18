@@ -3,11 +3,14 @@
 from coach_routes import CAPACITY_CONTROL_CRITERIA
 from training.catalogue import get_exercise
 from training.movement_coaching import build_movement_decision
+import pytest
+
 from training.program import (
     STRENGTH_RESISTANCE_PATTERNS,
     _has_external_resistance_available,
     _is_strength_work_candidate,
     generate_program,
+    ProgramValidationError,
 )
 
 
@@ -339,3 +342,35 @@ def test_kettlebell_beginner_without_ready_hinge_does_not_get_a_row_work_set():
         for session in plan["sessions"]
         for exercise in session["exercises"]
     )
+
+def test_kettlebell_beginner_cannot_force_bilateral_row_before_hinge_readiness():
+    profile = next(item for item in PROFILES if item["case"] == "kettlebell_beginner_45")
+    decisions = _movement_decisions(profile)
+    decisions["hinge"] = build_movement_decision(
+        "hinge",
+        "LEARN",
+        equipment=profile["equipment"],
+        selected_learning_method="dowel_four_point",
+        user_report={"status": "learning_completed_by_user"},
+        decision_reason="The hinge pattern remains a learning task.",
+    )
+    decisions["horizontal_pull"] = build_movement_decision(
+        "horizontal_pull",
+        "READY",
+        equipment=profile["equipment"],
+        selected_exercise_id="dumbbell_bent_over_row",
+        user_report={
+            "status": "movement_controlled",
+            "movement_control": {
+                "confirmed_by_user": True,
+                "repeatable": True,
+                "criteria": {key: True for key in CAPACITY_CONTROL_CRITERIA["horizontal_pull"]},
+            },
+        },
+        decision_reason="Horizontal pull is controlled, but hinge readiness is still missing.",
+    )
+    with pytest.raises(ProgramValidationError, match="predklona.*READY"):
+        generate_program(
+            {key: value for key, value in profile.items() if key != "case"},
+            movement_decisions=decisions,
+        )
