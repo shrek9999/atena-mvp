@@ -176,7 +176,8 @@ def test_full_gym_strength_plan_keeps_loaded_main_lifts_and_bodyweight_upper_bod
                       "bench", "cable", "pull_up_bar"],
     })
     ids = {item["exercise_id"] for session in result["sessions"] for item in session["exercises"]}
-    assert "push_up" in ids
+    assert "dumbbell_bench_press" in ids
+    assert "push_up" not in ids, "Prefer a full-ROM external press when a safe bench setup and dumbbells are available."
     assert ids.intersection({"pull_up", "chin_up", "foot_assisted_pull_up"})
     assert ids.intersection({"back_squat", "front_squat", "squat_goblet", "dumbbell_squat_front_rack"})
     assert ids.intersection({"deadlift", "romanian_deadlift"})
@@ -253,11 +254,12 @@ def test_beginner_bodyweight_hypertrophy_uses_challenging_posterior_chain_option
     })
     exercises = [item for session in result["sessions"] for item in session["exercises"]]
     ids = {item["exercise_id"] for item in exercises}
-    assert "long_lever_glute_bridge" in ids
+    assert "glute_bridge" in ids
+    assert "long_lever_glute_bridge" not in ids
     assert "supported_single_leg_rdl" not in ids
     assert "bodyweight_hip_hinge" not in ids
-    bridge = next(item for item in exercises if item["exercise_id"] == "long_lever_glute_bridge")
-    assert bridge["loading_potential"] == "moderate"
+    bridge = next(item for item in exercises if item["exercise_id"] == "glute_bridge")
+    assert bridge["loading_potential"] in {"moderate", "high"}
     assert bridge["prescription"]["rir_range"] == "2–3"
 
 

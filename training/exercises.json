@@ -9,7 +9,8 @@
       "hypertrophy",
       "strength",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "beginner",
@@ -36,7 +37,7 @@
     "progressions": [
       "Sprednji počep",
       "Sprednji počep z dvema ročkama",
-      "Obremenjeni globoki počep skozi polno amplitudo"
+      "Obremenjeni globoki počep samo s stabilno podporo pod petami in potrjeno pripravljenostjo"
     ],
     "alternatives": [
       "Počep do klopi"
@@ -73,8 +74,7 @@
     ],
     "progression_ids": [
       "front_squat",
-      "dumbbell_squat_front_rack",
-      "loaded_deep_squat"
+      "dumbbell_squat_front_rack"
     ],
     "range_of_motion_guidance_sl": {
       "start_position": "Začni stoje, breme drži blizu prsnega koša, stopala v udobni širini.",
@@ -100,7 +100,8 @@
     ],
     "progressions_en": [
       "front_squat",
-      "Double-dumbbell front squat"
+      "Double-dumbbell front squat",
+      "Loaded full-range squat only with stable heel support and confirmed readiness"
     ],
     "alternatives_en": [
       "Squat to a bench"
@@ -137,7 +138,7 @@
         "Losing stable foot contact with the floor.",
         "Dropping uncontrollably into the bottom position."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Descend only as far as you can keep the whole foot supported, the knees tracking in line with the feet, and the trunk controlled. Reverse the movement without bouncing or gaining extra depth by losing spinal or pelvic position."
     },
     "safety_guidance_en": [
       "Adjust range of motion and load to your current ability."
@@ -150,7 +151,12 @@
     "endurance_type": "muscular",
     "metcon_requires_patterns": [
       "squat"
-    ]
+    ],
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Descend only as far as you can keep the whole foot supported, the knees tracking in line with the feet, and the trunk controlled. Reverse the movement without bouncing or gaining extra depth by losing spinal or pelvic position.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "back_squat",
@@ -161,7 +167,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [
       "barbell",
@@ -279,14 +286,19 @@
         "Losing trunk tension.",
         "Uneven pressure through the feet."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Descend only as far as you can keep the whole foot supported, the knees tracking in line with the feet, and the trunk controlled. Reverse the movement without bouncing or gaining extra depth by losing spinal or pelvic position."
     },
     "safety_guidance_en": [
       "Requires appropriate technique, a squat rack and safety arms or pins."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Descend only as far as you can keep the whole foot supported, the knees tracking in line with the feet, and the trunk controlled. Reverse the movement without bouncing or gaining extra depth by losing spinal or pelvic position.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "front_squat",
@@ -296,7 +308,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "hypertrophy",
-      "strength"
+      "strength",
+      "fat_loss"
     ],
     "equipment": [
       "barbell",
@@ -410,14 +423,19 @@
         "Allowing the elbows to drop.",
         "Dropping too quickly into the bottom position."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Descend only as far as you can keep the whole foot supported, the knees tracking in line with the feet, and the trunk controlled. Reverse the movement without bouncing or gaining extra depth by losing spinal or pelvic position."
     },
     "safety_guidance_en": [
       "Adjust the range and grip position to your wrist and shoulder mobility."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Descend only as far as you can keep the whole foot supported, the knees tracking in line with the feet, and the trunk controlled. Reverse the movement without bouncing or gaining extra depth by losing spinal or pelvic position.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "split_squat",
@@ -428,7 +446,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "beginner",
@@ -554,14 +573,18 @@
         "Losing balance.",
         "Using a stance that is too short or too long for the movement."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Lower through the deepest range in which the working foot remains stable, the knee tracks with the foot, and the pelvis stays controlled. Use a shorter step or reduced depth if balance or alignment is lost; return smoothly without bouncing."
     },
     "safety_guidance_en": [
       "Start with a range you can control."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "range_of_motion_en": "Lower through the deepest range in which the working foot remains stable, the knee tracks with the foot, and the pelvis stays controlled. Use a shorter step or reduced depth if balance or alignment is lost; return smoothly without bouncing.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "supported_split_squat",
@@ -572,7 +595,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [
       "household_support"
@@ -701,7 +725,7 @@
         "Putting your full body weight on an unstable object for support.",
         "Losing balance or lowering without control."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Lower through the deepest range in which the working foot remains stable, the knee tracks with the foot, and the pelvis stays controlled. Use a shorter step or reduced depth if balance or alignment is lost; return smoothly without bouncing."
     },
     "safety_guidance_en": [
       "Use only a stable, immovable support that cannot tip or slide.",
@@ -710,7 +734,11 @@
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
-    "demonstration_reference_id": "split_squat"
+    "demonstration_reference_id": "split_squat",
+    "catalogue_status": "active",
+    "range_of_motion_en": "Lower through the deepest range in which the working foot remains stable, the knee tracks with the foot, and the pelvis stays controlled. Use a shorter step or reduced depth if balance or alignment is lost; return smoothly without bouncing.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "reverse_lunge",
@@ -721,7 +749,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "beginner",
@@ -842,14 +871,18 @@
         "Placing the feet too close together laterally.",
         "Pushing off mainly with the rear leg."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Lower through the deepest range in which the working foot remains stable, the knee tracks with the foot, and the pelvis stays controlled. Use a shorter step or reduced depth if balance or alignment is lost; return smoothly without bouncing."
     },
     "safety_guidance_en": [
       "Adjust step length and depth to your current control."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "range_of_motion_en": "Lower through the deepest range in which the working foot remains stable, the knee tracks with the foot, and the pelvis stays controlled. Use a shorter step or reduced depth if balance or alignment is lost; return smoothly without bouncing.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "forward_lunge",
@@ -860,7 +893,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "intermediate",
@@ -981,24 +1015,29 @@
         "Uncontrolled foot contact.",
         "Loss of balance when returning to the starting position."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Lower through the deepest range in which the working foot remains stable, the knee tracks with the foot, and the pelvis stays controlled. Use a shorter step or reduced depth if balance or alignment is lost; return smoothly without bouncing."
     },
     "safety_guidance_en": [
       "Requires more control during deceleration than a reverse lunge."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "range_of_motion_en": "Lower through the deepest range in which the working foot remains stable, the knee tracks with the foot, and the pelvis stays controlled. Use a shorter step or reduced depth if balance or alignment is lost; return smoothly without bouncing.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "rear_foot_elevated_split_squat",
     "name": "Bolgarski počep",
-    "name_en": "Rear-foot elevated split squat",
+    "name_en": "Bulgarian split squat",
     "pattern": "lunge",
     "joint_type": "multi_joint",
     "goals": [
       "hypertrophy",
-      "strength"
+      "strength",
+      "fat_loss"
     ],
     "equipment": [
       "household_support"
@@ -1121,14 +1160,18 @@
         "Rear-foot support is too high.",
         "Loss of balance or pelvic rotation."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Lower through the deepest range in which the working foot remains stable, the knee tracks with the foot, and the pelvis stays controlled. Use a shorter step or reduced depth if balance or alignment is lost; return smoothly without bouncing."
     },
     "safety_guidance_en": [
       "Place the rear foot on a stable, immovable support of suitable height, such as a bench or sturdy chair. Adjust the height to the individual."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "range_of_motion_en": "Lower through the deepest range in which the working foot remains stable, the knee tracks with the foot, and the pelvis stays controlled. Use a shorter step or reduced depth if balance or alignment is lost; return smoothly without bouncing.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "atg_split_squat",
@@ -1139,7 +1182,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "mobility"
+      "mobility",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "advanced",
@@ -1262,14 +1306,18 @@
         "Forcing depth without control.",
         "Loading a large range of motion too quickly."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Lower through the deepest range in which the working foot remains stable, the knee tracks with the foot, and the pelvis stays controlled. Use a shorter step or reduced depth if balance or alignment is lost; return smoothly without bouncing."
     },
     "safety_guidance_en": [
       "A large range of motion is not mandatory. Do not move through increasing pain."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "range_of_motion_en": "Lower through the deepest range in which the working foot remains stable, the knee tracks with the foot, and the pelvis stays controlled. Use a shorter step or reduced depth if balance or alignment is lost; return smoothly without bouncing.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "romanian_deadlift",
@@ -1281,7 +1329,8 @@
       "hypertrophy",
       "strength",
       "general_fitness",
-      "mobility"
+      "mobility",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "beginner",
@@ -1304,15 +1353,12 @@
       "Iskanje globine z upogibanjem hrbtenice."
     ],
     "regressions": [
-      "bodyweight_hip_hinge",
-      "supported_single_leg_rdl"
+      "bodyweight_hip_hinge"
     ],
     "progressions": [
-      "deadlift",
-      "single_leg_rdl"
+      "deadlift"
     ],
     "alternatives": [
-      "supported_single_leg_rdl",
       "deadlift"
     ],
     "warnings": [
@@ -1346,7 +1392,6 @@
       "trunk_control"
     ],
     "progression_ids": [
-      "single_leg_rdl",
       "deadlift"
     ],
     "range_of_motion_guidance_sl": {
@@ -1369,15 +1414,12 @@
       "Seeking more depth by bending the spine."
     ],
     "regressions_en": [
-      "bodyweight_hip_hinge",
-      "supported_single_leg_rdl"
+      "bodyweight_hip_hinge"
     ],
     "progressions_en": [
-      "deadlift",
-      "single_leg_rdl"
+      "deadlift"
     ],
     "alternatives_en": [
-      "supported_single_leg_rdl",
       "deadlift"
     ],
     "canonical_language": "en",
@@ -1412,14 +1454,19 @@
         "Changing the knee angle excessively during the movement.",
         "Seeking more depth by bending the spine."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Hinge back and lower the load close to the legs until the hamstrings limit further hip flexion while the spine remains controlled; do not use floor contact as the depth target."
     },
     "safety_guidance_en": [
       "Choose a load that allows a secure grip and all prescribed repetitions. If grip fails before the target muscles, adjust the load or choose another variation."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Hinge back and lower the load close to the legs until the hamstrings limit further hip flexion while the spine remains controlled; do not use floor contact as the depth target.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "deadlift",
@@ -1429,7 +1476,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "strength",
-      "hypertrophy"
+      "hypertrophy",
+      "fat_loss"
     ],
     "equipment": [
       "barbell"
@@ -1551,14 +1599,19 @@
         "Lifting before creating tension and bracing.",
         "Allowing the load to drift away from the body."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Lift from the set starting position to a tall, controlled standing position, then lower the bar to the floor while maintaining the same spinal control and keeping it close to the body. Raise the start height if the floor position cannot be reached without compensation."
     },
     "safety_guidance_en": [
       "Requires learning the setup and developing control of the load."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Lift from the set starting position to a tall, controlled standing position, then lower the bar to the floor while maintaining the same spinal control and keeping it close to the body. Raise the start height if the floor position cannot be reached without compensation.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "hip_thrust",
@@ -1568,7 +1621,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "hypertrophy",
-      "strength"
+      "strength",
+      "fat_loss"
     ],
     "equipment": [
       "bench"
@@ -1689,7 +1743,12 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Lower the pelvis under control, then extend the hips until the trunk and thighs align. Do not gain extra height by arching the lower back.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "push_up",
@@ -1700,7 +1759,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [
       "bodyweight"
@@ -1728,7 +1788,7 @@
       "push_up_incline"
     ],
     "progressions": [
-      "push_up_decline"
+      "Skleca z nogami na povišani opori (napredna nastavitev višine)"
     ],
     "alternatives": [
       "dumbbell_bench_press"
@@ -1756,9 +1816,7 @@
     "stability_focus": [
       "trunk_control"
     ],
-    "progression_ids": [
-      "push_up_decline"
-    ],
+    "progression_ids": [],
     "range_of_motion_guidance_sl": {
       "start_position": "Začni v opori na dlaneh in stopalih; telo ohrani v enotni liniji.",
       "target_range": "Spusti prsni koš proti tlom do najnižje točke, pri kateri ohraniš nadzor trupa in ramen.",
@@ -1783,7 +1841,7 @@
       "wall_push_up"
     ],
     "progressions_en": [
-      "push_up_decline"
+      "Feet-elevated push-up as an advanced foot-elevation setting"
     ],
     "alternatives_en": [
       "dumbbell_bench_press"
@@ -1830,7 +1888,9 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false
   },
   {
     "id": "dumbbell_bench_press",
@@ -1840,7 +1900,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "hypertrophy",
-      "strength"
+      "strength",
+      "fat_loss"
     ],
     "equipment": [
       "dumbbell",
@@ -1962,7 +2023,9 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false
   },
   {
     "id": "barbell_bench_press",
@@ -1972,7 +2035,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "strength",
-      "hypertrophy"
+      "hypertrophy",
+      "fat_loss"
     ],
     "equipment": [
       "barbell",
@@ -2096,7 +2160,7 @@
         "Bouncing the bar off the chest.",
         "Lifting without safety bars or a spotter."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Lower the bar toward the mid-chest to the deepest position at which the shoulder blades remain set and the wrists stay over the elbows; press to controlled elbow extension without bouncing."
     },
     "safety_guidance_en": [
       "Set the safety arms correctly before the set or use a competent spotter.",
@@ -2104,7 +2168,11 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "range_of_motion_en": "Lower the bar toward the mid-chest to the deepest position at which the shoulder blades remain set and the wrists stay over the elbows; press to controlled elbow extension without bouncing.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "overhead_press",
@@ -2114,7 +2182,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "hypertrophy",
-      "strength"
+      "strength",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "beginner",
@@ -2243,7 +2312,9 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false
   },
   {
     "id": "pull_up",
@@ -2253,7 +2324,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "hypertrophy",
-      "strength"
+      "strength",
+      "fat_loss"
     ],
     "equipment": [
       "pull_up_bar"
@@ -2369,14 +2441,19 @@
         "Using a swing to complete repetitions.",
         "Lowering without control."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Start from a controlled hang and pull until the chin clears the bar without craning the neck or swinging; lower to straight elbows only while the shoulders remain controlled."
     },
     "safety_guidance_en": [
       "Adjust the range and assistance to your current ability."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Start from a controlled hang and pull until the chin clears the bar without craning the neck or swinging; lower to straight elbows only while the shoulders remain controlled.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "one_arm_row",
@@ -2386,7 +2463,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "hypertrophy",
-      "strength"
+      "strength",
+      "fat_loss"
     ],
     "equipment": [
       "dumbbell"
@@ -2505,14 +2583,18 @@
         "Rotating the trunk to lift the load.",
         "Jerking the weight."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Pull the elbow toward the hip until the shoulder blade moves back without rotating the trunk; lower to a controlled arm extension without letting the shoulder collapse forward."
     },
     "safety_guidance_en": [
       "If you use a chair or bench for support, check that it is stable and on a non-slip surface."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "internal_support",
+    "range_of_motion_en": "Pull the elbow toward the hip until the shoulder blade moves back without rotating the trunk; lower to a controlled arm extension without letting the shoulder collapse forward.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "farmer_carry",
@@ -2649,7 +2731,7 @@
         "Leaning to one side.",
         "Using a load that is too heavy and changes your walking pattern."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Keep both loads at your sides and walk with short, even steps for the prescribed distance or time. Maintain an upright, steady trunk; stop if grip or posture can no longer be maintained."
     },
     "safety_guidance_en": [
       "Include carries only when they serve a clear purpose in the programme; they are not essential in every programme.",
@@ -2662,7 +2744,12 @@
     "metcon_eligible": true,
     "metcon_priority": "additional",
     "endurance_type": "muscular",
-    "metcon_requires_patterns": []
+    "metcon_requires_patterns": [],
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Keep both loads at your sides and walk with short, even steps for the prescribed distance or time. Maintain an upright, steady trunk; stop if grip or posture can no longer be maintained.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "pallof_press",
@@ -2789,14 +2876,19 @@
         "Rotating towards the resistance.",
         "Holding your breath excessively."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Press the hands away from the chest to the furthest position at which the trunk remains square and does not rotate; return slowly without allowing the band to pull the torso around."
     },
     "safety_guidance_en": [
       "Choose a resistance that allows full control."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": true,
+    "range_of_motion_en": "Press the hands away from the chest to the furthest position at which the trunk remains square and does not rotate; return slowly without allowing the band to pull the torso around.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "dead_bug",
@@ -2916,14 +3008,19 @@
         "Losing control of the lower-back position.",
         "Using too large a range of motion."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Lower the opposite arm and leg only as far as the lower back and pelvis remain controlled; return before the back arches or the ribs flare."
     },
     "safety_guidance_en": [
       "Reduce the range of motion if you lose control."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Lower the opposite arm and leg only as far as the lower back and pelvis remain controlled; return before the back arches or the ribs flare.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "lateral_raise",
@@ -3033,14 +3130,19 @@
         "Swinging the weights.",
         "Using excessive load."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Raise the arms out to the sides to approximately shoulder height, or lower if needed to keep the shoulders comfortable and avoid shrugging; lower slowly."
     },
     "safety_guidance_en": [
       "Adjust the range of motion to your shoulder tolerance."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Raise the arms out to the sides to approximately shoulder height, or lower if needed to keep the shoulders comfortable and avoid shrugging; lower slowly.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "biceps_curl",
@@ -3151,14 +3253,19 @@
         "Swinging the trunk to move the load.",
         "Using only a partial lowering range."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Bend the elbows through the controlled range while keeping the upper arms still; stop before the elbows move forward or the trunk swings, then lower to near-full extension."
     },
     "safety_guidance_en": [
       "Choose a load that allows you to maintain control."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Bend the elbows through the controlled range while keeping the upper arms still; stop before the elbows move forward or the trunk swings, then lower to near-full extension.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "triceps_pressdown",
@@ -3266,14 +3373,19 @@
         "Moving the upper arms during the exercise.",
         "Leaning the trunk to assist the movement."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Extend the elbows until the arms are straight without locking forcefully or moving the upper arms; return until the forearms are near the torso while keeping the shoulders still."
     },
     "safety_guidance_en": [
       "Adjust the load to your elbow comfort."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Extend the elbows until the arms are straight without locking forcefully or moving the upper arms; return until the forearms are near the torso while keeping the shoulders still.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "box_jump",
@@ -3406,7 +3518,7 @@
         "Choosing a box that is too high.",
         "Unstable landings or continuing repetitions while fatigued."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Use a jump height that allows a quiet, balanced landing with hips and knees flexed; step down under control. Do not increase box height by sacrificing landing mechanics."
     },
     "safety_guidance_en": [
       "Use only when adequately prepared and in a safe area. Step down from the box; do not jump down."
@@ -3419,7 +3531,12 @@
     "endurance_type": "anaerobic",
     "metcon_requires_patterns": [
       "squat"
-    ]
+    ],
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Use a jump height that allows a quiet, balanced landing with hips and knees flexed; step down under control. Do not increase box height by sacrificing landing mechanics.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "kettlebell_swing",
@@ -3547,7 +3664,7 @@
         "Squatting instead of hinging at the hips.",
         "Excessive extension through the lower back."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Allow the kettlebell to travel back between the thighs through a hip hinge, then drive the hips to stand tall. The swing ends around chest height from hip power; do not lift with the arms or hyperextend the lower back."
     },
     "safety_guidance_en": [
       "First demonstrate control of the hip hinge with a neutral spine and the deadlift."
@@ -3560,20 +3677,26 @@
     "endurance_type": "anaerobic",
     "metcon_requires_patterns": [
       "hinge"
-    ]
+    ],
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Allow the kettlebell to travel back between the thighs through a hip hinge, then drive the hips to stand tall. The swing ends around chest height from hip power; do not lift with the arms or hyperextend the lower back.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "two_dumbbell_squat",
-    "name": "Počep z dvema ročkama – alternativna izvedba",
-    "name_en": "Dumbbell front squat",
+    "name": "Sprednji počep z dvema ročkama",
+    "name_en": "Two-dumbbell front squat",
     "pattern": "squat",
     "joint_type": "multi_joint",
     "goals": [
-      "general_fitness"
+      "strength",
+      "hypertrophy",
+      "general_fitness",
+      "fat_loss"
     ],
-    "equipment": [
-      "dumbbell"
-    ],
+    "equipment": [],
     "level": "intermediate",
     "primary_muscles": [
       "quadriceps",
@@ -3584,9 +3707,10 @@
       "trunk"
     ],
     "cues": [
-      "Ročki drži ob ramenih ali ob straneh v stabilnem položaju.",
-      "Spuščaj se nadzorovano in ohrani celotno stopalo na tleh.",
-      "Kolena vodi v smeri prstov."
+      "Obe ročki namesti na ramena v stabilen sprednji položaj.",
+      "Komolce usmeri rahlo naprej in ohrani trup čvrst.",
+      "Spuščaj se nadzorovano; stopala ostanejo v celoti na tleh.",
+      "Kolena vodi v smeri stopal."
     ],
     "common_errors": [
       "Izguba stabilnosti trupa.",
@@ -3606,7 +3730,9 @@
       "Obremenitev izberi tako, da lahko ročki varno namestiš in odložiš."
     ],
     "single_joint": false,
-    "equipment_any": [],
+    "equipment_any": [
+      "dumbbell"
+    ],
     "training_role": "main",
     "loading_potential": "high",
     "time_based": false,
@@ -3616,6 +3742,8 @@
     "functional_components": [],
     "movement_pattern": "squat",
     "training_purposes": [
+      "strength",
+      "hypertrophy",
       "general_fitness"
     ],
     "stability_role": "incidental",
@@ -3624,15 +3752,16 @@
     ],
     "range_of_motion": "Spusti se do najnižje globine, pri kateri ostanejo stopala stabilna, kolena sledijo smeri stopal in trup ohrani nadzor. Ročki ostaneta ob telesu ali v potrjenem položaju ob ramenih.",
     "range_of_motion_guidance_sl": {
-      "start_position": "Stoj pokončno z ročkama ob telesu, stopala v udobni širini in trup čvrst.",
-      "target_range": "Spuščaj se v nadzorovan počep do globine, ki jo lahko ponoviš brez izgube položaja.",
-      "control_criteria": "Celotno stopalo ostane na tleh, kolena sledijo stopalom, ročki ne zanihata in trup ostane stabilen.",
-      "adjustment": "Zmanjšaj globino ali breme, če se pete dvigujejo, stopala izgubljajo stik ali se trup sesede."
+      "start_position": "Začni stoje z eno ročko ob vsakem ramenu; komolci so rahlo naprej, trup čvrst.",
+      "target_range": "Spusti se do najnižje ponovljive globine, pri kateri ohraniš celotno stopalo na tleh in nadzor trupa.",
+      "control_criteria": "Obe ročki ostaneta ob ramenih; kolena sledijo stopalom, trup in medenica ostaneta stabilna.",
+      "adjustment": "Zmanjšaj globino ali breme, če izgubiš položaj ročk, stik stopal ali nadzor trupa."
     },
     "cues_en": [
-      "Hold the dumbbells securely at your shoulders or by your sides.",
-      "Lower under control and keep your whole foot on the floor.",
-      "Guide your knees in the direction of your toes."
+      "Hold one dumbbell securely at each shoulder in a front-rack position.",
+      "Keep your elbows slightly forward and brace your trunk.",
+      "Lower under control while keeping your whole foot in contact with the floor.",
+      "Guide your knees in the direction of your feet."
     ],
     "warnings_en": [
       "Choose a load you can safely position and put down."
@@ -3669,28 +3798,35 @@
       }
     },
     "execution_steps_en": [
-      "Hold the dumbbells securely at your shoulders or by your sides.",
-      "Lower under control and keep your whole foot on the floor.",
-      "Guide your knees in the direction of your toes."
+      "Hold one dumbbell securely at each shoulder in a front-rack position.",
+      "Keep your elbows slightly forward and brace your trunk.",
+      "Lower under control while keeping your whole foot in contact with the floor.",
+      "Guide your knees in the direction of your feet."
     ],
     "technique_guidance_en": {
       "instructions": [
-        "Hold the dumbbells securely at your shoulders or by your sides.",
-        "Lower under control and keep your whole foot on the floor.",
-        "Guide your knees in the direction of your toes."
+        "Hold one dumbbell securely at each shoulder in a front-rack position.",
+        "Keep your elbows slightly forward and brace your trunk.",
+        "Lower under control while keeping your whole foot in contact with the floor.",
+        "Guide your knees in the direction of your feet."
       ],
       "common_errors": [
         "Losing trunk stability.",
         "Shifting weight towards the forefoot."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Use the deepest repeatable range in which the whole foot stays grounded and trunk and knee control are maintained."
     },
     "safety_guidance_en": [
       "Choose a load you can safely position and put down."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Descend only as far as you can keep the whole foot supported, the knees tracking in line with the feet, and the trunk controlled. Reverse the movement without bouncing or gaining extra depth by losing spinal or pelvic position.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "glute_bridge",
@@ -3701,7 +3837,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "beginner",
@@ -3725,8 +3862,7 @@
       "Krajši obseg mostu"
     ],
     "progressions": [
-      "Most za zadnjico z ročko na medenici",
-      "Most z dolgim vzvodom (poudarek zadnja loža)"
+      "Enonožna izvedba po potrjeni kontroli medenice"
     ],
     "alternatives": [
       "hip_thrust"
@@ -3756,9 +3892,7 @@
     "stability_focus": [
       "trunk_control"
     ],
-    "progression_ids": [
-      "long_lever_glute_bridge"
-    ],
+    "progression_ids": [],
     "range_of_motion": "Medenico dvigni do iztega kolkov, pri katerem so ramena, boki in kolena približno poravnani. Spusti jo do tal ali tik nad tla, ne da bi izgubil nadzor nad rebri in medenico.",
     "range_of_motion_guidance_sl": {
       "start_position": "Lezi na hrbet s pokrčenimi koleni in stopali na tleh; izberi položaj, v katerem so goleni približno navpične v vrhu giba.",
@@ -3782,7 +3916,7 @@
       "Use a shorter bridge range"
     ],
     "progressions_en": [
-      "Glute bridge with a dumbbell on the pelvis"
+      "Single-leg version only after pelvic control is demonstrated"
     ],
     "alternatives_en": [
       "hip_thrust"
@@ -3826,7 +3960,23 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "execution_parameters": {
+      "leg_mode": {
+        "type": "enum",
+        "allowed": [
+          "bilateral",
+          "single_leg"
+        ],
+        "default": "bilateral",
+        "single_leg_readiness": "Use only after the user can maintain pelvic control and a stable trunk through the full bilateral range."
+      }
+    },
+    "unilateral": false,
+    "range_of_motion_en": "Lower the pelvis toward the floor and lift until the hips are extended, stopping before the lower back arches or the ribs flare.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "dumbbell_floor_press",
@@ -3836,7 +3986,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "hypertrophy",
-      "strength"
+      "strength",
+      "fat_loss"
     ],
     "equipment": [
       "dumbbell"
@@ -3959,7 +4110,9 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false
   },
   {
     "id": "band_row",
@@ -3971,7 +4124,8 @@
       "hypertrophy",
       "strength",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [
       "resistance_band",
@@ -4003,7 +4157,8 @@
       "Veslanje z močnejšo elastiko ali daljšim vzvodom"
     ],
     "alternatives": [
-      "one_arm_row"
+      "trx_row",
+      "ring_row"
     ],
     "warnings": [
       "Pred vadbo preveri obrabo elastike in varnost pritrditve."
@@ -4056,7 +4211,8 @@
       "Use a stronger band or a longer lever"
     ],
     "alternatives_en": [
-      "one_arm_row"
+      "Suspension trainer row",
+      "Ring row"
     ],
     "canonical_language": "en",
     "review_status": "reviewed",
@@ -4090,28 +4246,32 @@
         "Swinging the trunk.",
         "Shrugging the shoulders and shortening the range of motion."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Pull the hands toward the torso until the shoulder blades move back without leaning or rotating; return to a controlled reach without losing trunk position."
     },
     "safety_guidance_en": [
       "Check the band for wear and make sure its anchor is secure before training."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Pull the hands toward the torso until the shoulder blades move back without leaning or rotating; return to a controlled reach without losing trunk position.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "dumbbell_bent_over_row",
-    "name": "Veslanje z dvema ročkama v predklonu",
-    "name_en": "Bent-over dumbbell row",
+    "name": "Predklonjeno veslanje z ročkami ali kettlebelli",
+    "name_en": "Bent-over dumbbell/kettlebell row",
     "pattern": "horizontal_pull",
     "joint_type": "multi_joint",
     "goals": [
       "hypertrophy",
-      "strength"
+      "strength",
+      "fat_loss"
     ],
-    "equipment": [
-      "dumbbell"
-    ],
+    "equipment": [],
     "level": "intermediate",
     "primary_muscles": [
       "latissimus_dorsi",
@@ -4124,9 +4284,10 @@
       "trunk"
     ],
     "cues": [
-      "Kolena rahlo pokrči in izvedi predklon z nevtralno hrbtenico.",
-      "Trup ohrani stabilen, ročki naj visita pod rameni.",
-      "Komolca vodi nazaj, nato ročki nadzorovano spusti."
+      "V bokih se nagni naprej, kolena naj bodo rahlo pokrčena, hrbtenica pa v nevtralnem položaju.",
+      "Uporabi par ročk ali kettlebellov; breme naj visi pod rameni.",
+      "Komolce potegni nazaj ob trupu, nato breme nadzorovano spusti.",
+      "Trup in medenica ostaneta stabilna; ne ustvarjaj zagona z ledvenim delom."
     ],
     "common_errors": [
       "Zamahovanje s trupom.",
@@ -4140,14 +4301,18 @@
       "Veslanje z večjo obremenitvijo ročk"
     ],
     "alternatives": [
-      "one_arm_row",
-      "band_row"
+      "band_row",
+      "trx_row",
+      "ring_row"
     ],
     "warnings": [
       "Izberi obremenitev, pri kateri lahko ves čas ohranjaš stabilen predklon."
     ],
     "single_joint": false,
-    "equipment_any": [],
+    "equipment_any": [
+      "dumbbell",
+      "kettlebell"
+    ],
     "training_role": "main",
     "loading_potential": "high",
     "time_based": false,
@@ -4172,9 +4337,10 @@
       "adjustment": "Zmanjšaj breme ali kot predklona, če ne moreš ohraniti položaja; amplitudo določa nadzor lopatic in trupa."
     },
     "cues_en": [
-      "Bend your knees slightly and hinge at the hips while maintaining your natural spinal position.",
-      "Keep your trunk stable and let the dumbbells hang below your shoulders.",
-      "Drive your elbows backwards, then lower the dumbbells under control."
+      "Hinge at the hips with a slight knee bend and maintain a neutral spinal position.",
+      "Use a pair of dumbbells or kettlebells and let the loads hang below your shoulders.",
+      "Drive your elbows back close to your torso, then lower the loads under control.",
+      "Keep your trunk and pelvis stable; do not generate momentum through your lower back."
     ],
     "warnings_en": [
       "Choose a load that lets you maintain a stable hip-hinged position throughout."
@@ -4185,14 +4351,15 @@
       "Shrugging the shoulders towards the ears."
     ],
     "regressions_en": [
-      "Resistance-band row"
+      "Supported one-arm dumbbell row"
     ],
     "progressions_en": [
       "Bent-over row with heavier dumbbells"
     ],
     "alternatives_en": [
-      "one_arm_row",
-      "band_row"
+      "Resistance band row",
+      "Suspension trainer row",
+      "Ring row"
     ],
     "canonical_language": "en",
     "review_status": "reviewed",
@@ -4212,29 +4379,47 @@
       }
     },
     "execution_steps_en": [
-      "Bend your knees slightly and hinge at the hips while maintaining your natural spinal position.",
-      "Keep your trunk stable and let the dumbbells hang below your shoulders.",
-      "Drive your elbows backwards, then lower the dumbbells under control."
+      "Hinge at the hips with a slight knee bend and maintain a neutral spinal position.",
+      "Use a pair of dumbbells or kettlebells and let the loads hang below your shoulders.",
+      "Drive your elbows back close to your torso, then lower the loads under control.",
+      "Keep your trunk and pelvis stable; do not generate momentum through your lower back."
     ],
     "technique_guidance_en": {
       "instructions": [
-        "Bend your knees slightly and hinge at the hips while maintaining your natural spinal position.",
-        "Keep your trunk stable and let the dumbbells hang below your shoulders.",
-        "Drive your elbows backwards, then lower the dumbbells under control."
+        "Hinge at the hips with a slight knee bend and maintain a neutral spinal position.",
+        "Use a pair of dumbbells or kettlebells and let the loads hang below your shoulders.",
+        "Drive your elbows back close to your torso, then lower the loads under control.",
+        "Keep your trunk and pelvis stable; do not generate momentum through your lower back."
       ],
       "common_errors": [
         "Swinging the trunk.",
         "Losing a stable spinal position.",
         "Shrugging the shoulders towards the ears."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Use a controlled range that allows the elbows to travel back without trunk rotation or lumbar extension."
     },
     "safety_guidance_en": [
       "Choose a load that lets you maintain a stable hip-hinged position throughout."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "execution_parameters": {
+      "implement_mode": {
+        "type": "enum",
+        "allowed": [
+          "dumbbells",
+          "kettlebells"
+        ],
+        "default": "dumbbells",
+        "setup_requirement": "Use a pair of the selected implement; if only one kettlebell is available, use the internal single-arm supported row fallback."
+      }
+    },
+    "unilateral": false,
+    "range_of_motion_en": "Move from a controlled reach to the strongest comfortable pulling position without rotating or swinging the trunk. Allow the shoulder blades to move naturally, and stop the pull before the shoulder or spine loses control.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "band_lat_pulldown",
@@ -4245,7 +4430,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [
       "resistance_band",
@@ -4362,14 +4548,19 @@
         "Excessive trunk arching.",
         "Jerking the band."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Move from a controlled reach to the strongest comfortable pulling position without rotating or swinging the trunk. Allow the shoulder blades to move naturally, and stop the pull before the shoulder or spine loses control."
     },
     "safety_guidance_en": [
       "Check the anchor point and the condition of the band before starting."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "internal_support",
+    "unilateral": false,
+    "range_of_motion_en": "Move from a controlled reach to the strongest comfortable pulling position without rotating or swinging the trunk. Allow the shoulder blades to move naturally, and stop the pull before the shoulder or spine loses control.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "dumbbell_deadlift",
@@ -4378,7 +4569,10 @@
     "pattern": "hinge",
     "joint_type": "multi_joint",
     "goals": [
-      "general_fitness"
+      "strength",
+      "hypertrophy",
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [
       "dumbbell"
@@ -4427,6 +4621,8 @@
     "functional_components": [],
     "movement_pattern": "hinge",
     "training_purposes": [
+      "strength",
+      "hypertrophy",
       "general_fitness"
     ],
     "stability_role": "incidental",
@@ -4497,7 +4693,7 @@
         "Rounding the back when initiating the lift.",
         "Lifting too quickly without first bracing the trunk."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Move through the hips while keeping the load close (when used) and the spine controlled. End the lowering phase when further range would require spinal movement or loss of balance; return by extending the hips without leaning back."
     },
     "safety_guidance_en": [
       "This is not the default main strength or muscle-building exercise: heavier dumbbells may make grip the limiting factor, and the starting position can be awkward.",
@@ -4505,7 +4701,11 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "range_of_motion_en": "Move through the hips while keeping the load close (when used) and the spine controlled. End the lowering phase when further range would require spinal movement or loss of balance; return by extending the hips without leaning back.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "bodyweight_hip_hinge",
@@ -4514,8 +4714,6 @@
     "pattern": "hinge",
     "joint_type": "multi_joint",
     "goals": [
-      "hypertrophy",
-      "strength",
       "general_fitness",
       "functional"
     ],
@@ -4566,9 +4764,7 @@
     ],
     "movement_pattern": "hinge",
     "training_purposes": [
-      "hypertrophy",
-      "strength",
-      "general_fitness",
+      "skill",
       "functional_fitness"
     ],
     "stability_role": "incidental",
@@ -4636,14 +4832,19 @@
         "Moving mainly by bending the knees into a squat.",
         "Losing a neutral spinal position while lowering."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Move through the hips while keeping the load close (when used) and the spine controlled. End the lowering phase when further range would require spinal movement or loss of balance; return by extending the hips without leaning back."
     },
     "safety_guidance_en": [
       "This drill teaches the movement pattern. Progress gradually to external resistance when suitable equipment is available."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Move through the hips while keeping the load close (when used) and the spine controlled. End the lowering phase when further range would require spinal movement or loss of balance; return by extending the hips without leaning back.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "supported_single_leg_rdl",
@@ -4652,7 +4853,6 @@
     "pattern": "hinge",
     "joint_type": "multi_joint",
     "goals": [
-      "strength",
       "functional"
     ],
     "equipment": [],
@@ -4698,7 +4898,7 @@
     "single_joint": false,
     "unilateral": true,
     "loading_potential": "moderate",
-    "training_role": "main",
+    "training_role": "stability",
     "time_based": false,
     "movement_family": "hip_hinge",
     "loading_mode": "bodyweight_or_fixed_environment",
@@ -4709,7 +4909,6 @@
     ],
     "movement_pattern": "hinge",
     "training_purposes": [
-      "strength",
       "functional_fitness",
       "balance"
     ],
@@ -4790,7 +4989,7 @@
         "Losing balance by moving the supporting hand away unnecessarily.",
         "Excessively straightening the standing knee."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Move through the hips while keeping the load close (when used) and the spine controlled. End the lowering phase when further range would require spinal movement or loss of balance; return by extending the hips without leaning back."
     },
     "safety_guidance_en": [
       "Use the support for balance, not to pull yourself upwards.",
@@ -4798,7 +4997,11 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "range_of_motion_en": "Move through the hips while keeping the load close (when used) and the spine controlled. End the lowering phase when further range would require spinal movement or loss of balance; return by extending the hips without leaning back.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "air_squat",
@@ -4810,7 +5013,8 @@
       "hypertrophy",
       "strength",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "beginner",
@@ -4835,9 +5039,7 @@
       "Reaching squat"
     ],
     "progressions": [
-      "Enonožni počep do stola ali klopi",
-      "Goblet počep",
-      "Počep s podprtimi petami"
+      "Goblet počep s postopnim povečevanjem zunanje obremenitve"
     ],
     "alternatives": [],
     "warnings": [
@@ -4872,8 +5074,7 @@
       "trunk_control"
     ],
     "progression_ids": [
-      "squat_goblet",
-      "single_leg_box_squat"
+      "squat_goblet"
     ],
     "range_of_motion_guidance_sl": {
       "start_position": "Začni stoje s stopali v stabilni, udobni širini.",
@@ -4898,8 +5099,7 @@
       "Reaching squat"
     ],
     "progressions_en": [
-      "single_leg_box_squat",
-      "squat_goblet"
+      "Goblet squat with gradually increased external load"
     ],
     "alternatives_en": [],
     "range_of_motion_en": "Choose the deepest position you can control. Stop before your heels lift, balance shifts or your lower back rounds.",
@@ -4948,7 +5148,9 @@
     "endurance_type": "muscular",
     "metcon_requires_patterns": [
       "squat"
-    ]
+    ],
+    "catalogue_status": "active",
+    "unilateral": false
   },
   {
     "id": "reaching_squat",
@@ -4957,10 +5159,8 @@
     "pattern": "squat",
     "joint_type": "multi_joint",
     "goals": [
-      "hypertrophy",
-      "mobility",
-      "general_fitness",
-      "functional"
+      "functional",
+      "mobility"
     ],
     "equipment": [],
     "level": "beginner",
@@ -4989,8 +5189,7 @@
       "Počep do stola"
     ],
     "progressions": [
-      "air_squat",
-      "squat_goblet"
+      "Počep z lastno težo (air squat), ko je vzorec izveden stabilno brez potrebe po protiuteži."
     ],
     "alternatives": [],
     "warnings": [
@@ -5003,7 +5202,7 @@
       "weight_plate"
     ],
     "loading_potential": "low",
-    "training_role": "mobility",
+    "training_role": "main",
     "time_based": false,
     "target_regions": [
       "shoulder"
@@ -5014,14 +5213,13 @@
     "functional_components": [],
     "movement_pattern": "squat",
     "training_purposes": [
-      "mobility",
-      "general_fitness",
-      "functional_fitness",
       "stability",
       "trunk_bracing",
       "balance",
       "coordination",
-      "skill"
+      "skill",
+      "mobility",
+      "functional_fitness"
     ],
     "stability_role": "supporting",
     "stability_focus": [
@@ -5030,8 +5228,7 @@
       "coordination"
     ],
     "progression_ids": [
-      "air_squat",
-      "squat_goblet"
+      "air_squat"
     ],
     "cues_en": [
       "Reach your arms forwards or overhead, depending on your mobility and control.",
@@ -5052,8 +5249,7 @@
       "Squat to a chair"
     ],
     "progressions_en": [
-      "air_squat",
-      "squat_goblet"
+      "Air squat once the pattern is controlled without needing a counterbalance."
     ],
     "alternatives_en": [],
     "canonical_language": "en",
@@ -5093,14 +5289,24 @@
         "Allowing the trunk to collapse.",
         "Using a plate that is too heavy and losing trunk or positional control."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Lower only as far as you can keep your feet stable, balance and trunk control. Reach your arms forward as a counterbalance; use a light plate only if it improves control, not to add training load. Stop before your heels lift, balance is lost or your trunk collapses."
     },
     "safety_guidance_en": [
       "The light plate is a counterbalance to help organise the position, not a load to compete with. Do not force depth or an arm position that causes pain."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "range_of_motion": "Spusti se v nadzorovano globino, v kateri ohraniš stabilna stopala, ravnotežje in nadzor trupa. Roke iztegni naprej kot protiutež; lahek kolut uporabi samo, če izboljša nadzor, ne za dodatno obremenitev. Končaj gib pred dvigom pet, izgubo ravnotežja ali sesedanjem trupa.",
+    "range_of_motion_en": "Lower only as far as you can keep your feet stable, balance and trunk control. Reach your arms forward as a counterbalance; use a light plate only if it improves control, not to add training load. Stop before your heels lift, balance is lost or your trunk collapses.",
+    "range_of_motion_guidance_sl": {
+      "start_position": "Začni stoje s stopali v udobni širini, trupom pod nadzorom in rokami iztegnjenimi naprej.",
+      "target_range": "Spusti se samo do globine, pri kateri ohraniš stabilna stopala, ravnotežje in nadzor trupa.",
+      "control_criteria": "Pete ostanejo na tleh, kolena sledijo smeri stopal, trup se ne sesede. Roke ali lahek kolut služijo kot protiutež, ne kot cilj obremenitve.",
+      "adjustment": "Zmanjšaj globino ali uporabi stabilno oporo, če izgubiš ravnotežje. Kolut odstrani, če poslabša nadzor; preidi na počep z lastno težo šele, ko protiutež ni več potrebna."
+    },
+    "unilateral": false
   },
   {
     "id": "dumbbell_squat_side",
@@ -5109,7 +5315,8 @@
     "pattern": "squat",
     "joint_type": "multi_joint",
     "goals": [
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "beginner",
@@ -5219,7 +5426,7 @@
         "Allowing the dumbbells to drift away from the body.",
         "Losing trunk stability."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Descend only as far as you can keep the whole foot supported, the knees tracking in line with the feet, and the trunk controlled. Reverse the movement without bouncing or gaining extra depth by losing spinal or pelvic position."
     },
     "safety_guidance_en": [
       "This is not the default main strength or muscle-building squat. A goblet squat or dumbbell front-rack squat is generally preferred.",
@@ -5227,22 +5434,26 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "legacy_inactive",
+    "unilateral": false,
+    "range_of_motion_en": "Descend only as far as you can keep the whole foot supported, the knees tracking in line with the feet, and the trunk controlled. Reverse the movement without bouncing or gaining extra depth by losing spinal or pelvic position.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "dumbbell_squat_front_rack",
-    "name": "Počep z ročkama na ramenih",
-    "name_en": "Dumbbell front-rack squat",
+    "name": "Enoročni sprednji počep z ročko ali kettlebellom",
+    "name_en": "Single-dumbbell or kettlebell front-rack squat",
     "pattern": "squat",
     "joint_type": "multi_joint",
     "goals": [
       "hypertrophy",
       "strength",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
-    "equipment": [
-      "dumbbell"
-    ],
+    "equipment": [],
     "level": "beginner",
     "primary_muscles": [
       "quadriceps",
@@ -5254,10 +5465,10 @@
       "rhomboids"
     ],
     "cues": [
-      "Ročki namesti ob ramena v stabilen sprednji položaj.",
-      "Trup ohrani čvrst in čim bolj pokončen glede na tvojo telesno zgradbo in gibljivost.",
-      "Spuščaj se v največjo nadzorovano amplitudo, ki jo lahko ohraniš brez bolečine.",
-      "Stopala naj ostanejo stabilna, kolena pa naj sledijo smeri prstov."
+      "Eno ročko ali kettlebell namesti v stabilen položaj ob sprednjem delu rame.",
+      "Trup ohrani čvrst in prepreči nagib ali rotacijo proti bremenu.",
+      "Spuščaj se v največjo nadzorovano amplitudo.",
+      "Stopala naj ostanejo stabilna, kolena pa sledijo smeri stopal."
     ],
     "common_errors": [
       "Pretiran izteg v ledvenem delu.",
@@ -5279,7 +5490,10 @@
       "Položaj ročk prilagodi gibljivosti ramen in zapestij; ne sili komolcev v neprijeten položaj."
     ],
     "single_joint": false,
-    "equipment_any": [],
+    "equipment_any": [
+      "dumbbell",
+      "kettlebell"
+    ],
     "loading_potential": "high",
     "training_role": "main",
     "time_based": false,
@@ -5312,9 +5526,9 @@
       "adjustment": "Zmanjšaj breme ali globino, če komolci padejo ali se trup sesede."
     },
     "cues_en": [
-      "Position the dumbbells securely at your shoulders in a front-rack position.",
-      "Keep your trunk braced and as upright as your build and mobility allow.",
-      "Lower through the greatest controlled range you can maintain without pain.",
+      "Hold one dumbbell or kettlebell securely in a front-rack position at one shoulder.",
+      "Brace your trunk and resist leaning or rotating towards the loaded side.",
+      "Lower through the greatest controlled range you can maintain.",
       "Keep your feet stable and guide your knees in the direction of your toes."
     ],
     "warnings_en": [
@@ -5354,30 +5568,35 @@
       }
     },
     "execution_steps_en": [
-      "Position the dumbbells securely at your shoulders in a front-rack position.",
-      "Keep your trunk braced and as upright as your build and mobility allow.",
-      "Lower through the greatest controlled range you can maintain without pain.",
+      "Hold one dumbbell or kettlebell securely in a front-rack position at one shoulder.",
+      "Brace your trunk and resist leaning or rotating towards the loaded side.",
+      "Lower through the greatest controlled range you can maintain.",
       "Keep your feet stable and guide your knees in the direction of your toes."
     ],
     "technique_guidance_en": {
       "instructions": [
-        "Position the dumbbells securely at your shoulders in a front-rack position.",
-        "Keep your trunk braced and as upright as your build and mobility allow.",
-        "Lower through the greatest controlled range you can maintain without pain.",
+        "Hold one dumbbell or kettlebell securely in a front-rack position at one shoulder.",
+        "Brace your trunk and resist leaning or rotating towards the loaded side.",
+        "Lower through the greatest controlled range you can maintain.",
         "Keep your feet stable and guide your knees in the direction of your toes."
       ],
       "common_errors": [
         "Excessive extension through the lower back.",
         "Allowing the elbows to drop."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Use the greatest controlled squat range without losing foot pressure or trunk position."
     },
     "safety_guidance_en": [
       "Adjust the dumbbell position to your shoulder and wrist mobility; do not force your elbows into an uncomfortable position."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": true,
+    "range_of_motion_en": "Descend only as far as you can keep the whole foot supported, the knees tracking in line with the feet, and the trunk controlled. Reverse the movement without bouncing or gaining extra depth by losing spinal or pelvic position.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "walking_lunge",
@@ -5389,7 +5608,8 @@
       "hypertrophy",
       "strength",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "intermediate",
@@ -5508,7 +5728,7 @@
         "Steps placed too narrowly in a straight line.",
         "Loss of balance during the transition."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Lower through the deepest range in which the working foot remains stable, the knee tracks with the foot, and the pelvis stays controlled. Use a shorter step or reduced depth if balance or alignment is lost; return smoothly without bouncing."
     },
     "safety_guidance_en": [
       "Choose a safe, level path with enough room to turn."
@@ -5521,7 +5741,11 @@
     "endurance_type": "muscular",
     "metcon_requires_patterns": [
       "lunge"
-    ]
+    ],
+    "catalogue_status": "active",
+    "range_of_motion_en": "Lower through the deepest range in which the working foot remains stable, the knee tracks with the foot, and the pelvis stays controlled. Use a shorter step or reduced depth if balance or alignment is lost; return smoothly without bouncing.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "lateral_lunge",
@@ -5533,7 +5757,8 @@
       "hypertrophy",
       "strength",
       "mobility",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "intermediate",
@@ -5648,14 +5873,18 @@
         "Losing full-foot contact with the floor.",
         "Uncontrolled inward collapse of the knee."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Lower through the deepest range in which the working foot remains stable, the knee tracks with the foot, and the pelvis stays controlled. Use a shorter step or reduced depth if balance or alignment is lost; return smoothly without bouncing."
     },
     "safety_guidance_en": [
       "Adjust depth to your current hip and ankle mobility."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "legacy_inactive",
+    "range_of_motion_en": "Lower through the deepest range in which the working foot remains stable, the knee tracks with the foot, and the pelvis stays controlled. Use a shorter step or reduced depth if balance or alignment is lost; return smoothly without bouncing.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "step_up",
@@ -5667,7 +5896,8 @@
       "hypertrophy",
       "strength",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [
       "step"
@@ -5783,14 +6013,18 @@
         "Pushing off mainly with the trailing leg.",
         "Using an unstable support."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Lower through the deepest range in which the working foot remains stable, the knee tracks with the foot, and the pelvis stays controlled. Use a shorter step or reduced depth if balance or alignment is lost; return smoothly without bouncing."
     },
     "safety_guidance_en": [
       "The support must be stable, non-slip and an appropriate height."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "range_of_motion_en": "Lower through the deepest range in which the working foot remains stable, the knee tracks with the foot, and the pelvis stays controlled. Use a shorter step or reduced depth if balance or alignment is lost; return smoothly without bouncing.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "bench_dip",
@@ -5897,14 +6131,19 @@
         "Moving the upper arm too far behind the torso.",
         "Lowering without control."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Use the greatest controlled range available while keeping the shoulder position and trunk stable. Stop before the shoulders roll forward, the ribs flare, or discomfort occurs; return to the start without bouncing or forcing end range."
     },
     "safety_guidance_en": [
       "This variation requires substantial shoulder extension and is not the default choice for people with sensitivity at the front of the shoulder."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Use the greatest controlled range available while keeping the shoulder position and trunk stable. Stop before the shoulders roll forward, the ribs flare, or discomfort occurs; return to the start without bouncing or forcing end range.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "parallel_bar_dip",
@@ -5914,7 +6153,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "hypertrophy",
-      "strength"
+      "strength",
+      "fat_loss"
     ],
     "equipment": [
       "dip_bars"
@@ -6028,14 +6268,19 @@
         "Uncontrolled, excessively deep lowering.",
         "Swinging and losing shoulder position."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Use the greatest controlled range available while keeping the shoulder position and trunk stable. Stop before the shoulders roll forward, the ribs flare, or discomfort occurs; return to the start without bouncing or forcing end range."
     },
     "safety_guidance_en": [
       "This exercise requires strength and shoulder-girdle tolerance. Stop if pain occurs."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Use the greatest controlled range available while keeping the shoulder position and trunk stable. Stop before the shoulders roll forward, the ribs flare, or discomfort occurs; return to the start without bouncing or forcing end range.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "trx_row",
@@ -6047,7 +6292,8 @@
       "hypertrophy",
       "strength",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [
       "suspension_trainer"
@@ -6074,8 +6320,7 @@
       "band_row"
     ],
     "progressions": [
-      "Bolj vodoraven položaj telesa",
-      "Enoročno veslanje"
+      "Bolj vodoraven položaj telesa ob ohranjeni liniji trupa"
     ],
     "alternatives": [],
     "warnings": [
@@ -6105,9 +6350,7 @@
     "stability_focus": [
       "trunk_control"
     ],
-    "progression_ids": [
-      "one_arm_row"
-    ],
+    "progression_ids": [],
     "range_of_motion_guidance_sl": {
       "start_position": "Začni v nagnjenem položaju z iztegnjenimi rokami, telo v enotni liniji in trakova napeta.",
       "target_range": "Potegni prsni koš proti ročajem do točke, ko komolci potujejo ob telesu in lopatici ostaneta nadzorovani.",
@@ -6130,8 +6373,7 @@
       "band_row"
     ],
     "progressions_en": [
-      "Use a more horizontal body position",
-      "Single-arm row"
+      "Use a more horizontal body angle while maintaining a straight body line"
     ],
     "alternatives_en": [],
     "canonical_language": "en",
@@ -6164,14 +6406,19 @@
         "Allowing the hips to sag.",
         "Shrugging the shoulders towards the ears."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Move from a controlled reach to the strongest comfortable pulling position without rotating or swinging the trunk. Allow the shoulder blades to move naturally, and stop the pull before the shoulder or spine loses control."
     },
     "safety_guidance_en": [
       "The anchor and straps must be purpose-built and securely attached."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Move from a controlled reach to the strongest comfortable pulling position without rotating or swinging the trunk. Allow the shoulder blades to move naturally, and stop the pull before the shoulder or spine loses control.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "ring_row",
@@ -6182,7 +6429,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [
       "gymnastic_rings"
@@ -6295,14 +6543,19 @@
         "Rotating the trunk.",
         "Uncontrolled return."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Move from a controlled reach to the strongest comfortable pulling position without rotating or swinging the trunk. Allow the shoulder blades to move naturally, and stop the pull before the shoulder or spine loses control."
     },
     "safety_guidance_en": [
       "The rings and their anchor point must be installed correctly and securely."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Move from a controlled reach to the strongest comfortable pulling position without rotating or swinging the trunk. Allow the shoulder blades to move naturally, and stop the pull before the shoulder or spine loses control.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "inverted_row_table",
@@ -6313,7 +6566,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [
       "household_support"
@@ -6423,14 +6677,19 @@
         "Using a light or unstable table.",
         "Lowering without control."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Move from a controlled reach to the strongest comfortable pulling position without rotating or swinging the trunk. Allow the shoulder blades to move naturally, and stop the pull before the shoulder or spine loses control."
     },
     "safety_guidance_en": [
       "Use only under a solid, immovable structure. If you cannot confirm that it is safe, do not perform the exercise."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "legacy_inactive",
+    "unilateral": false,
+    "range_of_motion_en": "Move from a controlled reach to the strongest comfortable pulling position without rotating or swinging the trunk. Allow the shoulder blades to move naturally, and stop the pull before the shoulder or spine loses control.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "kettlebell_one_arm_row",
@@ -6440,7 +6699,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "hypertrophy",
-      "strength"
+      "strength",
+      "fat_loss"
     ],
     "equipment": [
       "kettlebell"
@@ -6551,14 +6811,18 @@
         "Rotating the trunk.",
         "Jerking the weight."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Move from a controlled reach to the strongest comfortable pulling position without rotating or swinging the trunk. Allow the shoulder blades to move naturally, and stop the pull before the shoulder or spine loses control."
     },
     "safety_guidance_en": [
       "The support surface must be stable."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "internal_support",
+    "range_of_motion_en": "Move from a controlled reach to the strongest comfortable pulling position without rotating or swinging the trunk. Allow the shoulder blades to move naturally, and stop the pull before the shoulder or spine loses control.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "chin_up",
@@ -6568,7 +6832,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "hypertrophy",
-      "strength"
+      "strength",
+      "fat_loss"
     ],
     "equipment": [
       "pull_up_bar"
@@ -6677,14 +6942,19 @@
         "Using a swing to complete repetitions.",
         "Lowering without control."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Start from a controlled hang and pull until the chin clears the bar without swinging or reaching the chin forward; lower to straight elbows with control."
     },
     "safety_guidance_en": [
       "The bar must be securely fixed; adjust your grip to your shoulder and wrist comfort."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Start from a controlled hang and pull until the chin clears the bar without swinging or reaching the chin forward; lower to straight elbows with control.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "foot_assisted_pull_up",
@@ -6695,7 +6965,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [
       "barbell",
@@ -6835,7 +7106,7 @@
         "Using a shortened bottom position without extending the elbows.",
         "Lowering without control."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Move from a controlled reach to the strongest comfortable pulling position without rotating or swinging the trunk. Allow the shoulder blades to move naturally, and stop the pull before the shoulder or spine loses control."
     },
     "safety_guidance_en": [
       "Use only a bar that is securely and stably fixed in the rack.",
@@ -6844,7 +7115,12 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Move from a controlled reach to the strongest comfortable pulling position without rotating or swinging the trunk. Allow the shoulder blades to move naturally, and stop the pull before the shoulder or spine loses control.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "barbell_overhead_press",
@@ -6854,7 +7130,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "hypertrophy",
-      "strength"
+      "strength",
+      "fat_loss"
     ],
     "equipment": [
       "barbell"
@@ -6965,14 +7242,19 @@
         "Excessive extension through the lower back.",
         "The bar travels too far forwards."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Press the bar from the upper chest/shoulder position to a controlled overhead lockout while keeping the ribs stacked over the pelvis; do not lean back to create extra range."
     },
     "safety_guidance_en": [
       "Ensure that you can safely get the bar into the starting position and return it to the rack."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Press the bar from the upper chest/shoulder position to a controlled overhead lockout while keeping the ribs stacked over the pelvis; do not lean back to create extra range.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "band_overhead_press",
@@ -6983,7 +7265,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [
       "resistance_band"
@@ -7092,14 +7375,19 @@
         "Losing trunk tension.",
         "The resistance band slipping or being damaged."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Press the hands overhead through the available shoulder range while keeping the trunk stacked; stop before the ribs flare or the lower back arches, then return under control."
     },
     "safety_guidance_en": [
       "Do not use a damaged band or position it so it could snap back towards your face."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Press the hands overhead through the available shoulder range while keeping the trunk stacked; stop before the ribs flare or the lower back arches, then return under control.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "single_leg_rdl",
@@ -7108,8 +7396,6 @@
     "pattern": "hinge",
     "joint_type": "multi_joint",
     "goals": [
-      "hypertrophy",
-      "strength",
       "mobility",
       "functional"
     ],
@@ -7152,7 +7438,7 @@
     ],
     "unilateral": true,
     "loading_potential": "moderate",
-    "training_role": "main",
+    "training_role": "stability",
     "time_based": false,
     "movement_family": "hip_hinge",
     "loading_mode": "mixed",
@@ -7163,8 +7449,6 @@
     ],
     "movement_pattern": "hinge",
     "training_purposes": [
-      "hypertrophy",
-      "strength",
       "mobility",
       "functional_fitness",
       "balance"
@@ -7234,14 +7518,18 @@
         "Opening or rotating the pelvis.",
         "Rotating the trunk to create more range."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Move through the hips while keeping the load close (when used) and the spine controlled. End the lowering phase when further range would require spinal movement or loss of balance; return by extending the hips without leaning back."
     },
     "safety_guidance_en": [
       "Balance should not compromise safe execution; use support when needed."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "range_of_motion_en": "Move through the hips while keeping the load close (when used) and the spine controlled. End the lowering phase when further range would require spinal movement or loss of balance; return by extending the hips without leaning back.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "long_lever_glute_bridge",
@@ -7252,7 +7540,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "beginner",
@@ -7375,7 +7664,12 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "internal_support",
+    "unilateral": false,
+    "range_of_motion_en": "Move from controlled hip flexion to hip extension only as far as the hips can extend without arching the lower back. Keep the ribs and pelvis controlled and reverse smoothly through the same range.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "elevated_heel_hip_lift",
@@ -7386,7 +7680,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [
       "chair"
@@ -7409,7 +7704,7 @@
       "Nestabilna podlaga."
     ],
     "regressions": [
-      "long_lever_glute_bridge"
+      "Glute bridge"
     ],
     "progressions": [
       "Enonožna izvedba"
@@ -7465,7 +7760,7 @@
       "Lifting the pelvis by arching the lower back."
     ],
     "regressions_en": [
-      "long_lever_glute_bridge"
+      "Glute bridge"
     ],
     "progressions_en": [
       "Single-leg variation or sliding leg curl"
@@ -7510,7 +7805,12 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Move from controlled hip flexion to hip extension only as far as the hips can extend without arching the lower back. Keep the ribs and pelvis controlled and reverse smoothly through the same range.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "slider_leg_curl",
@@ -7520,7 +7820,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "hypertrophy",
-      "strength"
+      "strength",
+      "fat_loss"
     ],
     "equipment": [
       "towel"
@@ -7630,14 +7931,19 @@
         "Allowing the hips to drop.",
         "Uncontrolled eccentric phase."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Extend the knees while keeping the hips lifted only as far as the pelvis remains controlled; curl the heels back without dropping the hips."
     },
     "safety_guidance_en": [
       "Use a smooth, non-slip surface and a towel or slider that actually glides."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Extend the knees while keeping the hips lifted only as far as the pelvis remains controlled; curl the heels back without dropping the hips.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "nordic_hamstring_curl",
@@ -7647,7 +7953,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "hypertrophy",
-      "strength"
+      "strength",
+      "fat_loss"
     ],
     "equipment": [
       "secure_ankle_anchor"
@@ -7752,14 +8059,19 @@
         "Flexing at the hips instead of keeping the body aligned.",
         "Falling forwards too quickly without control."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Lean forward from the knees only as far as you can control the descent, keeping the hips extended; use hand assistance to return and reduce the range if the hips fold."
     },
     "safety_guidance_en": [
       "Secure your feet properly; do not use an improvised anchor."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Lean forward from the knees only as far as you can control the descent, keeping the hips extended; use hand assistance to return and reduce the range if the hips fold.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "farmer_carry_bodyweight",
@@ -7881,14 +8193,19 @@
         "Carrying a load that is too heavy or unstable.",
         "Leaning the trunk."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Maintain the prescribed loaded position while walking through a comfortable, repeatable stride. Keep the trunk and load controlled; shorten the stride or range of travel if posture, balance, or shoulder position changes."
     },
     "safety_guidance_en": [
       "The load must be enclosed, stable and securely fastened."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Maintain the prescribed loaded position while walking through a comfortable, repeatable stride. Keep the trunk and load controlled; shorten the stride or range of travel if posture, balance, or shoulder position changes.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "suitcase_carry",
@@ -8007,14 +8324,19 @@
         "Lateral trunk lean.",
         "Walking too quickly."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Carry the load at one side while walking without leaning toward or away from it. Use a controlled, repeatable stride and stop before the trunk tilts or rotates."
     },
     "safety_guidance_en": [
       "Make sure the load can be gripped securely."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": true,
+    "range_of_motion_en": "Carry the load at one side while walking without leaning toward or away from it. Use a controlled, repeatable stride and stop before the trunk tilts or rotates.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "running_easy",
@@ -8025,7 +8347,8 @@
     "goals": [
       "endurance",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "beginner",
@@ -8131,14 +8454,19 @@
         "Starting too fast.",
         "Increasing running volume abruptly."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Use a repeatable, coordinated range that allows stable landings or foot contacts and controlled body position. Reduce stride, reach, or jump distance if alignment or landing control is lost."
     },
     "safety_guidance_en": [
       "Increase volume gradually and adapt to the surface and your current readiness."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Use a repeatable, coordinated range that allows stable landings or foot contacts and controlled body position. Reduce stride, reach, or jump distance if alignment or landing control is lost.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "brisk_walking",
@@ -8150,7 +8478,8 @@
       "endurance",
       "general_fitness",
       "functional",
-      "mobility"
+      "mobility",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "beginner",
@@ -8252,14 +8581,19 @@
       "common_errors": [
         "Walking at a pace that is too fast for your current fitness."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Use a repeatable, coordinated range that allows stable landings or foot contacts and controlled body position. Reduce stride, reach, or jump distance if alignment or landing control is lost."
     },
     "safety_guidance_en": [
       "Choose a safe route and suitable footwear."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Use a repeatable, coordinated range that allows stable landings or foot contacts and controlled body position. Reduce stride, reach, or jump distance if alignment or landing control is lost.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "cycling",
@@ -8269,7 +8603,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "endurance",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [
       "bicycle"
@@ -8369,14 +8704,19 @@
       "common_errors": [
         "Using too high a gear and losing a smooth cadence."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Use a repeatable, coordinated range that allows stable landings or foot contacts and controlled body position. Reduce stride, reach, or jump distance if alignment or landing control is lost."
     },
     "safety_guidance_en": [
       "Check the bike setup, brakes and traffic conditions."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Use a repeatable, coordinated range that allows stable landings or foot contacts and controlled body position. Reduce stride, reach, or jump distance if alignment or landing control is lost.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "jump_rope",
@@ -8388,7 +8728,8 @@
       "endurance",
       "general_fitness",
       "power",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [
       "jump_rope"
@@ -8495,7 +8836,7 @@
         "Jumping too high.",
         "Starting with intervals that are too long."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Use a small, repeatable hop just high enough for the rope to pass under the feet; land softly with knees slightly flexed and avoid unnecessarily high jumps."
     },
     "safety_guidance_en": [
       "Use a suitable surface and footwear. If you have foot or calf issues, choose an alternative."
@@ -8507,7 +8848,12 @@
     "metcon_priority": "core",
     "metcon_requires_patterns": [
       "squat"
-    ]
+    ],
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Use a small, repeatable hop just high enough for the rope to pass under the feet; land softly with knees slightly flexed and avoid unnecessarily high jumps.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "burpee",
@@ -8518,7 +8864,8 @@
     "goals": [
       "endurance",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "intermediate",
@@ -8639,7 +8986,7 @@
         "Starting too fast.",
         "Losing control when moving down to the floor."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Move between the standing, squat, plank, and return positions through the range you can control; step rather than jump the feet if needed, and avoid sagging through the trunk."
     },
     "safety_guidance_en": [
       "This is a high-intensity exercise; adjust the pace and variation to your capacity."
@@ -8652,7 +8999,12 @@
     "metcon_requires_patterns": [
       "squat",
       "horizontal_push"
-    ]
+    ],
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Move between the standing, squat, plank, and return positions through the range you can control; step rather than jump the feet if needed, and avoid sagging through the trunk.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "sled_push",
@@ -8664,7 +9016,8 @@
       "endurance",
       "strength",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [
       "sled"
@@ -8771,7 +9124,7 @@
         "Starting with too much resistance.",
         "Losing trunk position."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Drive the sled through short, powerful steps while maintaining a stable trunk and consistent body angle; adjust load or distance before posture collapses."
     },
     "safety_guidance_en": [
       "Use a suitable surface and ensure the path is clear."
@@ -8784,7 +9137,12 @@
     "metcon_requires_patterns": [
       "squat",
       "horizontal_push"
-    ]
+    ],
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Drive the sled through short, powerful steps while maintaining a stable trunk and consistent body angle; adjust load or distance before posture collapses.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "rower_intervals",
@@ -8794,7 +9152,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "endurance",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [
       "rowing_machine"
@@ -8896,14 +9255,19 @@
       "common_errors": [
         "Increasing stroke rate too quickly and losing technique."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Use a smooth stroke from a controlled forward reach to a strong leg-and-hip drive, then return the handle and slide forward without rounding or rushing the recovery."
     },
     "safety_guidance_en": [
       "Learn the technique before increasing intensity."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Use a smooth stroke from a controlled forward reach to a strong leg-and-hip drive, then return the handle and slide forward without rounding or rushing the recovery.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "mountain_climber",
@@ -8914,7 +9278,8 @@
     "goals": [
       "endurance",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "beginner",
@@ -9021,7 +9386,7 @@
         "Hiking the hips upwards.",
         "Moving too quickly."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Drive each knee forward only as far as the trunk remains stable and the hips do not bounce; alternate smoothly without letting the lower back sag."
     },
     "safety_guidance_en": [
       "Reduce speed if you lose trunk stability."
@@ -9033,7 +9398,12 @@
     "metcon_priority": "additional",
     "metcon_requires_patterns": [
       "horizontal_push"
-    ]
+    ],
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Drive each knee forward only as far as the trunk remains stable and the hips do not bounce; alternate smoothly without letting the lower back sag.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "deep_squat_hold",
@@ -9149,14 +9519,19 @@
         "Forcing depth.",
         "Collapsing into the position without active control."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Settle only into the deepest comfortable squat position in which the feet remain supported and the trunk stays controlled; use support or reduce depth rather than forcing the bottom position."
     },
     "safety_guidance_en": [
       "Do not force depth; allow your knees and ankles to adapt gradually."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Settle only into the deepest comfortable squat position in which the feet remain supported and the trunk stays controlled; use support or reduce depth rather than forcing the bottom position.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "ankle_knee_to_wall",
@@ -9263,14 +9638,19 @@
         "Lifting the heel.",
         "Allowing the arch of the foot to collapse."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Move the knee toward the wall over the toes while keeping the heel fully down and the foot stable; move only as far as the heel remains grounded without the arch collapsing."
     },
     "safety_guidance_en": [
       "Keep the movement pain-free and controlled."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": true,
+    "range_of_motion_en": "Move the knee toward the wall over the toes while keeping the heel fully down and the foot stable; move only as far as the heel remains grounded without the arch collapsing.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "cossack_squat",
@@ -9282,7 +9662,8 @@
       "mobility",
       "strength",
       "hypertrophy",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "intermediate",
@@ -9397,14 +9778,18 @@
         "Losing full-foot contact with the floor.",
         "Forcing depth."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Shift the hips toward the bent leg while the opposite leg lengthens; descend only while the bent heel stays grounded and the knee tracks with the foot."
     },
     "safety_guidance_en": [
       "Increase range of motion gradually and without pain."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "range_of_motion_en": "Shift the hips toward the bent leg while the opposite leg lengthens; descend only while the bent heel stays grounded and the knee tracks with the foot.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "pistol_squat",
@@ -9415,7 +9800,8 @@
     "goals": [
       "strength",
       "hypertrophy",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [],
     "equipment_any": [
@@ -9444,17 +9830,12 @@
       "Siljenje v globino kljub izgubi nadzora."
     ],
     "regressions": [
-      "single_leg_box_squat",
-      "cossack_squat",
-      "air_squat"
+      "Use stable hand support and reduce the depth until the whole foot and knee control remain consistent."
     ],
     "progressions": [
-      "Enonožni počep z ročko"
+      "Increase controlled range and repeatable repetitions before adding any external load."
     ],
-    "alternatives": [
-      "single_leg_box_squat",
-      "cossack_squat"
-    ],
+    "alternatives": [],
     "warnings": [
       "Zelo zahtevna unilateralna različica; primerna samo za napredne vadeče z ustrezno jakostjo, ravnotežjem in mobilnostjo.",
       "Ob izgubi nadzora izberi regresijo; ne izvajaj skozi bolečino."
@@ -9506,18 +9887,11 @@
       "The knee drifting out of line with the foot.",
       "Forcing depth despite loss of control."
     ],
-    "regressions_en": [
-      "single_leg_box_squat",
-      "cossack_squat",
-      "air_squat"
-    ],
+    "regressions_en": [],
     "progressions_en": [
       "Pistol squat with a dumbbell"
     ],
-    "alternatives_en": [
-      "single_leg_box_squat",
-      "cossack_squat"
-    ],
+    "alternatives_en": [],
     "canonical_language": "en",
     "review_status": "reviewed",
     "technique_review_status": "reviewed",
@@ -9554,7 +9928,7 @@
         "The knee drifting out of line with the foot.",
         "Forcing depth despite loss of control."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Lower on one leg only as far as the heel stays grounded and the knee and pelvis remain controlled; use a box or hand support to limit depth as needed."
     },
     "safety_guidance_en": [
       "This is a very demanding single-leg variation. It is suitable only for advanced trainees with sufficient strength, balance and mobility.",
@@ -9562,7 +9936,11 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "range_of_motion_en": "Lower on one leg only as far as the heel stays grounded and the knee and pelvis remain controlled; use a box or hand support to limit depth as needed.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "hip_90_90_switch",
@@ -9671,14 +10049,19 @@
         "Using momentum to initiate the movement.",
         "Hip pain."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Rotate the hips between the two 90/90 positions only as far as the knees and pelvis can move without forcing or using momentum; use hand support if needed."
     },
     "safety_guidance_en": [
       "Adjust the range of motion to your current hip tolerance."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Rotate the hips between the two 90/90 positions only as far as the knees and pelvis can move without forcing or using momentum; use hand support if needed.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "shinbox_getup",
@@ -9787,14 +10170,19 @@
       "common_errors": [
         "Losing control during the transition."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Rotate into the shinbox position and rise only through the range in which the knees and hips remain comfortable and controlled; use hand support rather than forcing rotation."
     },
     "safety_guidance_en": [
       "Start with a small range of motion on a stable surface."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": true,
+    "range_of_motion_en": "Rotate into the shinbox position and rise only through the range in which the knees and hips remain comfortable and controlled; use hand support rather than forcing rotation.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "thoracic_rotation_quadruped",
@@ -9902,14 +10290,19 @@
       "common_errors": [
         "Generating most of the rotation from the lower back."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Rotate the upper back to open the chest while keeping the pelvis and lower back relatively still; stop at the controlled end of rotation and return slowly."
     },
     "safety_guidance_en": [
       "Keep the movement controlled and pain-free."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": true,
+    "range_of_motion_en": "Rotate the upper back to open the chest while keeping the pelvis and lower back relatively still; stop at the controlled end of rotation and return slowly.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "shoulder_car",
@@ -10015,14 +10408,19 @@
       "common_errors": [
         "Compensating with the lower back."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Move the arm through the largest slow, controlled circle available without shrugging, twisting the trunk, or forcing a painful end range."
     },
     "safety_guidance_en": [
       "Do not move through pain or force the end range."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": true,
+    "range_of_motion_en": "Move the arm through the largest slow, controlled circle available without shrugging, twisting the trunk, or forcing a painful end range.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "loaded_deep_squat",
@@ -10033,7 +10431,8 @@
     "goals": [
       "mobility",
       "strength",
-      "hypertrophy"
+      "hypertrophy",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "intermediate",
@@ -10046,8 +10445,9 @@
       "trunk"
     ],
     "cues": [
-      "Uporabi lahkotno breme kot protiutež ali zunanjo obremenitev.",
-      "Ohrani nadzor skozi celotno tolerirano amplitudo."
+      "Pred izvedbo namesti obe peti na stabilno, nedrsečo in enako visoko podporo.",
+      "Uporabi lahko breme kot protiutež ali zunanjo obremenitev.",
+      "Ohrani nadzor skozi celotno tolerirano amplitudo; globine ne išči z izgubo položaja hrbtenice."
     ],
     "common_errors": [
       "Prisiljevanje globine z izgubo položaja."
@@ -10060,7 +10460,8 @@
     ],
     "alternatives": [],
     "warnings": [
-      "Polna amplituda pomeni največjo nadzorovano amplitudo posameznika, ne univerzalne globine."
+      "Obe peti morata biti na stabilni, nedrseči podpori enake višine; brez nje vaje ne izvajaj.",
+      "Breme naj bo lahko in ga moraš ves čas varno nadzorovati."
     ],
     "single_joint": false,
     "equipment_any": [
@@ -10086,18 +10487,20 @@
     ],
     "progression_ids": [],
     "range_of_motion_guidance_sl": {
-      "start_position": "Začni stoje z lahkim kettlebellom ali ročko blizu prsnega koša, stopala v udobni širini.",
-      "target_range": "Spusti se v najgloblji počep, pri katerem ohraniš stabilna stopala, nadzor kolen in udoben položaj trupa.",
-      "control_criteria": "Globina je individualna; ne zahtevaj stika zadnjice s petami in ne išči dodatne globine z izgubo položaja hrbtenice ali dvigom pet.",
-      "adjustment": "Zmanjšaj breme ali globino, če se pojavijo kompenzacije; globino in breme povečuj ločeno, postopno in ob ponovljivi izvedbi."
+      "start_position": "Obe peti postavi na stabilno, nedrsečo podporo enake višine; breme drži blizu prsnega koša.",
+      "target_range": "Spusti se do najgloblje točke, pri kateri ohraniš stabilna stopala, nadzor kolen in položaj trupa.",
+      "control_criteria": "Pet ne odlepi od podpore; kolena sledijo stopalom, hrbtenica ostane nadzorovana.",
+      "adjustment": "Če podpora pod petami ni na voljo ali je nestabilna, vaje ne izvajaj. Zmanjšaj globino ali breme ob izgubi nadzora."
     },
     "range_of_motion": "Spusti se v najgloblji počep, pri katerem ohraniš stabilna stopala, nadzor kolen in udoben položaj trupa. Globina je individualna; ne zahtevaj stika zadnjice s petami in ne išči dodatne globine z izgubo položaja hrbtenice ali dvigom pet.",
     "cues_en": [
+      "Place both heels on a stable, non-slip support of equal height before starting.",
       "Use a light load as a counterbalance or external resistance.",
-      "Maintain control throughout your available range of motion."
+      "Maintain control throughout your available range; do not seek depth by losing spinal position."
     ],
     "warnings_en": [
-      "Full range means the greatest range you can control; it does not mean a universal squat depth."
+      "Both heels must remain on stable, non-slip supports of equal height; do not perform this exercise without them.",
+      "Use only a light load that you can control safely throughout the movement."
     ],
     "common_errors_en": [
       "Forcing depth while losing position."
@@ -10127,25 +10530,36 @@
       }
     },
     "execution_steps_en": [
+      "Place both heels on a stable, non-slip support of equal height before starting.",
       "Use a light load as a counterbalance or external resistance.",
-      "Maintain control throughout your available range of motion."
+      "Maintain control throughout your available range; do not seek depth by losing spinal position."
     ],
     "technique_guidance_en": {
       "instructions": [
+        "Place both heels on a stable, non-slip support of equal height before starting.",
         "Use a light load as a counterbalance or external resistance.",
-        "Maintain control throughout your available range of motion."
+        "Maintain control throughout your available range; do not seek depth by losing spinal position."
       ],
       "common_errors": [
         "Forcing depth while losing position."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Both heels remain supported; descend only through a controlled, individually available range."
     },
     "safety_guidance_en": [
-      "Full range means the greatest range you can control; it does not mean a universal squat depth."
+      "Both heels must remain on stable, non-slip supports of equal height; do not perform this exercise without them.",
+      "Use only a light load that you can control safely throughout the movement."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "required_setup": [
+      "stable_heel_support"
+    ],
+    "unilateral": false,
+    "range_of_motion_en": "Descend only to the deepest controlled position available with both heels securely supported, knees tracking with the feet, and the trunk stable; do not force the hips to the heels.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "calf_raise_full_rom",
@@ -10256,14 +10670,19 @@
         "Using only a partial range of motion.",
         "Pushing through the knees instead of moving at the ankles."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Lower the heel to a comfortable stretch and rise as high as possible through the ankle without bouncing or rolling the foot outward; use support for balance."
     },
     "safety_guidance_en": [
       "Use a stable support for balance."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Lower the heel to a comfortable stretch and rise as high as possible through the ankle without bouncing or rolling the foot outward; use support for balance.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "tibialis_raise",
@@ -10369,14 +10788,19 @@
       "common_errors": [
         "Using momentum and shortening the range."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Lift the forefoot toward the shins through the available ankle range while keeping the heels grounded; lower slowly without rocking the trunk."
     },
     "safety_guidance_en": [
       "Adjust your distance from the wall to match your ability."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Lift the forefoot toward the shins through the available ankle range while keeping the heels grounded; lower slowly without rocking the trunk.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "copenhagen_plank",
@@ -10495,14 +10919,19 @@
         "Starting with too long a lever.",
         "Rotating the pelvis."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Maintain the supported side-plank position with the pelvis lifted and aligned; use a shorter lever or bent-knee support if the full position cannot be held without sagging."
     },
     "safety_guidance_en": [
       "This places a high demand on the hip adductors; progress gradually."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": true,
+    "range_of_motion_en": "Maintain the supported side-plank position with the pelvis lifted and aligned; use a shorter lever or bent-knee support if the full position cannot be held without sagging.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "dead_bug_band",
@@ -10615,14 +11044,19 @@
       "common_errors": [
         "Losing control of the lower-back position."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Extend the opposite arm and leg against the band only through the range in which the pelvis and lower back remain stable; shorten the reach if the back arches."
     },
     "safety_guidance_en": [
       "Make sure the band anchor is securely fixed."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Extend the opposite arm and leg against the band only through the range in which the pelvis and lower back remain stable; shorten the reach if the back arches.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "single_leg_box_squat",
@@ -10633,7 +11067,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [
       "chair"
@@ -10750,14 +11185,18 @@
         "Dropping onto the support.",
         "The knee losing alignment with the foot."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Reach the hips back and lower toward the box until a light, controlled touch; raise the box height if you cannot stand without dropping or losing knee control."
     },
     "safety_guidance_en": [
       "The chair or bench must be stable and unable to move."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "internal_support",
+    "range_of_motion_en": "Reach the hips back and lower toward the box until a light, controlled touch; raise the box height if you cannot stand without dropping or losing knee control.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "pike_push_up",
@@ -10768,7 +11207,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "intermediate",
@@ -10879,14 +11319,19 @@
         "Transferring too much body weight onto the head.",
         "Losing trunk position."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Use the greatest controlled range available while keeping the shoulder position and trunk stable. Stop before the shoulders roll forward, the ribs flare, or discomfort occurs; return to the start without bouncing or forcing end range."
     },
     "safety_guidance_en": [
       "This places a high demand on the shoulders; adjust the angle and range of motion."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Use the greatest controlled range available while keeping the shoulder position and trunk stable. Stop before the shoulders roll forward, the ribs flare, or discomfort occurs; return to the start without bouncing or forcing end range.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "band_assisted_pull_up",
@@ -10897,7 +11342,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [
       "pull_up_bar",
@@ -11008,14 +11454,19 @@
         "Incorrectly positioning the band.",
         "Pushing off excessively with the legs."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Move from a controlled reach to the strongest comfortable pulling position without rotating or swinging the trunk. Allow the shoulder blades to move naturally, and stop the pull before the shoulder or spine loses control."
     },
     "safety_guidance_en": [
       "Check the condition of the band and the stability of the pull-up bar."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Move from a controlled reach to the strongest comfortable pulling position without rotating or swinging the trunk. Allow the shoulder blades to move naturally, and stop the pull before the shoulder or spine loses control.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "barbell_bent_over_row",
@@ -11025,7 +11476,8 @@
     "joint_type": "multi_joint",
     "goals": [
       "hypertrophy",
-      "strength"
+      "strength",
+      "fat_loss"
     ],
     "equipment": [
       "barbell"
@@ -11132,14 +11584,19 @@
         "Losing trunk position.",
         "Using momentum from the lower back."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "From a fixed hip-hinge position, pull the bar toward the lower ribs and lower until the arms are extended. Keep the torso angle unchanged throughout the repetition."
     },
     "safety_guidance_en": [
       "Adjust the load to your ability to maintain your trunk position."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "From a fixed hip-hinge position, pull the bar toward the lower ribs and lower until the arms are extended. Keep the torso angle unchanged throughout the repetition.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "shoulder_pass_through_stick",
@@ -11248,14 +11705,19 @@
         "Forcing the range of motion.",
         "Excessive extension through the lower back."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Move the stick overhead and behind the body only as far as the shoulders allow without rib flare or elbow bending; widen the grip to reduce the range demand."
     },
     "safety_guidance_en": [
       "Do not move through pain; use a light, undamaged stick."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Move the stick overhead and behind the body only as far as the shoulders allow without rib flare or elbow bending; widen the grip to reduce the range demand.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "wall_slide",
@@ -11365,14 +11827,19 @@
         "Excessive arching through the lower back.",
         "Shrugging the shoulders without control."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Slide the arms upward along the wall only while the ribs stay down and the shoulders remain comfortable; stop before shrugging or arching the lower back."
     },
     "safety_guidance_en": [
       "Adjust the range of motion to your shoulder tolerance."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Slide the arms upward along the wall only while the ribs stay down and the shoulders remain comfortable; stop before shrugging or arching the lower back.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "ski_erg_intervals",
@@ -11383,7 +11850,8 @@
     "goals": [
       "endurance",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [
       "ski_erg"
@@ -11490,14 +11958,19 @@
         "Starting too fast.",
         "Pulling excessively with the arms alone."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Reach overhead within comfortable shoulder range, then drive the handles down using the trunk and hips; return smoothly without forcing shoulder end range."
     },
     "safety_guidance_en": [
       "Progress technique and intensity gradually."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Reach overhead within comfortable shoulder range, then drive the handles down using the trunk and hips; return smoothly without forcing shoulder end range.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "air_bike_intervals",
@@ -11508,7 +11981,8 @@
     "goals": [
       "endurance",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [
       "air_bike"
@@ -11614,14 +12088,19 @@
       "common_errors": [
         "Starting at maximal effort during long intervals."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Cycle through a smooth, repeatable pedal and arm range with the trunk controlled; avoid locking the knees or forcing the shoulders at the end of each stroke."
     },
     "safety_guidance_en": [
       "Maintain repeatable technique throughout the intervals."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Cycle through a smooth, repeatable pedal and arm range with the trunk controlled; avoid locking the knees or forcing the shoulders at the end of each stroke.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "shuttle_run",
@@ -11632,7 +12111,8 @@
     "goals": [
       "endurance",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "intermediate",
@@ -11737,7 +12217,7 @@
         "Uncontrolled deceleration.",
         "Running too fast for the surface or available space."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Use controlled acceleration, deceleration, and turns within a stride length that allows stable foot placement; shorten the approach and turn if braking control is lost."
     },
     "safety_guidance_en": [
       "Use a flat, non-slip surface with enough space."
@@ -11749,7 +12229,12 @@
     "metcon_priority": "additional",
     "metcon_requires_patterns": [
       "lunge"
-    ]
+    ],
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Use controlled acceleration, deceleration, and turns within a stride length that allows stable foot placement; shorten the approach and turn if braking control is lost.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "bear_crawl",
@@ -11760,7 +12245,8 @@
     "goals": [
       "endurance",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "intermediate",
@@ -11867,14 +12353,19 @@
         "Rotating the pelvis.",
         "Lifting the hips too high."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Move opposite hand and foot through short, controlled steps while keeping the trunk level; reduce step length if the hips rotate or sway."
     },
     "safety_guidance_en": [
       "Choose a clean, non-slip surface."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Move opposite hand and foot through short, controlled steps while keeping the trunk level; reduce step length if the hips rotate or sway.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "step_up_intervals",
@@ -11885,7 +12376,8 @@
     "goals": [
       "endurance",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [
       "step"
@@ -11992,7 +12484,7 @@
         "Using a step that is too high.",
         "Pushing off mainly with the trailing leg."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Step onto a stable platform high enough to challenge the legs but low enough to keep the pelvis level and control the descent; avoid pushing off excessively with the trailing foot."
     },
     "safety_guidance_en": [
       "The step must be stable and non-slip."
@@ -12004,7 +12496,12 @@
     "metcon_priority": "core",
     "metcon_requires_patterns": [
       "lunge"
-    ]
+    ],
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Step onto a stable platform high enough to challenge the legs but low enough to keep the pelvis level and control the descent; avoid pushing off excessively with the trailing foot.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "band_assisted_parallel_bar_dip",
@@ -12015,7 +12512,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [
       "dip_bars",
@@ -12128,14 +12626,19 @@
         "Using excessive assistance and losing control.",
         "Uncontrolled deep lowering."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Use the greatest controlled range available while keeping the shoulder position and trunk stable. Stop before the shoulders roll forward, the ribs flare, or discomfort occurs; return to the start without bouncing or forcing end range."
     },
     "safety_guidance_en": [
       "Use a purpose-made, undamaged band and stable parallel bars. Stop if shoulder pain occurs."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Use the greatest controlled range available while keeping the shoulder position and trunk stable. Stop before the shoulders roll forward, the ribs flare, or discomfort occurs; return to the start without bouncing or forcing end range.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "box_jump_intervals",
@@ -12146,7 +12649,8 @@
     "goals": [
       "endurance",
       "general_fitness",
-      "power"
+      "power",
+      "fat_loss"
     ],
     "equipment": [
       "box"
@@ -12256,14 +12760,19 @@
         "Declining landing quality.",
         "Using a box that is too high or packing in too many jumps."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Choose a repeatable box height that permits a balanced, quiet landing on every repetition; step down and lower the height if landing control deteriorates."
     },
     "safety_guidance_en": [
       "This is an advanced, high-impact interval option; do not use it as default aerobic training. Stop when landing quality deteriorates."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Choose a repeatable box height that permits a balanced, quiet landing on every repetition; step down and lower the height if landing control deteriorates.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "couch_stretch",
@@ -12374,14 +12883,18 @@
         "Excessive extension through the lower back.",
         "Forcing the knee or hip into position."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Move into hip extension with the knee flexed only to a tolerable stretch, keeping the pelvis controlled and avoiding lower-back arching; reduce the knee or hip angle if needed."
     },
     "safety_guidance_en": [
       "The couch or support must be stable; use a soft pad under your knee. Choose an easier variation if the position feels too intense."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "range_of_motion_en": "Move into hip extension with the knee flexed only to a tolerable stretch, keeping the pelvis controlled and avoiding lower-back arching; reduce the knee or hip angle if needed.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "supine_hamstring_stretch",
@@ -12491,14 +13004,18 @@
         "Locking the knee at all costs.",
         "Lifting the pelvis or holding your breath."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Raise the leg until a mild, tolerable hamstring stretch is felt while keeping the pelvis and lower back relaxed; do not pull into pain or force the knee straight."
     },
     "safety_guidance_en": [
       "Do not pull into pain or tingling. Stop if nerve-related symptoms occur."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "range_of_motion_en": "Raise the leg until a mild, tolerable hamstring stretch is felt while keeping the pelvis and lower back relaxed; do not pull into pain or force the knee straight.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "doorway_pec_stretch",
@@ -12608,14 +13125,18 @@
         "Rotating the trunk too far.",
         "Pain at the front of the shoulder."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Move the chest gently forward until a mild chest stretch is felt, keeping the shoulder comfortable and avoiding a forward glide of the upper arm; adjust arm height to reduce strain."
     },
     "safety_guidance_en": [
       "Do not stretch through pain or a feeling of shoulder instability."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "range_of_motion_en": "Move the chest gently forward until a mild chest stretch is felt, keeping the shoulder comfortable and avoiding a forward glide of the upper arm; adjust arm height to reduce strain.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "calf_wall_stretch",
@@ -12726,14 +13247,18 @@
         "Lifting the heel.",
         "Forcing the ankle into its end range."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Move the knee toward the wall while the heel stays down and the foot remains aligned; adjust stance distance to keep the stretch mild and controlled."
     },
     "safety_guidance_en": [
       "Keep the movement pain-free; reduce the range if you have Achilles tendon symptoms."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "range_of_motion_en": "Move the knee toward the wall while the heel stays down and the foot remains aligned; adjust stance distance to keep the stretch mild and controlled.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "push_up_incline",
@@ -12744,7 +13269,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [
       "household_support"
@@ -12773,7 +13299,7 @@
     ],
     "progressions": [
       "Skleca",
-      "Skleca z nogami na povišani opori"
+      "Skleca z nogami na povišani opori (napredna nastavitev)"
     ],
     "alternatives": [],
     "warnings": [
@@ -12797,10 +13323,7 @@
     "stability_focus": [
       "trunk_control"
     ],
-    "progression_ids": [
-      "push_up",
-      "push_up_decline"
-    ],
+    "progression_ids": [],
     "range_of_motion_guidance_sl": {
       "start_position": "Začni z dlanmi na stabilni, nepremični in nedrseči povišani opori; telo je v ravni liniji.",
       "target_range": "Spusti prsni koš proti robu opore do točke, ko ohraniš položaj trupa in nadzor ramen.",
@@ -12824,8 +13347,8 @@
       "wall_push_up"
     ],
     "progressions_en": [
-      "push_up",
-      "push_up_decline"
+      "Floor push-up",
+      "Feet-elevated push-up as an advanced foot-elevation setting."
     ],
     "alternatives_en": [],
     "canonical_language": "en",
@@ -12860,14 +13383,19 @@
         "Allowing the hips to sag.",
         "Losing control in the bottom position."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Lower the chest toward the stable support while keeping the body in one line; use the deepest range that preserves trunk and shoulder control, then press away without allowing the hips to drop."
     },
     "safety_guidance_en": [
       "Check the support before every set."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Lower the chest toward the stable support while keeping the body in one line; use the deepest range that preserves trunk and shoulder control, then press away without allowing the hips to drop.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "push_up_decline",
@@ -12878,7 +13406,8 @@
     "goals": [
       "hypertrophy",
       "strength",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [
       "household_support"
@@ -12990,14 +13519,19 @@
         "Allowing the hips to sag.",
         "Using a support that is too high for your current ability."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Lower the chest toward the floor through a controlled range while maintaining a straight body line and stable shoulders; reduce foot elevation or depth if the hips sag or the shoulders lose control."
     },
     "safety_guidance_en": [
       "Check the support before every set."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "legacy_inactive",
+    "unilateral": false,
+    "range_of_motion_en": "Lower the chest toward the floor through a controlled range while maintaining a straight body line and stable shoulders; reduce foot elevation or depth if the hips sag or the shoulders lose control.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "dead_hang",
@@ -13109,14 +13643,19 @@
         "Hanging passively through pain.",
         "Losing a secure grip."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Use a comfortable overhead hang position and allow only the shoulder movement you can control without pain; reduce body weight or duration if shoulder position becomes uncomfortable."
     },
     "safety_guidance_en": [
       "The bar must be securely fixed. Do not use this exercise in a painful or unstable shoulder position."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Use a comfortable overhead hang position and allow only the shoulder movement you can control without pain; reduce body weight or duration if shoulder position becomes uncomfortable.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "hip_90_90_ir_isometric",
@@ -13229,14 +13768,19 @@
         "Rotating the pelvis instead of moving at the hip.",
         "Forcing maximal effort into the end position."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Explore a comfortable, controlled range without forcing the joint to its limit. Stop before pain, pinching, or compensatory movement; increase range gradually only while control and comfort are maintained."
     },
     "safety_guidance_en": [
       "Adjust the range and effort to your hip tolerance."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": true,
+    "range_of_motion_en": "Explore a comfortable, controlled range without forcing the joint to its limit. Stop before pain, pinching, or compensatory movement; increase range gradually only while control and comfort are maintained.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "crab_reach",
@@ -13353,14 +13897,19 @@
         "Collapsing into the shoulder.",
         "Rotating without controlling the trunk."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Explore a comfortable, controlled range without forcing the joint to its limit. Stop before pain, pinching, or compensatory movement; increase range gradually only while control and comfort are maintained."
     },
     "safety_guidance_en": [
       "Do not perform through wrist or shoulder pain."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": true,
+    "range_of_motion_en": "Explore a comfortable, controlled range without forcing the joint to its limit. Stop before pain, pinching, or compensatory movement; increase range gradually only while control and comfort are maintained.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "elevated_pigeon_hinge",
@@ -13476,14 +14025,19 @@
         "Using a support that is too high.",
         "Pelvic rotation and pressure through the knee."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Explore a comfortable, controlled range without forcing the joint to its limit. Stop before pain, pinching, or compensatory movement; increase range gradually only while control and comfort are maintained."
     },
     "safety_guidance_en": [
       "The support must be stable. If the position stresses your knee, choose a different hip mobility exercise."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": true,
+    "range_of_motion_en": "Explore a comfortable, controlled range without forcing the joint to its limit. Stop before pain, pinching, or compensatory movement; increase range gradually only while control and comfort are maintained.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "straight_leg_hip_hinge",
@@ -13598,14 +14152,19 @@
         "Forcing your hands towards the floor.",
         "Bending the spine instead of hinging at the hips."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Explore a comfortable, controlled range without forcing the joint to its limit. Stop before pain, pinching, or compensatory movement; increase range gradually only while control and comfort are maintained."
     },
     "safety_guidance_en": [
       "This is an active mobility and hip-hinge learning exercise, not a primary hypertrophy exercise without external load."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Explore a comfortable, controlled range without forcing the joint to its limit. Stop before pain, pinching, or compensatory movement; increase range gradually only while control and comfort are maintained.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "wall_butterfly",
@@ -13720,14 +14279,19 @@
         "Forcing your wrists or elbows against the wall.",
         "Excessive extension through the lower back."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Explore a comfortable, controlled range without forcing the joint to its limit. Stop before pain, pinching, or compensatory movement; increase range gradually only while control and comfort are maintained."
     },
     "safety_guidance_en": [
       "Do not press your arms into a position that causes shoulder pain."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Explore a comfortable, controlled range without forcing the joint to its limit. Stop before pain, pinching, or compensatory movement; increase range gradually only while control and comfort are maintained.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "patrick_step",
@@ -13739,7 +14303,8 @@
       "strength",
       "hypertrophy",
       "mobility",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [
       "step"
@@ -13866,14 +14431,18 @@
         "Lifting the heel unintentionally.",
         "Using a step that is too high."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Allow the knee to travel forward over the foot while keeping the heel grounded; lower only through the range in which the foot and knee remain aligned."
     },
     "safety_guidance_en": [
       "Start with a low step and build tolerance gradually. Do not force the knee into pain."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "range_of_motion_en": "Allow the knee to travel forward over the foot while keeping the heel grounded; lower only through the range in which the foot and knee remain aligned.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "reverse_nordic_curl",
@@ -13987,14 +14556,19 @@
         "Flexing at the hips instead of leaning back as one unit.",
         "Using too large a range too soon."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Lean the trunk backward from the knees while keeping the hips extended and the body aligned; stop before the lower back arches or the knees become uncomfortable."
     },
     "safety_guidance_en": [
       "This is a demanding quadriceps exercise in a lengthened position; introduce it gradually and without pain."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Lean the trunk backward from the knees while keeping the hips extended and the body aligned; stop before the lower back arches or the knees become uncomfortable.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "sled_backward_drag",
@@ -14006,7 +14580,8 @@
       "endurance",
       "strength",
       "functional",
-      "general_fitness"
+      "general_fitness",
+      "fat_loss"
     ],
     "equipment": [
       "sled"
@@ -14120,14 +14695,19 @@
         "Using too much resistance.",
         "Losing control of your steps or trunk position."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Walk backward with controlled, even steps while maintaining an upright trunk and steady knee tracking; shorten the stride if foot placement or balance deteriorates."
     },
     "safety_guidance_en": [
       "Use a suitable surface and a clear path; do not increase resistance at the expense of technique."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Walk backward with controlled, even steps while maintaining an upright trunk and steady knee tracking; shorten the stride if foot placement or balance deteriorates.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "front_rack_carry",
@@ -14257,14 +14837,19 @@
         "Leaning your trunk.",
         "Losing control of the load or walking too quickly."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Keep the load supported at the front rack while walking with controlled steps. Maintain stacked ribs and pelvis and avoid leaning back or allowing the elbows/load to drop."
     },
     "safety_guidance_en": [
       "Make sure the load can be gripped securely and keep the walking path clear."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Keep the load supported at the front rack while walking with controlled steps. Maintain stacked ribs and pelvis and avoid leaning back or allowing the elbows/load to drop.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "overhead_carry",
@@ -14395,14 +14980,19 @@
         "Leaning your trunk.",
         "Losing control of the load or walking too quickly."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Keep the load overhead in a stable, pain-free shoulder position while walking with controlled steps. Shorten the distance or lower the load if the ribs flare, the trunk leans, or shoulder control is lost."
     },
     "safety_guidance_en": [
       "Requires adequate shoulder mobility and stability. Do not perform through pain or loss of control."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Keep the load overhead in a stable, pain-free shoulder position while walking with controlled steps. Shorten the distance or lower the load if the ribs flare, the trunk leans, or shoulder control is lost.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "squat_jump",
@@ -14523,7 +15113,7 @@
         "Jumping higher at the expense of landing quality.",
         "Losing alignment on landing."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Descend to a comfortable squat depth, jump vertically, and land softly into a controlled partial squat. Use only the depth and jump height that allow a stable landing."
     },
     "safety_guidance_en": [
       "Start with low volume and stop when landing quality deteriorates."
@@ -14536,7 +15126,12 @@
     "endurance_type": "anaerobic",
     "metcon_requires_patterns": [
       "squat"
-    ]
+    ],
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Descend to a comfortable squat depth, jump vertically, and land softly into a controlled partial squat. Use only the depth and jump height that allow a stable landing.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "standing_broad_jump",
@@ -14655,14 +15250,19 @@
         "Landing with stiff knees.",
         "Jumping farther than you can control on landing."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Load through a comfortable hip-and-knee bend, jump forward, and land with both feet balanced and knees controlled. Reduce distance if the landing becomes stiff or unstable."
     },
     "safety_guidance_en": [
       "Use a non-slip surface with enough space. Do not chase distance at the expense of landing quality."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Load through a comfortable hip-and-knee bend, jump forward, and land with both feet balanced and knees controlled. Reduce distance if the landing becomes stiff or unstable.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "heel_elevated_squat",
@@ -14674,7 +15274,8 @@
       "strength",
       "hypertrophy",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [],
     "equipment_any": [
@@ -14819,7 +15420,7 @@
         "Lifting the toes or losing contact between the forefoot and the floor.",
         "Forcing depth despite losing control."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Descend through a controlled squat range with both heels supported on a stable, even surface; keep the knees tracking with the feet and the trunk upright without forcing extra depth."
     },
     "safety_guidance_en": [
       "Use only a stable purpose-made slant board or securely fixed weight plates; do not use unstable objects.",
@@ -14827,7 +15428,11 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "range_of_motion_en": "Descend through a controlled squat range with both heels supported on a stable, even surface; keep the knees tracking with the feet and the trunk upright without forcing extra depth.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "sissy_squat",
@@ -14946,14 +15551,19 @@
         "Forcing depth despite losing control.",
         "Dropping uncontrollably into the end position."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Use the full controlled range available at the working joint without swinging or using momentum. Stop before joint position changes or discomfort appears, and return slowly through the same path."
     },
     "safety_guidance_en": [
       "This is an advanced, quadriceps-focused exercise. It requires good knee tolerance and gradual introduction; do not perform it through pain."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Use the full controlled range available at the working joint without swinging or using momentum. Stop before joint position changes or discomfort appears, and return slowly through the same path.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "l_sit",
@@ -15082,14 +15692,19 @@
         "Bending the knees because the hold is too long.",
         "Holding your breath."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Lift and hold the legs in front only as high as you can keep the elbows locked and shoulders depressed; bend the knees or reduce the hold if the pelvis drops."
     },
     "safety_guidance_en": [
       "This is an advanced gymnastics skill. Check the support, shoulder strength and active hip compression. Do not expect beginners to perform the full variation."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Lift and hold the legs in front only as high as you can keep the elbows locked and shoulders depressed; bend the knees or reduce the hold if the pelvis drops.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "single_leg_balance_reach",
@@ -15218,14 +15833,19 @@
         "Reaching quickly without control.",
         "Compensating by leaning the trunk."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Reach the free leg or hand only as far as the stance foot, knee, pelvis, and trunk remain controlled; shorten the reach or use support before balance is lost."
     },
     "safety_guidance_en": [
       "Choose a safe area with a stable support nearby. Do not use unstable equipment as an automatic progression."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": true,
+    "range_of_motion_en": "Reach the free leg or hand only as far as the stance foot, knee, pelvis, and trunk remain controlled; shorten the reach or use support before balance is lost.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "lateral_shuffle",
@@ -15353,14 +15973,19 @@
         "Losing control while decelerating.",
         "Moving too fast for the available space or your ability."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Use short lateral steps with controlled foot placement and a low, balanced stance; keep the knees aligned and avoid crossing the feet unless the drill specifically requires it."
     },
     "safety_guidance_en": [
       "Ensure enough space and a non-slip surface. Adjust speed to your control and current joint tolerance."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Use short lateral steps with controlled foot placement and a low, balanced stance; keep the knees aligned and avoid crossing the feet unless the drill specifically requires it.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "pattern": "trunk_stability",
@@ -15482,14 +16107,18 @@
         "Losing control of your pelvic position.",
         "Holding your breath."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Lift the straight leg only through the range available without leaning back or rotating the pelvis; lower slowly without dropping the leg."
     },
     "safety_guidance_en": [
       "Keep the effort within a controlled muscular range; adjust the range if pain occurs."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "range_of_motion_en": "Lift the straight leg only through the range available without leaning back or rotating the pelvis; lower slowly without dropping the leg.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "pattern": "trunk_stability",
@@ -15613,14 +16242,19 @@
         "Losing control of your pelvic position.",
         "Holding your breath."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Lift the knees toward the chest while pressing through the hands and keeping the shoulders stable; use a smaller knee lift if the pelvis cannot stay elevated."
     },
     "safety_guidance_en": [
       "Requires good wrist and shoulder tolerance. Use a stable surface or suitable parallettes."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Lift the knees toward the chest while pressing through the hands and keeping the shoulders stable; use a smaller knee lift if the pelvis cannot stay elevated.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "pattern": "trunk_stability",
@@ -15739,14 +16373,19 @@
         "Losing control of your pelvic position.",
         "Holding your breath."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Extend the arms and legs only as far as the lower back remains gently supported against the floor; bend the knees or shorten the lever if the back arches."
     },
     "safety_guidance_en": [
       "If your lower back lifts off the floor, shorten the lever or choose an easier variation."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Extend the arms and legs only as far as the lower back remains gently supported against the floor; bend the knees or shorten the lever if the back arches.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "controlled_lateral_step",
@@ -15875,14 +16514,19 @@
         "Leaning the trunk or losing balance.",
         "Transferring weight too quickly without controlled deceleration."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Step sideways only as far as you can keep the stance foot stable and the pelvis level; return under control without dropping onto the moving foot."
     },
     "safety_guidance_en": [
       "Perform on a level, non-slip surface. If you lose balance, shorten the step or return to supported weight shifts."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Step sideways only as far as you can keep the stance foot stable and the pelvis level; return under control without dropping onto the moving foot.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "chair_sit_to_stand",
@@ -15894,7 +16538,8 @@
       "strength",
       "hypertrophy",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "beginner",
@@ -16024,14 +16669,19 @@
         "Dropping uncontrollably onto the seat.",
         "Forcing repetitions despite increasing pain or loss of control."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Lean forward as needed to stand fully, then lower until the hips lightly contact the seat; control the descent rather than dropping onto the chair."
     },
     "safety_guidance_en": [
       "This is an adaptable starting variation for practising standing up. If another person must assist you or pain occurs, an individual assessment is needed."
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Lean forward as needed to stand fully, then lower until the hips lightly contact the seat; control the descent rather than dropping onto the chair.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "superman",
@@ -16155,7 +16805,7 @@
         "Jerking upwards or lifting the head too high.",
         "Holding your breath."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Lift the arms and legs only a small, controlled distance while keeping the neck neutral; avoid forcing spinal extension or lifting through pain."
     },
     "safety_guidance_en": [
       "Use this exercise only if lying face down is comfortable and pain-free.",
@@ -16163,7 +16813,12 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Lift the arms and legs only a small, controlled distance while keeping the neck neutral; avoid forcing spinal extension or lifting through pain.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "kettlebell_lateral_deadlift",
@@ -16175,7 +16830,8 @@
       "strength",
       "hypertrophy",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [
       "kettlebell"
@@ -16302,7 +16958,7 @@
         "Reaching for the kettlebell while losing control of spinal position.",
         "Twisting the trunk or allowing the load to move away uncontrollably."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Move through the hips while keeping the load close (when used) and the spine controlled. End the lowering phase when further range would require spinal movement or loss of balance; return by extending the hips without leaning back."
     },
     "safety_guidance_en": [
       "Start with a light load and check that the kettlebell position and grip are suitable for the individual.",
@@ -16310,7 +16966,12 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "legacy_inactive",
+    "unilateral": false,
+    "range_of_motion_en": "Move through the hips while keeping the load close (when used) and the spine controlled. End the lowering phase when further range would require spinal movement or loss of balance; return by extending the hips without leaning back.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "plate_overhead_press",
@@ -16322,7 +16983,8 @@
       "strength",
       "hypertrophy",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [
       "weight_plate"
@@ -16442,7 +17104,7 @@
         "Excessive arching through the lower back.",
         "Losing control of the plate or lowering it uncontrollably."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Use the greatest controlled range available while keeping the shoulder position and trunk stable. Stop before the shoulders roll forward, the ribs flare, or discomfort occurs; return to the start without bouncing or forcing end range."
     },
     "safety_guidance_en": [
       "Use a light plate that you can grip and control safely throughout the full movement.",
@@ -16450,7 +17112,12 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Use the greatest controlled range available while keeping the shoulder position and trunk stable. Stop before the shoulders roll forward, the ribs flare, or discomfort occurs; return to the start without bouncing or forcing end range.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "supported_squat",
@@ -16462,7 +17129,8 @@
       "hypertrophy",
       "strength",
       "general_fitness",
-      "functional"
+      "functional",
+      "fat_loss"
     ],
     "equipment": [],
     "level": "beginner",
@@ -16606,7 +17274,7 @@
         "Using a movable or unstable support.",
         "Forcing depth or repetitions despite increasing pain."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Descend only as far as you can keep the whole foot supported, the knees tracking in line with the feet, and the trunk controlled. Reverse the movement without bouncing or gaining extra depth by losing spinal or pelvic position."
     },
     "safety_guidance_en": [
       "Use only a stable, securely attached support. A resistance band requires a purpose-built anchor; a rack bar must be secured in the rack.",
@@ -16615,7 +17283,12 @@
     ],
     "review_status_en": "reviewed",
     "review_status_sl": "needs_review",
-    "localization_status": "needs_review"
+    "localization_status": "needs_review",
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Descend only as far as you can keep the whole foot supported, the knees tracking in line with the feet, and the trunk controlled. Reverse the movement without bouncing or gaining extra depth by losing spinal or pelvic position.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "barbell_thruster",
@@ -16751,7 +17424,7 @@
         "Excessively arching the lower back.",
         "Using too much load and allowing technique to deteriorate."
       ],
-      "range_of_motion": ""
+      "range_of_motion": "Descend to a controlled squat depth, then drive through standing and press overhead without losing trunk position; use only the shoulder range that avoids rib flare or back arching."
     },
     "safety_guidance_en": [
       "This is an advanced, complex exercise. Use it only after the front squat and overhead press have been learned safely; do not use it as a beginner MetCon exercise."
@@ -16765,7 +17438,12 @@
     "metcon_requires_patterns": [
       "squat",
       "vertical_push"
-    ]
+    ],
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Descend to a controlled squat depth, then drive through standing and press overhead without losing trunk position; use only the shoulder range that avoids rib flare or back arching.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   },
   {
     "id": "jumping_jacks",
@@ -16911,6 +17589,11 @@
     "metcon_priority": "additional",
     "metcon_requires_patterns": [
       "squat"
-    ]
+    ],
+    "catalogue_status": "active",
+    "unilateral": false,
+    "range_of_motion_en": "Move the feet apart and arms overhead only through a comfortable range that keeps landings quiet and shoulders pain-free; return smoothly without forcing the end position.",
+    "range_of_motion_en_review_status": "draft",
+    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
   }
 ]

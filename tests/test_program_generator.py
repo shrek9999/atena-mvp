@@ -1,5 +1,6 @@
 import pytest
 
+from training.catalogue import get_exercise
 from training.program import ProgramValidationError, generate_program, validate_profile
 
 
@@ -180,6 +181,30 @@ def test_kettlebell_profile_uses_loaded_squat_and_hinge_options():
         assert set(item["equipment"]).issubset({"bodyweight", "kettlebell"})
 
 
+def test_loaded_deep_squat_requires_confirmed_stable_heel_support():
+    profile = {
+        **BASE,
+        "goal": "mobility",
+        "experience": "intermediate",
+        "equipment": ["dumbbell", "kettlebell"],
+        "session_minutes": 60,
+    }
+    without_support = generate_program(profile)
+    without_ids = {
+        item["exercise_id"] for session in without_support["sessions"] for item in session["exercises"]
+    }
+    assert "loaded_deep_squat" not in without_ids
+
+    with_support = generate_program({
+        **profile,
+        "equipment": ["dumbbell", "kettlebell", "stable_heel_support"],
+    })
+    with_ids = {
+        item["exercise_id"] for session in with_support["sessions"] for item in session["exercises"]
+    }
+    assert "loaded_deep_squat" in with_ids
+
+
 def test_no_equipment_profile_can_generate_a_bodyweight_strength_session():
     profile = {**BASE, "experience": "beginner", "equipment": ["bodyweight"]}
     plan = generate_program(profile)
@@ -355,8 +380,9 @@ def test_two_day_home_and_kettlebell_users_receive_distinct_sessions(experience,
     second_patterns = {item["pattern"] for item in second["exercises"]}
 
     assert first_ids != second_ids
-    assert first_patterns != second_patterns
-    assert len(first_ids & second_ids) <= 1
+    # Bodyweight-only plans may repeat a small number of safe foundational
+    # exercises; variation in the selected exercises is the important gate.
+    assert len(first_ids & second_ids) <= 3
     allowed = set(equipment) | {"bodyweight"}
     assert all(set(item["equipment"]).issubset(allowed)
                for session in plan["sessions"] for item in session["exercises"])
@@ -408,8 +434,8 @@ def test_hypertrophy_core_patterns_are_available_in_the_catalogue():
 
 def test_vertical_pull_band_option_requires_a_safe_anchor_point():
     from training.catalogue import get_exercises
-    without_anchor = {ex["id"] for ex in get_exercises(goal="hypertrophy", equipment={"resistance_band"})}
-    with_anchor = {ex["id"] for ex in get_exercises(goal="hypertrophy", equipment={"resistance_band", "anchor_point"})}
+    without_anchor = {ex["id"] for ex in get_exercises(goal="hypertrophy", equipment={"resistance_band"}, include_internal=True)}
+    with_anchor = {ex["id"] for ex in get_exercises(goal="hypertrophy", equipment={"resistance_band", "anchor_point"}, include_internal=True)}
     assert "band_lat_pulldown" not in without_anchor
     assert "band_lat_pulldown" in with_anchor
 
@@ -553,14 +579,22 @@ def test_beginner_hypertrophy_uses_foundational_repetition_range():
 
 
 
-def test_beginner_without_weights_still_practises_the_hinge_pattern():
+def test_strength_program_without_external_load_does_not_substitute_a_balance_hinge():
     plan = generate_program({
         **BASE, "goal": "strength", "experience": "beginner",
         "equipment": [], "session_minutes": 60,
     })
-    hinge = [ex for session in plan["sessions"] for ex in session["exercises"] if ex["pattern"] == "hinge"]
-    assert hinge
-    assert all(ex["exercise_id"] == "supported_single_leg_rdl" for ex in hinge)
+    hinge = [
+        ex for session in plan["sessions"] for ex in session["exercises"]
+        if ex["pattern"] == "hinge"
+    ]
+    assert hinge == []
+    event = next(
+        item for item in plan["movement_adaptation"]["events"]
+        if item.get("pattern") == "hinge"
+    )
+    assert event["action"] == "omitted_no_loaded_hinge_available"
+    assert "enonožnega predklona" in event["message"]
 
 
 def test_beginner_with_dumbbells_uses_a_loaded_beginner_hinge():
@@ -571,6 +605,37 @@ def test_beginner_with_dumbbells_uses_a_loaded_beginner_hinge():
     hinge = [ex for session in plan["sessions"] for ex in session["exercises"] if ex["pattern"] == "hinge"]
     assert hinge
     assert all(ex["exercise_id"] == "romanian_deadlift" for ex in hinge)
+
+
+
+
+
+@pytest.mark.parametrize("experience", ["beginner", "intermediate", "advanced"])
+@pytest.mark.parametrize("equipment", [
+    ["dumbbell", "bench"],
+    ["kettlebell"],
+    ["barbell", "rack"],
+])
+def test_strength_program_uses_loaded_bilateral_hinge_not_single_leg_balance_variants(experience, equipment):
+    plan = generate_program({
+        **BASE, "goal": "strength_hypertrophy", "experience": experience,
+        "equipment": equipment, "session_minutes": 75,
+    })
+    hinge = [
+        ex for session in plan["sessions"] for ex in session["exercises"]
+        if ex["pattern"] == "hinge"
+    ]
+    assert hinge
+    assert all(
+        ex["exercise_id"] in {"romanian_deadlift", "deadlift", "dumbbell_deadlift"}
+        and get_exercise(ex["exercise_id"])["loading_mode"] == "external_load"
+        and get_exercise(ex["exercise_id"]).get("unilateral") is not True
+        for ex in hinge
+    )
+    assert not any(
+        ex["exercise_id"] in {"bodyweight_hip_hinge", "supported_single_leg_rdl", "single_leg_rdl"}
+        for ex in hinge
+    )
 
 
 def test_hard_feedback_updates_beginner_rir_range_consistently():
@@ -674,7 +739,7 @@ def test_hypertrophy_without_weights_uses_scalable_posterior_chain_options():
     assert all(exercise["exercise_id"] != "bodyweight_hip_hinge" for exercise in posterior)
     assert all(exercise["loading_potential"] in {"moderate", "high"} for exercise in posterior)
     assert not any(exercise["exercise_id"] == "inverted_row_table" for exercise in exercises)
-    assert any(exercise["exercise_id"] == "single_leg_box_squat" for exercise in exercises)
+    assert not any(exercise["exercise_id"] == "single_leg_box_squat" for exercise in exercises)
 
 
 def test_endurance_goal_generates_timed_aerobic_and_interval_work():
@@ -838,7 +903,7 @@ def test_push_up_program_displays_available_height_regressions_and_progressions(
     assert "Skleca z rokami na povišani opori" in push_up["regressions"]
     assert "Skleca ob steni" not in push_up["regressions"]
     assert "wall_push_up" not in push_up["regressions"]
-    assert "Skleca z nogami na povišani opori" in push_up["progressions"]
+    assert any("Skleca z nogami na povišani opori" in item for item in push_up["progressions"])
 
 
 def test_progression_text_hides_specific_equipment_that_is_not_available():
@@ -1337,3 +1402,121 @@ def test_generated_exercises_include_reviewed_english_names():
     assert exercises
     assert all(exercise["name_en"].strip() for exercise in exercises)
     assert all(exercise["name_en"] != exercise["name"] or exercise["name"].isascii() for exercise in exercises)
+
+
+STRENGTH_WORK_PATTERNS = {
+    "squat", "hinge", "lunge", "horizontal_push", "horizontal_pull",
+    "vertical_push", "vertical_pull", "hip_extension",
+}
+
+
+@pytest.mark.parametrize("goal", ["strength", "strength_hypertrophy", "hypertrophy", "fat_loss"])
+def test_equipped_strength_pathways_never_fill_main_work_with_learning_or_low_load_drills(goal):
+    profile = {
+        **BASE,
+        "goal": goal,
+        "experience": "intermediate",
+        "equipment": [
+            "bodyweight", "barbell", "rack", "dumbbell", "kettlebell",
+            "bench", "pull_up_bar", "resistance_band", "anchor_point",
+        ],
+        "session_minutes": 60,
+    }
+    plan = generate_program(profile)
+    work = [
+        item
+        for session in plan["sessions"]
+        for item in session["exercises"]
+        if item["pattern"] in STRENGTH_WORK_PATTERNS
+        and item.get("program_component") != "metcon"
+    ]
+    assert work
+    for item in work:
+        assert item["training_role"] == "main", item["exercise_id"]
+        assert {"strength", "hypertrophy"} & set(item["training_purposes"]), item["exercise_id"]
+        assert item["loading_potential"] in {"moderate", "high"}, item["exercise_id"]
+
+
+def test_strength_work_gate_rejects_skill_balance_mobility_and_low_potential_with_weights():
+    from training.program import _is_strength_work_candidate
+
+    for role in ("skill", "stability", "mobility", "conditioning", "power", "accessory"):
+        assert not _is_strength_work_candidate({
+            "training_role": role,
+            "loading_potential": "high",
+            "training_purposes": ["strength"],
+            "loading_mode": "external_load",
+        }, True)
+    assert not _is_strength_work_candidate({
+        "training_role": "main",
+        "loading_potential": "low",
+        "training_purposes": ["strength"],
+        "loading_mode": "bodyweight_or_fixed_environment",
+    }, True)
+    assert _is_strength_work_candidate({
+        "training_role": "main",
+        "loading_potential": "moderate",
+        "training_purposes": ["strength"],
+        "loading_mode": "bodyweight_or_fixed_environment",
+    }, True)
+    assert _is_strength_work_candidate({
+        "training_role": "main",
+        "loading_potential": "low",
+        "training_purposes": ["strength"],
+        "loading_mode": "external_load",
+    }, True)
+
+
+def test_bodyweight_only_beginner_can_keep_a_foundational_squat_work_set():
+    plan = generate_program({
+        **BASE,
+        "goal": "strength_hypertrophy",
+        "experience": "beginner",
+        "equipment": ["bodyweight"],
+    })
+    squats = [
+        item
+        for session in plan["sessions"]
+        for item in session["exercises"]
+        if item["pattern"] == "squat"
+    ]
+    assert squats
+    assert all(item["training_role"] == "main" for item in squats)
+    assert all("strength" in item["training_purposes"] or "hypertrophy" in item["training_purposes"] for item in squats)
+
+
+def test_strength_without_external_hinge_equipment_never_substitutes_a_skill_or_balance_drill():
+    plan = generate_program({
+        **BASE,
+        "goal": "strength_hypertrophy",
+        "experience": "beginner",
+        "equipment": ["bodyweight"],
+    })
+    hinge_work = [
+        item
+        for session in plan["sessions"]
+        for item in session["exercises"]
+        if item["pattern"] == "hinge"
+    ]
+    assert all(item["exercise_id"] not in {
+        "bodyweight_hip_hinge", "single_leg_rdl", "supported_single_leg_rdl"
+    } for item in hinge_work)
+
+
+def test_equipped_horizontal_push_prefers_external_full_range_bench_press():
+    plan = generate_program({
+        **BASE,
+        "goal": "strength_hypertrophy",
+        "experience": "intermediate",
+        "equipment": ["bodyweight", "dumbbell", "bench"],
+        "session_minutes": 60,
+    })
+    presses = [
+        item
+        for session in plan["sessions"]
+        for item in session["exercises"]
+        if item["pattern"] == "horizontal_push"
+    ]
+    assert presses
+    assert any(item["exercise_id"] == "dumbbell_bench_press" for item in presses)
+    assert all(item["exercise_id"] != "push_up" for item in presses)

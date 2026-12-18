@@ -65,9 +65,12 @@ def _next_progression_variant(exercise_id, profile, ready_patterns=None):
             continue
         if LEVEL_RANK.get(target.get("level"), 99) > level_rank:
             continue
-        # A unilateral progression adds a meaningful balance demand. Require
-        # separately demonstrated lunge-pattern capacity before selecting it.
-        if target.get("unilateral") and "lunge" not in ready_patterns:
+        # A unilateral hinge adds a meaningful single-leg balance demand.
+        # A unilateral/asymmetrically loaded squat (e.g. one-arm front-rack
+        # squat) remains a squat progression and must not be blocked by an
+        # unrelated lunge-readiness flag. The caller separately gates automatic
+        # application on readiness for the current movement pattern.
+        if target.get("unilateral") and target.get("pattern") == "hinge" and "lunge" not in ready_patterns:
             continue
         required = set(target.get("equipment", []))
         optional = set(target.get("equipment_any", []))

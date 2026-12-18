@@ -107,7 +107,8 @@ def test_equipment_filter_does_not_return_unavailable_gear():
 def test_pattern_filter_supports_lunge_variants():
     records = get_exercises(goal="hypertrophy", patterns={"lunge"})
     ids = {item["id"] for item in records}
-    assert {"split_squat", "supported_split_squat", "reverse_lunge", "forward_lunge", "rear_foot_elevated_split_squat", "atg_split_squat", "walking_lunge", "lateral_lunge", "forward_lunge", "rear_foot_elevated_split_squat", "atg_split_squat"} <= ids
+    assert {"split_squat", "supported_split_squat", "reverse_lunge", "forward_lunge", "rear_foot_elevated_split_squat", "atg_split_squat", "walking_lunge"} <= ids
+    assert "lateral_lunge" not in ids
 
 
 def test_lookup_returns_none_for_unknown_id():
@@ -146,7 +147,7 @@ def test_progression_ids_reject_unknown_and_cross_pattern_targets():
 def test_progression_ids_reject_main_to_mobility_role_transition():
     records = load_catalogue()
     chair_sit = next(item for item in records if item["id"] == "chair_sit_to_stand")
-    chair_sit["progression_ids"] = ["reaching_squat"]
+    chair_sit["progression_ids"] = ["ankle_knee_to_wall"]
     with pytest.raises(CatalogueValidationError, match="združljiva z gibalnim vzorcem in vlogo"):
         validate_catalogue(records)
 
@@ -191,7 +192,55 @@ def test_every_catalogue_entry_has_scaling_and_role_metadata():
     for item in load_catalogue():
         assert item["loading_potential"] in {"low", "moderate", "high"}, item["id"]
         assert item["training_role"] in {"main", "accessory", "mobility", "conditioning", "stability", "power", "skill"}, item["id"]
+        assert item["catalogue_status"] in {"active", "internal_support", "legacy_inactive"}, item["id"]
         assert isinstance(item.get("time_based", False), bool), item["id"]
+
+
+def test_reaching_squat_is_a_functional_learning_drill_not_a_strength_work_set():
+    item = get_exercise("reaching_squat")
+    assert item["training_role"] == "main"
+    assert "strength" not in item["goals"]
+    assert "hypertrophy" not in item["goals"]
+    assert "fat_loss" not in item["goals"]
+
+
+def test_bent_over_row_supports_dumbbell_and_kettlebell_implements():
+    row = get_exercise("dumbbell_bent_over_row")
+    assert set(row["equipment_any"]) == {"dumbbell", "kettlebell"}
+    assert row["execution_parameters"]["implement_mode"]["allowed"] == ["dumbbells", "kettlebells"]
+    assert row["loading_mode"] == "external_load"
+
+
+def test_loaded_deep_squat_declares_mandatory_heel_support():
+    item = get_exercise("loaded_deep_squat")
+    assert item["required_setup"] == ["stable_heel_support"]
+    assert any("heel" in cue.lower() or "peti" in cue.lower() for cue in item["cues_en"])
+    assert "loaded_deep_squat" not in {
+        exercise["id"] for exercise in get_exercises(goal="strength", equipment={"dumbbell", "kettlebell"})
+    }
+
+
+def test_internal_support_and_legacy_exercises_are_separated_from_public_selection():
+    internal_ids = {
+        "one_arm_row", "band_lat_pulldown", "long_lever_glute_bridge",
+        "single_leg_box_squat", "kettlebell_one_arm_row",
+    }
+    legacy_ids = {
+        "dumbbell_squat_side", "lateral_lunge", "inverted_row_table",
+        "push_up_decline", "kettlebell_lateral_deadlift",
+    }
+    by_id = {item["id"]: item for item in load_catalogue()}
+    assert len(by_id) == 128
+    assert all(by_id[exercise_id]["catalogue_status"] == "internal_support" for exercise_id in internal_ids)
+    assert all(by_id[exercise_id]["catalogue_status"] == "legacy_inactive" for exercise_id in legacy_ids)
+    public_ids = {item["id"] for item in get_exercises(include_accessories=True, include_learning=True)}
+    assert not public_ids.intersection(internal_ids | legacy_ids)
+    internal_available = {
+        item["id"] for item in get_exercises(include_accessories=True, include_learning=True, include_internal=True)
+    }
+    assert internal_ids <= internal_available
+    assert not internal_available.intersection(legacy_ids)
+    assert all(get_exercise(exercise_id) is not None for exercise_id in internal_ids | legacy_ids)
 
 
 def test_bodyweight_hip_hinge_is_marked_as_a_low_load_skill_drill():
@@ -203,9 +252,9 @@ def test_bodyweight_hip_hinge_is_marked_as_a_low_load_skill_drill():
 
 def test_household_supports_enable_safe_home_variants_in_catalogue():
     available = {"bodyweight", "chair", "towel", "wall", "household_support", "household_load"}
-    ids = {item["id"] for item in get_exercises(equipment=available, include_accessories=True)}
-    assert {"single_leg_box_squat", "inverted_row_table", "slider_leg_curl", "elevated_heel_hip_lift", "farmer_carry_bodyweight"} <= ids
-    assert "kettlebell_one_arm_row" not in ids
+    ids = {item["id"] for item in get_exercises(equipment=available, include_accessories=True, include_internal=True)}
+    assert {"slider_leg_curl", "elevated_heel_hip_lift", "farmer_carry_bodyweight", "single_leg_box_squat"} <= ids
+    assert not ids.intersection({"inverted_row_table", "kettlebell_one_arm_row"})
 
 
 def test_endurance_and_mobility_pools_are_distinct_and_present():
@@ -237,10 +286,11 @@ def test_push_up_has_a_catalogue_backed_height_progression_and_dumbbell_row_need
     push_up = get_exercise("push_up")
     assert set(push_up["regressions"]) == {"push_up_incline"}
     assert get_exercise("wall_push_up") is None
-    assert "push_up_decline" in push_up["progressions"]
-    assert "push_up_incline" in {item["id"] for item in get_exercises(equipment={"bodyweight", "household_support"})}
-    assert "push_up_decline" in {item["id"] for item in get_exercises(equipment={"bodyweight", "household_support"})}
-    assert "one_arm_row" in {item["id"] for item in get_exercises(goal="hypertrophy", equipment={"dumbbell"})}
+    assert any("feet-elevated" in item.lower() for item in push_up["progressions_en"])
+    available = {item["id"] for item in get_exercises(equipment={"bodyweight", "household_support"})}
+    assert "push_up_incline" in available
+    assert "push_up_decline" not in available
+    assert "one_arm_row" not in {item["id"] for item in get_exercises(goal="hypertrophy", equipment={"dumbbell"})}
 
 
 
@@ -422,10 +472,10 @@ def test_verified_progression_paths_are_machine_readable_and_same_pattern():
         "band_assisted_parallel_bar_dip": ["parallel_bar_dip"],
         "dumbbell_bench_press": ["barbell_bench_press"],
         "dumbbell_deadlift": ["romanian_deadlift"],
-        "trx_row": ["one_arm_row"],
+        "trx_row": [],
         "loaded_deep_squat": [],
-        "air_squat": ["squat_goblet", "single_leg_box_squat"],
-        "squat_goblet": ["front_squat", "dumbbell_squat_front_rack", "loaded_deep_squat"],
+        "air_squat": ["squat_goblet"],
+        "squat_goblet": ["front_squat", "dumbbell_squat_front_rack"],
     }
     for exercise_id, target_ids in expected.items():
         assert by_id[exercise_id]["progression_ids"] == target_ids
@@ -513,3 +563,51 @@ def test_language_specific_catalogue_filter_excludes_unreviewed_guidance(tmp_pat
     slovenian_ids = {item["id"] for item in get_exercises(path=path, language="sl")}
     assert blocked_id not in english_ids
     assert not slovenian_ids
+
+
+def test_full_catalogue_mapping_covers_all_128_exercises_and_loading_metadata():
+    records = load_catalogue()
+    assert len(records) >= 128
+    assert len({item["id"] for item in records}) == len(records)
+    for item in records:
+        assert item["pattern"], item["id"]
+        assert item["movement_pattern"], item["id"]
+        assert item["movement_family"], item["id"]
+        assert item["training_role"] in {
+            "main", "accessory", "mobility", "conditioning", "stability", "power", "skill"
+        }, item["id"]
+        assert item["loading_mode"] in {
+            "external_load", "mixed", "bodyweight_or_fixed_environment"
+        }, item["id"]
+        assert item["loading_potential"] in {"low", "moderate", "high"}, item["id"]
+        assert isinstance(item["unilateral"], bool), item["id"]
+        assert item["training_purposes"], item["id"]
+        assert item["equipment"] or item["equipment_any"], item["id"]
+
+
+def test_catalogue_rejects_unknown_loading_mode():
+    records = load_catalogue()
+    records[0]["loading_mode"] = "unloaded_skill"
+    with pytest.raises(CatalogueValidationError, match="loading_mode"):
+        validate_catalogue(records)
+
+
+def test_external_load_mode_must_declare_a_real_external_implement():
+    records = load_catalogue()
+    item = next(item for item in records if item["loading_mode"] == "external_load")
+    item["equipment"] = ["bodyweight"]
+    item["equipment_any"] = []
+    with pytest.raises(CatalogueValidationError, match="zunanji upor"):
+        validate_catalogue(records)
+
+
+def test_catalogue_rejects_unknown_program_pattern_and_movement_family():
+    records = load_catalogue()
+    records[0]["pattern"] = "balance_skill"
+    with pytest.raises(CatalogueValidationError, match="pattern"):
+        validate_catalogue(records)
+
+    records = load_catalogue()
+    records[0]["movement_family"] = "miscellaneous"
+    with pytest.raises(CatalogueValidationError, match="movement_family"):
+        validate_catalogue(records)

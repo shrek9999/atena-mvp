@@ -7,8 +7,8 @@ from typing import Iterable
 
 CATALOGUE_PATH = Path(__file__).with_name("exercises.json")
 REQUIRED_FIELDS = {
-    "id", "name", "name_en", "pattern", "joint_type", "goals", "equipment", "equipment_any",
-    "movement_pattern", "training_purposes", "stability_role", "stability_focus",
+    "id", "name", "name_en", "pattern", "joint_type", "goals", "equipment", "equipment_any", "catalogue_status", "loading_mode", "unilateral",
+    "movement_pattern", "movement_family", "training_purposes", "stability_role", "stability_focus",
     "level", "primary_muscles", "secondary_muscles", "cues", "common_errors",
     "regressions", "progressions", "alternatives", "warnings", "single_joint",
     "cues_en", "common_errors_en", "warnings_en", "canonical_language",
@@ -19,11 +19,26 @@ VALID_JOINT_TYPES = {"multi_joint", "single_joint"}
 VALID_LEVELS = {"beginner", "intermediate", "advanced"}
 VALID_GUIDANCE_REVIEW_STATUSES = {"needs_review", "reviewed", "approved"}
 VALID_LOADING_POTENTIALS = {"low", "moderate", "high"}
+VALID_LOADING_MODES = {"external_load", "mixed", "bodyweight_or_fixed_environment"}
 VALID_TRAINING_ROLES = {"main", "accessory", "mobility", "conditioning", "stability", "power", "skill"}
+VALID_CATALOGUE_STATUSES = {"active", "internal_support", "legacy_inactive"}
 VALID_ENDURANCE_TYPES = {"aerobic", "anaerobic", "muscular"}
 VALID_MOVEMENT_PATTERNS = {
     "squat", "lunge", "hinge", "hip_extension", "push", "pull", "carry", "trunk_control",
     "locomotion", "conditioning", "mobility", "balance", "coordination", "accessory",
+}
+VALID_MOVEMENT_FAMILIES = {
+    "knee_dominant", "single_leg_knee_dominant", "hip_hinge", "hip_extension",
+    "upper_push", "upper_pull", "loaded_carry", "trunk_control", "accessory",
+    "power", "knee_flexion", "locomotion", "conditioning", "mobility",
+    "balance", "coordination", "squat_to_press",
+}
+VALID_PROGRAM_PATTERNS = {
+    "squat", "lunge", "hinge", "hip_extension", "horizontal_push",
+    "vertical_push", "vertical_pull", "horizontal_pull", "carry",
+    "anti_rotation", "trunk_stability", "accessory", "jump", "hinge_power",
+    "knee_flexion", "locomotion", "conditioning", "mobility",
+    "mobility_stretch", "balance", "coordination",
 }
 # MetCon readiness uses the six user-facing assessed patterns (not the
 # catalogue's coarser movement_pattern taxonomy).
@@ -87,8 +102,12 @@ def validate_catalogue(exercises: object) -> None:
             raise CatalogueValidationError(f"{exercise_id}: progression_ids mora biti seznam enoličnih ID-jev vaj.")
         if "unilateral" in exercise and not isinstance(exercise["unilateral"], bool):
             raise CatalogueValidationError(f"{exercise_id}: unilateral mora biti true ali false.")
+        if exercise["pattern"] not in VALID_PROGRAM_PATTERNS:
+            raise CatalogueValidationError(f"{exercise_id}: neveljaven pattern.")
         if exercise["movement_pattern"] not in VALID_MOVEMENT_PATTERNS:
             raise CatalogueValidationError(f"{exercise_id}: neveljaven movement_pattern.")
+        if exercise["movement_family"] not in VALID_MOVEMENT_FAMILIES:
+            raise CatalogueValidationError(f"{exercise_id}: neveljaven movement_family.")
         if not isinstance(exercise["training_purposes"], list) or not exercise["training_purposes"] or not set(exercise["training_purposes"]).issubset(VALID_TRAINING_PURPOSES):
             raise CatalogueValidationError(f"{exercise_id}: training_purposes vsebuje neveljavne ali manjkajoče oznake.")
         if exercise["stability_role"] not in VALID_STABILITY_ROLES:
@@ -99,8 +118,31 @@ def validate_catalogue(exercises: object) -> None:
             raise CatalogueValidationError(f"{exercise_id}: stability_focus mora biti prazen, ko je stability_role none.")
         if exercise["stability_role"] != "none" and not exercise["stability_focus"]:
             raise CatalogueValidationError(f"{exercise_id}: stability_focus ne sme biti prazen, ko je stabilnostni namen določen.")
+        if exercise.get("catalogue_status") not in VALID_CATALOGUE_STATUSES:
+            raise CatalogueValidationError(f"{exercise_id}: catalogue_status ni veljaven.")
+        required_setup = exercise.get("required_setup", [])
+        if not isinstance(required_setup, list) or not all(isinstance(value, str) and value for value in required_setup):
+            raise CatalogueValidationError(f"{exercise_id}: required_setup mora biti seznam ne-praznih nizov.")
         if exercise.get("loading_potential") not in VALID_LOADING_POTENTIALS:
             raise CatalogueValidationError(f"{exercise_id}: loading_potential mora biti low, moderate ali high.")
+        if exercise.get("loading_mode") not in VALID_LOADING_MODES:
+            raise CatalogueValidationError(f"{exercise_id}: loading_mode ni veljaven.")
+        if not isinstance(exercise.get("unilateral"), bool):
+            raise CatalogueValidationError(f"{exercise_id}: unilateral mora biti true ali false.")
+        if (
+            exercise.get("loading_mode") == "external_load"
+            and isinstance(exercise.get("equipment"), list)
+            and isinstance(exercise.get("equipment_any"), list)
+        ):
+            external_implements = {
+                "barbell", "dumbbell", "kettlebell", "resistance_band",
+                "cable", "weight_plate", "household_load", "backpack",
+            }
+            declared_implements = set(exercise["equipment"]) | set(exercise["equipment_any"])
+            if not (external_implements & declared_implements):
+                raise CatalogueValidationError(
+                    f"{exercise_id}: external_load mora zahtevati ali dovoljevati zunanji upor."
+                )
         if exercise.get("training_role") not in VALID_TRAINING_ROLES:
             raise CatalogueValidationError(f"{exercise_id}: training_role ni veljaven.")
         if "metcon_eligible" in exercise:
@@ -252,6 +294,7 @@ def get_exercises(
     path: Path | str = CATALOGUE_PATH,
     purposes: Iterable[str] | None = None,
     include_learning: bool = False,
+    include_internal: bool = False,
     language: str | None = None,
 ) -> list[dict]:
     """Return deterministic matches; accessory work is opt-in by design.
@@ -262,11 +305,15 @@ def get_exercises(
     if language is not None and language not in {"en", "sl"}:
         raise CatalogueValidationError("language mora biti 'en' ali 'sl'.")
     records = load_catalogue(path)
+    equipment_provided = equipment is not None
     available = set(equipment or [])
     wanted_patterns = set(patterns or [])
     wanted_purposes = set(purposes or [])
     result = []
     for exercise in records:
+        status = exercise.get("catalogue_status", "active")
+        if status == "legacy_inactive" or (status == "internal_support" and not include_internal):
+            continue
         if exercise.get("training_role") == "skill" and not include_learning:
             continue
         if language is not None and not has_reviewed_guidance(exercise, language):
@@ -284,6 +331,9 @@ def get_exercises(
                 continue
         required = set(exercise["equipment"])
         optional_match = set(exercise["equipment_any"])
+        required_setup = set(exercise.get("required_setup", []))
+        if equipment_provided and not required_setup.issubset(available):
+            continue
         if available:
             if not required.issubset(available | {"bodyweight"}):
                 continue

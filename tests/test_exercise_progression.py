@@ -111,13 +111,18 @@ def test_advanced_single_leg_box_squat_can_progress_to_pistol_when_lunge_is_read
     assert target["id"] == "pistol_squat"
 
 
-def test_bodyweight_glute_bridge_has_a_no_equipment_progression_path():
+def test_bodyweight_glute_bridge_uses_a_single_leg_execution_parameter_not_a_new_default_exercise():
+    from training.catalogue import get_exercise
+
     beginner = {"goal": "hypertrophy", "experience": "beginner", "equipment": ["bodyweight"]}
-    regular = {"goal": "hypertrophy", "experience": "intermediate", "equipment": ["bodyweight", "chair"]}
-    first = _next_progression_variant("glute_bridge", beginner)
-    second = _next_progression_variant("long_lever_glute_bridge", regular)
-    assert first is not None and first["id"] == "long_lever_glute_bridge"
-    assert second is not None and second["id"] == "elevated_heel_hip_lift"
+    bridge = get_exercise("glute_bridge")
+    assert bridge["execution_parameters"]["leg_mode"]["default"] == "bilateral"
+    assert bridge["execution_parameters"]["leg_mode"]["allowed"] == ["bilateral", "single_leg"]
+    assert _next_progression_variant("glute_bridge", beginner) is None
+
+    # The legacy long-lever variant remains available internally, not as the
+    # default progression presented to every bodyweight user.
+    assert get_exercise("long_lever_glute_bridge")["catalogue_status"] == "internal_support"
 
 
 def test_heel_elevated_squat_keeps_its_support_until_user_confirms_it_is_no_longer_needed():
@@ -142,7 +147,7 @@ def test_kettlebell_only_user_has_a_squat_variant_after_goblet_squat():
     }
     target = _next_progression_variant("squat_goblet", profile)
     assert target is not None
-    assert target["id"] == "loaded_deep_squat"
+    assert target["id"] == "dumbbell_squat_front_rack"
 
 
 def test_progression_guidance_never_exposes_internal_catalogue_ids():
@@ -168,7 +173,7 @@ def test_progression_guidance_never_exposes_internal_catalogue_ids():
     )
     guidance = updated["sessions"][0]["exercises"][0]["prescription"]["variation_progression_guidance"]
     assert "loaded_deep_squat" not in guidance
-    assert "Obremenjeni globoki počep" in guidance
+    assert "Enoročni sprednji počep" in guidance
 
 
 def test_two_positive_exposures_progress_only_the_exercise_that_responded_well():
@@ -420,7 +425,9 @@ def test_unilateral_variant_requires_separate_lunge_capacity():
     with_lunge = apply_exercise_progression(
         plan(), recommendation, profile=profile, capacity_ready_patterns={"squat", "lunge"}
     )
-    assert with_lunge["sessions"][0]["exercises"][0]["exercise_id"] == "single_leg_box_squat"
+    # The single-leg box squat is an internal legacy support variant, not an
+    # automatic progression in the owner-approved public exercise selection.
+    assert with_lunge["sessions"][0]["exercises"][0]["exercise_id"] == "air_squat"
 
 
 def test_progress_variation_without_equipment_uses_tempo_not_invented_load_or_gear():
