@@ -96,3 +96,61 @@ Primerjava je bila opravljena med `training/video_demonstrations.py` na backend 
 MetCon katalog ima 15 upravičenih vaj: 10 osnovnih in 5 dodatnih. Pet dodatnih vaj je vključenih v regresijski test; pri hujšanju easy MetCon ostane omejen na izbrani lažji nabor, brez shuttle run in squat jump. MetCon ni del cilja Moč in mišična masa.
 
 **Omejitev preverjanja:** preslikave in metapodatki so primerjani programsko. Predvajanja videov v dejanskem Preview okolju v tem pregledu nisem mogel potrditi; to ostaja ločen tehnični release check.
+
+
+## Posodobitev registra in FZS dopolnitev – 18. 12. 2026
+
+Vir preverjanja: `training/exercises.json`, `training/video_demonstrations.py`, `training/program.py` na veji `fix/kettlebell-loaded-slot-eligibility-20261218`.
+
+### Usklajeno stanje kataloga
+
+- Katalog: 128 zapisov.
+- Aktivni zapisi: 118; interni podporni zapisi: 5; neaktivni zgodovinski zapisi: 5.
+- Aktivne glavne vaje (`catalogue_status=active` in `training_role=main`): **51**.
+- Video register: 45 zapisov in 40 različnih video ID-jev.
+- Register vsebuje 29 zapisov kanala ATENA (27 različnih ATENA ID-jev) in 10 potrjenih FZS video ID-jev. Poleg tega ostajajo ločeni pending/reference zapisi; ne štejejo se kot potrjene demonstracije.
+
+### FZS posnetki, ki so že v registru
+
+| Video ID | Kataloška povezava | Obseg | Uporaba |
+|---|---|---|---|
+| `mzD6t7Yo0Sw` | `kettlebell_lateral_deadlift` | natančna vaja | Ne prikazuj za privzeto aktivno glavno vajo: ID je legacy-inactive. |
+| `SRGGZKWG5rI` | `reverse_lunge` | natančna vaja | Dopolnilna demonstracija; ATENA ostaja primarni vir. |
+| `dxHdegoDGPM` | `squat_goblet` | natančna vaja | Dopolnilna demonstracija; ATENA ostaja primarni vir. |
+| `rHUOqAQE_WE` | `heel_elevated_squat` | natančna vaja | Nova natančna pokritost aktivne glavne vaje. |
+| `he_fE0HwGNw` | brez exercise ID | splošni hinge | Referenca za gibalni vzorec, ne demonstracija delovne vaje. |
+| `D5RhXg7ahfI` | `barbell_overhead_press` | natančna vaja | Nova natančna pokritost aktivne glavne vaje. |
+| `GrcA2Xh06x8` | `plate_overhead_press` | natančna vaja | Natančna demonstracija različice s kolutom. |
+| `f6LSIpaDdSA` | `reaching_squat` / `air_squat_counterweight` | učna metoda | Samo učna demonstracija; ne nadomešča delovne vaje. |
+| `4SXniOAEU5U` | `push_up` | natančna vaja | Dopolnilna demonstracija; C1 učna naloga sklece ostaja ATENA-only. |
+| `2QuHyICgWPU` | `barbell_bent_over_row` | natančna vaja | Nova natančna pokritost aktivne glavne vaje. |
+
+Vseh 10 FZS ID-jev je v registru označenih kot `owner_approved` in `embed_allowed=true`. To potrjuje uredniško odobritev in dovoljenje za uporabo YouTubove vdelave, ne pa dejanskega predvajanja v Preview.
+
+### Pokritost 51 aktivnih glavnih vaj
+
+Strogo štetje natančnih demonstracij delovnih vaj daje **16 od 51**. Če se prištejejo še natančne demonstracije učnih metod, ki so povezane z glavnimi ID-ji, se številka poveča na 19, vendar to ni enakovredno natančnemu videu delovne različice. V poročilih je treba ti kategoriji vedno ločiti.
+
+FZS trenutno doda štiri nove natančne pokritosti aktivnih glavnih različic, ki jih ne pokriva že natančen ATENA delovni posnetek: `heel_elevated_squat`, `barbell_overhead_press`, `plate_overhead_press` in `barbell_bent_over_row`. Pri goblet počepu, vzvratnem izpadnem koraku in skleci FZS zagotavlja dodatno možnost, ne nove pokritosti.
+
+### Dodatni FZS kandidati, najdeni 18. 12. 2026
+
+Ti posnetki so na uradnem kanalu Fitnes zveze Slovenije, vendar še niso dodani v register in se ne smejo prikazovati v programu, dokler ni potrjena natančna kataloška preslikava in pregled vsebine:
+
+- [FZS – Goblet počep](https://www.youtube.com/watch?v=JqyoLdWKRY0): podvojena možnost za že pokrito vajo; ne zamenjuj obstoječega ATENA videa.
+- [FZS – Potisk nad glavo z ročkami](https://www.youtube.com/watch?v=Ls-xuDkT1TQ): kandidat za implementno različico z ročkami; ne pripni generičnemu ID-ju, dokler prikaz in izbira implementa nista usklajena.
+- [FZS – Mrtvi dvig s kettlebellom](https://www.youtube.com/watch?v=c14M_LX2oHo): kandidat za morebitno novo različico. Trenutni aktivni katalog nima natančnega `kettlebell_deadlift` ID-ja; ne preslikuj ga samodejno na `deadlift` (palica) ali `dumbbell_deadlift` (ročki).
+- Na kanalu sta vidna tudi kratka prispevka »Pravilna izvedba predklona« in »Pravilno dvigovanje bremen«, vendar neposredni video ID še ni bil zanesljivo pridobljen. Ne dodajaj ugibanih povezav.
+
+Uradni kanal: https://www.youtube.com/@fitneszvezaslovenijefzs2912
+
+### Pravila prikaza ostanejo nespremenjena
+
+- ATENA ostaja primarni vir; FZS je dopolnilni.
+- Šest obveznih C1 učnih modulov uporablja samo ATENA demonstracije. FZS ali drug zunanji video se ne sme uporabiti kot samodejni nadomestek.
+- Pri drugih delovnih vajah lahko program uporabi natančen, odobren FZS posnetek, pri čemer mora ohraniti atribucijo kanala in povezavo do izvirnika.
+- Splošni hinge/squat posnetek ni natančna demonstracija konkretne delovne vaje.
+- Noben posnetek se ne sme prikazati kot potrjen, če nima natančne preslikave, odobritve in dovoljenja za vdelavo.
+- Pred zaključkom C1 je še vedno potreben praktični preizkus predvajanja v prijavljenem Preview okolju.
+
+**Status:** FZS dopolnilni register je že vzpostavljen. Trije novi kandidati so najdeni, vendar namenoma niso vključeni v register, dokler njihova preslikava in vsebina nista potrjeni. C1 ostaja odprt do preverjanja dejanskega predvajanja v Preview.
