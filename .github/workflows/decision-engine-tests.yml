@@ -1,12 +1,28 @@
 name: ATENA Decision Engine Tests
 on:
+  # Run the canonical regression suite only on the protected production branch
+  # and the single Render Preview branch. Feature branches are validated by PRs.
   push:
     branches:
-      - "feature/six-pattern-learning-engine"
-      - "feat/**"
-      - "fix/**"
-      - "integration/**"
+      - "main"
+      - "feat/strict-six-pattern-program-gate-20261203"
+    paths:
+      - "app.py"
+      - "coach_routes.py"
+      - "coach_store.py"
+      - "training/**"
+      - "tests/**"
+      - "requirements.txt"
+      - "README.md"
+      - "AGENT_DISCOVERY_AND_VALUE.md"
+      - "server.json"
+      - "agent_contract.json"
+      - "openapi.json"
+      - ".github/workflows/**"
   pull_request:
+    branches:
+      - "main"
+      - "feat/strict-six-pattern-program-gate-20261203"
     paths:
       - "app.py"
       - "coach_routes.py"
