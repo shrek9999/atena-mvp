@@ -1144,7 +1144,34 @@ def generate_program(
             # default catalogue example is only a preference: if it does not fit
             # this profile's equipment or experience, choose a compatible starter
             # variation below rather than rejecting the entire programme.
-            if selected_id and selected_id not in available_ids:
+            beginner_bilateral_row_selection = (
+                pattern == "horizontal_pull"
+                and selected_id == "dumbbell_bent_over_row"
+                and p["experience"] == "beginner"
+                and bool({"dumbbell", "kettlebell"} & set(p["equipment"]))
+            )
+            if beginner_bilateral_row_selection:
+                hinge_ready = movement_decisions_by_pattern.get("hinge", {}).get("decision") == "READY"
+                if not hinge_ready:
+                    raise ProgramValidationError(
+                        "Za predklonjeno obojeročno veslanje mora biti gibalni vzorec predklona najprej potrjen kot READY."
+                    )
+                selected_catalogue_item = next(
+                    (item for item in reference_catalogue if item["id"] == selected_id),
+                    None,
+                )
+                if (
+                    selected_catalogue_item is None
+                    or selected_catalogue_item.get("catalogue_status") != "active"
+                    or selected_catalogue_item.get("training_role") != "main"
+                    or selected_catalogue_item.get("loading_mode") != "external_load"
+                    or not ({"dumbbell", "kettlebell"} & set(p["equipment"]) & set(selected_catalogue_item.get("equipment_any", [])))
+                    or not has_reviewed_guidance(selected_catalogue_item, language)
+                ):
+                    raise ProgramValidationError(
+                        f"Vaja {selected_id} ni potrjena za izbrano opremo, jezik ali glavni obremenjeni sklop."
+                    )
+            if selected_id and selected_id not in available_ids and not beginner_bilateral_row_selection:
                 raise ProgramValidationError(
                     f"Vaja {selected_id} za {pattern} ni združljiva z opremo ali izkušnjami v profilu."
                 )
