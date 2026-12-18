@@ -64,15 +64,33 @@ def _is_strength_work_candidate(exercise: dict, has_external_resistance: bool) -
 
 
 def _exercise_equipment_is_available(exercise: dict, equipment: set[str]) -> bool:
-    """Validate mandatory, optional and explicitly required setup for a chosen item."""
-    available = set(equipment) | {"bodyweight"}
+    """Validate setup and prevent a mixed exercise silently falling back to bodyweight.
+
+    For a strength-oriented profile that owns external resistance, an exercise
+    whose mixed implementation explicitly offers bodyweight and external-load
+    alternatives must use an external alternative the profile actually owns.
+    Bodyweight remains valid for bodyweight-only profiles and for exercises
+    whose training method is genuinely bodyweight-based (for example push-ups).
+    """
+    equipment = set(equipment)
+    available = equipment | {"bodyweight"}
     required = set(exercise.get("equipment", []))
     optional = set(exercise.get("equipment_any", []))
     required_setup = set(exercise.get("required_setup", []))
+
+    if (
+        exercise.get("loading_mode") == "mixed"
+        and "bodyweight" in optional
+        and optional & EXTERNAL_RESISTANCE_EQUIPMENT
+        and equipment & EXTERNAL_RESISTANCE_EQUIPMENT
+        and not (optional & equipment & EXTERNAL_RESISTANCE_EQUIPMENT)
+    ):
+        return False
+
     return (
         required.issubset(available)
         and (not optional or bool(optional & available))
-        and required_setup.issubset(set(equipment))
+        and required_setup.issubset(equipment)
     )
 
 
