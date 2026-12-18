@@ -3,7 +3,12 @@
 from coach_routes import CAPACITY_CONTROL_CRITERIA
 from training.catalogue import get_exercise
 from training.movement_coaching import build_movement_decision
-from training.program import generate_program
+from training.program import (
+    STRENGTH_RESISTANCE_PATTERNS,
+    _has_external_resistance_available,
+    _is_strength_work_candidate,
+    generate_program,
+)
 
 
 FULL_GYM = [
@@ -147,6 +152,11 @@ def test_c4_four_profiles_generate_two_distinct_guided_workouts():
                     profile["case"], item["exercise_id"], catalogue_item["level"]
                 )
                 assert catalogue_item["training_role"] != "accessory", profile["case"]
+                if catalogue_item["pattern"] in STRENGTH_RESISTANCE_PATTERNS:
+                    assert _is_strength_work_candidate(
+                        catalogue_item,
+                        _has_external_resistance_available(set(profile["equipment"])),
+                    ), (profile["case"], item["exercise_id"], catalogue_item["training_role"], catalogue_item["loading_potential"])
                 prescription = item["prescription"]
                 assert isinstance(prescription.get("sets"), int), (profile["case"], item["exercise_id"])
                 assert prescription.get("reps") or prescription.get("work_seconds"), (
