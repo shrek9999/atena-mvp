@@ -32,8 +32,18 @@ def test_mixed_glute_bridge_requires_a_matching_external_implement_when_availabl
     assert _exercise_equipment_is_available(bridge, set())
     # The dumbbell implementation is available when the user owns a dumbbell.
     assert _exercise_equipment_is_available(bridge, {"dumbbell"})
-    # A kettlebell is not a dumbbell: do not silently select the unloaded option.
+    # A band-only profile retains the existing bodyweight option; the catalogue
+    # does not claim that a band is a supported external load for this exercise.
+    assert _exercise_equipment_is_available(bridge, {"resistance_band"})
+    # A kettlebell is not a dumbbell: do not silently select the unloaded option
+    # as a hip-extension work set in a kettlebell-only strength programme.
     assert not _exercise_equipment_is_available(bridge, {"kettlebell"})
+    assert _exercise_equipment_is_available(bridge, {"kettlebell", "dumbbell"})
+
+    # Push-ups remain legitimate main work even when the profile owns a kettlebell.
+    push_up = get_exercise("push_up")
+    assert push_up is not None
+    assert _exercise_equipment_is_available(push_up, {"kettlebell"})
 
 
 @pytest.mark.parametrize(
