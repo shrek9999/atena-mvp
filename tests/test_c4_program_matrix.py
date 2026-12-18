@@ -153,7 +153,7 @@ def test_c4_four_profiles_generate_two_distinct_guided_workouts():
                     profile["case"], item["exercise_id"], catalogue_item["equipment_any"]
                 )
                 assessed_bilateral_row_exception = (
-                    profile["case"] == "kettlebell_beginner_45"
+                    profile["experience"] == "beginner"
                     and item["exercise_id"] == "dumbbell_bent_over_row"
                     and movement_decisions["hinge"]["decision"] == "READY"
                 )
