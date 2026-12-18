@@ -1035,3 +1035,44 @@ def test_symptom_recovery_restores_tempo_but_keeps_volume_and_effort_conservativ
     assert prescription["symptom_range_guidance_sl"]
     assert prescription["symptom_range_guidance_en"]
     assert prescription["exercise_progression"]["automatic_load_change"] is False
+
+
+def test_external_load_exercise_requires_recorded_load_before_any_rep_progression():
+    latest = exercise("squat_goblet", reps=(10, 10, 10), rir=(4, 4, 3))
+    previous = exercise("squat_goblet", reps=(9, 9, 9), rir=(4, 4, 3))
+    for exposure in (latest, previous):
+        for set_result in exposure["set_results"]:
+            set_result.pop("load_kg")
+    result = decision(recommend_exercise_progression([
+        record("2026-11-03", [latest]),
+        record("2026-10-30", [previous]),
+    ]), "squat_goblet")
+    assert result["decision"] == "collect_data"
+    assert "uporabljeno breme" in result["reason"]
+
+
+def test_external_load_exercise_cannot_progress_to_a_variant_without_recorded_load():
+    latest = exercise("squat_goblet", reps=(12, 12, 12), rir=(4, 4, 3))
+    previous = exercise("squat_goblet", reps=(12, 12, 12), rir=(4, 4, 3))
+    for exposure in (latest, previous):
+        for set_result in exposure["set_results"]:
+            set_result.pop("load_kg")
+    result = decision(recommend_exercise_progression([
+        record("2026-11-03", [latest]),
+        record("2026-10-30", [previous]),
+    ]), "squat_goblet")
+    assert result["decision"] == "collect_data"
+
+
+def test_bodyweight_exercise_can_still_use_rep_first_progression_without_load_record():
+    latest = exercise("air_squat", reps=(10, 10, 10), rir=(4, 4, 3))
+    previous = exercise("air_squat", reps=(9, 9, 9), rir=(4, 4, 3))
+    for exposure in (latest, previous):
+        for set_result in exposure["set_results"]:
+            set_result.pop("load_kg")
+    result = decision(recommend_exercise_progression([
+        record("2026-11-03", [latest]),
+        record("2026-10-30", [previous]),
+    ]), "air_squat")
+    assert result["decision"] == "add_repetitions"
+
