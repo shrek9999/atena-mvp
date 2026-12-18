@@ -311,7 +311,7 @@ def test_kettlebell_beginner_strength_uses_a_genuinely_loaded_horizontal_pull():
         assert exercise["loading_mode"] == "external_load"
         assert "kettlebell" in exercise["equipment"]
         assert exercise["exercise_id"] == "dumbbell_bent_over_row"
-        assert exercise.get("unilateral") is False
+        assert exercise["reps_per_side"] is False
         catalogue_item = get_exercise(exercise["exercise_id"])
         assert "kettlebell" in catalogue_item["equipment_any"]
 
