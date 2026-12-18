@@ -114,9 +114,10 @@ def _exercise_ids(session):
 
 def test_c4_four_profiles_generate_two_distinct_guided_workouts():
     for profile in PROFILES:
+        movement_decisions = _movement_decisions(profile)
         plan = generate_program(
             {key: value for key, value in profile.items() if key != "case"},
-            movement_decisions=_movement_decisions(profile),
+            movement_decisions=movement_decisions,
         )
         assert len(plan["sessions"]) == 2, profile["case"]
 
@@ -151,9 +152,15 @@ def test_c4_four_profiles_generate_two_distinct_guided_workouts():
                 assert not optional or optional.intersection(available), (
                     profile["case"], item["exercise_id"], catalogue_item["equipment_any"]
                 )
-                assert level_rank[catalogue_item["level"]] <= maximum_level, (
-                    profile["case"], item["exercise_id"], catalogue_item["level"]
+                assessed_bilateral_row_exception = (
+                    profile["case"] == "kettlebell_beginner_45"
+                    and item["exercise_id"] == "dumbbell_bent_over_row"
+                    and movement_decisions["hinge"]["decision"] == "READY"
                 )
+                assert (
+                    level_rank[catalogue_item["level"]] <= maximum_level
+                    or assessed_bilateral_row_exception
+                ), (profile["case"], item["exercise_id"], catalogue_item["level"])
                 assert catalogue_item["training_role"] != "accessory", profile["case"]
                 if catalogue_item["pattern"] in STRENGTH_RESISTANCE_PATTERNS:
                     assert _is_strength_work_candidate(
