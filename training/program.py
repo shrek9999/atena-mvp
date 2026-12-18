@@ -1701,9 +1701,17 @@ def generate_program(
                 and item["id"] not in p["excluded_exercise_ids"]
                 for item in by_pattern.get("squat", [])
             )
+            squat_was_already_selected = any(
+                used_counts[item["id"]] > 0
+                for item in by_pattern.get("squat", [])
+            )
+            squat_is_cleared_for_repeat = (
+                squat_decision.get("decision") == "READY"
+                or (not squat_decision and squat_was_already_selected)
+            )
             if (
                 not loaded_hip_extension_exists
-                and squat_decision.get("decision") == "READY"
+                and squat_is_cleared_for_repeat
                 and loaded_squat_exists
             ):
                 patterns.append("squat")
