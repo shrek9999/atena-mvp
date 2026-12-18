@@ -1960,8 +1960,8 @@ def _coaching_guardrail_reply(messages):
     # A recommendation to increase load is not proof that the user tried it.
     # Only count load-exposure evidence reported after the most recent recommendation.
     recommendation_pattern = re.compile(
-        r"(?:povečaj|povečanje|povečati|dvigni|zvišaj).{0,80}(?:obremenit\\w*|tež\\w*|kg)|"
-        r"(?:obremenit\\w*|tež\\w*).{0,80}(?:povečaj|povečanje|dvign)",
+        r"(?:povečaj|povečanje|povečati|dvigni|zvišaj).{0,80}(?:obremenit\w*|tež\w*|kg)|"
+        r"(?:obremenit\w*|tež\w*).{0,80}(?:povečaj|povečanje|dvign)",
         re.IGNORECASE,
     )
     recommendation_indices = [
