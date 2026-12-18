@@ -106,12 +106,13 @@ def test_tempo_methodology_does_not_assume_mastery_from_goal_or_experience():
 def test_horizontal_push_prefers_full_range_options_over_floor_press():
     with_bench = generate_program({**BASE, "equipment": ["dumbbell", "bench"], "session_minutes": 75})
     push_ids = {ex["exercise_id"] for s in with_bench["sessions"] for ex in s["exercises"] if ex["pattern"] == "horizontal_push"}
-    assert "dumbbell_bench_press" in push_ids or "push_up" in push_ids
+    assert "dumbbell_bench_press" in push_ids
+    assert "push_up" not in push_ids
     assert "dumbbell_floor_press" not in push_ids
     without_bench = generate_program({**BASE, "equipment": ["dumbbell"], "session_minutes": 75})
     push_ids = {ex["exercise_id"] for s in without_bench["sessions"] for ex in s["exercises"] if ex["pattern"] == "horizontal_push"}
-    assert "push_up" in push_ids
-    assert "dumbbell_floor_press" not in push_ids
+    assert "dumbbell_floor_press" in push_ids
+    assert "push_up" not in push_ids
 
 
 def test_equipment_filter_respected_for_every_exercise():
@@ -179,6 +180,26 @@ def test_kettlebell_profile_uses_loaded_squat_and_hinge_options():
     assert exercise_ids & {"romanian_deadlift", "kettlebell_lateral_deadlift"}
     for item in exercises:
         assert set(item["equipment"]).issubset({"bodyweight", "kettlebell"})
+
+
+def test_equipped_kettlebell_strength_work_never_uses_unloaded_main_substitutes():
+    from training.catalogue import get_exercise
+
+    plan = generate_program({
+        **BASE,
+        "goal": "strength_hypertrophy",
+        "experience": "beginner",
+        "sessions_per_week": 2,
+        "session_minutes": 45,
+        "equipment": ["bodyweight", "kettlebell"],
+    })
+    main_work = [
+        item for session in plan["sessions"] for item in session["exercises"]
+        if item.get("training_role") == "main"
+    ]
+    assert main_work
+    assert all(get_exercise(item["exercise_id"])["loading_mode"] == "external_load" for item in main_work)
+    assert all(item["exercise_id"] not in {"push_up", "glute_bridge"} for item in main_work)
 
 
 def test_loaded_deep_squat_requires_confirmed_stable_heel_support():
@@ -894,7 +915,7 @@ def test_push_up_program_displays_available_height_regressions_and_progressions(
         **BASE,
         "goal": "hypertrophy",
         "experience": "beginner",
-        "equipment": ["bodyweight", "chair", "wall", "household_support", "household_load"],
+        "equipment": ["bodyweight", "chair", "wall", "household_support"],
         "session_minutes": 60,
     }
     plan = generate_program(profile)
