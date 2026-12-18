@@ -2706,6 +2706,7 @@ def generate_program(
                 "stability_focus": candidate["stability_focus"],
                 "pattern_label": PATTERN_LABELS.get(effective_pattern, effective_pattern),
                 "joint_type": candidate["joint_type"],
+                "loading_mode": candidate["loading_mode"],
                 "loading_potential": effective_loading(candidate),
                 "training_role": candidate["training_role"],
                 "endurance_type": candidate.get("endurance_type"),
