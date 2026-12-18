@@ -1453,11 +1453,17 @@ def test_strength_work_gate_rejects_skill_balance_mobility_and_low_potential_wit
         "training_purposes": ["strength"],
         "loading_mode": "bodyweight_or_fixed_environment",
     }, True)
-    assert _is_strength_work_candidate({
+    assert not _is_strength_work_candidate({
         "training_role": "main",
         "loading_potential": "moderate",
         "training_purposes": ["strength"],
         "loading_mode": "bodyweight_or_fixed_environment",
+    }, True)
+    assert not _is_strength_work_candidate({
+        "training_role": "main",
+        "loading_potential": "high",
+        "training_purposes": ["strength"],
+        "loading_mode": "mixed",
     }, True)
     assert _is_strength_work_candidate({
         "training_role": "main",
