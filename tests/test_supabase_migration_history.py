@@ -7,6 +7,7 @@ EXPECTED_MIGRATIONS = [
     "20261101141750_create_atena_profile_storage.sql",
     "20261108072919_atena_phase17_coach_loop.sql",
     "20261108112443_atena_phase18_program_session_link.sql",
+    "20261218080844_privacy_acknowledgement_defaults_to_false.sql",
 ]
 
 
@@ -44,3 +45,9 @@ def test_phase18_migration_links_sessions_to_immutable_program_versions():
     assert "references public.atena_program_versions(program_version_id)" in sql
     assert "on delete set null" in sql
     assert not re.search(r"\b(drop\s+table|truncate)\b", sql)
+
+
+def test_privacy_acknowledgement_default_is_opt_in():
+    sql = (MIGRATIONS_DIR / EXPECTED_MIGRATIONS[3]).read_text(encoding="utf-8").lower()
+    assert "alter column privacy_acknowledged set default false" in sql
+    assert not re.search(r"\\b(drop\\s+table|truncate)\\b", sql)
