@@ -61,6 +61,9 @@ Do not apply a simplistic rule that every exercise in a strength plan must use e
 - A glute bridge can be progressively loaded. Do not assume it is always an unloaded drill. Verify whether the generated prescription actually specifies a suitable load and whether the variation can be performed with the user's equipment.
 - Conversely, an unloaded bridge or other low-load variation must not displace a suitable loaded hip-extension main exercise when the program requires one and an appropriate option is available.
 - For every main strength slot, verify the actual variation and prescription, not just the exercise ID or its catalogue label.
+- **CONFIRMED — CURRENT KETTLEBELL GAP:** the current `glute_bridge` record supports bodyweight/dumbbell, not kettlebell; `hip_thrust` requires a bench and barbell. A kettlebell-only strength/hypertrophy plan must not present the bodyweight bridge as a kettlebell-loaded hip-extension exercise.
+- **IMPLEMENTED — 2026-12-18:** when no approved, equipment-compatible loaded hip-extension exercise exists for a kettlebell-only profile, ATENA omits that slot rather than mislabelling the bridge. If squat is READY or has already been selected as work in an earlier session, the generator adds another confirmed loaded squat to preserve a useful second session. It must not substitute a single-leg RDL or balance drill.
+- Regression coverage verifies bodyweight, dumbbell, resistance-band and kettlebell eligibility, plus two consecutive kettlebell workouts. The full backend decision suite passed **1,706 tests** on 2026-12-18.
 
 ### 3.4 Movement assessment
 
@@ -130,22 +133,43 @@ Working rules:
 - Preserve useful existing work and avoid unnecessary rewrites.
 - Do not change production as part of a Preview-only task.
 - Report blockers and unverified items honestly.
+- **Acceleration rule:** work on one verified backend Preview branch and one frontend Preview branch. Fix one concrete issue, run the full relevant CI, merge only into the active Preview branch, verify deployment/health, then take the next issue. Do not create parallel feature branches for work that belongs to the same phase.
+- Backend decision CI must run on `feat/**`, `fix/**` and `integration/**` branches, not only on a single hard-coded branch.
+- The Render service is the backend API. The user-facing `/ai-trainer` route belongs to the Cloudflare Pages frontend; do not append `/ai-trainer` to the Render API URL or add a backend redirect for it.
+- Do not merge either Preview branch into `main`, change production settings, or enable user-data storage without explicit approval.
 
-## 8. Current technical baseline (must be rechecked before relying on it)
+## 8. Current technical baseline (verified 2026-12-18)
 
-The following was the latest recorded state available when this document was consolidated. It is a snapshot, not a guarantee that the repository or deployment has not changed since.
+### Backend
+- Repository: `shrek9999/atena-mvp`. **GitHub currently reports this repository as public**, contrary to the earlier statement in this document that it was private. Visibility was not changed during this audit; owner must confirm whether public visibility is intentional.
+- Active backend Preview branch: `feat/strict-six-pattern-program-gate-20261203`.
+- Current Preview commit: `a5f540f4313688980a72e96a50726e6db2d3b82c`.
+- Render service: `atena-phase1-preview`, tracking the active Preview branch, auto-deploy enabled, free plan.
+- Backend URL: https://atena-phase1-preview.onrender.com
+- Health check: `GET /health` returned HTTP 200 after the latest deployment.
+- A request to `/` returns 404. This is expected for the API service; the frontend is hosted separately on Cloudflare Pages.
+- Latest Render deployment: `dep-dcifote7bikc7397vfi0`, status `live`.
+- Backend PR #182 remains Draft and targets `fix/atena-phase1-contract-tests-20261202`; do not merge it into `main`.
+- PR #214 was merged into the active Preview branch on 2026-12-18. It contains the kettlebell hip-extension guard, session fallback and regression tests.
+- Backend decision CI: **1,706 passed**, 0 failed on the merged change.
 
-- Repository: `shrek9999/atena-mvp` (private).
-- Working / Preview branch last recorded: `feat/strict-six-pattern-program-gate-20261203`.
-- Render Preview service: `atena-phase1-preview`.
-- Preview URL last recorded: https://atena-phase1-preview.onrender.com/ai-trainer
-- Root URL last recorded: https://atena-phase1-preview.onrender.com/
-- Last recorded live commit: `367f3688d63dd949788ff3bcc8ea9aeed1665c08`.
-- Last recorded deployment ID: `dep-dcielinb9u1s73d5vb50`.
-- Last recorded CI / combined status for that commit: success.
-- Last recorded PR: #182 (draft; not merged at the time of the check).
+### Frontend
+- Repository: `shrek9999/tiny-figolla-016703` (private).
+- Active frontend Preview branch: `feat/c1-demo-registry-ui-20261203`.
+- Latest checked frontend commit: `011fd7cffeb8f00e2cef6f6222407a98129f963e`.
+- Frontend PR #126 remains Draft; do not merge it into `main`.
+- Cloudflare Pages project: `atena-ai-trener`.
+- Latest Preview deployment: `36d7a255-43bd-44da-8db6-4ee755d50cb4`, build and deploy succeeded.
+- User-facing Preview route: https://feat-c1-demo-registry-ui-202.atena-ai-trener.pages.dev/ai-trainer
+- Frontend tests: **338 passed**, plus **3 Playwright tests passed**.
+- The separate Cloudflare Workers Builds check failed because its Wrangler build configuration is missing the required Preview configuration. This is distinct from the successful Cloudflare Pages deployment and must be resolved or retired separately.
 
-Before acting on this baseline, re-check the live branch, latest commit, open PRs, CI and Preview deployment. Do not assume this snapshot is still current.
+### Production and data safeguards
+- Cloudflare Pages production deployments are disabled.
+- Production `AI_TRAINER_ENABLED=false`; the production branch remains `main`.
+- No production code, deployment settings or database settings were changed in this audit.
+- Supabase was previously checked as healthy with four ATENA tables, zero rows and RLS enabled. Environment-variable values controlling profile storage were not exposed in this review; do not enable storage or change privacy flags until the owner confirms the privacy review.
+
 
 ## 9. Known verification gaps at consolidation
 
@@ -155,7 +179,8 @@ These are not approved behaviours; they are items that must be checked and close
 - Confirm all six movement modules have final, owner-approved content visible in the UI.
 - Verify every ATENA-owned demonstration video remains correctly mapped and plays as intended.
 - Audit missing demonstrations and add only suitable supplementary FZS videos.
-- Verify kettlebell strength prescriptions across all main movement patterns, especially horizontal pull, vertical push and hip extension, including the actual prescribed loading.
+- Verify kettlebell strength prescriptions across all main movement patterns, including the actual prescribed loading. Hip-extension gap is now guarded by code; a dedicated, owner-approved kettlebell hip-extension exercise and matching ATENA demonstration are still absent.
+- Review the kettlebell beginner horizontal-pull fallback (`kettlebell_one_arm_row`): it is currently an internal-support catalogue record and has no exact ATENA video mapping. Do not mark this exercise fully approved until technique, safety and demonstration are checked.
 - Verify generator output for bodyweight-only and kettlebell users, beginner and regular recreational profiles, and consecutive sessions.
 - Confirm current database, privacy and persistence safeguards before enabling any user-data saving or other sensitive production behaviour.
 
