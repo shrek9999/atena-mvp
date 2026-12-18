@@ -64,26 +64,24 @@ def _is_strength_work_candidate(exercise: dict, has_external_resistance: bool) -
 
 
 def _exercise_equipment_is_available(exercise: dict, equipment: set[str]) -> bool:
-    """Validate setup and prevent a mixed exercise silently falling back to bodyweight.
-
-    For a strength-oriented profile that owns external resistance, an exercise
-    whose mixed implementation explicitly offers bodyweight and external-load
-    alternatives must use an external alternative the profile actually owns.
-    Bodyweight remains valid for bodyweight-only profiles and for exercises
-    whose training method is genuinely bodyweight-based (for example push-ups).
-    """
+    """Validate mandatory, optional and explicitly required setup for a chosen item."""
     equipment = set(equipment)
     available = equipment | {"bodyweight"}
     required = set(exercise.get("equipment", []))
     optional = set(exercise.get("equipment_any", []))
     required_setup = set(exercise.get("required_setup", []))
 
+    # ATENA currently has no approved kettlebell hip-extension implementation.
+    # Do not let the mixed glute-bridge record silently become an unloaded
+    # substitute in a kettlebell-only strength plan. Keep its bodyweight and
+    # dumbbell implementations available to the profiles that actually match.
     if (
-        exercise.get("loading_mode") == "mixed"
+        exercise.get("pattern") == "hip_extension"
+        and exercise.get("loading_mode") == "mixed"
         and "bodyweight" in optional
-        and optional & EXTERNAL_RESISTANCE_EQUIPMENT
-        and equipment & EXTERNAL_RESISTANCE_EQUIPMENT
-        and not (optional & equipment & EXTERNAL_RESISTANCE_EQUIPMENT)
+        and "kettlebell" in equipment
+        and "dumbbell" not in equipment
+        and "kettlebell" not in optional
     ):
         return False
 
