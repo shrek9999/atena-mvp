@@ -255,7 +255,7 @@ def _classify(history):
         or not latest["loads_complete"] or not previous["loads_complete"]
         or any(load <= 0 for load in latest["loads"] + previous["loads"])
     ):
-        return "collect_data", "Pri tej vaji mora biti dejanska pozitivna obremenitev zabeležena za vsako serijo v obeh izvedbah. Manjkajoča ali ničelna teža ne omogoča zanesljive primerjave ali progresije."
+        return "collect_data", "Pri tej vaji mora biti uporabljeno breme pozitivno in zabeleženo za vsako serijo v obeh izvedbah. Manjkajoča ali ničelna teža ne omogoča zanesljive primerjave ali progresije."
 
     # Load must remain comparable for every rep-based progression, not only
     # when the user reaches the top of the rep range.
