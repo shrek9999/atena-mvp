@@ -1,0 +1,88 @@
+name: ATENA one-time guarded branch cleanup
+
+on:
+  push:
+    branches:
+      - feat/strict-six-pattern-program-gate-20261203
+    paths:
+      - .github/workflows/atena-branch-cleanup-once.yml
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: atena-one-time-branch-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    if: contains(github.event.head_commit.message, '[atena-branch-cleanup]')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete only explicitly audited obsolete branches
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const protectedNames = new Set([
+              "main",
+              "feat/strict-six-pattern-program-gate-20261203",
+              "feature/six-pattern-learning-engine",
+              "feature/camera-v2-contract",
+              "feature/zeus-coordinator-skeleton"
+            ]);
+            const candidates = [
+              { name: "chore/ci-stabilization-20261218", sha: "8f397f463093c6c44fed32acf0e14b71df1dbf21", reason: "PR #220 merged; workflow content superseded in Preview" },
+              { name: "docs/complete-35-demo-gap-list-20261218", sha: "271322a326451524f48c8c79caaf652f0d1b55b5", reason: "PR #219 merged; file content identical to Preview" },
+              { name: "docs/fzs-video-audit-preview-20261218", sha: "40778fa90bdfd8370970020ccb7904e3b4a2f310", reason: "PR #218 merged; all branch document lines are present in Preview" },
+              { name: "fix/c2-positive-external-load-20261218", sha: "8def898779fc97de7f2860993f3c8684ae305853", reason: "PR #217 merged; all changed files are identical to Preview" },
+              { name: "fix/c1-vertical-press-criterion-contract-20261215", sha: "9b6edc2d58ba73491bd13015d5c2a64cd3c218dc", reason: "fully behind Preview; zero unique commits" },
+              { name: "fix/privacy-withdrawal-scrub-20261215", sha: "e6590e0d2ac31615e8451be7c486b412d5d0804c", reason: "fully behind Preview; zero unique commits" },
+              { name: "feat/phase1-program-quality-20261209", sha: "1efc074426c791204f69344343e2326fcdb4f120", reason: "fully behind Preview; zero unique commits" },
+              { name: "fix/strict-loaded-main-worksets-20261218", sha: "f01a0dfe8c169904db8a8c251da459b3598f3b52", reason: "rejected test-only branch conflicts with approved programming methodology" }
+            ];
+
+            const openPRs = await github.paginate(github.rest.pulls.list, {
+              owner, repo, state: "open", per_page: 100
+            });
+            const rows = [];
+            for (const candidate of candidates) {
+              if (protectedNames.has(candidate.name)) {
+                rows.push([candidate.name, "SKIPPED", "protected operational branch"]);
+                continue;
+              }
+              if (openPRs.some(pr => pr.head.ref === candidate.name &&
+                  pr.head.repo && pr.head.repo.full_name === `${owner}/${repo}`)) {
+                rows.push([candidate.name, "SKIPPED", "referenced by an open PR"]);
+                continue;
+              }
+              let branch;
+              try {
+                ({ data: branch } = await github.rest.repos.getBranch({
+                  owner, repo, branch: candidate.name
+                }));
+              } catch (error) {
+                rows.push([candidate.name, "SKIPPED", "branch missing or not readable"]);
+                continue;
+              }
+              if (branch.protected) {
+                rows.push([candidate.name, "SKIPPED", "GitHub reports branch protected"]);
+                continue;
+              }
+              if (branch.commit.sha !== candidate.sha) {
+                rows.push([candidate.name, "SKIPPED", "head SHA changed; manual re-audit required"]);
+                continue;
+              }
+              await github.rest.git.deleteRef({
+                owner, repo, ref: `heads/${candidate.name}`
+              });
+              rows.push([candidate.name, "DELETED", candidate.reason]);
+            }
+            core.summary.addHeading("ATENA guarded branch cleanup");
+            core.summary.addTable([
+              [{data:"Branch",header:true},{data:"Result",header:true},{data:"Guard / reason",header:true}],
+              ...rows.map(row => row.map(data => ({data})))
+            ]);
+            core.info(rows.map(row => row.join(" | ")).join("\n"));
