@@ -252,6 +252,22 @@ This addendum supersedes older C1 status notes above. Status is based on the act
 4. Reconcile the written rep-range guidance in `training/EXERCISE_SYSTEM.md` with the actual generator/test contract before changing programming. The document says beginners generally use 8–12 and regular trainees 6–10 for main squat/hinge, while current generator tests cover a different three-set rep-first prescription. Do not silently change either side.
 5. Add an end-to-end C2 test for the authenticated workout-feedback/adaptation flow using synthetic data, while keeping production data storage disabled.
 
+### C2 progress — local-first feedback path — 18. 12. 2026
+
+**Implementation decision:** IndexedDB is the primary local-history store; JSON is only an optional export/backup, not the day-to-day workflow.
+
+- Frontend implementation is in PR #158 (branch feat/c2-local-first-history-20261218): explicit local opt-in, IndexedDB history capped at 50 sessions, local export and deletion controls, and a connection from the existing set-by-set logger to the stateless adaptation endpoint.
+- The user is told that browser data is not encrypted. For analysis, the recent structured snapshot is transmitted temporarily to the ATENA Preview backend; the endpoint does not persist it. Symptom/discomfort details are excluded from this local snapshot. Average heart rate remains behind the separate health-data consent.
+- Backend PR #225 was merged to the active Render Preview branch as commit 54b9f9da0e018eb153a3dcc0d462d81875090d0f; Render deployment dep-dcinj4qjnfac73au2it0 is LIVE. The stateless snapshot now validates and preserves conditioning blocks using the existing conditioning validator. Backend CI: 1,721 tests passed.
+- The frontend browser test exercises local IndexedDB storage and the stateless conditioning request with synthetic data. The local mode provides recommendations only; it does not automatically rewrite the current or next programme.
+- Frontend PR #158 is still awaiting its final CI/Preview verification at the time of this note. Do not merge until the local-history browser test passes and the active Preview deployment is verified.
+
+**C2 is not yet closed.** Remaining gates:
+1. Verify the complete local-history → stateless endpoint flow against the live, authenticated Preview using synthetic two-session histories; confirm no profile/session database writes.
+2. Resolve the written 8–12 beginner / 6–10 regular prescription versus the generator's current three-set 10–15 contract. Do not silently change either.
+3. Review exercise-specific English ROM guidance and Slovenian localization before marking content reviewed. None of the 128 English ROM records is currently approved; all Slovenian statuses remain needs_review.
+4. Review the existing 31 explicit progression links individually. Do not invent variants for the remaining 39 main-role exercises.
+
 ### Next order
 1. Complete the no-server-persistence C2 feedback path and verify it against synthetic two-session histories.
 2. Review and reconcile exercise-specific progression and ROM content.
