@@ -3,7 +3,9 @@ on:
   push:
     branches:
       - "feature/six-pattern-learning-engine"
-      - "feat/strict-six-pattern-program-gate-20261203"
+      - "feat/**"
+      - "fix/**"
+      - "integration/**"
   pull_request:
     paths:
       - "app.py"
