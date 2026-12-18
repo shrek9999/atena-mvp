@@ -156,3 +156,45 @@ Uradni kanal: https://www.youtube.com/@fitneszvezaslovenijefzs2912
 - Pred zaključkom C1 je še vedno potreben praktični preizkus predvajanja v prijavljenem Preview okolju.
 
 **Status:** FZS dopolnilni register je že vzpostavljen. Trije novi kandidati so najdeni, vendar namenoma niso vključeni v register, dokler njihova preslikava in vsebina nista potrjeni. C1 ostaja odprt do preverjanja dejanskega predvajanja v Preview.
+
+
+## Natančen seznam 35 aktivnih glavnih vaj brez natančne delovne demonstracije
+
+Spodnji seznam uporablja strogo merilo: aktivna glavna vaja mora imeti svoj odobren zapis z `content_scope=exact_exercise_demonstration`. Splošni gibalni vzorec in učna metoda se ne štejeta kot natančen video delovne vaje.
+
+### Prednost 1 — obvezno pokriti zunanje obremenitve
+
+| ID | Vaja | Vzorec |
+|---|---|---|
+| `hip_thrust` | Potisk bokov | hip_extension |
+| `dumbbell_bench_press` | Potisk ročk na klopi | horizontal_push |
+| `barbell_bench_press` | Potisk s prsi z drogom | horizontal_push |
+| `dumbbell_floor_press` | Potisk ročk na tleh | horizontal_push |
+| `overhead_press` | Potisk nad glavo | vertical_push |
+| `two_dumbbell_squat` | Sprednji počep z dvema ročkama | squat |
+| `dumbbell_squat_front_rack` | Enoročni sprednji počep z ročko/kettlebellom | squat |
+| `loaded_deep_squat` | Obremenjeni globoki počep | squat |
+| `dumbbell_bent_over_row` | Predklonjeno veslanje z ročkami/kettlebelli | horizontal_pull |
+| `dumbbell_deadlift` | Mrtvi dvig z ročkama | hinge |
+
+### Prednost 2 — ostale aktivne glavne vaje
+
+| Vzorec | ID-ji |
+|---|---|
+| lunge | `supported_split_squat`, `forward_lunge`, `rear_foot_elevated_split_squat`, `atg_split_squat`, `patrick_step` |
+| hip_extension | `glute_bridge`, `elevated_heel_hip_lift` |
+| horizontal_push | `push_up_incline` |
+| vertical_push | `parallel_bar_dip`, `band_overhead_press`, `pike_push_up`, `band_assisted_parallel_bar_dip` |
+| squat | `air_squat`, `reaching_squat`, `pistol_squat`, `chair_sit_to_stand`, `supported_squat` |
+| horizontal_pull | `band_row`, `trx_row`, `ring_row` |
+| vertical_pull | `chin_up`, `foot_assisted_pull_up`, `band_assisted_pull_up` |
+| knee_flexion | `slider_leg_curl`, `nordic_hamstring_curl` |
+
+### Način zapiranja vrzeli
+
+1. Najprej posneti ali pridobiti natančne demonstracije za vseh 10 zunanje obremenjenih vaj iz Prednosti 1. Pri `overhead_press` je FZS video z ročkami samo kandidat, dokler ni potrjena implementna preslikava.
+2. Nato pokriti preostale aktivne glavne vaje po vzorcih, pri čemer se ne sme uporabiti splošnega videa za drugo različico vaje.
+3. Vsak nov posnetek mora imeti stabilen video ID, natančen exercise ID, vir, status odobritve in dovoljenje za vdelavo.
+4. Šest C1 učnih modulov ostaja ATENA-only; zunanje demonstracije se lahko uporabijo le kot dodatna demonstracija delovne vaje, kjer je preslikava natančna.
+
+**Kontrola števila:** 10 zunanje obremenjenih + 25 ostalih = 35 aktivnih glavnih vaj brez natančnega delovnega videa. Po dodajanju FZS dopolnilnih posnetkov se štetje ne sme spreminjati, dokler nov posnetek ni potrjen kot natančna demonstracija konkretnega aktivnega ID-ja.
