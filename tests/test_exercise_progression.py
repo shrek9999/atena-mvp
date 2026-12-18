@@ -176,6 +176,35 @@ def test_progression_guidance_never_exposes_internal_catalogue_ids():
     assert "Enoročni sprednji počep" in guidance
 
 
+def test_external_load_exercise_without_recorded_load_cannot_progress_as_bodyweight_variation():
+    sessions = [
+        record("2026-11-03", [exercise("squat_goblet", reps=(12, 12, 12), load=None, rir=(4, 4, 3))]),
+        record("2026-10-30", [exercise("squat_goblet", reps=(12, 12, 12), load=None, rir=(4, 4, 3))]),
+    ]
+    result = decision(recommend_exercise_progression(sessions), "squat_goblet")
+    assert result["decision"] == "collect_data"
+    assert "zunanja obremenitev" in result["reason"]
+
+
+def test_external_load_exercise_requires_positive_load_for_every_set():
+    latest = exercise("squat_goblet", reps=(12, 12, 12), load=20, rir=(4, 4, 3))
+    latest["set_results"][1]["load_kg"] = 0
+    previous = exercise("squat_goblet", reps=(12, 12, 12), load=20, rir=(4, 4, 3))
+    sessions = [record("2026-11-03", [latest]), record("2026-10-30", [previous])]
+    result = decision(recommend_exercise_progression(sessions), "squat_goblet")
+    assert result["decision"] == "collect_data"
+    assert "zunanja obremenitev" in result["reason"]
+
+
+def test_bodyweight_exercise_without_external_load_keeps_its_own_progression_path():
+    sessions = [
+        record("2026-11-03", [exercise("push_up", reps=(12, 12, 12), load=None, rir=(4, 4, 3))]),
+        record("2026-10-30", [exercise("push_up", reps=(12, 12, 12), load=None, rir=(4, 4, 3))]),
+    ]
+    result = decision(recommend_exercise_progression(sessions), "push_up")
+    assert result["decision"] == "progress_variation"
+
+
 def test_two_positive_exposures_progress_only_the_exercise_that_responded_well():
     sessions = [
         record("2026-11-03", [
