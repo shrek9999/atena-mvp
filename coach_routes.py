@@ -1987,8 +1987,8 @@ def _coaching_guardrail_reply(messages):
     ))
     explicit_new_load_exposure = bool(re.search(
         r"(?:povečal\w*|dvignil\w*|uporabil\w*|preizkusil\w*|poskusil\w*|"
-        r"izvedel\w*|opravil\w*).{0,80}(?:obremenitv\w*|tež\w*|kg)|"
-        r"(?:z|pri)\s+(?:novo|višjo|večjo)\s+(?:obremenitv\w*|tež\w*)",
+        r"izvedel\w*|opravil\w*).{0,80}(?:obremenit\w*|tež\w*|kg)|"
+        r"(?:z|pri)\s+(?:novo|višjo|večjo)\s+(?:obremenit\w*|tež\w*)",
         followup_user_history,
     ))
     if (
