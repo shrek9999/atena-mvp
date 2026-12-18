@@ -10,7 +10,10 @@ import pytest
 
 from training.catalogue import get_exercise, load_catalogue
 from training.movement_assessment import MOVEMENT_TASKS
-from training.program import ProgramSafetyBlock, ProgramValidationError, _prescription, generate_program
+from training.program import (
+    ProgramSafetyBlock, ProgramValidationError, _exercise_equipment_is_available,
+    _prescription, generate_program,
+)
 
 
 def _complete_equipment_set():
@@ -19,6 +22,28 @@ def _complete_equipment_set():
         equipment.update(exercise["equipment"])
         equipment.update(exercise.get("equipment_any", []))
     return sorted(equipment)
+
+
+def test_mixed_glute_bridge_requires_a_matching_external_implement_when_available():
+    bridge = get_exercise("glute_bridge")
+    assert bridge is not None
+
+    # A bodyweight-only profile may use the bilateral bridge.
+    assert _exercise_equipment_is_available(bridge, set())
+    # The dumbbell implementation is available when the user owns a dumbbell.
+    assert _exercise_equipment_is_available(bridge, {"dumbbell"})
+    # A band-only profile retains the existing bodyweight option; the catalogue
+    # does not claim that a band is a supported external load for this exercise.
+    assert _exercise_equipment_is_available(bridge, {"resistance_band"})
+    # A kettlebell is not a dumbbell: do not silently select the unloaded option
+    # as a hip-extension work set in a kettlebell-only strength programme.
+    assert not _exercise_equipment_is_available(bridge, {"kettlebell"})
+    assert _exercise_equipment_is_available(bridge, {"kettlebell", "dumbbell"})
+
+    # Push-ups remain legitimate main work even when the profile owns a kettlebell.
+    push_up = get_exercise("push_up")
+    assert push_up is not None
+    assert _exercise_equipment_is_available(push_up, {"kettlebell"})
 
 
 @pytest.mark.parametrize(
@@ -686,6 +711,18 @@ def test_phase5_four_realistic_profiles_receive_two_distinct_equipment_safe_work
             assert prescription.get("tempo_description")
             assert prescription.get("rest_seconds", 0) >= 0
             weekly_patterns.add(exercise["pattern"])
+
+    if "kettlebell" in equipment:
+        # The current catalogue has no verified kettlebell-specific hip-extension
+        # implementation. Do not silently fill that strength slot with the
+        # bodyweight glute bridge; omit the slot and add another confirmed,
+        # externally loaded main pattern to keep the second session useful.
+        assert "glute_bridge" not in set.union(*session_ids), (profile_name, session_ids)
+        session_patterns = [
+            {get_exercise(exercise_id)["pattern"] for exercise_id in ids}
+            for ids in session_ids
+        ]
+        assert "squat" in session_patterns[1], (profile_name, session_patterns)
 
     # Two successive workouts must not be carbon copies. Some foundational
     # movements may repeat, but the exercise selection must meaningfully differ.

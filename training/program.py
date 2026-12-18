@@ -65,14 +65,30 @@ def _is_strength_work_candidate(exercise: dict, has_external_resistance: bool) -
 
 def _exercise_equipment_is_available(exercise: dict, equipment: set[str]) -> bool:
     """Validate mandatory, optional and explicitly required setup for a chosen item."""
-    available = set(equipment) | {"bodyweight"}
+    equipment = set(equipment)
+    available = equipment | {"bodyweight"}
     required = set(exercise.get("equipment", []))
     optional = set(exercise.get("equipment_any", []))
     required_setup = set(exercise.get("required_setup", []))
+
+    # ATENA currently has no approved kettlebell hip-extension implementation.
+    # Do not let the mixed glute-bridge record silently become an unloaded
+    # substitute in a kettlebell-only strength plan. Keep its bodyweight and
+    # dumbbell implementations available to the profiles that actually match.
+    if (
+        exercise.get("pattern") == "hip_extension"
+        and exercise.get("loading_mode") == "mixed"
+        and "bodyweight" in optional
+        and "kettlebell" in equipment
+        and "dumbbell" not in equipment
+        and "kettlebell" not in optional
+    ):
+        return False
+
     return (
         required.issubset(available)
         and (not optional or bool(optional & available))
-        and required_setup.issubset(set(equipment))
+        and required_setup.issubset(equipment)
     )
 
 
@@ -1648,6 +1664,67 @@ def generate_program(
             ) and not include_stability, include_stability,
             p["experience"], p["session_minutes"], p["fat_loss_conditioning"]
         )
+        # Kettlebell-only strength profiles currently have no approved,
+        # equipment-compatible hip-extension main exercise in the catalogue:
+        # glute_bridge is bodyweight/dumbbell, while hip_thrust requires a bench
+        # and barbell. Do not backfill that slot with an unloaded bridge. If the
+        # squat pattern is already confirmed READY and a loaded KB squat exists,
+        # add that genuine work pattern to preserve a useful second session.
+        if (
+            planning_goal == "strength_hypertrophy"
+            and "kettlebell" in p["equipment"]
+            and "hip_extension" in patterns
+            and "squat" not in patterns
+            and "squat" not in p["excluded_patterns"]
+        ):
+            available_equipment = set(p["equipment"])
+            loaded_hip_extension_exists = any(
+                item.get("catalogue_status", "active") == "active"
+                and item.get("training_role") == "main"
+                and item.get("level") in {"beginner", p["experience"]}
+                and _exercise_equipment_is_available(item, available_equipment)
+                and _is_strength_work_candidate(item, has_external_resistance=True)
+                and bool(
+                    (set(item.get("equipment", [])) | set(item.get("equipment_any", [])))
+                    & available_equipment
+                    & EXTERNAL_RESISTANCE_EQUIPMENT
+                )
+                for item in by_pattern.get("hip_extension", [])
+            )
+            squat_decision = movement_decisions_by_pattern.get("squat", {})
+            loaded_squat_exists = any(
+                item.get("catalogue_status", "active") == "active"
+                and item.get("training_role") == "main"
+                and item.get("level") in {"beginner", p["experience"]}
+                and _exercise_equipment_is_available(item, available_equipment)
+                and _is_strength_work_candidate(item, has_external_resistance=True)
+                and item["id"] not in p["excluded_exercise_ids"]
+                for item in by_pattern.get("squat", [])
+            )
+            squat_was_already_selected = any(
+                used_counts[item["id"]] > 0
+                for item in by_pattern.get("squat", [])
+            )
+            squat_is_cleared_for_repeat = (
+                squat_decision.get("decision") == "READY"
+                or (not squat_decision and squat_was_already_selected)
+            )
+            if (
+                not loaded_hip_extension_exists
+                and squat_is_cleared_for_repeat
+                and loaded_squat_exists
+            ):
+                patterns.append("squat")
+                movement_adaptation_events.append({
+                    "pattern": "hip_extension",
+                    "action": "omitted_missing_kettlebell_variant_added_confirmed_loaded_squat",
+                    "message": (
+                        "Katalog še nima potrjene kettlebell različice za glavni izteg kolkov. "
+                        "ATENA zato ne uporabi neobremenjenega mostu kot nadomestila; ker je počep "
+                        "že potrjen in je na voljo ustrezna obremenjena različica, doda še en "
+                        "obremenjeni počep za uravnotežen drugi trening."
+                    ),
+                })
         no_external_hinge_load = not bool({"barbell", "dumbbell", "kettlebell"} & set(p["equipment"]))
         has_safe_horizontal_pull_setup = bool(
             {"dumbbell", "kettlebell", "barbell", "suspension_trainer", "gymnastic_rings"} & set(p["equipment"])
