@@ -40,6 +40,11 @@ def _is_strength_work_candidate(exercise: dict, has_external_resistance: bool) -
         return False
     if exercise.get("training_role") != "main":
         return False
+    # In an equipped strength session, do not fill a main resistance slot with
+    # bodyweight or mixed-mode work. If the catalogue has no suitable externally
+    # loaded exercise for a pattern, the pattern is omitted and reported.
+    if has_external_resistance and exercise.get("loading_mode") != "external_load":
+        return False
     if exercise.get("loading_potential") not in {"moderate", "high"}:
         # A low-potential exercise is acceptable only if it is still genuinely
         # externally loaded, or if it is a foundational bodyweight main exercise
