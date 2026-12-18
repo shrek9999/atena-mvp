@@ -75,6 +75,7 @@ def test_program_quality_across_goal_and_experience_matrix(goal, experience):
         for exercise in session["exercises"]:
             source = get_exercise(exercise["exercise_id"])
             assert source is not None, exercise["exercise_id"]
+            assert exercise["loading_mode"] == source["loading_mode"], exercise["exercise_id"]
             assert set(source["equipment"]).issubset(set(profile["equipment"]) | {"bodyweight"})
             assert set(exercise["equipment"]).issubset(set(profile["equipment"]) | {"bodyweight"})
             assert exercise["prescription"]["tempo"]
