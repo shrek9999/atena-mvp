@@ -1361,3 +1361,74 @@ def test_poor_recovery_blocks_progression_after_two_successful_exposures():
 
     assert "2,5 kg" not in cleaned
     assert "obremenitve še ne povečava" in cleaned
+
+def test_progression_followup_verifies_the_new_load_was_actually_tried():
+    messages = [
+        {"role": "user", "content": (
+            "Nimam bolečin, poškodb ali zdravstvenih omejitev. Moj cilj je moč in mišična masa. "
+            "Redno treniram, imam polno opremljen fitnes in lahko vadim trikrat tedensko po 60 minut. "
+            "V dveh primerljivih treningih sem pri vseh serijah dosegel 10 ponovitev z RIR 3."
+        )},
+        {"role": "model", "content": (
+            "Pri naslednjem treningu povečaj obremenitev za najmanjši možni korak."
+        )},
+        {"role": "user", "content": (
+            "Tehnika je bila dobra in trening ni bil pretežek."
+        )},
+    ]
+
+    reply = _coaching_guardrail_reply(messages)
+
+    assert reply is not None
+    assert "še ne vem, ali si že preizkusil" in reply
+    assert "prejšnjo težo" in reply
+    assert reply.count("?") == 1
+
+
+def test_progression_followup_allows_feedback_when_new_load_is_explicitly_confirmed():
+    messages = [
+        {"role": "user", "content": (
+            "Nimam bolečin, poškodb ali zdravstvenih omejitev. Moj cilj je moč in mišična masa. "
+            "Redno treniram, imam polno opremljen fitnes in lahko vadim trikrat tedensko po 60 minut. "
+            "V dveh primerljivih treningih sem pri vseh serijah dosegel 10 ponovitev z RIR 3."
+        )},
+        {"role": "model", "content": (
+            "Pri naslednjem treningu povečaj obremenitev za najmanjši možni korak."
+        )},
+        {"role": "user", "content": (
+            "Pri naslednjem treningu sem povečal obremenitev za 2 kg. Tehnika je bila dobra "
+            "in trening ni bil pretežek."
+        )},
+    ]
+
+    assert _coaching_guardrail_reply(messages) is None
+
+
+def test_progression_followup_keeps_load_confirmation_across_separate_user_messages():
+    messages = [
+        {"role": "user", "content": (
+            "Nimam bolečin, poškodb ali zdravstvenih omejitev. Moj cilj je moč in mišična masa. "
+            "Redno treniram, imam polno opremljen fitnes in lahko vadim trikrat tedensko po 60 minut."
+        )},
+        {"role": "model", "content": "Pri naslednjem treningu povečaj obremenitev za najmanjši možni korak."},
+        {"role": "user", "content": "Pri naslednjem treningu sem povečal obremenitev za 2 kg."},
+        {"role": "user", "content": "Tehnika je bila dobra in trening ni bil pretežek."},
+    ]
+    assert _coaching_guardrail_reply(messages) is None
+
+
+def test_old_load_confirmation_before_latest_recommendation_does_not_clear_gate():
+    messages = [
+        {"role": "user", "content": (
+            "Nimam bolečin, poškodb ali zdravstvenih omejitev. Moj cilj je moč in mišična masa. "
+            "Redno treniram, imam polno opremljen fitnes in lahko vadim trikrat tedensko po 60 minut. "
+            "Pri prejšnjem treningu sem povečal obremenitev za 2 kg."
+        )},
+        {"role": "model", "content": "Pri naslednjem treningu ponovno povečaj obremenitev."},
+        {"role": "user", "content": "Tehnika je bila dobra in trening ni bil pretežek."},
+    ]
+    reply = _coaching_guardrail_reply(messages)
+    assert reply is not None
+    assert "še ne vem, ali si že preizkusil" in reply
+    assert reply.count("?") == 1
+
