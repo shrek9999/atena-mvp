@@ -16,7 +16,7 @@ from training.program import (
 
 FULL_GYM = [
     "barbell", "rack", "dumbbell", "bench", "pull_up_bar",
-    "kettlebell", "cable", "resistance_band", "box", "anchor_point",
+    "kettlebell", "resistance_band", "box", "anchor_point",
     "household_support",
 ]
 
