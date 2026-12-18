@@ -1,6 +1,6 @@
 # C1 — progression-link audit
 
-**Source:** `training/exercises.json` on `feat/loaded-strength-selection-v2-20261217`  
+**Source:** `training/exercises.json` on `feat/strict-six-pattern-program-gate-20261203` (checked 18 Dec 2026)  
 **Current snapshot:** 128 unique exercise IDs.
 
 ## Rules
@@ -66,14 +66,19 @@
 - `kettlebell_lateral_deadlift` is legacy-inactive and must not be selected by the default generator.
 - An absent progression link means the generator must not invent a progression ID. C2 may use same-exercise dose progression (repetitions, then external load) without changing exercise identity.
 
-## C2 hand-off
+## C2 implementation status
 
-Implement rep-first progression on the same exercise: add repetitions within the range, then provide guidance for a small load increase and reset near the lower end of the range. Use explicit `progression_ids` only for verified exercise-variation changes. Do not manipulate tempo to manufacture progression or convert free-text notes into automatic swaps.
+- Same-exercise rep-first progression is implemented in `training/exercise_progression.py`: two comparable, high-quality exposures are required before progression.
+- External-load progression requires positive actual load for every set in both exposures, with the same per-set load. Missing or partial load evidence means `collect_data`.
+- The engine evaluates reps, RIR, execution quality, tempo control, range control and recovery. It may recommend a small available load increment but never invents or automatically applies kilograms.
+- Automatic variation changes use only explicit `progression_ids`, compatible equipment/experience and a READY capacity decision. Tempo is not altered merely to manufacture progression.
+- The stateless `/coach/adaptive-decision` backend endpoint is available; the frontend Preview proxy `/api/adaptive-decision` is deployed. The proxy does not save profile or session data.
+- The detailed set-by-set profile UI is present but its saved-profile workflow remains gated by the privacy-controlled storage setting. Do not enable storage as part of C2 without explicit privacy approval.
 
-## Coaching-content completeness
+## Coaching-content completeness — checked 18 Dec 2026
 
-- All 128 entries contain English cues, common errors, warnings, execution steps, technique guidance and safety guidance.
-- All 128 English guidance records are marked reviewed; all 128 Slovenian localization records remain `needs_review`. Do not treat Slovenian text presence as owner-approved translation.
-- 64 records contain complete four-part Slovenian ROM guidance; all 61 main-role exercises are covered.
-- Only 6 records currently have `range_of_motion_en`. English amplitude guidance for the remaining main exercises is an open content task; do not silently reuse Slovenian text in English UI.
+- All 128 entries contain English cues, warnings and ROM text; all 128 Slovenian localization statuses remain `needs_review`.
+- 64 records contain complete four-part Slovenian ROM guidance, including all 61 main-role exercises. These fields are present but not approved for display.
+- All 128 entries contain `range_of_motion_en`; 122 are marked `draft` and 6 have no explicit ROM review status. None is explicitly approved. The UI therefore hides all unreviewed English ROM text.
+- The frontend now displays English ROM text only when `range_of_motion_en_review_status=reviewed`, and structured Slovenian ROM only when `review_status_sl=reviewed`.
 - Demonstration references remain separately audited. A progression link does not prove that the target exercise has an exact playable demonstration.

@@ -1,6 +1,6 @@
 # C1 — audit strukturiranih navodil za amplitudo
 
-**Source:** `training/exercises.json` on `feat/loaded-strength-selection-v2-20261217`  
+**Source:** `training/exercises.json` on `feat/strict-six-pattern-program-gate-20261203` (checked 18 Dec 2026)  
 **Current snapshot:** 128 unique exercise records.
 
 ## Namen
@@ -18,16 +18,14 @@ Vsaka pokrita vaja uporablja lokalizirano polje `range_of_motion_guidance_sl` s 
 
 Združljivo besedilno polje `range_of_motion` ostane za starejše odjemalce. Angleško polje `range_of_motion_en` je ločeno; slovensko besedilo se ne sme samodejno prikazati kot angleški prevod.
 
-## Pokritost — preverjeno 17. 12. 2026
+## Pokritost — preverjeno 18. 12. 2026
 
 - 128 zapisov v katalogu, 128 enoličnih ID-jev.
 - 64 zapisov ima popolna štiri polja v `range_of_motion_guidance_sl`.
-- Vseh 61 vaj z vlogo `main` ima popolno strukturirano slovensko ROM-usmeritev in združljivo polje `range_of_motion`.
-- 3 dodatni ne-glavni zapisi imajo popolno strukturirano slovensko ROM-usmeritev.
-- 64 zapisov še nima popolne strukturirane slovenske ROM-usmeritve.
-- Samo 6 zapisov ima trenutno `range_of_motion_en`; angleška amplitudna navodila manjkajo pri 55 od 61 glavnih vaj.
-- Vseh 128 zapisov ima angleške cues, common errors, warnings, execution steps, technique guidance in safety guidance.
-- Angleški vsebinski status je označen kot reviewed; slovenski lokalizacijski status je pri vseh 128 zapisih še vedno `needs_review`. Prisotnost slovenskega besedila ni dokaz potrjenega prevoda.
+- Vseh 61 vaj z vlogo `main` ima popolno strukturirano slovensko ROM-usmeritev; 3 dodatni ne-glavni zapisi imajo prav tako popolna štiri polja.
+- Vseh 128 zapisov ima besedilno polje `range_of_motion_en`. Vendar je 122 zapisov označenih kot `draft`, pri 6 pa manjka izrecen status pregleda. Noben zapis nima izrecnega statusa `reviewed` za angleško ROM-usmeritev.
+- Vseh 128 zapisov ima `review_status_sl=needs_review`. Prisotnost strukturiranega slovenskega besedila ni dokaz potrjenega prevoda.
+- UI popravek PR #156 je združen v Preview: angleško ROM-besedilo se prikaže samo ob `range_of_motion_en_review_status=reviewed`; strukturirana slovenska ROM-usmeritev samo ob `review_status_sl=reviewed`. Trenutno se zato nobeno od teh neodobrenih ROM-navodil ne prikazuje kot potrjeno.
 
 ## Pokritost glavnih vzorcev
 
@@ -48,10 +46,10 @@ Posebej dopolnjeno v tej fazi:
 - Pri zahtevnejših različicah (npr. pistol squat, dips, step-up) mora program upoštevati predznanje in dejansko razpoložljivo opremo.
 - Učna ali ravnotežna vaja ne sme zapolniti glavne obremenjene delovne serije samo zato, ker ima enak splošni gibalni vzorec.
 
-## Odprte naloge
+## Odprte naloge — C2
 
-1. Dodati in strokovno pregledati `range_of_motion_en` za preostalih 55 glavnih vaj. Ne označiti jih kot reviewed, dokler ni opravljen vsebinski pregled.
-2. Dopolniti strukturirana slovenska ROM-navodila za preostalih 64 ne-glavnih zapisov, kadar jih uporabniški prikaz ali generator dejansko potrebuje.
-3. V angleškem uporabniškem vmesniku ne prikazovati slovenskega `range_of_motion` kot nadomestnega angleškega besedila.
-4. Preveriti, da Preview prikazuje štiri elemente ločeno in da generator ohrani varnostne omejitve pri prilagajanju amplitude.
-5. Pred formalnim zaključkom C1 opraviti vsebinsko potrditev in integracijske teste; ta dokument sam po sebi ni dokaz, da je ROM UI pravilno povezan.
+1. Strokovno pregledati in izrecno potrditi angleška ROM-navodila za vseh 61 glavnih vaj. Vseh 61 ima besedilo; 55 je označenih kot draft, pri 6 pa manjka izrecen status pregleda. Statusa ne spreminjati v `reviewed` brez vsebinske potrditve.
+2. Opraviti strokovni pregled slovenskih ROM-prevodov. Vseh 128 zapisov je trenutno `needs_review`; ne prikazovati jih kot potrjene prevode.
+3. Strukturirana štiri polja za ne-glavne vaje dopolnjevati samo tam, kjer jih uporabniški prikaz ali generator dejansko potrebuje.
+4. Ohraniti varnostna pravila pri prilagajanju amplitude: brez prisilne končne lege, brez hkratnega povečevanja amplitude in bremena ter brez napredovanja ob izgubi nadzora.
+5. C1 je zaključen v Preview; ROM vsebina ostaja ločena C2 naloga.

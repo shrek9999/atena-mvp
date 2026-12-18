@@ -214,3 +214,46 @@ At the start of a new ATENA conversation:
 ---
 
 **Owner authority:** The owner may change any decision at any time. Until then, CONFIRMED decisions in this document remain in force.
+
+
+## 12. C1 closeout and C2 handoff — 18. 12. 2026
+
+This addendum supersedes older C1 status notes above. Status is based on the active Preview branches and their verified deployments, not on the draft PR targeting production.
+
+### C1 — CLOSED in Preview
+
+- Backend Preview branch: `feat/strict-six-pattern-program-gate-20261203`; merge commit `d3e8fd754a3591ea5f74d7e5357cbe1738e5eb48`.
+- Backend CI run `50354410861`: **1,718 passed**, 66.12 s.
+- Render Preview deployment `dep-dcin73uq1p3s73drd5ag`: **live** on the merge commit.
+- Frontend Preview branch: `feat/c1-demo-registry-ui-20261203`; C1 ROM review-gate merge commit `d7d77d35350225e5bc62fda9cf22eded0c6bceec`.
+- Frontend CI run `50356519763`: **342/342 offline tests passed; 3/3 Playwright tests passed**.
+- Cloudflare Pages Preview deployment `7d54fa7a`: **success** on the frontend merge commit.
+- The owner confirmed that the demonstrations and real camera flow were already manually tested and work.
+- Catalogue audit: 128 unique exercise IDs; all 128 contain the core movement pattern, movement role, loading mode/potential, training purpose, English cues, warnings and ROM text. Every record has an equipment mapping through `equipment` or `equipment_any`. The 61 main-role exercises are distinct from learning, stability, mobility and accessory roles.
+- Video registry: 27 unique approved ATENA video records are present in both frontend and backend registries. Exact demonstrations are shown only where the registry explicitly maps one; no missing video is invented.
+- Unreviewed exercise-specific ROM guidance is now hidden in the UI. English ROM text is displayed only with explicit `range_of_motion_en_review_status=reviewed`; Slovenian structured ROM is displayed only with explicit `review_status_sl=reviewed`.
+- Backend row guard: a beginner can receive the bilateral dumbbell/two-kettlebell bent-over row only after hinge readiness is `READY`. Unilateral internal-support rows cannot fill the main loaded horizontal-pull slot. No kilogram is invented or changed automatically.
+- Production was not changed. Frontend PR #126 remains Draft because it targets `main`; profile persistence remains behind the existing privacy gate.
+
+### C2 — implementation audit and next phase
+
+**Already present in code:**
+- `training/exercise_progression.py` implements per-exercise rep-first progression, two-comparable-exposure checks, actual per-set load/reps/RIR evidence, execution-quality, tempo-control, range-control and recovery gates.
+- Load progression provides guidance for the smallest available increment; it does not invent or automatically apply kilograms.
+- Variation changes use only explicit `progression_ids`, compatible equipment/experience and readiness. Tempo is not changed to manufacture progression; range is reduced or held when control evidence requires it.
+- `ai-trener-profile.js` contains set-by-set logging for reps/time, actual load, RIR, execution quality, tempo control and range control, plus progress/adaptation display.
+- Backend `POST /coach/adaptive-decision` evaluates a supplied session snapshot without creating a saved profile or session.
+- Frontend `POST /api/adaptive-decision` was added through PR #157 and deployed to Preview as `107602d1` (commit `8cda59d6ce8fccad5f3357015c98fa3676455855`). It is POST-only, Preview-gated and reuses server-side origin, rate-limit, body-size and pilot-token protections. It does not write profile/session data.
+
+**Still open for C2:**
+1. Connect the per-exercise workout log to the stateless endpoint without server-side persistence, or wait for explicit privacy approval before enabling the saved-profile flow. Do not enable profile storage as part of C2 by default.
+2. Keep the 31 explicit progression links across 24 catalogue records (22 of 61 main-role exercises) as the only automatic variation graph. The remaining 39 main exercises have no explicit variation ID; same-exercise dose progression is allowed, but do not invent targets. Review each potential link individually.
+3. Review the exercise-specific English ROM text before marking it approved. All 128 records currently have text, but 122 are marked draft and 6 have no explicit review status; none are explicitly approved. All 128 Slovenian localization statuses remain `needs_review`. The UI now hides unreviewed ROM text.
+4. Reconcile the written rep-range guidance in `training/EXERCISE_SYSTEM.md` with the actual generator/test contract before changing programming. The document says beginners generally use 8–12 and regular trainees 6–10 for main squat/hinge, while current generator tests cover a different three-set rep-first prescription. Do not silently change either side.
+5. Add an end-to-end C2 test for the authenticated workout-feedback/adaptation flow using synthetic data, while keeping production data storage disabled.
+
+### Next order
+1. Complete the no-server-persistence C2 feedback path and verify it against synthetic two-session histories.
+2. Review and reconcile exercise-specific progression and ROM content.
+3. Proceed to C4: verify four representative profiles and two consecutive workouts in Preview.
+4. Keep production release and persistent profile storage separate until privacy is explicitly approved.
