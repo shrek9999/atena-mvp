@@ -2105,6 +2105,15 @@ def generate_program(
                     raise ProgramValidationError(
                         "Enoročno veslanje ni dovoljeno kot glavna obremenjena vaja za horizontalni poteg."
                     )
+                if (
+                    pattern == "horizontal_pull"
+                    and target["id"] == "dumbbell_bent_over_row"
+                    and p["experience"] == "beginner"
+                    and not beginner_bilateral_row_ready
+                ):
+                    raise ProgramValidationError(
+                        "Za predklonjeno obojeročno veslanje mora biti gibalni vzorec predklona najprej potrjen kot READY."
+                    )
                 candidates = [target]
 
             if structured_decision and structured_decision["decision"] in {"LEARN", "REGRESS"}:
