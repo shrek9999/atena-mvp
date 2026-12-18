@@ -253,8 +253,9 @@ def _classify(history):
     if latest.get("loading_mode") == "external_load" and (
         not latest["loads"] or not previous["loads"]
         or not latest["loads_complete"] or not previous["loads_complete"]
+        or any(load <= 0 for load in latest["loads"] + previous["loads"])
     ):
-        return "collect_data", "Pri tej vaji manjka uporabljeno breme za vsako serijo v obeh izvedbah. Brez teh podatkov ne morem zanesljivo primerjati obremenitve ali predlagati progresije."
+        return "collect_data", "Pri tej vaji mora biti uporabljeno breme pozitivno in zabeleženo za vsako serijo v obeh izvedbah. Manjkajoča ali ničelna teža ne omogoča zanesljive primerjave ali progresije."
 
     # Load must remain comparable for every rep-based progression, not only
     # when the user reaches the top of the rep range.

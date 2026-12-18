@@ -7,6 +7,9 @@
 
 This document records decisions explicitly confirmed by the owner and the working rules for future ATENA work. It is intended to prevent repeated debate and loss of decisions when a conversation ends.
 
+
+- **CONFIRMED — External-load progression evidence:** for every exercise with `loading_mode=external_load`, actual positive `load_kg` must be recorded for every set in both of the last two comparable exposures. Missing, partial, zero or negative load means `collect_data`; it must never be treated as permission to progress to a bodyweight or harder variation. The two exposures must use the same per-set load. ATENA may recommend the smallest available load increment only when all other progression criteria are met; it must not invent or automatically apply kilograms.
+
 ## 1. How decisions are governed
 
 ### 1.1 Status labels

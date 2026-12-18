@@ -1037,6 +1037,18 @@ def test_symptom_recovery_restores_tempo_but_keeps_volume_and_effort_conservativ
     assert prescription["exercise_progression"]["automatic_load_change"] is False
 
 
+def test_external_load_exercise_rejects_zero_load_in_any_set():
+    latest = exercise("squat_goblet", reps=(12, 12, 12), load=20, rir=(4, 4, 3))
+    latest["set_results"][1]["load_kg"] = 0
+    previous = exercise("squat_goblet", reps=(12, 12, 12), load=20, rir=(4, 4, 3))
+    result = decision(recommend_exercise_progression([
+        record("2026-11-03", [latest]),
+        record("2026-10-30", [previous]),
+    ]), "squat_goblet")
+    assert result["decision"] == "collect_data"
+    assert "pozitivno" in result["reason"]
+
+
 def test_external_load_exercise_requires_recorded_load_before_any_rep_progression():
     latest = exercise("squat_goblet", reps=(10, 10, 10), rir=(4, 4, 3))
     previous = exercise("squat_goblet", reps=(9, 9, 9), rir=(4, 4, 3))
