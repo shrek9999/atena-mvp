@@ -1046,7 +1046,7 @@ def test_external_load_exercise_rejects_zero_load_in_any_set():
         record("2026-10-30", [previous]),
     ]), "squat_goblet")
     assert result["decision"] == "collect_data"
-    assert "pozitivna obremenitev" in result["reason"]
+    assert "pozitivno" in result["reason"]
 
 
 def test_external_load_exercise_requires_recorded_load_before_any_rep_progression():
