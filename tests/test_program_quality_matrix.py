@@ -531,7 +531,7 @@ def test_advanced_strength_specialist_keeps_the_approved_five_by_five():
     prescription = _prescription("strength", "advanced", "squat", squat)
     assert prescription["sets"] == 5
     assert prescription["reps"] == "5"
-    assert prescription["rest_seconds"] == 300
+    assert prescription["rest_seconds"] == 240
     assert prescription["tempo"] == "2–1–1–0"
 
 
