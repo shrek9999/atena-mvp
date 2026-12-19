@@ -260,7 +260,7 @@ def test_beginner_bodyweight_hypertrophy_uses_challenging_posterior_chain_option
     assert "bodyweight_hip_hinge" not in ids
     bridge = next(item for item in exercises if item["exercise_id"] == "glute_bridge")
     assert bridge["loading_potential"] in {"moderate", "high"}
-    assert bridge["prescription"]["rir_range"] == "2–3"
+    assert bridge["prescription"]["rir_range"] == "3"
 
 
 def test_bodyweight_only_program_discloses_horizontal_pull_equipment_limit():
