@@ -891,6 +891,15 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         and rest <= 120
     ):
         prescription["rest_range_seconds"] = [60, 120]
+    elif (
+        goal == "strength"
+        and specific_strength_specialist
+        and exercise.get("training_role") == "main"
+        and rest >= 180
+    ):
+        # Specific-strength main lifts use longer recovery; display a flexible
+        # 3–5 minute window rather than implying an exact mandatory pause.
+        prescription["rest_range_seconds"] = [180, 300]
 
     if goal == "functional" and pattern == "locomotion":
         prescription.update({
