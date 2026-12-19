@@ -240,7 +240,7 @@ def test_non_advanced_strength_mass_uses_complementary_supersets_but_advanced_st
                 )
             groups.append(patterns)
     assert groups
-    assert any({"squat", "horizontal_pull"} == group for group in groups)
+    assert any({"squat", "horizontal_pull"} == group for group in groups), groups
     assert any({"hinge", "horizontal_push"} == group for group in groups)
 
     advanced = generate_program({
