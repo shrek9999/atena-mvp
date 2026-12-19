@@ -539,9 +539,14 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
     is_stability = pattern in {"trunk_stability", "anti_rotation"}
     is_power = pattern in {"jump", "hinge_power"}
     rir_range = None
-    # This flag is only set inside the specific-strength branch. Define it for
-    # every other goal as well, because the shared final-dose logic reads it.
-    is_advanced_main_lift = False
+    advanced_main_lifts = {
+        "back_squat", "front_squat", "deadlift", "romanian_deadlift",
+        "barbell_bench_press", "overhead_press", "barbell_overhead_press",
+    }
+    is_advanced_main_lift = (
+        (pattern in {"squat", "hinge"} and exercise.get("training_role") == "main")
+        or exercise.get("id") in advanced_main_lifts
+    )
     if goal == "mobility" and pattern == "mobility_stretch":
         sets, reps, rir, rest = (3, "20–30 s", None, 30) if level == "advanced" else (2, "20–30 s", None, 30)
     elif goal == "mobility" and exercise.get("mobility_strength"):
@@ -613,9 +618,13 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
             sets, reps, rir, rest = 3, "8–12", 3, 120 if pattern in {"squat", "hinge"} else 90
         rir_range = "2–3"
     elif level == "intermediate" and goal in {"strength", "hypertrophy", "strength_hypertrophy"}:
-        # Regular trainees receive a more demanding dose without unnecessary volume:
-        # lower reps and RIR 2 for main lifts, with controlled unilateral work.
-        if pattern in {"lunge"} or unilateral:
+        # Specific Strength is a separate pathway: selected compound main lifts
+        # use 5x5. General Strength + Muscle Mass remains on its 8–15 rep range.
+        if goal == "strength" and is_advanced_main_lift:
+            sets, reps, rir, rest = 5, "5", 2, 300
+        # Regular trainees in the general pathways receive a more demanding dose
+        # without unnecessary volume, with controlled unilateral work.
+        elif pattern in {"lunge"} or unilateral:
             sets, reps, rir, rest = 2, "8–10", 2, 90
         elif pattern in {"vertical_push", "vertical_pull"}:
             sets, reps, rir, rest = 3, "8–12", 2, 90
@@ -675,14 +684,6 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
                 sets, reps, rir, rest = 3, "8–12", 3, 90
         rir_range = "2–3"
     elif goal == "strength":
-        advanced_main_lifts = {
-            "back_squat", "front_squat", "deadlift", "romanian_deadlift",
-            "barbell_bench_press", "overhead_press", "barbell_overhead_press",
-        }
-        is_advanced_main_lift = (
-            (pattern in {"squat", "hinge"} and exercise.get("training_role") == "main")
-            or exercise.get("id") in advanced_main_lifts
-        )
         if level in {"intermediate", "advanced"} and is_advanced_main_lift:
             # Specific-strength main lifts use high relative loading and low reps.
             # Do not infer kilograms; the user must have a reliable load basis.
@@ -2325,6 +2326,16 @@ def generate_program(
             # an exercise that can be started with a light, individually selected load.
 
             def selection_priority(item: dict) -> int:
+                if pattern == "squat" and planning_goal in {"strength", "strength_hypertrophy", "hypertrophy"}:
+                    has_bilateral_loaded_main_squat = any(
+                        candidate.get("training_role") == "main"
+                        and candidate.get("unilateral") is not True
+                        and candidate.get("loading_mode") == "external_load"
+                        and candidate.get("loading_potential") in {"moderate", "high"}
+                        for candidate in candidates
+                    )
+                    if has_bilateral_loaded_main_squat and item.get("unilateral") is True:
+                        return 20
                 if pattern == "horizontal_push":
                     # When a full-ROM external press is available, prefer it
                     # over bodyweight push-ups for an equipped strength session.
