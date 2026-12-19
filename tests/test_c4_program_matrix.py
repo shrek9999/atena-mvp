@@ -461,3 +461,16 @@ def test_bilateral_row_never_falls_back_to_single_arm_dumbbell_or_kettlebell_row
     assert "single-arm" not in setup
     assert "one_arm_row" not in row["regressions"]
     assert "kettlebell_one_arm_row" not in row["regressions"]
+
+
+def test_specific_strength_displays_flexible_three_to_five_minute_rest():
+    from training.program import _prescription
+
+    squat = get_exercise("back_squat")
+    assert squat is not None
+    prescription = _prescription("strength", "intermediate", "squat", squat, 60)
+    assert prescription["sets"] == 5
+    assert prescription["reps"] == "5"
+    assert prescription["rir"] == 2
+    assert prescription["rir_range"] == "2"
+    assert prescription["rest_range_seconds"] == [180, 300]
