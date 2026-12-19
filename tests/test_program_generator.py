@@ -70,7 +70,7 @@ def test_beginner_strength_prioritizes_skill_and_8_to_12_reps():
     squat = next(ex for s in plan["sessions"] for ex in s["exercises"] if ex["pattern"] == "squat")
     assert squat["prescription"]["reps"] == "8–12"
     assert squat["prescription"]["rir"] == 3
-    assert squat["prescription"]["rir_range"] == "2–3"
+    assert squat["prescription"]["rir_range"] == "3"
     assert "učenje osnovnih gibalnih vzorcev" in plan["methodology"]["experience_adaptation"]
 
 
@@ -661,7 +661,7 @@ def test_hard_feedback_updates_beginner_rir_range_consistently():
         if ex["prescription"].get("rir_range")
     ]
     assert loaded
-    assert all(ex["prescription"]["rir_range"] == "3–4" for ex in loaded)
+    assert all(ex["prescription"]["rir"] == 4 and ex["prescription"]["rir_range"] == "4" for ex in loaded)
 
 
 
