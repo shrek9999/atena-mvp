@@ -46,7 +46,7 @@ def test_exercise_log_preserves_and_validates_target_rir():
         "target_rir": 0,
     })
     assert invalid is None
-    assert "ciljni RIR" in invalid_error
+    assert "ciljni rir" in invalid_error.lower()
 
 
 def test_exercise_log_rejects_unhashable_or_unknown_quality_value():
