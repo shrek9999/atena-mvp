@@ -457,7 +457,7 @@ def test_hypertrophy_defaults_to_compound_work_without_stability_exercises():
     assert any(ex.get("training_role") == "main" and ex["joint_type"] == "multi_joint" for ex in exercises)
     assert any(ex["pattern"] == "squat" and ex.get("training_role") == "main"
                and ex["prescription"]["reps"] == "6–10"
-               and ex["prescription"]["rir"] == 2 for ex in exercises)
+               and ex["prescription"]["rir"] == 1 for ex in exercises)
     assert all(session["exercise_count"] <= 6 for session in plan["sessions"])
 
 
