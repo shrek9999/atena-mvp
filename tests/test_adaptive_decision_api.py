@@ -143,6 +143,44 @@ def test_adaptive_decision_endpoint_accepts_set_by_set_exercise_evidence(monkeyp
     assert any(item["exercise_id"] == exercise_id for item in data["exercise_progressions"])
 
 
+def test_adaptive_decision_endpoint_progresses_specific_strength_at_its_two_rir_target(monkeypatch):
+    api = client(monkeypatch)
+
+    def strength_session(day):
+        return {
+            "session_date": day,
+            "session": {
+                "completed": True,
+                "difficulty": "moderate",
+                "recovery": "good",
+                "exercises": [{
+                    "exercise_id": "barbell_bench_press",
+                    "planned_sets": 5,
+                    "target_reps_min": 5,
+                    "target_reps_max": 5,
+                    "target_rir": 2,
+                    "execution_quality": "controlled",
+                    "tempo_control": "followed",
+                    "tempo_target": "2–1–1–0",
+                    "range_control": "maintained",
+                    "set_results": [
+                        {"reps": 5, "load_kg": 60, "rir": 2}
+                        for _ in range(5)
+                    ],
+                }],
+            },
+        }
+
+    response = post(api, [
+        strength_session("2026-11-03"),
+        strength_session("2026-10-30"),
+    ])
+    assert response.status_code == 200
+    progressions = response.get_json()["exercise_progressions"]
+    bench = next(item for item in progressions if item["exercise_id"] == "barbell_bench_press")
+    assert bench["decision"] == "increase_load"
+
+
 def test_untried_adaptation_keeps_the_original_decision_id(monkeypatch):
     api = client(monkeypatch)
     previous = session("2026-11-02", completed=False, difficulty="unknown",
