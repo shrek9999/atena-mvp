@@ -1084,9 +1084,11 @@ def test_advanced_strength_emphasis_uses_strength_specific_main_lift_dose():
     assert main and all(
         item["prescription"]["sets"] == 5
         and item["prescription"]["reps"] == "5"
-        and item["prescription"]["rest_seconds"] == 300
+        and item["prescription"]["rest_seconds"] == (
+            240 if item["pattern"] in {"squat", "hinge"} else 180
+        )
         for item in main
-    ), [(item["exercise_id"], item["prescription"]["sets"], item["prescription"]["reps"], item["prescription"]["rest_seconds"]) for item in main]
+    ), [(item["exercise_id"], item["pattern"], item["prescription"]["sets"], item["prescription"]["reps"], item["prescription"]["rest_seconds"]) for item in main]
 
 
 def test_advanced_hypertrophy_emphasis_uses_hypertrophy_specific_main_lift_dose():
