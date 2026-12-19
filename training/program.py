@@ -824,6 +824,15 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
                 # their own goal-specific RIR targets.
                 rir = 3
                 rir_range = "2–3"
+            elif goal == "hypertrophy" and level in {"intermediate", "advanced"}:
+                # Experienced hypertrophy work is performed closer to failure;
+                # beginners retain the more conservative skill-first reserve.
+                rir = 1
+                rir_range = "1–2"
+            elif goal == "strength" and level in {"intermediate", "advanced"}:
+                # Specific Strength retains its approximately two-rep reserve.
+                rir = 2
+                rir_range = "1–2"
         else:
             # Conditioning-oriented goals retain their own planned set volume.
             reps = "10–15"
