@@ -799,13 +799,13 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
     ):
         if goal == "strength_hypertrophy":
             rir = 3
-            rir_range = "2–3"
+            rir_range = "3"
         elif goal == "hypertrophy" and level in {"intermediate", "advanced"}:
             rir = 1
-            rir_range = "1–2"
+            rir_range = "1"
         elif goal == "strength" and level in {"intermediate", "advanced"}:
             rir = 2
-            rir_range = "1–2"
+            rir_range = "2"
 
     # Main work in the general pathways uses the approved rep-first ranges.
     # Specific Strength remains separate: intermediate/advanced main squat, hinge
@@ -834,22 +834,6 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
             # Keep the existing goal/experience-specific set allocation for
             # regular and advanced trainees; only normalize the confirmed rep range.
             reps = "8–12" if level == "beginner" else "8–15"
-            if goal == "strength_hypertrophy":
-                # General Strength + Muscle Mass is deliberately submaximal:
-                # keep approximately three good repetitions in reserve at every
-                # experience level. Specific Strength and pure Hypertrophy have
-                # their own goal-specific RIR targets.
-                rir = 3
-                rir_range = "2–3"
-            elif goal == "hypertrophy" and level in {"intermediate", "advanced"}:
-                # Experienced hypertrophy work is performed closer to failure;
-                # beginners retain the more conservative skill-first reserve.
-                rir = 1
-                rir_range = "1–2"
-            elif goal == "strength" and level in {"intermediate", "advanced"}:
-                # Specific Strength retains its approximately two-rep reserve.
-                rir = 2
-                rir_range = "1–2"
         else:
             # Conditioning-oriented goals retain their own planned set volume.
             reps = "10–15"
