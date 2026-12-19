@@ -416,6 +416,9 @@ def test_c4_session_volume_scales_with_duration_and_general_strength_mass_keeps_
                     assert prescription["rir"] == 3, (
                         profile["case"], item["exercise_id"], prescription
                     )
+                    assert prescription["rir_range"] == "3", (
+                        profile["case"], item["exercise_id"], prescription
+                    )
                     assert prescription.get("rest_range_seconds") == [60, 120], (
                         profile["case"], item["exercise_id"], prescription
                     )
