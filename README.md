@@ -25,7 +25,7 @@ This same Flask service also hosts the separate ATENA AI digital trainer runtime
 
 The frontend must call protected coach endpoints through its server-side Pages proxy. Keep `X-Pilot-Token` and profile credentials server-side. The six-pattern completion gate is independently enforced by this backend before programme generation.
 
-See [ATENA Trainer Runtime Contract](docs/ATENA_TRAINER_RUNTIME_CONTRACT.md) for the cross-repository route map, environment boundary, authentication rules, and change policy. See [Coach Runtime History and Mainline Policy](docs/ATENA_COACH_RUNTIME_HISTORY_AND_MAINLINE.md) for the decision to keep the coach runtime release line separate from the decision-engine `main` branch. This Preview integration is not a production release.
+The canonical cross-repository product rules, architecture map, guided-learning contract and Preview safety controls are maintained in the [ATENA frontend repository](https://github.com/shrek9999/tiny-figolla-016703/tree/feat/c1-demo-registry-ui-20261203/docs): [Source of Truth](https://github.com/shrek9999/tiny-figolla-016703/blob/feat/c1-demo-registry-ui-20261203/docs/ATENA_SOURCE_OF_TRUTH.md), [Architecture Map](https://github.com/shrek9999/tiny-figolla-016703/blob/feat/c1-demo-registry-ui-20261203/docs/ATENA_ARCHITECTURE_MAP.md), [Frontend/Backend Contract](https://github.com/shrek9999/tiny-figolla-016703/blob/feat/c1-demo-registry-ui-20261203/docs/ATENA_FRONTEND_BACKEND_GUIDED_LEARNING_CONTRACT.md), and [Preview Safety](https://github.com/shrek9999/tiny-figolla-016703/blob/feat/c1-demo-registry-ui-20261203/docs/preview-safety.md). This Preview integration is not a production release.
 
 ## API
 - GET /health
@@ -94,4 +94,4 @@ ATENA uses an agent-first B2B model: public discovery/free testing → productio
 
 Initial pricing hypothesis: **Free**, **Pro $49/month / 5,000 decisions**, **Business $199/month / 25,000 decisions**, **Enterprise custom**. These are hypotheses, not validated market prices.
 
-See `BUSINESS_MODEL.md` and `LAUNCHGUIDE.md`.
+The product and technical validation boundary is documented in `AGENT_DISCOVERY_AND_VALUE.md`; commercial assumptions remain hypotheses until independently validated.
