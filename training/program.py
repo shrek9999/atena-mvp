@@ -2905,6 +2905,18 @@ def generate_program(
 
         # The session duration is an approximate envelope, not a rigid work/rest split.
         planning_budget = p["session_minutes"]
+
+        def is_specialist_strength_item(item: dict) -> bool:
+            dose = item.get("prescription") or {}
+            return (
+                planning_goal == "strength"
+                and p["experience"] in {"intermediate", "advanced"}
+                and item.get("training_role") == "main"
+                and dose.get("sets") == 5
+                and dose.get("reps") == "5"
+                and dose.get("rir") == 2
+            )
+
         # Preserve the main compound patterns; trim optional work first when needed.
         volume_adjustments = []
         while selected and _estimated_minutes(selected, warm_up_minutes) > planning_budget:
@@ -2929,7 +2941,8 @@ def generate_program(
             reducible = next(
                 (item for item in selected
                  if item["pattern"] in {"squat", "hinge", "hip_extension", "knee_flexion", "horizontal_push", "horizontal_pull", "vertical_push", "vertical_pull"}
-                 and item["prescription"]["sets"] > 2),
+                 and item["prescription"]["sets"] > 2
+                 and not is_specialist_strength_item(item)),
                 None,
             )
             if reducible is not None:
@@ -2962,7 +2975,8 @@ def generate_program(
                 reducible = next(
                     (item for item in selected
                      if item["pattern"] in {"squat", "hinge", "hip_extension", "knee_flexion", "horizontal_push", "horizontal_pull", "vertical_push", "vertical_pull"}
-                     and item["prescription"]["sets"] > 2),
+                     and item["prescription"]["sets"] > 2
+                     and not is_specialist_strength_item(item)),
                     None,
                 )
                 if reducible is not None:
@@ -3048,9 +3062,9 @@ def generate_program(
             # allowing the added bodyweight patterns to exceed the time budget.
             for selected_item in selected:
                 prescription = selected_item.get("prescription") or {}
-                if isinstance(prescription.get("sets"), int):
+                if isinstance(prescription.get("sets"), int) and not is_specialist_strength_item(selected_item):
                     prescription["sets"] = min(prescription["sets"], 2)
-                if isinstance(prescription.get("rest_seconds"), int):
+                if isinstance(prescription.get("rest_seconds"), int) and not is_specialist_strength_item(selected_item):
                     prescription["rest_seconds"] = min(prescription["rest_seconds"], 60)
 
         estimated = _estimated_minutes(selected, warm_up_minutes)
