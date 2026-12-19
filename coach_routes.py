@@ -3534,7 +3534,7 @@ def _normalize_logged_exercise(item):
     allowed = {
         "exercise_id", "sets_completed", "reps_completed",
         "work_seconds_completed", "load_kg", "rir", "set_results",
-        "planned_sets", "target_reps_min", "target_reps_max",
+        "planned_sets", "target_reps_min", "target_reps_max", "target_rir",
         "target_work_seconds", "execution_quality", "tempo_control", "tempo_target", "range_control",
     }
     if not isinstance(item, dict) or set(item) - allowed:
@@ -3559,6 +3559,11 @@ def _normalize_logged_exercise(item):
         or not 1 <= target_min <= target_max <= 100
     ):
         return None, "Ciljno območje ponovitev ni veljavno."
+    target_rir = item.get("target_rir")
+    if target_rir is not None and (
+        not isinstance(target_rir, int) or isinstance(target_rir, bool) or not 0 <= target_rir <= 10
+    ):
+        return None, "Ciljni RIR mora biti med 0 in 10."
     target_work = item.get("target_work_seconds")
     if target_work is not None and (
         not isinstance(target_work, int) or isinstance(target_work, bool) or not 1 <= target_work <= 3600
@@ -3649,6 +3654,8 @@ def _normalize_logged_exercise(item):
         if target_min is not None:
             entry["target_reps_min"] = target_min
             entry["target_reps_max"] = target_max
+        if target_rir is not None:
+            entry["target_rir"] = target_rir
         if target_work is not None:
             entry["target_work_seconds"] = target_work
         if "reps" in set_kinds:
@@ -3688,6 +3695,8 @@ def _normalize_logged_exercise(item):
     if target_min is not None:
         entry["target_reps_min"] = target_min
         entry["target_reps_max"] = target_max
+    if target_rir is not None:
+        entry["target_rir"] = target_rir
     if target_work is not None:
         entry["target_work_seconds"] = target_work
     if reps is not None:
