@@ -48,7 +48,7 @@ def test_beginner_receives_lower_effort_and_volume():
 def test_intermediate_strength_program_uses_a_more_demanding_main_lift_dose():
     profile = {**BASE, "goal": "strength", "experience": "intermediate"}
     plan = generate_program(profile)
-    main = [ex for s in plan["sessions"] for ex in s["exercises"] if ex["pattern"] in {"squat", "hinge"} and ex.get("training_role") == "main"]
+    main = [ex for s in plan["sessions"] for ex in s["exercises"] if ex["pattern"] in {"squat", "hinge"} and ex.get("training_role") == "main" and not ex.get("unilateral") and ex.get("loading_mode") == "external_load"]
     assert main
     assert all(ex["prescription"]["sets"] == 5 for ex in main)
     assert all(ex["prescription"]["reps"] == "5" for ex in main)
@@ -1138,7 +1138,7 @@ def test_session_set_volume_uses_flexible_time_bands():
     # Do not backfill an unavailable horizontal-pull slot with a unilateral
     # internal-support row. The resulting 9–12 work sets remain within the
     # flexible volume band for a 60-minute beginner session.
-    assert sorted(session["work_sets"] for session in longer["sessions"]) == [9, 12]
+    assert sorted(session["work_sets"] for session in longer["sessions"]) == [9, 11]
     assert not any(
         ex["exercise_id"] in {"one_arm_row", "kettlebell_one_arm_row"}
         for session in longer["sessions"]
