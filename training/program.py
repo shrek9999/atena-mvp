@@ -684,11 +684,11 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
             elif pattern == "lunge" or unilateral:
                 sets, reps, rir, rest = 2, "8–10", 3, 90
             elif pattern in {"vertical_push", "vertical_pull"}:
-                sets, reps, rir, rest = 3, "8–12", 3, 90
-            elif pattern == "carry":
-                sets, reps, rir, rest = 2, "10–15", 3, 75
+                sets, reps, rir, rest = 2, "10–15", 3, 90
+            elif pattern in {"hip_extension", "carry"}:
+                sets, reps, rir, rest = 2, "12–15", 3, 75
             else:
-                sets, reps, rir, rest = 3, "8–12", 3, 90
+                sets, reps, rir, rest = 3, "10–15", 3, 90
         else:
             if pattern in {"lunge"} or unilateral:
                 sets, reps, rir, rest = 2, "8–10", 3, 90
@@ -896,7 +896,7 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         "squat", "hinge", "lunge", "horizontal_push", "horizontal_pull",
         "vertical_push", "vertical_pull", "hip_extension",
     } and not specific_strength_specialist and not (
-        level == "beginner" and goal in {"strength", "hypertrophy", "strength_hypertrophy", "functional", "fat_loss"}
+        level == "beginner" and goal in {"strength", "hypertrophy", "strength_hypertrophy"}
     ):
         # Keep the agreed slow learning tempo; fit short general sessions by
         # reducing volume and rest, never by rushing the movement. A specific
@@ -2946,7 +2946,7 @@ def generate_program(
 
         beginner_baseline_profile = (
             p["experience"] == "beginner"
-            and planning_goal in {"strength", "hypertrophy", "strength_hypertrophy", "functional", "fat_loss"}
+            and planning_goal in {"strength", "hypertrophy", "strength_hypertrophy"}
         )
 
         def is_beginner_baseline_item(item: dict) -> bool:
