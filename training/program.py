@@ -790,6 +790,23 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
     ):
         sets = 3
 
+    # Goal-specific effort reserve is independent of experience-based rep/set
+    # scaling. General Strength + Muscle Mass stays deliberately submaximal;
+    # specific Strength and Hypertrophy retain distinct effort targets.
+    if (
+        exercise.get("training_role") == "main"
+        and pattern in {"squat", "hinge", "lunge", "horizontal_push", "horizontal_pull", "vertical_push", "vertical_pull", "hip_extension"}
+    ):
+        if goal == "strength_hypertrophy":
+            rir = 3
+            rir_range = "2–3"
+        elif goal == "hypertrophy" and level in {"intermediate", "advanced"}:
+            rir = 1
+            rir_range = "1–2"
+        elif goal == "strength" and level in {"intermediate", "advanced"}:
+            rir = 2
+            rir_range = "1–2"
+
     # Main work in the general pathways uses the approved rep-first ranges.
     # Specific Strength remains separate: intermediate/advanced main squat, hinge
     # and selected compound lifts retain the specialist dose; advanced main work
