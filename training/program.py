@@ -349,10 +349,10 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
     if goal == "fat_loss" and sessions >= 3 and session_index >= 2:
         # Additional days are Z2 by default; interval choice uses a distinct aerobic interval block.
         return ["conditioning"] if fat_loss_conditioning == "intervals" else ["locomotion"]
-    if goal == "strength" and experience == "advanced":
-        # Advanced strength uses focused straight-set sessions so 5x5 main lifts
-        # can retain their full five-minute recovery instead of being trimmed by
-        # a crowded full-body template.
+    if goal == "strength" and experience in {"intermediate", "advanced"}:
+        # Specific Strength uses focused straight-set sessions so the primary
+        # 5x5 lifts retain adequate 3–5 minute recovery instead of being crowded
+        # into a full-body template with too many heavy main lifts.
         advanced_strength_templates = {
             2: [
                 ["squat", "horizontal_push", "horizontal_pull"],
@@ -626,7 +626,10 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         # Specific Strength is a separate pathway: selected compound main lifts
         # use 5x5. General Strength + Muscle Mass remains on its 8–15 rep range.
         if goal == "strength" and is_advanced_main_lift:
-            sets, reps, rir, rest = 5, "5", 2, 300
+            # Keep strength rests within the FZS 3–5 minute guidance while
+            # allowing the focused session template to fit realistic durations.
+            strength_rest = 240 if pattern in {"squat", "hinge"} else 180
+            sets, reps, rir, rest = 5, "5", 2, strength_rest
         # Regular trainees in the general pathways receive a more demanding dose
         # without unnecessary volume, with controlled unilateral work.
         elif pattern in {"lunge"} or unilateral:
@@ -692,7 +695,8 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         if level in {"intermediate", "advanced"} and is_advanced_main_lift:
             # Specific-strength main lifts use high relative loading and low reps.
             # Do not infer kilograms; the user must have a reliable load basis.
-            sets, reps, rir, rest = 5, "5", 2, 300
+            strength_rest = 240 if pattern in {"squat", "hinge"} else 180
+            sets, reps, rir, rest = 5, "5", 2, strength_rest
         elif level == "advanced" and pattern in {"horizontal_pull", "vertical_pull"}:
             # At 75+ minutes, four pulling sets balance the weekly volume against
             # 5x5 pressing without changing the main-lift prescription. Shorter
