@@ -163,7 +163,7 @@ def _exercise_observation(exercise, session, day):
             exercise.get("target_rir")
             if isinstance(exercise.get("target_rir"), int)
             and not isinstance(exercise.get("target_rir"), bool)
-            and 0 <= exercise.get("target_rir") <= 10
+            and 1 <= exercise.get("target_rir") <= 10
             else 3
         ),
         "target_work_seconds": exercise.get("target_work_seconds"),
@@ -254,7 +254,7 @@ def _classify(history):
     required_rir = latest_target_rir
     if min(latest["rirs"]) < required_rir or min(previous["rirs"]) < required_rir:
         return "hold", (
-            f"V vsaki seriji moraš ohraniti najmanj {required_rir} ponovitvi v rezervi "
+            f"RIR mora biti v vsaki seriji najmanj {required_rir}; " 
             "v dveh primerljivih treningih. Ohrani trenutno obremenitev in obseg."
         )
     if latest["difficulty"] not in {"easy", "moderate"} or previous["difficulty"] not in {"easy", "moderate"}:
