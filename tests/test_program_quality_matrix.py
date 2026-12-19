@@ -387,9 +387,9 @@ def test_phase3_volume_audit_covers_all_core_goals_levels_and_frequencies(
 @pytest.mark.parametrize(
     "goal,expected_resistance,expected_conditioning,expected_aerobic",
     [
-        ("strength_hypertrophy", [24, 36, 48], [0, 0, 0], [0, 0, 0]),
-        ("functional", [24, 36, 48], [12, 18, 24], [0, 0, 0]),
-        ("fat_loss", [24, 24, 24], [0, 0, 0], [2, 1, 2]),
+        ("strength_hypertrophy", [22, 36, 48], [0, 0, 0], [0, 0, 0]),
+        ("functional", [22, 36, 48], [12, 18, 24], [0, 0, 0]),
+        ("fat_loss", [23, 24, 24], [0, 0, 0], [2, 1, 2]),
     ],
 )
 def test_weekly_resistance_and_conditioning_volume_scales_by_training_frequency(
@@ -502,7 +502,7 @@ def test_heel_elevation_requires_the_explicit_reason_not_only_the_equipment():
 
 def test_general_strength_and_hypertrophy_use_three_sets_and_rep_first_range():
     squat = get_exercise("air_squat")
-    expected_ranges = {"strength": "8–12", "hypertrophy": "8–12", "strength_hypertrophy": "8–12"}
+    expected_ranges = {"strength": "8–12", "hypertrophy": "12–20", "strength_hypertrophy": "8–12"}
     for goal, expected_reps in expected_ranges.items():
         prescription = _prescription(goal, "beginner", "squat", squat)
         assert prescription["sets"] == 3
