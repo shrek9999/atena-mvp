@@ -313,3 +313,13 @@ The 18 December open-item list above is historical. The following owner-confirme
 3. Keep production release and persistent profile storage separate until privacy is explicitly approved.
 
 **Status:** C2 prescription/progression implementation is merged and deployed in Preview. C2 acceptance remains open only for the live authenticated two-session Preview smoke test with explicit verification of no profile/session database writes. ROM text review remains a separate content-release gate.
+
+### C2 final implementation follow-up — 19. 12. 2026
+
+- Follow-up PR #227 fixes the exact-target boundary in adaptive progression: a valid target RIR of 1 no longer triggers dose reduction when actual RIR is exactly 1; dose reduction remains when actual RIR falls below the exercise-specific target. Validation feedback now correctly states that target RIR accepts 1–10; actual RIR 0 remains a possible logged outcome, but target RIR 0 is rejected.
+- Regression test added for two comparable specific-strength 5×5 exposures at exactly 1 RIR.
+- PR #227 merged to the active Preview branch as commit `b4b562851c01527c16c820dee5537844aa9176a1`.
+- Backend CI: **1,726 tests passed**.
+- Render Preview deployment `dep-dcj3ljc9v7es73c9bt60` is LIVE. Render health-check requests returned HTTP 200 on the new instance after deployment.
+- No production branch, production flag, or persistent profile storage was changed.
+- C2 prescription/progression implementation and Preview deployment are complete. The sole remaining acceptance check is a live authenticated two-session Preview request through the Pages proxy, followed by explicit verification that no profile/session rows are written. The connected tools do not expose the Preview secret values or an authenticated browser session, so this check has not been claimed as passed. Do not copy secrets into chat or enable profile persistence to work around this limitation.
