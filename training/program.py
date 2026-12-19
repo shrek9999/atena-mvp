@@ -678,17 +678,13 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
                 sets, reps, rir, rest = 2, "10–15", 3, 75
             else:
                 sets, reps, rir, rest = 3, "8–12", 3, 90
-        elif goal in {"hypertrophy", "fat_loss"}:
-            if pattern in {"squat", "hinge"}:
-                sets, reps, rir, rest = 3, "8–12", 3, 120
-            elif pattern == "lunge" or unilateral:
-                sets, reps, rir, rest = 2, "8–10", 3, 90
-            elif pattern in {"vertical_push", "vertical_pull"}:
-                sets, reps, rir, rest = 2, "10–15", 3, 90
-            elif pattern in {"hip_extension", "carry"}:
-                sets, reps, rir, rest = 2, "12–15", 3, 75
+        elif goal == "fat_loss":
+            if pattern == "lunge" or unilateral:
+                sets, reps, rir, rest = 2, "8–12", 3, 90
+            elif pattern == "carry":
+                sets, reps, rir, rest = 2, "10–15", 3, 75
             else:
-                sets, reps, rir, rest = 3, "10–15", 3, 90
+                sets, reps, rir, rest = 2, "8–12", 3, 120 if pattern in {"squat", "hinge"} else 90
         else:
             if pattern in {"lunge"} or unilateral:
                 sets, reps, rir, rest = 2, "8–10", 3, 90
