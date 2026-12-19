@@ -386,3 +386,37 @@ def test_kettlebell_beginner_cannot_force_bilateral_row_before_hinge_readiness()
             {key: value for key, value in profile.items() if key != "case"},
             movement_decisions=decisions,
         )
+
+
+def test_c4_session_volume_scales_with_duration_and_general_strength_mass_keeps_three_rir():
+    """Time is a flexible guide; work-set volume and effort target drive the session."""
+    expected_sets = {
+        "bodyweight_beginner_30": (6, 8),
+        "kettlebell_beginner_45": (8, 12),
+        "gym_beginner_45": (8, 12),
+        "recreational_intermediate_60": (10, 15),
+    }
+    for profile in PROFILES:
+        plan = generate_program(
+            {key: value for key, value in profile.items() if key != "case"},
+            movement_decisions=_movement_decisions(profile),
+        )
+        lower, upper = expected_sets[profile["case"]]
+        for session in plan["sessions"]:
+            # Learning tasks and warm-up are intentionally not counted as work sets.
+            assert lower <= session["work_sets"] <= upper, (
+                profile["case"], session["session"], session["work_sets"], (lower, upper)
+            )
+            assert session["estimated_minutes"] <= profile["session_minutes"], profile["case"]
+            for item in session["exercises"]:
+                if item.get("training_role") == "main":
+                    prescription = item["prescription"]
+                    assert prescription["rir"] == 3, (
+                        profile["case"], item["exercise_id"], prescription
+                    )
+                    assert prescription.get("rest_range_seconds") == [60, 120], (
+                        profile["case"], item["exercise_id"], prescription
+                    )
+                    assert 60 <= prescription["rest_seconds"] <= 120, (
+                        profile["case"], item["exercise_id"], prescription
+                    )
