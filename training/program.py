@@ -800,12 +800,12 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         if goal == "strength_hypertrophy":
             rir = 3
             rir_range = "3"
-        elif goal == "hypertrophy" and level in {"intermediate", "advanced"}:
-            rir = 1
-            rir_range = "1"
-        elif goal == "strength" and level in {"intermediate", "advanced"}:
-            rir = 2
-            rir_range = "2"
+        elif goal == "hypertrophy":
+            rir = 1 if level in {"intermediate", "advanced"} else 3
+            rir_range = str(rir)
+        elif goal == "strength":
+            rir = 2 if level in {"intermediate", "advanced"} else 3
+            rir_range = str(rir)
 
     # Main work in the general pathways uses the approved rep-first ranges.
     # Specific Strength remains separate: intermediate/advanced main squat, hinge
