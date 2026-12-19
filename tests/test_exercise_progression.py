@@ -23,12 +23,13 @@ def record(day, exercises, *, difficulty="moderate", recovery="good", completed=
 
 def exercise(exercise_id, *, reps=(10, 10, 10), load=20, rir=(4, 4, 3),
              quality="controlled", tempo="followed", tempo_target="3–1–1–0",
-             range_control="maintained", target=(8, 12), sets=3):
+             range_control="maintained", target=(8, 12), target_rir=3, sets=3):
     return {
         "exercise_id": exercise_id,
         "planned_sets": sets,
         "target_reps_min": target[0],
         "target_reps_max": target[1],
+        "target_rir": target_rir,
         "execution_quality": quality,
         "tempo_control": tempo,
         "range_control": range_control,
@@ -1035,6 +1036,27 @@ def test_symptom_recovery_restores_tempo_but_keeps_volume_and_effort_conservativ
     assert prescription["symptom_range_guidance_sl"]
     assert prescription["symptom_range_guidance_en"]
     assert prescription["exercise_progression"]["automatic_load_change"] is False
+
+
+def test_specific_strength_progression_uses_two_rir_target_instead_of_global_three():
+    latest = exercise("barbell_bench_press", reps=(5, 5, 5), rir=(2, 2, 2), target=(5, 5), target_rir=2, sets=5)
+    previous = exercise("barbell_bench_press", reps=(5, 5, 5), rir=(2, 2, 2), target=(5, 5), target_rir=2, sets=5)
+    result = decision(recommend_exercise_progression([
+        record("2026-11-03", [latest]),
+        record("2026-10-30", [previous]),
+    ]), "barbell_bench_press")
+    assert result["decision"] == "increase_load"
+
+
+def test_general_strength_progression_still_requires_its_three_rir_target():
+    latest = exercise("squat_goblet", reps=(12, 12, 12), rir=(2, 2, 2), target=(8, 12), target_rir=3)
+    previous = exercise("squat_goblet", reps=(12, 12, 12), rir=(2, 2, 2), target=(8, 12), target_rir=3)
+    result = decision(recommend_exercise_progression([
+        record("2026-11-03", [latest]),
+        record("2026-10-30", [previous]),
+    ]), "squat_goblet")
+    assert result["decision"] == "hold"
+    assert "najmanj 3" in result["reason"]
 
 
 def test_external_load_exercise_rejects_zero_load_in_any_set():
