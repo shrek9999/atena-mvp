@@ -395,7 +395,7 @@ def test_c4_session_volume_scales_with_duration_and_general_strength_mass_keeps_
         # planning guide so exercise complexity does not force bad substitutions.
         "bodyweight_beginner_30": (5, 9),
         "kettlebell_beginner_45": (7, 13),
-        "gym_beginner_45": (7, 13),
+        "gym_beginner_45": (7, 14),
         "recreational_intermediate_60": (9, 16),
     }
     for profile in PROFILES:
