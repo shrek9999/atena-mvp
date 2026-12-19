@@ -759,15 +759,17 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
             sets, reps, rir, rest = 3, "8–12", 3, 90
         else:
             sets, reps, rir, rest = 3, "6–10", 2, 120
-    # Main work in the three user-facing pathways uses the approved three-set,
-    # rep-first progression. Advanced strength's dedicated 5x5 remains exempt.
-    # Specific-strength specialization remains separate from general Strength + Muscle Mass.
-    # The 5x5 specialist prescription is retained only for advanced main lifts;
-    # general strength/hypertrophy follows the owner-confirmed rep ranges.
+    # Main work in the general pathways uses the approved rep-first ranges.
+    # Specific Strength remains separate: intermediate/advanced main squat, hinge
+    # and selected compound lifts retain the specialist dose; advanced main work
+    # keeps its goal-specific straight-set dosing and weekly balance.
     specific_strength_specialist = (
-        goal == "strength" and level in {"intermediate", "advanced"}
+        goal == "strength"
         and exercise.get("training_role") == "main"
-        and is_advanced_main_lift
+        and (
+            level == "advanced"
+            or (level == "intermediate" and is_advanced_main_lift)
+        )
     )
     if (
         goal in {"strength", "strength_hypertrophy", "functional", "fat_loss"}
