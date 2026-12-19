@@ -420,3 +420,19 @@ def test_c4_session_volume_scales_with_duration_and_general_strength_mass_keeps_
                     assert 60 <= prescription["rest_seconds"] <= 120, (
                         profile["case"], item["exercise_id"], prescription
                     )
+
+
+def test_goal_specific_rir_targets_are_distinct():
+    from training.program import _prescription
+
+    squat = get_exercise("back_squat")
+    assert squat is not None
+    general = _prescription("strength_hypertrophy", "intermediate", "squat", squat, 60)
+    hypertrophy = _prescription("hypertrophy", "intermediate", "squat", squat, 60)
+    strength = _prescription("strength", "intermediate", "squat", squat, 60)
+    beginner_hypertrophy = _prescription("hypertrophy", "beginner", "squat", squat, 60)
+
+    assert general["rir"] == 3
+    assert hypertrophy["rir"] == 1
+    assert strength["rir"] == 2
+    assert beginner_hypertrophy["rir"] == 3
