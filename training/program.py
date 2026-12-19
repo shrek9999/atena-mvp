@@ -2769,8 +2769,9 @@ def generate_program(
                         prescription["reps"] = f"{low}–{max(low, high - 2)}"
                 if prescription.get("rir") is not None:
                     prescription["rir"] = min(4, prescription["rir"] + 1)
-                    if prescription.get("rir_range") == "2–3":
-                        prescription["rir_range"] = "3–4"
+                    if prescription.get("rir_range") is not None:
+                        # Display the new target, not a stale pre-adjustment range.
+                        prescription["rir_range"] = str(prescription["rir"])
                 prescription["rest_seconds"] += 30
                 prescription["adjustment_note"] = (
                     "Ker je bil zadnji trening pretežek oziroma regeneracija slabša, "
