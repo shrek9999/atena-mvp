@@ -190,13 +190,13 @@ def test_strength_and_mass_goal_only_allows_specialization_for_advanced_users():
     "back_squat", "front_squat", "deadlift", "romanian_deadlift",
     "barbell_bench_press", "overhead_press", "barbell_overhead_press",
 ])
-def test_advanced_strength_main_lifts_use_five_by_five_and_five_minute_rest(exercise_id):
+def test_advanced_strength_main_lifts_use_five_by_five_and_fzs_rest(exercise_id):
     exercise = get_exercise(exercise_id)
     assert exercise is not None, exercise_id
     dose = _prescription("strength", "advanced", exercise["pattern"], exercise, 120)
     assert dose["sets"] == 5, exercise_id
     assert dose["reps"] == "5", exercise_id
-    assert dose["rest_seconds"] == 300, exercise_id
+    assert dose["rest_seconds"] == (240 if exercise["pattern"] in {"squat", "hinge"} else 180), exercise_id
     assert dose["rir"] == 2, exercise_id
 
 
@@ -204,7 +204,7 @@ def test_advanced_hypertrophy_uses_straight_set_dosing_without_strength_speciali
     squat = get_exercise("back_squat")
     dose = _prescription("hypertrophy", "advanced", "squat", squat, 120)
     assert dose["sets"] == 3
-    assert dose["reps"] == "10–15"
+    assert dose["reps"] == "6–10"
     assert dose["rest_seconds"] == 120
 
 
@@ -240,7 +240,7 @@ def test_non_advanced_strength_mass_uses_complementary_supersets_but_advanced_st
                 )
             groups.append(patterns)
     assert groups
-    assert any({"squat", "horizontal_pull"} == group for group in groups)
+    assert any({"squat", "horizontal_pull"} == group for group in groups), groups
     assert any({"hinge", "horizontal_push"} == group for group in groups)
 
     advanced = generate_program({

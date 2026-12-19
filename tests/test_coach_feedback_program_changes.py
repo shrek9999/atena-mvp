@@ -29,12 +29,11 @@ def test_less_experienced_strength_and_hypertrophy_share_reps_and_effort_reserve
     strength_squat = next(x for x in exercises(strength) if x["pattern"] == "squat")
     hypertrophy_squat = next(x for x in exercises(hypertrophy) if x["pattern"] == "squat")
 
-    assert strength_squat["prescription"]["sets"] == 3
-    assert hypertrophy_squat["prescription"]["sets"] == 3
-    assert strength_squat["prescription"]["reps"] == "10–15"
-    assert hypertrophy_squat["prescription"]["reps"] == "10–15"
+    assert strength_squat["prescription"]["sets"] == (2 if strength_squat["prescription"]["rep_unit"] == "per_side" else 3)
+    assert hypertrophy_squat["prescription"]["sets"] == (2 if hypertrophy_squat["prescription"]["rep_unit"] == "per_side" else 3)
+    assert strength_squat["prescription"]["reps"] == "8–12"
+    assert hypertrophy_squat["prescription"]["reps"] == "8–12"
     assert strength_squat["prescription"]["rir"] == hypertrophy_squat["prescription"]["rir"] == 3
-    assert strength_squat["prescription"]["rest_seconds"] == hypertrophy_squat["prescription"]["rest_seconds"]
     assert strength_squat["prescription"]["tempo"] == "2–1–1–0"
     assert hypertrophy_squat["prescription"]["tempo"] == "2–1–1–0"
 

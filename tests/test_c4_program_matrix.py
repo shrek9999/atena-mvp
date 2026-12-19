@@ -168,6 +168,11 @@ def test_c4_four_profiles_generate_two_distinct_guided_workouts():
                         _has_external_resistance_available(set(profile["equipment"])),
                     ), (profile["case"], item["exercise_id"], catalogue_item["training_role"], catalogue_item["loading_potential"])
                 prescription = item["prescription"]
+                if profile["experience"] == "beginner" and catalogue_item["training_role"] == "main":
+                    expected_sets = 2 if catalogue_item.get("unilateral") or catalogue_item["pattern"] == "lunge" else 3
+                    assert prescription["sets"] == expected_sets, (profile["case"], item["exercise_id"], prescription)
+                    assert prescription.get("reps") == "8–12", (profile["case"], item["exercise_id"], prescription)
+                    assert prescription.get("rir") == 3, (profile["case"], item["exercise_id"], prescription)
                 assert isinstance(prescription.get("sets"), int), (profile["case"], item["exercise_id"])
                 assert prescription.get("reps") or prescription.get("work_seconds"), (
                     profile["case"], item["exercise_id"]

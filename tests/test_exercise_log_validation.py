@@ -24,6 +24,31 @@ def test_exercise_log_preserves_planned_target_and_execution_quality():
     assert entry["rir"] == 3
 
 
+def test_exercise_log_preserves_and_validates_target_rir():
+    entry, error = _normalize_logged_exercise({
+        "exercise_id": "barbell_bench_press",
+        "planned_sets": 5,
+        "target_reps_min": 5,
+        "target_reps_max": 5,
+        "target_rir": 2,
+        "set_results": [
+            {"reps": 5, "load_kg": 60, "rir": 2},
+            {"reps": 5, "load_kg": 60, "rir": 2},
+        ],
+    })
+    assert error is None
+    assert entry["target_rir"] == 2
+
+    invalid, invalid_error = _normalize_logged_exercise({
+        "exercise_id": "barbell_bench_press",
+        "sets_completed": 1,
+        "reps_completed": 5,
+        "target_rir": 0,
+    })
+    assert invalid is None
+    assert "ciljni rir" in invalid_error.lower()
+
+
 def test_exercise_log_rejects_unhashable_or_unknown_quality_value():
     entry, error = _normalize_logged_exercise({
         "exercise_id": "squat_goblet",

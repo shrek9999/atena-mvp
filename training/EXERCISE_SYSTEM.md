@@ -8,7 +8,7 @@ The catalogue currently contains 128 curated entries. It is a controlled pilot l
 
 For automatic variation changes, `progression_ids` is the canonical machine-readable path. Legacy `progressions` labels are guidance-only; resolve catalogue IDs to localized exercise names and never expose raw snake_case IDs in user-facing text.
 
-For strength and combined strength/hypertrophy, beginners generally start with 8–12 repetitions and about 3 RIR. Regular trainees use 6–10 repetitions for the main squat and hinge patterns with about 2 RIR; unilateral work remains at two sets with controlled execution. This differentiates training demand without adding unnecessary volume.
+**Owner-confirmed prescription rules (2026-12-19):** For general Strength + Muscle Mass, use approximately 8–15 repetitions as the normal working range. For beginners in Strength, Hypertrophy and combined Strength + Muscle Mass, retain the conservative baseline of 8–12 reps, approximately 3 RIR, 3 working sets for bilateral main exercises and 2 sets for unilateral exercises. For specific Strength, intermediate/advanced users use a focused pathway for suitable, ready, externally loaded main lifts; 5 × 5 is the representative protocol. When a reliable 1RM/training max exists, use approximately 80% or above. Without one, select a load that permits all five reps with about 2 RIR; ATENA must not invent a percentage or kilograms. Rest remains within the FZS 3–5 minute strength guidance: the current generator uses 4 minutes for squat/hinge and 3 minutes for pressing, with 3-minute primary-lift rests in 45-minute sessions. For Hypertrophy, approximately 6–30 reps can be effective; the key is sufficiently hard working sets close to muscular failure while preserving technical quality and recovery. Do not equate general Strength + Muscle Mass with maximal-strength specialization.
 
 
 ## Exercise naming policy
@@ -38,8 +38,9 @@ The main movement patterns remain squat, lunge, hinge, push, pull, carry and loc
 
 ## Goals are not interchangeable
 
-- **Strength:** build force production. Use appropriately challenging external resistance or scalable unilateral/bodyweight variants, lower rep ranges where suitable, sufficient rest and technically sound execution.
-- **Hypertrophy:** accumulate sufficient hard, repeatable work for the target musculature. Compound movements are prioritised. Single-joint accessories are opt-in for advanced trainees and longer sessions. A low-load skill drill must not be used as the main stimulus when a more scalable option exists.
+- **General Strength + Muscle Mass:** for non-advanced users, develop general force production and muscle mass with approximately 8–15 reps as the normal working range; beginners use 8–12 reps and a conservative reserve. Do not default this pathway to maximal-strength loading.
+- **Specific Strength:** for intermediate/advanced users with a ready movement pattern and a suitable external load, use focused 5 × 5 main-lift work with approximately 2 RIR. Use about 80% 1RM or above only when a reliable training-max basis exists; otherwise prescribe effort by RIR and never invent kilograms. Rest 3–5 minutes. Beginners remain on the 8–12 rep learning baseline.
+- **Hypertrophy:** accumulate sufficient hard, repeatable work for the target musculature. Approximately 6–30 reps can be effective; proximity to muscular failure with technical quality and adequate recovery is more important than a narrow rep target. Compound movements are prioritised. Single-joint accessories are opt-in for advanced trainees and longer sessions. A low-load skill drill must not be used as the main stimulus when a more scalable option exists.
 - **Endurance:** a distinct goal with aerobic locomotion and interval/mixed-modal conditioning. Aerobic work is primarily prescribed by duration and talk-test effort; intervals by work/rest, exercise type and repeatability. Box-jump intervals are an advanced optional modality, not the default conditioning choice. Muscular endurance can be supported by carries, lunges and circuits. “Kondicija” is a broad everyday term, not a precise physiological category. Endurance is a specific training quality; distinguish cardiorespiratory, local muscular and repeated high-intensity effort.
 - **Mobility:** combines active range exploration, controlled articular movement, transitions, end-range strength, loaded exercises through the individual's available range and selected static stretches. Static stretches complement—but do not replace—active mobility and strength through range. It is not synonymous with passive stretching.
 - **Power:** prioritises intent and movement quality. Stop sets when speed or landing quality materially deteriorates.
@@ -157,6 +158,18 @@ The conventional deadlift and Romanian deadlift (RDL) share the broad hip-hinge 
 An RDL can preserve a related hinge/posterior-chain training intent when a barbell is unavailable, but do not describe it as completely mimicking a conventional deadlift or assume that the same load, repetitions or stimulus transfer directly.
 
 
-## C2 — prescription and progression alignment (18 Dec 2026)
+## C2 — prescription and progression alignment (owner-confirmed 19 Dec 2026)
 
-The catalogue progression audit and the live generator must remain aligned. The current `EXERCISE_SYSTEM.md` guidance above says beginners generally start at 8–12 reps and regular trainees use 6–10 for main squat/hinge patterns, with unilateral work at two sets. The current generator and regression tests also contain a three-set rep-first prescription for general main work (with distinct bodyweight ranges and an advanced-strength exception). This discrepancy is OPEN. Do not change the generator or the methodology text to make them match without reconciling the intended owner-approved prescription first.
+The owner has resolved the previous methodology question. Apply the confirmed distinctions above: general Strength + Muscle Mass uses approximately 8–15 reps; beginner baseline is 8–12 reps, approximately 3 RIR, 3 main work sets and 2 unilateral sets; specific Strength uses higher relative loading (normally 80% 1RM or above when reliably known) and lower reps (for example 5 × 5); Hypertrophy accepts approximately 6–30 reps when work sets are sufficiently close to muscular failure with technical quality and recovery.
+
+The previous blanket 6–10 prescription for regular squat/hinge work is superseded for the combined general Strength + Muscle Mass pathway. Generator, adaptive progression, tests and user-facing explanations must reflect the distinctions. The implementation and regression verification remain OPEN until CI and generated-program checks pass.
+
+
+## Adaptive progression and RIR contract (owner-confirmed, 2026-12-19)
+
+- The prescribed target RIR is carried from the generated programme into the set-by-set workout log and stateless adaptive-decision request.
+- The adaptive engine evaluates actual reps, load per set, actual RIR, execution quality, tempo control, range control and recovery against the prescribed target RIR for that exercise.
+- Progression requires two comparable, successful quality exposures. A target-RIR mismatch, incomplete set data, poor execution, lost tempo/range control or insufficient recovery prevents automatic progression.
+- Specific Strength 5 × 5 uses a target of about 2 RIR; beginner main work uses about 3 RIR. Target RIR 0 is rejected; this pathway does not prescribe muscular failure.
+- Load recommendations use the smallest available increment only when supported by equipment/load data. ATENA never fabricates a kilogram value.
+- Exercise-variation changes are restricted to explicit progression_ids, structurally compatible targets, available equipment, experience level and readiness. No new progression link is inferred.

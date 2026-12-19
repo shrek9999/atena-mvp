@@ -159,6 +159,13 @@ def _exercise_observation(exercise, session, day):
         "planned_sets": exercise.get("planned_sets"),
         "target_reps_min": exercise.get("target_reps_min"),
         "target_reps_max": exercise.get("target_reps_max"),
+        "target_rir": (
+            exercise.get("target_rir")
+            if isinstance(exercise.get("target_rir"), int)
+            and not isinstance(exercise.get("target_rir"), bool)
+            and 1 <= exercise.get("target_rir") <= 10
+            else 3
+        ),
         "target_work_seconds": exercise.get("target_work_seconds"),
         "execution_quality": exercise.get("execution_quality", "unknown"),
         "tempo_control": exercise.get("tempo_control", "unknown"),
@@ -240,8 +247,16 @@ def _classify(history):
         return "hold", "Načrtovano število serij se je med zadnjima izvedbama spremenilo. Najprej utrdi enak obseg v dveh primerljivih izvedbah."
     if not latest["sets_complete"] or not previous["sets_complete"]:
         return "hold", "V eni od zadnjih izvedb ni bilo zabeleženih vseh načrtovanih serij. Najprej preveri razlog in utrdi načrtovani odmerek."
-    if min(latest["rirs"]) < 3 or min(previous["rirs"]) < 3:
-        return "hold", "Rezerva ponovitev še ne potrjuje lahke izvedbe v dveh zaporednih treningih. Ohrani trenutno obremenitev in obseg."
+    latest_target_rir = latest.get("target_rir", 3)
+    previous_target_rir = previous.get("target_rir", 3)
+    if latest_target_rir != previous_target_rir:
+        return "hold", "Ciljna rezerva ponovitev se je med zadnjima izvedbama spremenila. Najprej zberi dve primerljivi izvedbi."
+    required_rir = latest_target_rir
+    if min(latest["rirs"]) < required_rir or min(previous["rirs"]) < required_rir:
+        return "hold", (
+            f"RIR mora biti v vsaki seriji najmanj {required_rir}; " 
+            "v dveh primerljivih treningih. Ohrani trenutno obremenitev in obseg."
+        )
     if latest["difficulty"] not in {"easy", "moderate"} or previous["difficulty"] not in {"easy", "moderate"}:
         return "hold", "Splošna zahtevnost treninga ne potrjuje še dveh stabilnih izpostavitev. Ohrani trenutno dozo."
     if latest["recovery"] == "poor" or previous["recovery"] == "poor":
@@ -291,13 +306,13 @@ def _classify(history):
             return "hold", "Zgornjo mejo si dosegel šele v zadnji izvedbi. Pred dvigom obremenitve jo potrdi še enkrat."
         if latest_at_top and previous_at_top:
             if latest["loads"] and previous["loads"]:
-                return "increase_load", "Zgornjo mejo ponovitev si dosegel v vseh serijah v dveh zaporednih izvedbah z najmanj 3 RIR. Naslednjič lahko poskusiš najmanjši razpoložljivi dvig obremenitve; serije in ponovitve ohrani."
+                return "increase_load", "Zgornjo mejo ponovitev si dosegel v vseh serijah v dveh zaporednih izvedbah z zahtevano rezervo ponovitev. Naslednjič lahko poskusiš najmanjši razpoložljivi dvig obremenitve; serije in ponovitve ohrani."
             if not latest["loads"] and not previous["loads"]:
                 return "progress_variation", "Zgornjo mejo ponovitev si dosegel v obeh izvedbah z ustrezno rezervo. Če zunanja obremenitev ni na voljo, izberi le majhen korak zahtevnejše različice."
             return "collect_data", "Za primerjavo obremenitve manjka podatek iz ene od zadnjih izvedb."
         if any(current < prior for current, prior in zip(latest_reps, previous_reps)):
             return "hold", "Ponovitve v zadnji izvedbi še niso bile stabilne glede na prejšnjo. Ohrani trenutni odmerek."
-        return "add_repetitions", "Dve zaporedni kakovostni izvedbi z vsaj 3 RIR in doseženo spodnjo mejo dopuščata majhen korak: naslednjič dodaj eno ponovitev na serijo, obremenitev in število serij pa ohrani."
+        return "add_repetitions", "Dve zaporedni kakovostni izvedbi z doseženo ciljno rezervo ponovitev in spodnjo mejo dopuščata majhen korak: naslednjič dodaj eno ponovitev na serijo, obremenitev in število serij pa ohrani."
 
     target_work = latest["target_work_seconds"]
     if target_work is not None:

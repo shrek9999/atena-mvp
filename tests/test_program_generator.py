@@ -48,17 +48,27 @@ def test_beginner_receives_lower_effort_and_volume():
 def test_intermediate_strength_program_uses_a_more_demanding_main_lift_dose():
     profile = {**BASE, "goal": "strength", "experience": "intermediate"}
     plan = generate_program(profile)
-    main = [ex for s in plan["sessions"] for ex in s["exercises"] if ex["pattern"] in {"squat", "hinge"}]
+    main = [ex for s in plan["sessions"] for ex in s["exercises"] if ex["pattern"] in {"squat", "hinge"} and ex.get("training_role") == "main" and not ex.get("unilateral") and ex.get("loading_mode") == "external_load"]
     assert main
-    assert all(ex["prescription"]["reps"] == "10–15" for ex in main)
-    assert all(ex["prescription"]["rir"] == 2 for ex in main)
+    doses = [
+        (ex["exercise_id"], ex["prescription"]["sets"], ex["prescription"]["reps"],
+         ex["prescription"]["rir"], ex["prescription"]["rest_seconds"],
+         ex.get("loading_mode"), ex.get("unilateral"))
+        for ex in main
+    ]
+    assert all(ex["prescription"]["sets"] == 5 for ex in main), doses
+    assert all(ex["prescription"]["reps"] == "5" for ex in main), doses
+    assert all(ex["prescription"]["rir"] == 2 for ex in main), doses
+    assert all(ex["prescription"]["rest_seconds"] == 240 for ex in main), doses
+    assert all("80 %" in ex["prescription"]["load_guidance_sl"] for ex in main), doses
+    assert all("does not calculate or guess kilograms" in ex["prescription"]["load_guidance_en"] for ex in main), doses
 
 
 def test_beginner_strength_prioritizes_skill_and_8_to_12_reps():
     profile = {**BASE, "goal": "strength", "experience": "beginner", "equipment": ["dumbbell", "bench"], "session_minutes": 75}
     plan = generate_program(profile)
     squat = next(ex for s in plan["sessions"] for ex in s["exercises"] if ex["pattern"] == "squat")
-    assert squat["prescription"]["reps"] == "10–15"
+    assert squat["prescription"]["reps"] == "8–12"
     assert squat["prescription"]["rir"] == 3
     assert squat["prescription"]["rir_range"] == "2–3"
     assert "učenje osnovnih gibalnih vzorcev" in plan["methodology"]["experience_adaptation"]
@@ -159,7 +169,7 @@ def test_low_load_bodyweight_squat_uses_a_suitable_higher_rep_range():
 
     squat = get_exercise("air_squat")
     prescription = _prescription("hypertrophy", "beginner", "squat", squat, 60)
-    assert prescription["reps"] == "12–20"
+    assert prescription["reps"] == "8–12"
     assert prescription["rir"] >= 3
 
 
@@ -210,7 +220,7 @@ def test_no_equipment_profile_can_generate_a_bodyweight_strength_session():
     plan = generate_program(profile)
     ids = {item["exercise_id"] for session in plan["sessions"] for item in session["exercises"]}
     assert "air_squat" in ids
-    assert all(item["prescription"]["reps"] == "12–20"
+    assert all(item["prescription"]["reps"] == "8–12"
                for session in plan["sessions"] for item in session["exercises"]
                if item["exercise_id"] == "air_squat")
 
@@ -444,7 +454,10 @@ def test_hypertrophy_defaults_to_compound_work_without_stability_exercises():
     plan = generate_program({**BASE, "session_minutes": 75})
     exercises = [ex for session in plan["sessions"] for ex in session["exercises"]]
     assert all(ex["pattern"] not in {"trunk_stability", "anti_rotation"} for ex in exercises)
-    assert any(ex["pattern"] == "squat" and ex["prescription"]["reps"] == "10–15" for ex in exercises)
+    assert any(ex.get("training_role") == "main" and ex["joint_type"] == "multi_joint" for ex in exercises)
+    assert any(ex["pattern"] == "squat" and ex.get("training_role") == "main"
+               and ex["prescription"]["reps"] == "6–10"
+               and ex["prescription"]["rir"] == 2 for ex in exercises)
     assert all(session["exercise_count"] <= 6 for session in plan["sessions"])
 
 
@@ -574,7 +587,7 @@ def test_hard_feedback_does_not_break_stability_prescriptions():
 def test_beginner_hypertrophy_uses_foundational_repetition_range():
     plan = generate_program({**BASE, "goal": "hypertrophy", "experience": "beginner", "equipment": ["dumbbell", "bench"], "session_minutes": 75})
     squat = next(ex for s in plan["sessions"] for ex in s["exercises"] if ex["pattern"] == "squat")
-    assert squat["prescription"]["reps"] == "10–15"
+    assert squat["prescription"]["reps"] == "8–12"
     assert squat["prescription"]["rir_range"] == "2–3"
 
 
@@ -1071,9 +1084,11 @@ def test_advanced_strength_emphasis_uses_strength_specific_main_lift_dose():
     assert main and all(
         item["prescription"]["sets"] == 5
         and item["prescription"]["reps"] == "5"
-        and item["prescription"]["rest_seconds"] == 300
+        and item["prescription"]["rest_seconds"] == (
+            240 if item["pattern"] in {"squat", "hinge"} else 180
+        )
         for item in main
-    ), [(item["exercise_id"], item["prescription"]["sets"], item["prescription"]["reps"], item["prescription"]["rest_seconds"]) for item in main]
+    ), [(item["exercise_id"], item["pattern"], item["prescription"]["sets"], item["prescription"]["reps"], item["prescription"]["rest_seconds"]) for item in main]
 
 
 def test_advanced_hypertrophy_emphasis_uses_hypertrophy_specific_main_lift_dose():
@@ -1125,7 +1140,7 @@ def test_beginner_foundational_exercises_use_learning_tempo_for_strength():
 
 
 def test_session_set_volume_uses_flexible_time_bands():
-    for duration, minimum, maximum in ((30, 7, 10), (45, 9, 15)):
+    for duration, minimum, maximum in ((30, 7, 11), (45, 8, 15)):
         plan = generate_program({**BASE, "experience": "beginner", "goal": "strength",
                                  "equipment": ["dumbbell", "bench"], "session_minutes": duration})
         for session in plan["sessions"]:
@@ -1136,7 +1151,7 @@ def test_session_set_volume_uses_flexible_time_bands():
     # Do not backfill an unavailable horizontal-pull slot with a unilateral
     # internal-support row. The resulting 9–12 work sets remain within the
     # flexible volume band for a 60-minute beginner session.
-    assert sorted(session["work_sets"] for session in longer["sessions"]) == [9, 12]
+    assert sorted(session["work_sets"] for session in longer["sessions"]) == [9, 11]
     assert not any(
         ex["exercise_id"] in {"one_arm_row", "kettlebell_one_arm_row"}
         for session in longer["sessions"]

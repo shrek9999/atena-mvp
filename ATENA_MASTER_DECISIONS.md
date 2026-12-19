@@ -56,6 +56,18 @@ The current core goal categories are:
 - **CONFIRMED —** do not change training methodology merely to make tests pass. Tests must reflect the approved methodology.
 - **CONFIRMED —** do not prescribe a squat pattern as normal training work until the user's squat pattern has been sufficiently established, according to the movement assessment rules.
 
+### 3.3 Confirmed prescription distinction — general Strength, specific Strength and Hypertrophy (owner-confirmed 2026-12-19)
+
+These rules are now the approved methodological source of truth for programming and C2 implementation.
+
+- **CONFIRMED — General Strength + Muscle Mass (combined goal for non-advanced users):** use approximately **8–15 repetitions** as the normal working range. This is general resistance training intended to develop both general strength and muscle mass; do not program it as maximal-strength work by default.
+- **CONFIRMED — Specific Strength:** use higher relative loading, normally **80% 1RM or above** where a reliable training max/load basis exists, and lower repetition ranges. A representative prescription is **5 × 5**. Do not infer a kilogram load when ATENA does not have reliable user-specific load data.
+- **CONFIRMED — Hypertrophy:** a broad range of approximately **6–30 repetitions** is acceptable. The key stimulus is sufficiently hard working sets close to muscular failure, while maintaining technical quality and individual recovery. Repetition count alone does not define an effective hypertrophy prescription.
+- **CONFIRMED — Beginners:** prioritize movement learning, control, consistency and gradual adaptation rather than high relative intensity or proximity to failure. Preserve the approved beginner baseline: **8–12 reps, approximately 3 RIR, 3 working sets for main exercises and 2 working sets for unilateral exercises**.
+- **CONFIRMED — RIR and safety:** RIR is an effort target, not a substitute for movement quality. Do not prescribe failure where technique, readiness or safety does not support it. Power work remains separate and ends before visible fatigue reduces speed or quality.
+- **CONFIRMED — Exercise-specific dosing:** the above are goal-level ranges, not an instruction to force every exercise into one range. Respect exercise role, loading mode, equipment, movement readiness, unilateral/bilateral nature, available evidence and the user's actual performance.
+- **IMPLEMENTATION / VERIFY —** align generator, adaptive progression, EXERCISE_SYSTEM documentation, tests and user-facing explanations with these distinctions. Remove conflicting generic 10–15 or 6–10 overrides only where they contradict the selected goal and user level. Tests must encode these approved rules.
+
 ### 3.3 Loaded strength: important distinction
 
 Do not apply a simplistic rule that every exercise in a strength plan must use external weights.
@@ -273,3 +285,31 @@ This addendum supersedes older C1 status notes above. Status is based on the act
 2. Review and reconcile exercise-specific progression and ROM content.
 3. Proceed to C4: verify four representative profiles and two consecutive workouts in Preview.
 4. Keep production release and persistent profile storage separate until privacy is explicitly approved.
+
+
+### C2 implementation status — superseding update, 19. 12. 2026
+
+The 18 December open-item list above is historical. The following owner-confirmed methodology and implementation supersede its earlier rep-range conflict.
+
+**Owner-confirmed prescription contract**
+- General Strength + Muscle Mass: 8–15 reps for regular/non-advanced trainees.
+- Beginner Strength, Hypertrophy and combined Strength + Muscle Mass: 8–12 reps, approximately 3 RIR, three sets for bilateral main exercises and two sets for unilateral exercises. This baseline is protected from generic short-session set caps; remove lower-priority work rather than silently changing it.
+- Specific Strength: intermediate/advanced only, focused loaded main-lift work, 5 × 5 at approximately 2 RIR. Use about 80% 1RM or above only with a reliable training-max basis; otherwise select load by RIR. Never infer kilograms or percentage. Rest is FZS-compliant 3–5 minutes (current generator: 4 minutes for squat/hinge and 3 minutes for pressing; 45-minute sessions use 3 minutes for primary 5 × 5 work).
+- Hypertrophy: effective range approximately 6–30 reps; proximity to failure is subordinate to technique, tempo/range control and recovery.
+
+**Implementation now in PR #226 (Preview-only; not yet merged)**
+- training/program.py now preserves the distinct general Strength + Muscle Mass, specific Strength and Hypertrophy prescriptions; uses focused specific-strength session templates; protects 5 × 5 from generic volume trimming; and keeps regular main resistance work at three sets where appropriate.
+- Target RIR now flows from the prescription into the frontend set-by-set logger, local IndexedDB history and stateless adaptive-decision payload. Backend validation accepts only target RIR 1–10; RIR 0 is rejected.
+- The progression engine compares actual set-by-set RIR with the exercise-specific target. Load progression still requires two comparable successful quality exposures, and variation changes remain restricted to explicit progression_ids, compatible pattern/role, equipment, experience and readiness.
+- Specific-strength load guidance is visible in the UI: approximately 80%+ only when a reliable 1RM/training max exists; otherwise choose a load for 5 reps at about 2 RIR. No kilograms are fabricated.
+- All 31 existing progression links were structurally audited: targets exist; pattern, role and goals are compatible; no level regression was found. Existing automated graph tests cover cycle/integrity rules. No links were invented for the remaining 39 main-role exercises.
+- Backend CI for code head 4e1f4539087b0f430bff613fdd90c1c365584740: 1,725 tests passed. Documentation updates in this commit still require the final CI run.
+- Frontend Preview includes target-RIR logging and has a successful Cloudflare Pages Preview deployment at https://feat-c1-demo-registry-ui-202.atena-ai-trener.pages.dev/ai-trainer. Frontend CI: 349/349 offline tests and 4/4 Playwright tests passed.
+- PR #226 targets the active Render Preview branch, not main/production. Backend Preview deployment and merge verification remain pending. Production flags and persistent profile storage remain unchanged/disabled.
+
+**Remaining acceptance/release gates**
+1. After PR #226 merges to the Preview branch and Render deploys, run a live authenticated Preview smoke test with synthetic two-session history and verify no profile/session database writes. The automated backend two-session API test and frontend two-session browser test pass, but the live authenticated check has not been performed because the preview secrets are not exposed through the connected account tools; do not request or print secret values.
+2. ROM guidance review remains a separate content-release gate: unreviewed English ROM text and Slovenian localization stay hidden until reviewed. Do not mark any ROM record reviewed automatically.
+3. Keep production release and persistent profile storage separate until privacy is explicitly approved.
+
+**Status:** C2 prescription/progression implementation is complete in the PR branch, but C2 acceptance is not closed until the Preview merge/deployment and live authenticated no-write smoke test pass.

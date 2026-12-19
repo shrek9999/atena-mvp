@@ -321,8 +321,9 @@ def validate_profile(profile: object) -> dict:
         fat_loss_conditioning = "z2"
     if goal != "functional" and not (goal == "fat_loss" and fat_loss_conditioning == "easy_metcon"):
         metcon_format = "emom"
-    # Specialisation is available only to advanced users whose primary goal is
-    # the combined strength-and-muscle-mass track.
+    # Within the combined Strength + Muscle Mass track, training_emphasis
+    # specialisation is reserved for advanced users. The separate "strength"
+    # goal has its own specific-strength prescription for intermediate/advanced.
     if level != "advanced" or goal != "strength_hypertrophy":
         training_emphasis = "balanced"
     pistol_squat_capable = profile.get("pistol_squat_capable", False)
@@ -348,14 +349,17 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
     if goal == "fat_loss" and sessions >= 3 and session_index >= 2:
         # Additional days are Z2 by default; interval choice uses a distinct aerobic interval block.
         return ["conditioning"] if fat_loss_conditioning == "intervals" else ["locomotion"]
-    if goal == "strength" and experience == "advanced":
-        # Advanced strength uses focused straight-set sessions so 5x5 main lifts
-        # can retain their full five-minute recovery instead of being trimmed by
-        # a crowded full-body template.
+    if goal == "strength" and experience in {"intermediate", "advanced"}:
+        # Specific Strength uses focused straight-set sessions so the primary
+        # 5x5 lifts retain adequate 3–5 minute recovery instead of being crowded
+        # into a full-body template with too many heavy main lifts.
         advanced_strength_templates = {
             2: [
-                ["squat", "horizontal_push", "horizontal_pull"],
-                ["hinge", "vertical_push", "vertical_pull"],
+                ["squat", "horizontal_push", "horizontal_pull", "lunge"],
+                (
+                    ["hinge", "vertical_push", "vertical_pull", "hip_extension"]
+                    + (["lunge"] if session_minutes <= 45 else [])
+                ),
             ],
             3: [
                 ["squat", "horizontal_push", "horizontal_pull"],
@@ -539,6 +543,18 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
     is_stability = pattern in {"trunk_stability", "anti_rotation"}
     is_power = pattern in {"jump", "hinge_power"}
     rir_range = None
+    advanced_main_lifts = {
+        "back_squat", "front_squat", "deadlift", "romanian_deadlift",
+        "barbell_bench_press", "overhead_press", "barbell_overhead_press",
+    }
+    is_advanced_main_lift = (
+        not unilateral
+        and exercise.get("loading_mode") == "external_load"
+        and (
+            (pattern in {"squat", "hinge"} and exercise.get("training_role") == "main")
+            or exercise.get("id") in advanced_main_lifts
+        )
+    )
     if goal == "mobility" and pattern == "mobility_stretch":
         sets, reps, rir, rest = (3, "20–30 s", None, 30) if level == "advanced" else (2, "20–30 s", None, 30)
     elif goal == "mobility" and exercise.get("mobility_strength"):
@@ -603,25 +619,37 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         if pattern in {"lunge"} or unilateral:
             sets, reps, rir, rest = 2, "8–12", 3, 90
         elif pattern in {"vertical_push", "vertical_pull"}:
-            sets, reps, rir, rest = 2, "8–12", 3, 90
-        elif pattern in {"hip_extension", "carry"}:
+            sets, reps, rir, rest = 3, "8–12", 3, 90
+        elif pattern == "carry":
             sets, reps, rir, rest = 2, "10–15", 3, 75
         else:
             sets, reps, rir, rest = 3, "8–12", 3, 120 if pattern in {"squat", "hinge"} else 90
         rir_range = "2–3"
     elif level == "intermediate" and goal in {"strength", "hypertrophy", "strength_hypertrophy"}:
-        # Regular trainees receive a more demanding dose without unnecessary volume:
-        # lower reps and RIR 2 for main lifts, with controlled unilateral work.
-        if pattern in {"lunge"} or unilateral:
-            sets, reps, rir, rest = 2, "8–10", 2, 90
+        # Specific Strength is a separate pathway: selected compound main lifts
+        # use 5x5. General Strength + Muscle Mass remains on its 8–15 rep range.
+        if goal == "strength" and is_advanced_main_lift:
+            # Keep strength rests within the FZS 3–5 minute guidance while
+            # allowing the focused session template to fit realistic durations.
+            strength_rest = (
+                180 if session_minutes <= 45
+                else 240 if pattern in {"squat", "hinge"}
+                else 180
+            )
+            sets, reps, rir, rest = 5, "5", 2, strength_rest
+        # Regular trainees in the general pathways receive a more demanding dose
+        # without unnecessary volume, with controlled unilateral work.
+        elif pattern in {"lunge"} or unilateral:
+            sets, reps, rir, rest = 2, "8–10", 2, (60 if session_minutes <= 45 and goal == "strength" else 90)
         elif pattern in {"vertical_push", "vertical_pull"}:
-            sets, reps, rir, rest = 3, "8–12", 2, 90
+            sets = 2 if pattern == "vertical_pull" and session_minutes <= 45 and goal == "strength" else 3
+            reps, rir, rest = "8–12", 2, (60 if pattern == "vertical_pull" and session_minutes <= 45 and goal == "strength" else 90)
         elif pattern in {"hip_extension", "carry"}:
-            sets, reps, rir, rest = 2, "10–15", 2, 75
+            sets, reps, rir, rest = 2, "10–15", 2, (60 if session_minutes <= 45 and goal == "strength" else 75)
         elif pattern in {"squat", "hinge"}:
             sets, reps, rir, rest = 3, "6–10", 2, 150
         else:
-            sets, reps, rir, rest = 3, "8–12", 2, 90
+            sets, reps, rir, rest = 3, "8–12", 2, (60 if session_minutes <= 45 and goal == "strength" else 90)
         rir_range = "2–3"
     elif level == "intermediate" and goal == "fat_loss":
         if pattern in {"lunge"} or unilateral:
@@ -645,22 +673,18 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
             elif pattern == "lunge" or unilateral:
                 sets, reps, rir, rest = 2, "8–10", 3, 90
             elif pattern in {"vertical_push", "vertical_pull"}:
-                sets, reps, rir, rest = 2, "8–12", 3, 90
-            elif pattern in {"hip_extension", "carry"}:
+                sets, reps, rir, rest = 3, "8–12", 3, 90
+            elif pattern == "carry":
                 sets, reps, rir, rest = 2, "10–15", 3, 75
             else:
                 sets, reps, rir, rest = 3, "8–12", 3, 90
-        elif goal in {"hypertrophy", "fat_loss"}:
-            if pattern in {"squat", "hinge"}:
-                sets, reps, rir, rest = 3, "8–12", 3, 120
-            elif pattern == "lunge" or unilateral:
-                sets, reps, rir, rest = 2, "8–10", 3, 90
-            elif pattern in {"vertical_push", "vertical_pull"}:
-                sets, reps, rir, rest = 2, "10–15", 3, 90
-            elif pattern in {"hip_extension", "carry"}:
-                sets, reps, rir, rest = 2, "12–15", 3, 75
+        elif goal == "fat_loss":
+            if pattern == "lunge" or unilateral:
+                sets, reps, rir, rest = 2, "8–12", 3, 90
+            elif pattern == "carry":
+                sets, reps, rir, rest = 2, "10–15", 3, 75
             else:
-                sets, reps, rir, rest = 3, "10–15", 3, 90
+                sets, reps, rir, rest = 2, "8–12", 3, 120 if pattern in {"squat", "hinge"} else 90
         else:
             if pattern in {"lunge"} or unilateral:
                 sets, reps, rir, rest = 2, "8–10", 3, 90
@@ -672,18 +696,15 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
                 sets, reps, rir, rest = 3, "8–12", 3, 90
         rir_range = "2–3"
     elif goal == "strength":
-        advanced_main_lifts = {
-            "back_squat", "front_squat", "deadlift", "romanian_deadlift",
-            "barbell_bench_press", "overhead_press", "barbell_overhead_press",
-        }
-        is_advanced_main_lift = (
-            (pattern in {"squat", "hinge"} and exercise.get("training_role") == "main")
-            or exercise.get("id") in advanced_main_lifts
-        )
-        if level == "advanced" and is_advanced_main_lift:
-            # Coach-approved advanced strength prescription: traditional straight
-            # sets, 5x5, with a full five-minute recovery for main compound lifts.
-            sets, reps, rir, rest = 5, "5", 2, 300
+        if level in {"intermediate", "advanced"} and is_advanced_main_lift:
+            # Specific-strength main lifts use high relative loading and low reps.
+            # Do not infer kilograms; the user must have a reliable load basis.
+            strength_rest = (
+                180 if session_minutes <= 45
+                else 240 if pattern in {"squat", "hinge"}
+                else 180
+            )
+            sets, reps, rir, rest = 5, "5", 2, strength_rest
         elif level == "advanced" and pattern in {"horizontal_pull", "vertical_pull"}:
             # At 75+ minutes, four pulling sets balance the weekly volume against
             # 5x5 pressing without changing the main-lift prescription. Shorter
@@ -699,7 +720,8 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         elif is_stability:
             sets, reps, rir, rest = 2, "10–15", 3, 60
         elif pattern in {"carry", "hip_extension"}:
-            sets, reps, rir, rest = 2, "8–12", 3, 75
+            sets = (3 if pattern == "hip_extension" and session_minutes >= 60 else 2)
+            reps, rir, rest = "8–12", 2, 90
         else:
             sets, reps, rir, rest = 3, "6–8", 2, 120
     elif goal == "strength_hypertrophy":
@@ -756,21 +778,49 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
             sets, reps, rir, rest = 3, "8–12", 3, 90
         else:
             sets, reps, rir, rest = 3, "6–10", 2, 120
-    # Main work in the three user-facing pathways uses the approved three-set,
-    # rep-first progression. Advanced strength's dedicated 5x5 remains exempt.
-    advanced_strength_specialist = (
-        goal == "strength" and level == "advanced"
+    # Regular trainees use three work sets for the main resistance patterns
+    # in general Strength + Muscle Mass, Functional and Fat Loss programmes.
+    # The explicitly confirmed two-set unilateral exception applies to beginners;
+    # intermediate/regular work stays within the FZS 2–4 set hypertrophy guidance.
+    if (
+        level == "intermediate"
+        and goal in {"strength_hypertrophy", "functional", "fat_loss"}
         and exercise.get("training_role") == "main"
+        and pattern in {"squat", "hinge", "lunge", "horizontal_push", "horizontal_pull", "vertical_push", "vertical_pull", "hip_extension"}
+    ):
+        sets = 3
+
+    # Main work in the general pathways uses the approved rep-first ranges.
+    # Specific Strength remains separate: intermediate/advanced main squat, hinge
+    # and selected compound lifts retain the specialist dose; advanced main work
+    # keeps its goal-specific straight-set dosing and weekly balance.
+    specific_strength_specialist = (
+        goal == "strength"
+        and exercise.get("training_role") == "main"
+        and (
+            level == "advanced"
+            or (level == "intermediate" and is_advanced_main_lift)
+        )
     )
     if (
-        goal in {"strength", "hypertrophy", "strength_hypertrophy", "functional", "fat_loss"}
+        goal in {"strength", "strength_hypertrophy", "functional", "fat_loss"}
         and exercise.get("training_role") == "main"
         and pattern in {"squat", "hinge", "lunge", "horizontal_push", "horizontal_pull", "vertical_push", "vertical_pull", "hip_extension"}
         and not is_power
-        and not advanced_strength_specialist
+        and not specific_strength_specialist
     ):
-        sets, reps = 3, "10–15"
-        rest = 120 if pattern in {"squat", "hinge"} or (level == "advanced" and goal in {"hypertrophy", "strength_hypertrophy"}) else 90
+        if goal in {"strength", "strength_hypertrophy"}:
+            # Beginner dose is conservative; general Strength + Muscle Mass uses 8–15.
+            # The two-set unilateral rule is specifically the beginner baseline.
+            if level == "beginner":
+                sets = 2 if (pattern == "lunge" or unilateral) else 3
+            # Keep the existing goal/experience-specific set allocation for
+            # regular and advanced trainees; only normalize the confirmed rep range.
+            reps = "8–12" if level == "beginner" else "8–15"
+        else:
+            # Conditioning-oriented goals retain their own planned set volume.
+            reps = "10–15"
+        rest = 120 if pattern in {"squat", "hinge"} else 90
 
     if pattern == "mobility_stretch":
         tempo, tempo_description, tempo_seconds = "zadržanje", "Zadrži blag do zmeren razteg, dihaj sproščeno in ne sili v končni položaj.", 0
@@ -825,17 +875,6 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
     ):
         prescription["rest_range_seconds"] = [60, 120]
 
-    # A low-load bodyweight squat can require a higher repetition range to
-    # reach the intended effort reserve without adding equipment. This is a
-    # dosing adjustment, not an automatic progression to a harder variation.
-    if (
-        goal in {"hypertrophy", "strength_hypertrophy"}
-        and pattern == "squat"
-        and exercise.get("loading_potential") == "low"
-        and exercise.get("loading_mode") == "bodyweight_or_fixed_environment"
-    ):
-        prescription["reps"] = "12–20"
-
     if goal == "functional" and pattern == "locomotion":
         prescription.update({
             "work_seconds": 600,
@@ -852,9 +891,13 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
     if session_minutes <= 30 and pattern in {
         "squat", "hinge", "lunge", "horizontal_push", "horizontal_pull",
         "vertical_push", "vertical_pull", "hip_extension",
-    }:
-        # Keep the agreed slow learning tempo; fit short sessions by reducing
-        # volume and rest, never by rushing the movement.
+    } and not specific_strength_specialist and not (
+        level == "beginner" and goal in {"strength", "hypertrophy", "strength_hypertrophy"}
+    ):
+        # Keep the agreed slow learning tempo; fit short general sessions by
+        # reducing volume and rest, never by rushing the movement. A specific
+        # Strength 5x5 is not silently converted into 2 sets; if it cannot fit,
+        # the programme-level time check must surface the conflict.
         prescription["sets"] = min(2, prescription["sets"])
         # Keep the goal-appropriate recovery interval. Short sessions are made
         # compact by reducing sets, not by rushing recovery between compound lifts.
@@ -926,6 +969,24 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         prescription["rir"] = rir
         if rir_range:
             prescription["rir_range"] = rir_range
+    if goal == "strength" and level in {"intermediate", "advanced"} and is_advanced_main_lift:
+        prescription.update({
+            "load_guidance": (
+                "Če imaš zanesljiv 1RM ali trening maksimum za to vajo, uporabi približno 80 % ali več. "
+                "Če ga nimaš, izberi breme, s katerim izvedeš vseh 5 ponovitev z okoli 2 RIR. "
+                "ATENA ne izračunava ali ugiba kilogramov."
+            ),
+            "load_guidance_sl": (
+                "Če imaš zanesljiv 1RM ali trening maksimum za to vajo, uporabi približno 80 % ali več. "
+                "Če ga nimaš, izberi breme, s katerim izvedeš vseh 5 ponovitev z okoli 2 RIR. "
+                "ATENA ne izračunava ali ugiba kilogramov."
+            ),
+            "load_guidance_en": (
+                "If you have a reliable 1RM or training max for this lift, use approximately 80% or above. "
+                "If not, choose a load that allows all 5 reps with about 2 RIR. "
+                "ATENA does not calculate or guess kilograms."
+            ),
+        })
     return prescription
 
 
@@ -1863,7 +1924,12 @@ def generate_program(
                         "enonožni predklon ni uporabljen kot nadomestilo."
                     ),
                 })
-        warm_up_minutes = 5 if p["session_minutes"] <= 30 else (7 if p["session_minutes"] <= 60 else 10)
+        warm_up_minutes = (
+            5 if p["session_minutes"] <= 45 and planning_goal == "strength"
+            else 5 if p["session_minutes"] <= 30
+            else 7 if p["session_minutes"] <= 60
+            else 10
+        )
         camera_coordination_block = None
         if camera_coordination_exercise is not None:
             camera_coordination_block = {
@@ -2309,6 +2375,16 @@ def generate_program(
             # an exercise that can be started with a light, individually selected load.
 
             def selection_priority(item: dict) -> int:
+                if pattern == "squat" and planning_goal in {"strength", "strength_hypertrophy", "hypertrophy"}:
+                    has_bilateral_loaded_main_squat = any(
+                        candidate.get("training_role") == "main"
+                        and candidate.get("unilateral") is not True
+                        and candidate.get("loading_mode") == "external_load"
+                        and candidate.get("loading_potential") in {"moderate", "high"}
+                        for candidate in candidates
+                    )
+                    if has_bilateral_loaded_main_squat and item.get("unilateral") is True:
+                        return 20
                 if pattern == "horizontal_push":
                     # When a full-ROM external press is available, prefer it
                     # over bodyweight push-ups for an equipped strength session.
@@ -2852,6 +2928,33 @@ def generate_program(
 
         # The session duration is an approximate envelope, not a rigid work/rest split.
         planning_budget = p["session_minutes"]
+
+        def is_specialist_strength_item(item: dict) -> bool:
+            dose = item.get("prescription") or {}
+            return (
+                planning_goal == "strength"
+                and p["experience"] in {"intermediate", "advanced"}
+                and item.get("training_role") == "main"
+                and dose.get("sets") == 5
+                and dose.get("reps") == "5"
+                and dose.get("rir") == 2
+            )
+
+        beginner_baseline_profile = (
+            p["experience"] == "beginner"
+            and planning_goal in {"strength", "hypertrophy", "strength_hypertrophy"}
+        )
+
+        def is_beginner_baseline_item(item: dict) -> bool:
+            return (
+                beginner_baseline_profile
+                and item.get("training_role") == "main"
+                and item.get("pattern") in {
+                    "squat", "hinge", "lunge", "horizontal_push", "horizontal_pull",
+                    "vertical_push", "vertical_pull", "hip_extension",
+                }
+            )
+
         # Preserve the main compound patterns; trim optional work first when needed.
         volume_adjustments = []
         while selected and _estimated_minutes(selected, warm_up_minutes) > planning_budget:
@@ -2876,7 +2979,9 @@ def generate_program(
             reducible = next(
                 (item for item in selected
                  if item["pattern"] in {"squat", "hinge", "hip_extension", "knee_flexion", "horizontal_push", "horizontal_pull", "vertical_push", "vertical_pull"}
-                 and item["prescription"]["sets"] > 2),
+                 and item["prescription"]["sets"] > 2
+                 and not is_specialist_strength_item(item)
+                 and not is_beginner_baseline_item(item)),
                 None,
             )
             if reducible is not None:
@@ -2903,13 +3008,22 @@ def generate_program(
 
         # Approximate set-volume bands are a planning guide, not a target to chase.
         # Keep the foundational patterns; trim excess sets before removing a secondary pattern.
-        session_set_cap = 10 if p["session_minutes"] <= 30 else (15 if p["session_minutes"] <= 45 else None)
+        session_set_cap = (
+            None if (
+                (planning_goal == "strength" and p["experience"] in {"intermediate", "advanced"})
+                or beginner_baseline_profile
+            )
+            else 10 if p["session_minutes"] <= 30
+            else 15 if p["session_minutes"] <= 45
+            else None
+        )
         if session_set_cap is not None:
             while sum(item["prescription"]["sets"] for item in selected) > session_set_cap:
                 reducible = next(
                     (item for item in selected
                      if item["pattern"] in {"squat", "hinge", "hip_extension", "knee_flexion", "horizontal_push", "horizontal_pull", "vertical_push", "vertical_pull"}
-                     and item["prescription"]["sets"] > 2),
+                     and item["prescription"]["sets"] > 2
+                     and not is_specialist_strength_item(item)),
                     None,
                 )
                 if reducible is not None:
@@ -2995,9 +3109,13 @@ def generate_program(
             # allowing the added bodyweight patterns to exceed the time budget.
             for selected_item in selected:
                 prescription = selected_item.get("prescription") or {}
-                if isinstance(prescription.get("sets"), int):
+                if (
+                    isinstance(prescription.get("sets"), int)
+                    and not is_specialist_strength_item(selected_item)
+                    and not is_beginner_baseline_item(selected_item)
+                ):
                     prescription["sets"] = min(prescription["sets"], 2)
-                if isinstance(prescription.get("rest_seconds"), int):
+                if isinstance(prescription.get("rest_seconds"), int) and not is_specialist_strength_item(selected_item):
                     prescription["rest_seconds"] = min(prescription["rest_seconds"], 60)
 
         estimated = _estimated_minutes(selected, warm_up_minutes)
@@ -3510,9 +3628,9 @@ def generate_program(
                 if planning_goal == "fat_loss" else
                 "Mobilnost: začetnik začne z aktivnimi, podprtimi in kontroliranimi gibi. Napredovanje temelji na kakovosti, postopnem povečevanju neboleče amplitude in sposobnosti ustvarjanja sile v novih položajih; ne na siljenju v končni obseg."
                 if planning_goal == "mobility" else
-                "Začetnik: prednost imajo učenje osnovnih gibalnih vzorcev, nadzorovana amplituda in ponovljiva tehnika. Pri glavnih delovnih vajah začni s 3 serijami po 10–15 ponovitev in najmanj 3 ponovitvami v rezervi; bremena ne povečuj, dokler tehnika in amplituda nista ponovljivi."
+                "Začetnik: prednost imajo učenje osnovnih gibalnih vzorcev, nadzorovana amplituda in ponovljiva tehnika. Pri glavnih delovnih vajah za splošni Strength + Muscle Mass začni s 3 serijami po 8–12 ponovitev in približno 3 ponovitvami v rezervi; pri enostranskih vajah uporabi 2 seriji. Bremena ne povečuj, dokler tehnika in amplituda nista ponovljivi."
                 if p["experience"] == "beginner" else
-                "Intermediate: pri glavnih delovnih vajah ohranja 3 serije po 10–15 ponovitev in napreduje po korakih 10 → 12 → 15. Advanced: pri splošnem delu uporablja enak rep-first okvir; ločena specializacija moči lahko uporablja potrjeni protokol 5×5 z daljšimi odmori."
+                "Intermediate: pri splošnem Strength + Muscle Mass uporablja približno 8–15 ponovitev; pri enostranskih vajah ohrani 2 seriji. Advanced: pri splošnem delu uporablja ustrezno individualiziran razpon; ločena specializacija specifične jakosti lahko uporablja protokol 5×5 z višjo relativno obremenitvijo in daljšimi odmori. Pri hipertrofiji je učinkovit širši razpon približno 6–30 ponovitev, če so serije dovolj blizu odpovedi in tehnika ostane kakovostna."
             ),
             "tempo": (
                 "Cilj treninga in oznaka izkušenosti ne nadomeščata preverjanja motoričnega nadzora. Večina dinamičnih vaj za moč in mišično maso uporablja tempo 2–1–1–0. Pri mišični vzdržljivosti z manjšim bremenom in približno 15 ali več ponovitvami uporabljamo 1–0–1–0. Pri eksplozivnih vajah številčnega tempa ne zapisujemo: gib mora biti mehansko učinkovit, hiter po namenu in ves čas nadzorovan. Mobilnostne in aerobne naloge imajo preprosto navodilo za ritem oziroma nadzor. Šest učnih nalog ohrani svoje potrjene učne protokole."

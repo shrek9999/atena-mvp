@@ -352,7 +352,9 @@ def test_advanced_strength_specialist_keeps_weekly_push_pull_and_knee_hip_volume
     assert all(
         item["prescription"]["sets"] == 5
         and item["prescription"]["reps"] == "5"
-        and item["prescription"]["rest_seconds"] == 300
+        and item["prescription"]["rest_seconds"] == (
+            240 if item["pattern"] in {"squat", "hinge"} else 180
+        )
         for item in main_lifts
     )
     knee = audit["knee_hip_dominance"]["knee_dominant_sets"]
@@ -502,7 +504,7 @@ def test_heel_elevation_requires_the_explicit_reason_not_only_the_equipment():
 
 def test_general_strength_and_hypertrophy_use_three_sets_and_rep_first_range():
     squat = get_exercise("air_squat")
-    expected_ranges = {"strength": "10–15", "hypertrophy": "12–20", "strength_hypertrophy": "12–20"}
+    expected_ranges = {"strength": "8–12", "hypertrophy": "8–12", "strength_hypertrophy": "8–12"}
     for goal, expected_reps in expected_ranges.items():
         prescription = _prescription(goal, "beginner", "squat", squat)
         assert prescription["sets"] == 3
@@ -529,7 +531,7 @@ def test_advanced_strength_specialist_keeps_the_approved_five_by_five():
     prescription = _prescription("strength", "advanced", "squat", squat)
     assert prescription["sets"] == 5
     assert prescription["reps"] == "5"
-    assert prescription["rest_seconds"] == 300
+    assert prescription["rest_seconds"] == 240
     assert prescription["tempo"] == "2–1–1–0"
 
 
