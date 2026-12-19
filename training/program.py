@@ -895,7 +895,9 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
     if session_minutes <= 30 and pattern in {
         "squat", "hinge", "lunge", "horizontal_push", "horizontal_pull",
         "vertical_push", "vertical_pull", "hip_extension",
-    } and not specific_strength_specialist:
+    } and not specific_strength_specialist and not (
+        level == "beginner" and goal in {"strength", "hypertrophy", "strength_hypertrophy", "functional", "fat_loss"}
+    ):
         # Keep the agreed slow learning tempo; fit short general sessions by
         # reducing volume and rest, never by rushing the movement. A specific
         # Strength 5x5 is not silently converted into 2 sets; if it cannot fit,
@@ -2942,6 +2944,21 @@ def generate_program(
                 and dose.get("rir") == 2
             )
 
+        beginner_baseline_profile = (
+            p["experience"] == "beginner"
+            and planning_goal in {"strength", "hypertrophy", "strength_hypertrophy", "functional", "fat_loss"}
+        )
+
+        def is_beginner_baseline_item(item: dict) -> bool:
+            return (
+                beginner_baseline_profile
+                and item.get("training_role") == "main"
+                and item.get("pattern") in {
+                    "squat", "hinge", "lunge", "horizontal_push", "horizontal_pull",
+                    "vertical_push", "vertical_pull", "hip_extension",
+                }
+            )
+
         # Preserve the main compound patterns; trim optional work first when needed.
         volume_adjustments = []
         while selected and _estimated_minutes(selected, warm_up_minutes) > planning_budget:
@@ -2967,7 +2984,8 @@ def generate_program(
                 (item for item in selected
                  if item["pattern"] in {"squat", "hinge", "hip_extension", "knee_flexion", "horizontal_push", "horizontal_pull", "vertical_push", "vertical_pull"}
                  and item["prescription"]["sets"] > 2
-                 and not is_specialist_strength_item(item)),
+                 and not is_specialist_strength_item(item)
+                 and not is_beginner_baseline_item(item)),
                 None,
             )
             if reducible is not None:
@@ -2995,7 +3013,10 @@ def generate_program(
         # Approximate set-volume bands are a planning guide, not a target to chase.
         # Keep the foundational patterns; trim excess sets before removing a secondary pattern.
         session_set_cap = (
-            None if planning_goal == "strength" and p["experience"] in {"intermediate", "advanced"}
+            None if (
+                (planning_goal == "strength" and p["experience"] in {"intermediate", "advanced"})
+                or beginner_baseline_profile
+            )
             else 10 if p["session_minutes"] <= 30
             else 15 if p["session_minutes"] <= 45
             else None
@@ -3092,7 +3113,11 @@ def generate_program(
             # allowing the added bodyweight patterns to exceed the time budget.
             for selected_item in selected:
                 prescription = selected_item.get("prescription") or {}
-                if isinstance(prescription.get("sets"), int) and not is_specialist_strength_item(selected_item):
+                if (
+                    isinstance(prescription.get("sets"), int)
+                    and not is_specialist_strength_item(selected_item)
+                    and not is_beginner_baseline_item(selected_item)
+                ):
                     prescription["sets"] = min(prescription["sets"], 2)
                 if isinstance(prescription.get("rest_seconds"), int) and not is_specialist_strength_item(selected_item):
                     prescription["rest_seconds"] = min(prescription["rest_seconds"], 60)
