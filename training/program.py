@@ -877,9 +877,11 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
     if session_minutes <= 30 and pattern in {
         "squat", "hinge", "lunge", "horizontal_push", "horizontal_pull",
         "vertical_push", "vertical_pull", "hip_extension",
-    }:
-        # Keep the agreed slow learning tempo; fit short sessions by reducing
-        # volume and rest, never by rushing the movement.
+    } and not specific_strength_specialist:
+        # Keep the agreed slow learning tempo; fit short general sessions by
+        # reducing volume and rest, never by rushing the movement. A specific
+        # Strength 5x5 is not silently converted into 2 sets; if it cannot fit,
+        # the programme-level time check must surface the conflict.
         prescription["sets"] = min(2, prescription["sets"])
         # Keep the goal-appropriate recovery interval. Short sessions are made
         # compact by reducing sets, not by rushing recovery between compound lifts.
