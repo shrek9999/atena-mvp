@@ -764,6 +764,18 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
             sets, reps, rir, rest = 3, "8–12", 3, 90
         else:
             sets, reps, rir, rest = 3, "6–10", 2, 120
+    # Regular trainees use three work sets for the main resistance patterns
+    # in general Strength + Muscle Mass, Functional and Fat Loss programmes.
+    # The explicitly confirmed two-set unilateral exception applies to beginners;
+    # intermediate/regular work stays within the FZS 2–4 set hypertrophy guidance.
+    if (
+        level == "intermediate"
+        and goal in {"strength_hypertrophy", "functional", "fat_loss"}
+        and exercise.get("training_role") == "main"
+        and pattern in {"squat", "hinge", "lunge", "horizontal_push", "horizontal_pull", "vertical_push", "vertical_pull", "hip_extension"}
+    ):
+        sets = 3
+
     # Main work in the general pathways uses the approved rep-first ranges.
     # Specific Strength remains separate: intermediate/advanced main squat, hinge
     # and selected compound lifts retain the specialist dose; advanced main work
