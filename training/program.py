@@ -817,6 +817,13 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
             # Keep the existing goal/experience-specific set allocation for
             # regular and advanced trainees; only normalize the confirmed rep range.
             reps = "8–12" if level == "beginner" else "8–15"
+            if goal == "strength_hypertrophy":
+                # General Strength + Muscle Mass is deliberately submaximal:
+                # keep approximately three good repetitions in reserve at every
+                # experience level. Specific Strength and pure Hypertrophy have
+                # their own goal-specific RIR targets.
+                rir = 3
+                rir_range = "2–3"
         else:
             # Conditioning-oriented goals retain their own planned set volume.
             reps = "10–15"
