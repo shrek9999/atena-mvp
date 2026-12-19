@@ -4295,7 +4295,9 @@
       "Dvigovanje ramen proti ušesom."
     ],
     "regressions": [
-      "one_arm_row"
+      "band_row",
+      "trx_row",
+      "ring_row"
     ],
     "progressions": [
       "Veslanje z večjo obremenitvijo ročk"
@@ -4413,7 +4415,7 @@
           "kettlebells"
         ],
         "default": "dumbbells",
-        "setup_requirement": "Use a pair of the selected implement; if only one kettlebell is available, use the internal single-arm supported row fallback."
+        "setup_requirement": "Use a pair of the selected implement: two dumbbells or two kettlebells. If only one kettlebell is available, do not prescribe this exercise. Select another supported bilateral row only when its equipment and hinge-readiness requirements are met; otherwise keep horizontal-pull work out of the loaded work block."
       }
     },
     "unilateral": false,
