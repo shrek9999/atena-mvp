@@ -539,6 +539,9 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
     is_stability = pattern in {"trunk_stability", "anti_rotation"}
     is_power = pattern in {"jump", "hinge_power"}
     rir_range = None
+    # This flag is only set inside the specific-strength branch. Define it for
+    # every other goal as well, because the shared final-dose logic reads it.
+    is_advanced_main_lift = False
     if goal == "mobility" and pattern == "mobility_stretch":
         sets, reps, rir, rest = (3, "20–30 s", None, 30) if level == "advanced" else (2, "20–30 s", None, 30)
     elif goal == "mobility" and exercise.get("mobility_strength"):
