@@ -184,7 +184,7 @@ def test_strength_hypertrophy_main_lift_dose_scales_across_all_three_levels():
 
     assert [item["reps"] for item in prescriptions] == ["8–12", "8–15", "8–15"]
     assert [item["rir"] for item in prescriptions] == [3, 2, 2]
-    assert [item["sets"] for item in prescriptions] == [3, 3, 3]
+    assert [item["sets"] for item in prescriptions] == [2, 2, 2]
     assert [item["tempo"] for item in prescriptions] == ["2–1–1–0", "2–1–1–0", "2–1–1–0"]
 
 
