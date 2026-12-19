@@ -336,8 +336,9 @@ def test_c4_actual_programmes_cover_bodyweight_and_kettlebell_profiles(capsys):
             assert decisions["hinge"]["selected_learning_method"] == "dowel_four_point", persona
             assert decisions["horizontal_pull"]["selected_learning_method"] == "dowel_bent_over_row", persona
 
-        expected_rir = 3 if profile["experience"] == "beginner" else 2
-        assert all(item["prescription"].get("rir") == expected_rir for item in all_exercises), (persona, all_exercises)
+        # These acceptance personas all use general Strength + Muscle Mass:
+        # target RIR 3 is consistent across experience levels.
+        assert all(item["prescription"].get("rir") == 3 for item in all_exercises), (persona, all_exercises)
         if "kettlebell" in profile["equipment"]:
             assert "overhead_press" in ids, (persona, ids)
             assert "squat_goblet" in ids, (persona, ids)
