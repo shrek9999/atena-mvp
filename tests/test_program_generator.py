@@ -50,12 +50,18 @@ def test_intermediate_strength_program_uses_a_more_demanding_main_lift_dose():
     plan = generate_program(profile)
     main = [ex for s in plan["sessions"] for ex in s["exercises"] if ex["pattern"] in {"squat", "hinge"} and ex.get("training_role") == "main" and not ex.get("unilateral") and ex.get("loading_mode") == "external_load"]
     assert main
-    assert all(ex["prescription"]["sets"] == 5 for ex in main)
-    assert all(ex["prescription"]["reps"] == "5" for ex in main)
-    assert all(ex["prescription"]["rir"] == 2 for ex in main)
-    assert all(ex["prescription"]["rest_seconds"] == 300 for ex in main)
-    assert all("80 %" in ex["prescription"]["load_guidance_sl"] for ex in main)
-    assert all("does not calculate or guess kilograms" in ex["prescription"]["load_guidance_en"] for ex in main)
+    doses = [
+        (ex["exercise_id"], ex["prescription"]["sets"], ex["prescription"]["reps"],
+         ex["prescription"]["rir"], ex["prescription"]["rest_seconds"],
+         ex.get("loading_mode"), ex.get("unilateral"))
+        for ex in main
+    ]
+    assert all(ex["prescription"]["sets"] == 5 for ex in main), doses
+    assert all(ex["prescription"]["reps"] == "5" for ex in main), doses
+    assert all(ex["prescription"]["rir"] == 2 for ex in main), doses
+    assert all(ex["prescription"]["rest_seconds"] == 300 for ex in main), doses
+    assert all("80 %" in ex["prescription"]["load_guidance_sl"] for ex in main), doses
+    assert all("does not calculate or guess kilograms" in ex["prescription"]["load_guidance_en"] for ex in main), doses
 
 
 def test_beginner_strength_prioritizes_skill_and_8_to_12_reps():
