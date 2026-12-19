@@ -163,7 +163,7 @@ def test_low_load_bodyweight_squat_uses_a_suitable_higher_rep_range():
 
     squat = get_exercise("air_squat")
     prescription = _prescription("hypertrophy", "beginner", "squat", squat, 60)
-    assert prescription["reps"] == "12–20"
+    assert prescription["reps"] == "8–12"
     assert prescription["rir"] >= 3
 
 
@@ -214,7 +214,7 @@ def test_no_equipment_profile_can_generate_a_bodyweight_strength_session():
     plan = generate_program(profile)
     ids = {item["exercise_id"] for session in plan["sessions"] for item in session["exercises"]}
     assert "air_squat" in ids
-    assert all(item["prescription"]["reps"] == "12–20"
+    assert all(item["prescription"]["reps"] == "8–12"
                for session in plan["sessions"] for item in session["exercises"]
                if item["exercise_id"] == "air_squat")
 
@@ -449,6 +449,9 @@ def test_hypertrophy_defaults_to_compound_work_without_stability_exercises():
     exercises = [ex for session in plan["sessions"] for ex in session["exercises"]]
     assert all(ex["pattern"] not in {"trunk_stability", "anti_rotation"} for ex in exercises)
     assert any(ex.get("training_role") == "main" and ex["joint_type"] == "multi_joint" for ex in exercises)
+    assert any(ex["pattern"] == "squat" and ex.get("training_role") == "main"
+               and ex["prescription"]["reps"] == "6–10"
+               and ex["prescription"]["rir"] == 2 for ex in exercises)
     assert all(session["exercise_count"] <= 6 for session in plan["sessions"])
 
 
