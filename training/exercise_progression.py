@@ -204,11 +204,19 @@ def _classify(history):
     if latest["range_control"] not in {"maintained", "not_applicable"}:
         return "collect_data", "Nadzor amplitude še ni ocenjen. Pred progresijo zabeleži, ali si ohranil načrtovan obseg brez kompenzacij."
     if latest["difficulty"] == "hard" or latest["recovery"] == "poor":
-        if latest_rir is not None and latest_rir <= 1:
-            return "reduce_dose", "Zadnja izvedba je bila zelo zahtevna. Naslednjič ohrani vajo, vendar zmanjšaj obremenitev ali ciljne ponovitve za majhen korak."
+        if (
+            latest_rir is not None
+            and latest_rir <= 1
+            and latest_rir < latest.get("target_rir", 3)
+        ):
+            return "reduce_dose", "Zadnja izvedba je bila zahtevnejša od ciljnega RIR. Naslednjič ohrani vajo, vendar zmanjšaj obremenitev ali ciljne ponovitve za majhen korak."
         return "hold", "Zadnji trening ali regeneracija sta bila zahtevna. Ohrani odmerek te vaje in počakaj na boljši odziv."
-    if latest_rir is not None and latest_rir <= 1:
-        return "reduce_dose", "V vsaj eni seriji je ostala največ ena ponovitev v rezervi. Naslednjič zmanjšaj obremenitev ali ciljne ponovitve; serij še ne dodajaj."
+    if (
+        latest_rir is not None
+        and latest_rir <= 1
+        and latest_rir < latest.get("target_rir", 3)
+    ):
+        return "reduce_dose", "V vsaj eni seriji je bil dosežen manjši RIR od predpisanega cilja. Naslednjič zmanjšaj obremenitev ali ciljne ponovitve; serij še ne dodajaj."
     if len(history) < 2:
         return "collect_data", "Za individualno progresijo je za zdaj premalo primerljivih izvedb. Ohrani načrt in zabeleži še naslednji odziv."
     previous = history[1]
