@@ -43,7 +43,7 @@ def test_exercise_log_preserves_and_validates_target_rir():
         "exercise_id": "barbell_bench_press",
         "sets_completed": 1,
         "reps_completed": 5,
-        "target_rir": 11,
+        "target_rir": 0,
     })
     assert invalid is None
     assert "ciljni RIR" in invalid_error
