@@ -2782,6 +2782,10 @@ def generate_program(
                         # Display the new target, not a stale pre-adjustment range.
                         prescription["rir_range"] = str(prescription["rir"])
                 prescription["rest_seconds"] += 30
+                if isinstance(prescription.get("rest_range_seconds"), list):
+                    prescription["rest_range_seconds"] = [
+                        seconds + 30 for seconds in prescription["rest_range_seconds"]
+                    ]
                 prescription["adjustment_note"] = (
                     "Ker je bil zadnji trening pretežek oziroma regeneracija slabša, "
                     "je naslednji vadbeni odmerek konservativno zmanjšan. Ohrani nadzorovano izvedbo."
