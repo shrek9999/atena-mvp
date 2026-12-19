@@ -1039,8 +1039,8 @@ def test_symptom_recovery_restores_tempo_but_keeps_volume_and_effort_conservativ
 
 
 def test_specific_strength_progression_uses_two_rir_target_instead_of_global_three():
-    latest = exercise("barbell_bench_press", reps=(5, 5, 5), rir=(2, 2, 2), target=(5, 5), target_rir=2, sets=5)
-    previous = exercise("barbell_bench_press", reps=(5, 5, 5), rir=(2, 2, 2), target=(5, 5), target_rir=2, sets=5)
+    latest = exercise("barbell_bench_press", reps=(5, 5, 5, 5, 5), rir=(2, 2, 2, 2, 2), target=(5, 5), target_rir=2, sets=5)
+    previous = exercise("barbell_bench_press", reps=(5, 5, 5, 5, 5), rir=(2, 2, 2, 2, 2), target=(5, 5), target_rir=2, sets=5)
     result = decision(recommend_exercise_progression([
         record("2026-11-03", [latest]),
         record("2026-10-30", [previous]),
