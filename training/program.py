@@ -355,11 +355,11 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
         # into a full-body template with too many heavy main lifts.
         advanced_strength_templates = {
             2: [
+                ["squat", "horizontal_push", "horizontal_pull", "lunge"],
                 (
-                    ["squat", "horizontal_push", "horizontal_pull", "lunge"]
-                    + (["hip_extension"] if session_minutes >= 60 else [])
+                    ["hinge", "vertical_push", "vertical_pull", "hip_extension"]
+                    + (["lunge"] if session_minutes <= 45 else [])
                 ),
-                ["hinge", "vertical_push", "vertical_pull", "hip_extension", "lunge"],
             ],
             3: [
                 ["squat", "horizontal_push", "horizontal_pull"],
