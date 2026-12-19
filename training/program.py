@@ -758,6 +758,9 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
             sets, reps, rir, rest = 3, "6–10", 2, 120
     # Main work in the three user-facing pathways uses the approved three-set,
     # rep-first progression. Advanced strength's dedicated 5x5 remains exempt.
+    # Specific-strength specialization remains separate from general Strength + Muscle Mass.
+    # The 5x5 specialist prescription is retained only for advanced main lifts;
+    # general strength/hypertrophy follows the owner-confirmed rep ranges.
     advanced_strength_specialist = (
         goal == "strength" and level == "advanced"
         and exercise.get("training_role") == "main"
@@ -769,7 +772,14 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         and not is_power
         and not advanced_strength_specialist
     ):
-        sets, reps = 3, "10–15"
+        if goal in {"strength", "hypertrophy", "strength_hypertrophy"}:
+            # Beginner dose is conservative; general non-beginner work uses 8–15.
+            # Unilateral/lunge work keeps two sets instead of being overwritten to three.
+            sets = 2 if (pattern == "lunge" or unilateral) else 3
+            reps = "8–12" if level == "beginner" else "8–15"
+        else:
+            sets = 2 if (pattern == "lunge" or unilateral) else 3
+            reps = "10–15"
         rest = 120 if pattern in {"squat", "hinge"} or (level == "advanced" and goal in {"hypertrophy", "strength_hypertrophy"}) else 90
 
     if pattern == "mobility_stretch":
@@ -3510,9 +3520,9 @@ def generate_program(
                 if planning_goal == "fat_loss" else
                 "Mobilnost: začetnik začne z aktivnimi, podprtimi in kontroliranimi gibi. Napredovanje temelji na kakovosti, postopnem povečevanju neboleče amplitude in sposobnosti ustvarjanja sile v novih položajih; ne na siljenju v končni obseg."
                 if planning_goal == "mobility" else
-                "Začetnik: prednost imajo učenje osnovnih gibalnih vzorcev, nadzorovana amplituda in ponovljiva tehnika. Pri glavnih delovnih vajah začni s 3 serijami po 10–15 ponovitev in najmanj 3 ponovitvami v rezervi; bremena ne povečuj, dokler tehnika in amplituda nista ponovljivi."
+                "Začetnik: prednost imajo učenje osnovnih gibalnih vzorcev, nadzorovana amplituda in ponovljiva tehnika. Pri glavnih delovnih vajah za splošni Strength + Muscle Mass začni s 3 serijami po 8–12 ponovitev in približno 3 ponovitvami v rezervi; pri enostranskih vajah uporabi 2 seriji. Bremena ne povečuj, dokler tehnika in amplituda nista ponovljivi."
                 if p["experience"] == "beginner" else
-                "Intermediate: pri glavnih delovnih vajah ohranja 3 serije po 10–15 ponovitev in napreduje po korakih 10 → 12 → 15. Advanced: pri splošnem delu uporablja enak rep-first okvir; ločena specializacija moči lahko uporablja potrjeni protokol 5×5 z daljšimi odmori."
+                "Intermediate: pri splošnem Strength + Muscle Mass uporablja približno 8–15 ponovitev; pri enostranskih vajah ohrani 2 seriji. Advanced: pri splošnem delu uporablja ustrezno individualiziran razpon; ločena specializacija specifične jakosti lahko uporablja protokol 5×5 z višjo relativno obremenitvijo in daljšimi odmori. Pri hipertrofiji je učinkovit širši razpon približno 6–30 ponovitev, če so serije dovolj blizu odpovedi in tehnika ostane kakovostna."
             ),
             "tempo": (
                 "Cilj treninga in oznaka izkušenosti ne nadomeščata preverjanja motoričnega nadzora. Večina dinamičnih vaj za moč in mišično maso uporablja tempo 2–1–1–0. Pri mišični vzdržljivosti z manjšim bremenom in približno 15 ali več ponovitvami uporabljamo 1–0–1–0. Pri eksplozivnih vajah številčnega tempa ne zapisujemo: gib mora biti mehansko učinkovit, hiter po namenu in ves čas nadzorovan. Mobilnostne in aerobne naloge imajo preprosto navodilo za ritem oziroma nadzor. Šest učnih nalog ohrani svoje potrjene učne protokole."
