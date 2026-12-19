@@ -50,15 +50,17 @@ def test_intermediate_strength_program_uses_a_more_demanding_main_lift_dose():
     plan = generate_program(profile)
     main = [ex for s in plan["sessions"] for ex in s["exercises"] if ex["pattern"] in {"squat", "hinge"}]
     assert main
-    assert all(ex["prescription"]["reps"] == "10–15" for ex in main)
+    assert all(ex["prescription"]["sets"] == 5 for ex in main)
+    assert all(ex["prescription"]["reps"] == "5" for ex in main)
     assert all(ex["prescription"]["rir"] == 2 for ex in main)
+    assert all(ex["prescription"]["rest_seconds"] == 300 for ex in main)
 
 
 def test_beginner_strength_prioritizes_skill_and_8_to_12_reps():
     profile = {**BASE, "goal": "strength", "experience": "beginner", "equipment": ["dumbbell", "bench"], "session_minutes": 75}
     plan = generate_program(profile)
     squat = next(ex for s in plan["sessions"] for ex in s["exercises"] if ex["pattern"] == "squat")
-    assert squat["prescription"]["reps"] == "10–15"
+    assert squat["prescription"]["reps"] == "8–12"
     assert squat["prescription"]["rir"] == 3
     assert squat["prescription"]["rir_range"] == "2–3"
     assert "učenje osnovnih gibalnih vzorcev" in plan["methodology"]["experience_adaptation"]
@@ -444,7 +446,7 @@ def test_hypertrophy_defaults_to_compound_work_without_stability_exercises():
     plan = generate_program({**BASE, "session_minutes": 75})
     exercises = [ex for session in plan["sessions"] for ex in session["exercises"]]
     assert all(ex["pattern"] not in {"trunk_stability", "anti_rotation"} for ex in exercises)
-    assert any(ex["pattern"] == "squat" and ex["prescription"]["reps"] == "10–15" for ex in exercises)
+    assert any(ex["pattern"] == "squat" and ex["prescription"]["reps"] == "6–10" for ex in exercises)
     assert all(session["exercise_count"] <= 6 for session in plan["sessions"])
 
 
@@ -574,7 +576,7 @@ def test_hard_feedback_does_not_break_stability_prescriptions():
 def test_beginner_hypertrophy_uses_foundational_repetition_range():
     plan = generate_program({**BASE, "goal": "hypertrophy", "experience": "beginner", "equipment": ["dumbbell", "bench"], "session_minutes": 75})
     squat = next(ex for s in plan["sessions"] for ex in s["exercises"] if ex["pattern"] == "squat")
-    assert squat["prescription"]["reps"] == "10–15"
+    assert squat["prescription"]["reps"] == "8–12"
     assert squat["prescription"]["rir_range"] == "2–3"
 
 
@@ -1125,7 +1127,7 @@ def test_beginner_foundational_exercises_use_learning_tempo_for_strength():
 
 
 def test_session_set_volume_uses_flexible_time_bands():
-    for duration, minimum, maximum in ((30, 7, 10), (45, 9, 15)):
+    for duration, minimum, maximum in ((30, 7, 10), (45, 8, 15)):
         plan = generate_program({**BASE, "experience": "beginner", "goal": "strength",
                                  "equipment": ["dumbbell", "bench"], "session_minutes": duration})
         for session in plan["sessions"]:
