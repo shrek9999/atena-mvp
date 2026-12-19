@@ -939,6 +939,24 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         prescription["rir"] = rir
         if rir_range:
             prescription["rir_range"] = rir_range
+    if goal == "strength" and level in {"intermediate", "advanced"} and is_advanced_main_lift:
+        prescription.update({
+            "load_guidance": (
+                "Če imaš zanesljiv 1RM ali trening maksimum za to vajo, uporabi približno 80 % ali več. "
+                "Če ga nimaš, izberi breme, s katerim izvedeš vseh 5 ponovitev z okoli 2 RIR. "
+                "ATENA ne izračunava ali ugiba kilogramov."
+            ),
+            "load_guidance_sl": (
+                "Če imaš zanesljiv 1RM ali trening maksimum za to vajo, uporabi približno 80 % ali več. "
+                "Če ga nimaš, izberi breme, s katerim izvedeš vseh 5 ponovitev z okoli 2 RIR. "
+                "ATENA ne izračunava ali ugiba kilogramov."
+            ),
+            "load_guidance_en": (
+                "If you have a reliable 1RM or training max for this lift, use approximately 80% or above. "
+                "If not, choose a load that allows all 5 reps with about 2 RIR. "
+                "ATENA does not calculate or guess kilograms."
+            ),
+        })
     return prescription
 
 
