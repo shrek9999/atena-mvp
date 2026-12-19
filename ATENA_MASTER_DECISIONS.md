@@ -56,6 +56,18 @@ The current core goal categories are:
 - **CONFIRMED —** do not change training methodology merely to make tests pass. Tests must reflect the approved methodology.
 - **CONFIRMED —** do not prescribe a squat pattern as normal training work until the user's squat pattern has been sufficiently established, according to the movement assessment rules.
 
+### 3.3 Confirmed prescription distinction — general Strength, specific Strength and Hypertrophy (owner-confirmed 2026-12-19)
+
+These rules are now the approved methodological source of truth for programming and C2 implementation.
+
+- **CONFIRMED — General Strength + Muscle Mass (combined goal for non-advanced users):** use approximately **8–15 repetitions** as the normal working range. This is general resistance training intended to develop both general strength and muscle mass; do not program it as maximal-strength work by default.
+- **CONFIRMED — Specific Strength:** use higher relative loading, normally **80% 1RM or above** where a reliable training max/load basis exists, and lower repetition ranges. A representative prescription is **5 × 5**. Do not infer a kilogram load when ATENA does not have reliable user-specific load data.
+- **CONFIRMED — Hypertrophy:** a broad range of approximately **6–30 repetitions** is acceptable. The key stimulus is sufficiently hard working sets close to muscular failure, while maintaining technical quality and individual recovery. Repetition count alone does not define an effective hypertrophy prescription.
+- **CONFIRMED — Beginners:** prioritize movement learning, control, consistency and gradual adaptation rather than high relative intensity or proximity to failure. Preserve the approved beginner baseline: **8–12 reps, approximately 3 RIR, 3 working sets for main exercises and 2 working sets for unilateral exercises**.
+- **CONFIRMED — RIR and safety:** RIR is an effort target, not a substitute for movement quality. Do not prescribe failure where technique, readiness or safety does not support it. Power work remains separate and ends before visible fatigue reduces speed or quality.
+- **CONFIRMED — Exercise-specific dosing:** the above are goal-level ranges, not an instruction to force every exercise into one range. Respect exercise role, loading mode, equipment, movement readiness, unilateral/bilateral nature, available evidence and the user's actual performance.
+- **IMPLEMENTATION / VERIFY —** align generator, adaptive progression, EXERCISE_SYSTEM documentation, tests and user-facing explanations with these distinctions. Remove conflicting generic 10–15 or 6–10 overrides only where they contradict the selected goal and user level. Tests must encode these approved rules.
+
 ### 3.3 Loaded strength: important distinction
 
 Do not apply a simplistic rule that every exercise in a strength plan must use external weights.
