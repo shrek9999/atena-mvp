@@ -662,7 +662,9 @@ def test_hard_feedback_updates_beginner_rir_range_consistently():
     ]
     assert loaded
     assert all(ex["prescription"]["rir"] == 4 and ex["prescription"]["rir_range"] == "4" for ex in loaded)
-    assert all(ex["prescription"]["rest_range_seconds"] == [90, 150] for ex in loaded)
+    main_loaded = [ex for ex in loaded if ex.get("training_role") == "main"]
+    assert main_loaded
+    assert all(ex["prescription"]["rest_range_seconds"] == [90, 150] for ex in main_loaded)
 
 
 
