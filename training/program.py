@@ -544,8 +544,12 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         "barbell_bench_press", "overhead_press", "barbell_overhead_press",
     }
     is_advanced_main_lift = (
-        (pattern in {"squat", "hinge"} and exercise.get("training_role") == "main")
-        or exercise.get("id") in advanced_main_lifts
+        not unilateral
+        and exercise.get("loading_mode") == "external_load"
+        and (
+            (pattern in {"squat", "hinge"} and exercise.get("training_role") == "main")
+            or exercise.get("id") in advanced_main_lifts
+        )
     )
     if goal == "mobility" and pattern == "mobility_stretch":
         sets, reps, rir, rest = (3, "20–30 s", None, 30) if level == "advanced" else (2, "20–30 s", None, 30)
@@ -781,11 +785,14 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
     ):
         if goal in {"strength", "strength_hypertrophy"}:
             # Beginner dose is conservative; general Strength + Muscle Mass uses 8–15.
-            # Unilateral/lunge work keeps two sets instead of being overwritten to three.
-            sets = 2 if (pattern == "lunge" or unilateral) else 3
+            # The two-set unilateral rule is specifically the beginner baseline.
+            if level == "beginner":
+                sets = 2 if (pattern == "lunge" or unilateral) else 3
+            # Keep the existing goal/experience-specific set allocation for
+            # regular and advanced trainees; only normalize the confirmed rep range.
             reps = "8–12" if level == "beginner" else "8–15"
         else:
-            sets = 2 if (pattern == "lunge" or unilateral) else 3
+            # Conditioning-oriented goals retain their own planned set volume.
             reps = "10–15"
         rest = 120 if pattern in {"squat", "hinge"} else 90
 
