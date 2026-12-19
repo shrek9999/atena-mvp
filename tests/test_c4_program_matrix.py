@@ -438,8 +438,11 @@ def test_goal_specific_rir_targets_are_distinct():
     beginner_hypertrophy = _prescription("hypertrophy", "beginner", "squat", squat, 60)
 
     assert general["rir"] == 3
+    assert general["rir_range"] == "3"
     assert hypertrophy["rir"] == 1
+    assert hypertrophy["rir_range"] == "1"
     assert strength["rir"] == 2
+    assert strength["rir_range"] == "2"
     assert beginner_hypertrophy["rir"] == 3
 
 
