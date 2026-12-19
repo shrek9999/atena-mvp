@@ -680,9 +680,9 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
             (pattern in {"squat", "hinge"} and exercise.get("training_role") == "main")
             or exercise.get("id") in advanced_main_lifts
         )
-        if level == "advanced" and is_advanced_main_lift:
-            # Coach-approved advanced strength prescription: traditional straight
-            # sets, 5x5, with a full five-minute recovery for main compound lifts.
+        if level in {"intermediate", "advanced"} and is_advanced_main_lift:
+            # Specific-strength main lifts use high relative loading and low reps.
+            # Do not infer kilograms; the user must have a reliable load basis.
             sets, reps, rir, rest = 5, "5", 2, 300
         elif level == "advanced" and pattern in {"horizontal_pull", "vertical_pull"}:
             # At 75+ minutes, four pulling sets balance the weekly volume against
@@ -761,26 +761,27 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
     # Specific-strength specialization remains separate from general Strength + Muscle Mass.
     # The 5x5 specialist prescription is retained only for advanced main lifts;
     # general strength/hypertrophy follows the owner-confirmed rep ranges.
-    advanced_strength_specialist = (
-        goal == "strength" and level == "advanced"
+    specific_strength_specialist = (
+        goal == "strength" and level in {"intermediate", "advanced"}
         and exercise.get("training_role") == "main"
+        and is_advanced_main_lift
     )
     if (
-        goal in {"strength", "hypertrophy", "strength_hypertrophy", "functional", "fat_loss"}
+        goal in {"strength", "strength_hypertrophy", "functional", "fat_loss"}
         and exercise.get("training_role") == "main"
         and pattern in {"squat", "hinge", "lunge", "horizontal_push", "horizontal_pull", "vertical_push", "vertical_pull", "hip_extension"}
         and not is_power
-        and not advanced_strength_specialist
+        and not specific_strength_specialist
     ):
-        if goal in {"strength", "hypertrophy", "strength_hypertrophy"}:
-            # Beginner dose is conservative; general non-beginner work uses 8–15.
+        if goal in {"strength", "strength_hypertrophy"}:
+            # Beginner dose is conservative; general Strength + Muscle Mass uses 8–15.
             # Unilateral/lunge work keeps two sets instead of being overwritten to three.
             sets = 2 if (pattern == "lunge" or unilateral) else 3
             reps = "8–12" if level == "beginner" else "8–15"
         else:
             sets = 2 if (pattern == "lunge" or unilateral) else 3
             reps = "10–15"
-        rest = 120 if pattern in {"squat", "hinge"} or (level == "advanced" and goal in {"hypertrophy", "strength_hypertrophy"}) else 90
+        rest = 120 if pattern in {"squat", "hinge"} else 90
 
     if pattern == "mobility_stretch":
         tempo, tempo_description, tempo_seconds = "zadržanje", "Zadrži blag do zmeren razteg, dihaj sproščeno in ne sili v končni položaj.", 0
