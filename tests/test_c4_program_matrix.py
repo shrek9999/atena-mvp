@@ -438,3 +438,16 @@ def test_goal_specific_rir_targets_are_distinct():
     assert hypertrophy["rir"] == 1
     assert strength["rir"] == 2
     assert beginner_hypertrophy["rir"] == 3
+
+
+def test_bilateral_row_never_falls_back_to_single_arm_dumbbell_or_kettlebell_row():
+    row = get_exercise("dumbbell_bent_over_row")
+    assert row is not None
+    assert row["unilateral"] is False
+    assert row["regressions"] == ["band_row", "trx_row", "ring_row"]
+    setup = row["execution_parameters"]["implement_mode"]["setup_requirement"].lower()
+    assert "pair" in setup
+    assert "one-arm" not in setup
+    assert "single-arm" not in setup
+    assert "one_arm_row" not in row["regressions"]
+    assert "kettlebell_one_arm_row" not in row["regressions"]
