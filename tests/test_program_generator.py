@@ -54,6 +54,8 @@ def test_intermediate_strength_program_uses_a_more_demanding_main_lift_dose():
     assert all(ex["prescription"]["reps"] == "5" for ex in main)
     assert all(ex["prescription"]["rir"] == 2 for ex in main)
     assert all(ex["prescription"]["rest_seconds"] == 300 for ex in main)
+    assert all("80 %" in ex["prescription"]["load_guidance_sl"] for ex in main)
+    assert all("does not calculate or guess kilograms" in ex["prescription"]["load_guidance_en"] for ex in main)
 
 
 def test_beginner_strength_prioritizes_skill_and_8_to_12_reps():
