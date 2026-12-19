@@ -321,8 +321,9 @@ def validate_profile(profile: object) -> dict:
         fat_loss_conditioning = "z2"
     if goal != "functional" and not (goal == "fat_loss" and fat_loss_conditioning == "easy_metcon"):
         metcon_format = "emom"
-    # Specialisation is available only to advanced users whose primary goal is
-    # the combined strength-and-muscle-mass track.
+    # Within the combined Strength + Muscle Mass track, training_emphasis
+    # specialisation is reserved for advanced users. The separate "strength"
+    # goal has its own specific-strength prescription for intermediate/advanced.
     if level != "advanced" or goal != "strength_hypertrophy":
         training_emphasis = "balanced"
     pistol_squat_capable = profile.get("pistol_squat_capable", False)
