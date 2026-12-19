@@ -1059,6 +1059,30 @@ def test_general_strength_progression_still_requires_its_three_rir_target():
     assert "najmanj 3" in result["reason"]
 
 
+def test_progression_does_not_reduce_when_actual_rir_matches_target_of_one():
+    latest = exercise(
+        "barbell_bench_press",
+        reps=(5, 5, 5, 5, 5),
+        rir=(1, 1, 1, 1, 1),
+        target=(5, 5),
+        target_rir=1,
+        sets=5,
+    )
+    previous = exercise(
+        "barbell_bench_press",
+        reps=(5, 5, 5, 5, 5),
+        rir=(1, 1, 1, 1, 1),
+        target=(5, 5),
+        target_rir=1,
+        sets=5,
+    )
+    result = decision(recommend_exercise_progression([
+        record("2026-11-03", [latest]),
+        record("2026-10-30", [previous]),
+    ]), "barbell_bench_press")
+    assert result["decision"] == "increase_load"
+
+
 def test_external_load_exercise_rejects_zero_load_in_any_set():
     latest = exercise("squat_goblet", reps=(12, 12, 12), load=20, rir=(4, 4, 3))
     latest["set_results"][1]["load_kg"] = 0
