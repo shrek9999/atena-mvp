@@ -3563,7 +3563,7 @@ def _normalize_logged_exercise(item):
     if target_rir is not None and (
         not isinstance(target_rir, int) or isinstance(target_rir, bool) or not 1 <= target_rir <= 10
     ):
-        return None, "Ciljni RIR mora biti med 0 in 10."
+        return None, "Ciljni RIR mora biti med 1 in 10."
     target_work = item.get("target_work_seconds")
     if target_work is not None and (
         not isinstance(target_work, int) or isinstance(target_work, bool) or not 1 <= target_work <= 3600
