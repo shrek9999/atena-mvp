@@ -3561,7 +3561,7 @@ def _normalize_logged_exercise(item):
         return None, "Ciljno območje ponovitev ni veljavno."
     target_rir = item.get("target_rir")
     if target_rir is not None and (
-        not isinstance(target_rir, int) or isinstance(target_rir, bool) or not 0 <= target_rir <= 10
+        not isinstance(target_rir, int) or isinstance(target_rir, bool) or not 1 <= target_rir <= 10
     ):
         return None, "Ciljni RIR mora biti med 0 in 10."
     target_work = item.get("target_work_seconds")
