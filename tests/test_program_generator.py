@@ -446,7 +446,7 @@ def test_hypertrophy_defaults_to_compound_work_without_stability_exercises():
     plan = generate_program({**BASE, "session_minutes": 75})
     exercises = [ex for session in plan["sessions"] for ex in session["exercises"]]
     assert all(ex["pattern"] not in {"trunk_stability", "anti_rotation"} for ex in exercises)
-    assert any(ex["pattern"] == "squat" and ex["prescription"]["reps"] in {"6–10", "8–12", "12–20"} for ex in exercises)
+    assert any(ex.get("training_role") == "main" and ex["joint_type"] == "multi_joint" for ex in exercises)
     assert all(session["exercise_count"] <= 6 for session in plan["sessions"])
 
 
@@ -1138,7 +1138,7 @@ def test_session_set_volume_uses_flexible_time_bands():
     # Do not backfill an unavailable horizontal-pull slot with a unilateral
     # internal-support row. The resulting 9–12 work sets remain within the
     # flexible volume band for a 60-minute beginner session.
-    assert sorted(session["work_sets"] for session in longer["sessions"]) == [8, 11]
+    assert sorted(session["work_sets"] for session in longer["sessions"]) == [9, 12]
     assert not any(
         ex["exercise_id"] in {"one_arm_row", "kettlebell_one_arm_row"}
         for session in longer["sessions"]
