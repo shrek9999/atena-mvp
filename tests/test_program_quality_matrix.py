@@ -352,7 +352,9 @@ def test_advanced_strength_specialist_keeps_weekly_push_pull_and_knee_hip_volume
     assert all(
         item["prescription"]["sets"] == 5
         and item["prescription"]["reps"] == "5"
-        and item["prescription"]["rest_seconds"] == 300
+        and item["prescription"]["rest_seconds"] == (
+            240 if item["pattern"] in {"squat", "hinge"} else 180
+        )
         for item in main_lifts
     )
     knee = audit["knee_hip_dominance"]["knee_dominant_sets"]
