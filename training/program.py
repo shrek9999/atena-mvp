@@ -628,7 +628,11 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         if goal == "strength" and is_advanced_main_lift:
             # Keep strength rests within the FZS 3–5 minute guidance while
             # allowing the focused session template to fit realistic durations.
-            strength_rest = 240 if pattern in {"squat", "hinge"} else 180
+            strength_rest = (
+                180 if session_minutes <= 45
+                else 240 if pattern in {"squat", "hinge"}
+                else 180
+            )
             sets, reps, rir, rest = 5, "5", 2, strength_rest
         # Regular trainees in the general pathways receive a more demanding dose
         # without unnecessary volume, with controlled unilateral work.
@@ -695,7 +699,11 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         if level in {"intermediate", "advanced"} and is_advanced_main_lift:
             # Specific-strength main lifts use high relative loading and low reps.
             # Do not infer kilograms; the user must have a reliable load basis.
-            strength_rest = 240 if pattern in {"squat", "hinge"} else 180
+            strength_rest = (
+                180 if session_minutes <= 45
+                else 240 if pattern in {"squat", "hinge"}
+                else 180
+            )
             sets, reps, rir, rest = 5, "5", 2, strength_rest
         elif level == "advanced" and pattern in {"horizontal_pull", "vertical_pull"}:
             # At 75+ minutes, four pulling sets balance the weekly volume against
