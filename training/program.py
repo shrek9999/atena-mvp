@@ -1921,7 +1921,12 @@ def generate_program(
                         "enonožni predklon ni uporabljen kot nadomestilo."
                     ),
                 })
-        warm_up_minutes = 5 if p["session_minutes"] <= 30 else (7 if p["session_minutes"] <= 60 else 10)
+        warm_up_minutes = (
+            5 if p["session_minutes"] <= 45 and planning_goal == "strength"
+            else 5 if p["session_minutes"] <= 30
+            else 7 if p["session_minutes"] <= 60
+            else 10
+        )
         camera_coordination_block = None
         if camera_coordination_exercise is not None:
             camera_coordination_block = {
