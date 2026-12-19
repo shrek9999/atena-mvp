@@ -355,8 +355,11 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
         # into a full-body template with too many heavy main lifts.
         advanced_strength_templates = {
             2: [
-                ["squat", "horizontal_push", "horizontal_pull", "lunge"],
-                ["hinge", "vertical_push", "vertical_pull", "hip_extension"],
+                (
+                    ["squat", "horizontal_push", "horizontal_pull", "lunge"]
+                    + (["hip_extension"] if session_minutes >= 60 else [])
+                ),
+                ["hinge", "vertical_push", "vertical_pull", "hip_extension", "lunge"],
             ],
             3: [
                 ["squat", "horizontal_push", "horizontal_pull"],
@@ -637,15 +640,16 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         # Regular trainees in the general pathways receive a more demanding dose
         # without unnecessary volume, with controlled unilateral work.
         elif pattern in {"lunge"} or unilateral:
-            sets, reps, rir, rest = 2, "8–10", 2, 90
+            sets, reps, rir, rest = 2, "8–10", 2, (60 if session_minutes <= 45 and goal == "strength" else 90)
         elif pattern in {"vertical_push", "vertical_pull"}:
-            sets, reps, rir, rest = 3, "8–12", 2, 90
+            sets = 2 if pattern == "vertical_pull" and session_minutes <= 45 and goal == "strength" else 3
+            reps, rir, rest = "8–12", 2, (60 if pattern == "vertical_pull" and session_minutes <= 45 and goal == "strength" else 90)
         elif pattern in {"hip_extension", "carry"}:
-            sets, reps, rir, rest = 2, "10–15", 2, 75
+            sets, reps, rir, rest = 2, "10–15", 2, (60 if session_minutes <= 45 and goal == "strength" else 75)
         elif pattern in {"squat", "hinge"}:
             sets, reps, rir, rest = 3, "6–10", 2, 150
         else:
-            sets, reps, rir, rest = 3, "8–12", 2, 90
+            sets, reps, rir, rest = 3, "8–12", 2, (60 if session_minutes <= 45 and goal == "strength" else 90)
         rir_range = "2–3"
     elif level == "intermediate" and goal == "fat_loss":
         if pattern in {"lunge"} or unilateral:
@@ -720,7 +724,8 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         elif is_stability:
             sets, reps, rir, rest = 2, "10–15", 3, 60
         elif pattern in {"carry", "hip_extension"}:
-            sets, reps, rir, rest = 2, "8–12", 3, 75
+            sets = (3 if pattern == "hip_extension" and session_minutes >= 60 else 2)
+            reps, rir, rest = "8–12", 2, 90
         else:
             sets, reps, rir, rest = 3, "6–8", 2, 120
     elif goal == "strength_hypertrophy":
@@ -2989,7 +2994,12 @@ def generate_program(
 
         # Approximate set-volume bands are a planning guide, not a target to chase.
         # Keep the foundational patterns; trim excess sets before removing a secondary pattern.
-        session_set_cap = 10 if p["session_minutes"] <= 30 else (15 if p["session_minutes"] <= 45 else None)
+        session_set_cap = (
+            None if planning_goal == "strength" and p["experience"] in {"intermediate", "advanced"}
+            else 10 if p["session_minutes"] <= 30
+            else 15 if p["session_minutes"] <= 45
+            else None
+        )
         if session_set_cap is not None:
             while sum(item["prescription"]["sets"] for item in selected) > session_set_cap:
                 reducible = next(
