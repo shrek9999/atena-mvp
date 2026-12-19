@@ -436,6 +436,7 @@ def test_goal_specific_rir_targets_are_distinct():
     hypertrophy = _prescription("hypertrophy", "intermediate", "squat", squat, 60)
     strength = _prescription("strength", "intermediate", "squat", squat, 60)
     beginner_hypertrophy = _prescription("hypertrophy", "beginner", "squat", squat, 60)
+    beginner_strength = _prescription("strength", "beginner", "squat", squat, 60)
 
     assert general["rir"] == 3
     assert general["rir_range"] == "3"
@@ -444,6 +445,9 @@ def test_goal_specific_rir_targets_are_distinct():
     assert strength["rir"] == 2
     assert strength["rir_range"] == "2"
     assert beginner_hypertrophy["rir"] == 3
+    assert beginner_hypertrophy["rir_range"] == "3"
+    assert beginner_strength["rir"] == 3
+    assert beginner_strength["rir_range"] == "3"
 
 
 def test_bilateral_row_never_falls_back_to_single_arm_dumbbell_or_kettlebell_row():
