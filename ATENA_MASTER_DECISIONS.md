@@ -346,3 +346,9 @@ The 18 December open-item list above is historical. The following owner-confirme
 - Descriptive catalogue progressions are now kept separate from explicit exercise-to-exercise links. They may be shown only as manual suggestions after checking active status, reviewed English guidance/technique/safety, same pattern and compatible role, goal, experience level and equipment. They never trigger an automatic exercise swap.
 - If no verified or manually confirmed next step exists, ATENA holds the current variation and tempo instead of suggesting an unverified load or leverage change. Actual changes include localized Slovenian and English explanations.
 - Validation on the latest Preview branch candidate: **1,734 tests passed** (GitHub Actions run 50637542013). This is CI validation; live authenticated two-session Preview acceptance remains a separate check.
+
+### Resistance-band progression semantics — 20. 12. 2026
+
+- Resistance-band tension is not treated as a kilogram-based automatic load step because the current set log records `load_kg`, not band identity/tension. Band strength or lever changes remain catalogue-backed manual suggestions requiring confirmation; they are not reported as an automatically measurable load progression.
+- Generated `coaching_logic.progression_capabilities` now distinguishes measurable external-load steps, verified catalogue variants, parameterized execution steps and manual catalogue steps. The progression order matches the actual available path for that exercise and selected equipment.
+- Latest regression run on this implementation: **1,734 tests passed** (GitHub Actions run 50637805491). Live authenticated two-session Preview acceptance remains outstanding.
