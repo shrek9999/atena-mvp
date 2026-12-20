@@ -2834,6 +2834,44 @@ def generate_program(
                 else "accessory" if candidate["single_joint"]
                 else "compound"
             )
+            external_load_implements = {
+                "barbell", "dumbbell", "kettlebell", "resistance_band",
+                "weight_plate", "household_load", "backpack",
+            }
+            has_external_load_step = bool(external_load_implements & set(selected_equipment))
+            has_catalogue_variant_step = bool(candidate.get("progression_ids"))
+            execution_parameters = candidate.get("execution_parameters", {})
+            parameterized_steps = {
+                key: {
+                    "allowed": value.get("allowed", []),
+                    "default": value.get("default"),
+                    "readiness_requirement": value.get("single_leg_readiness") or value.get("readiness_requirement"),
+                }
+                for key, value in execution_parameters.items()
+                if isinstance(value, dict) and len(value.get("allowed", [])) > 1
+            } if isinstance(execution_parameters, dict) else {}
+            progression_order = [
+                "najprej postopno dodaj ponovitve znotraj predpisanega razpona",
+            ]
+            if has_external_load_step:
+                progression_order.append(
+                    "nato dodaj najmanjši razpoložljivi zunanji upor, če ostaneta tehnika in predpisani RIR ustrezna"
+                )
+            if has_catalogue_variant_step:
+                progression_order.append(
+                    "nato uporabi samo naslednjo javno aktivno, strokovno pregledano različico, ki ustreza cilju, ravni in opremi"
+                )
+            elif parameterized_steps:
+                progression_order.append(
+                    "spremeni parameter izvedbe samo po izrecni potrditvi posebnega kriterija pripravljenosti"
+                )
+            else:
+                progression_order.append(
+                    "če ni potrjene naslednje različice ali varnega dodatnega bremena, ohrani vajo; ne izmišljaj zahtevnejše različice"
+                )
+            progression_order.append(
+                "spreminjaj samo eno glavno spremenljivko naenkrat"
+            )
             selected.append({
                 "exercise_id": candidate["id"],
                 "exercise_category": exercise_category,
@@ -2917,12 +2955,14 @@ def generate_program(
                         "enak uspeh se ponovi na najmanj dveh izpostavitvah in regeneracija je ustrezna",
                         "ni bolečine ali novega zaskrbljujočega simptoma",
                     ],
-                    "progression_order": [
-                        "najprej postopno dodaj ponovitve znotraj predpisanega razpona",
-                        "nato dodaj majhno obremenitev, če je na voljo in varna",
-                        "sicer uporabi naslednjo preverjeno progresijo iz kataloga",
-                        "spreminjaj samo eno glavno spremenljivko naenkrat",
-                    ],
+                    "progression_order": progression_order,
+                    "progression_capabilities": {
+                        "repetition_step": True,
+                        "external_load_step": has_external_load_step,
+                        "verified_catalogue_variant": has_catalogue_variant_step,
+                        "parameterized_execution_step": bool(parameterized_steps),
+                        "parameterized_steps": parameterized_steps,
+                    },
                     "regressions": regressions,
                     "progressions": progressions,
                 },
