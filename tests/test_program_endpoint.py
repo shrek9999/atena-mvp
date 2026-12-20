@@ -290,7 +290,7 @@ def test_program_endpoint_holds_after_easy_feedback_instead_of_auto_progressing(
     )
     assert response.status_code == 200
     program = response.get_json()["program"]
-    assert program["methodology"]["last_session_adjustment"] == "hold_and_progress_by_rule"
+    assert program["methodology"]["last_session_adjustment"] == "hold_pending_two_comparable_exposures"
     from training.program import generate_program
     baseline = generate_program(
         {
