@@ -1,8 +1,8 @@
 # ATENA exercise catalogue v2 — complete 128-exercise mapping
 
 **Source:** `training/exercises.json`  
-**Working branch:** `feat/loaded-strength-selection-v2-20261217`  
-**Snapshot:** 17 December 2026
+**Working branch:** `fix/rom-content-review-20261220`  
+**Snapshot:** 20 December 2026
 
 This is a machine-derived inventory of all 128 unique catalogue records. It is the authoritative mapping of IDs and current machine-readable selection metadata; it is not, by itself, independent biomechanical approval of every exercise. English remains the canonical coaching language. Slovenian localization/review status is tracked separately.
 
@@ -15,7 +15,8 @@ This is a machine-derived inventory of all 128 unique catalogue records. It is t
 - Laterality is explicit on all records: 34 unilateral/per-side, 94 bilateral/default or non-unilateral.
 - Explicit progression links: 31 across 24 source records.
 - Complete structured Slovenian ROM guidance: 64 records; all main-role records are covered.
-- English `range_of_motion_en` is present on 6 records only; English ROM completion remains open.
+- English `range_of_motion_en` is present on all 128 records; all 128 have `range_of_motion_en_review_status=reviewed` after the internal editorial audit on 20 December 2026.
+- All 61 main-role exercises have exercise-specific ROM guidance; all 128 English ROM descriptions are unique. The status records internal content review, not independent clinical approval or final owner/coach sign-off.
 
 ### Training-role counts
 - accessory: 10
