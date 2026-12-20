@@ -170,7 +170,8 @@ def test_programme_explains_progression_but_holds_after_one_easy_session():
         assert isinstance(capabilities["external_load_step"], bool)
         assert isinstance(capabilities["verified_catalogue_variant"], bool)
         assert isinstance(capabilities["parameterized_execution_step"], bool)
-        if not capabilities["external_load_step"] and not capabilities["verified_catalogue_variant"] and not capabilities["parameterized_execution_step"]:
+        assert isinstance(capabilities["manual_catalogue_step"], bool)
+        if not capabilities["external_load_step"] and not capabilities["verified_catalogue_variant"] and not capabilities["parameterized_execution_step"] and not capabilities["manual_catalogue_step"]:
             assert any("ne izmišljaj" in step for step in logic["progression_order"])
 
 
