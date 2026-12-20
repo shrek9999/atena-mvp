@@ -783,6 +783,32 @@ def test_no_load_progression_returns_a_small_variation_step_without_automatic_ex
     assert "zunanji dodatek bremena" not in exercise_item["prescription"]["variation_progression_guidance_sl"]
 
 
+def test_manual_catalogue_progression_is_suggested_but_never_applied_automatically():
+    program = {"sessions": [{"exercises": [{
+        "exercise_id": "push_up",
+        "name": "Skleca",
+        "pattern": "horizontal_push",
+        "manual_progression_notes": ["Skleca z nogami na povišani opori"],
+        "prescription": {"sets": 3, "reps": "8–12", "tempo": "2–1–1–0", "rir": 3},
+    }]}]}
+    updated = apply_exercise_progression(
+        program,
+        [{
+            "exercise_id": "push_up",
+            "decision": "progress_variation",
+            "reason": "Two high-quality exposures.",
+        }],
+        profile={"goal": "strength_hypertrophy", "experience": "intermediate", "equipment": ["bodyweight", "household_support"]},
+        capacity_ready_patterns={"horizontal_push"},
+    )
+    exercise_result = updated["sessions"][0]["exercises"][0]
+    assert exercise_result["exercise_id"] == "push_up"
+    assert exercise_result["prescription"]["exercise_progression"]["automatic_variant_change"] is False
+    assert "Skleca z nogami na povišani opori" in exercise_result["prescription"]["variation_progression_guidance_sl"]
+    assert "ročno potrditev" in exercise_result["prescription"]["variation_progression_guidance_sl"]
+    assert "manual confirmation" in exercise_result["prescription"]["variation_progression_guidance_en"]
+
+
 def test_incomplete_sessions_are_not_used_as_progression_exposures():
     sessions = [
         record("2026-11-03", [exercise("squat_goblet")], completed=False),
