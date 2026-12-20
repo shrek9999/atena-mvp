@@ -1,6 +1,6 @@
 # C1 — audit strukturiranih navodil za amplitudo
 
-**Source:** `training/exercises.json` on `feat/strict-six-pattern-program-gate-20261203` (checked 18 Dec 2026)  
+**Source:** `training/exercises.json` on `fix/rom-content-review-20261220` (checked 20 Dec 2026)  
 **Current snapshot:** 128 unique exercise records.
 
 ## Namen
@@ -18,14 +18,16 @@ Vsaka pokrita vaja uporablja lokalizirano polje `range_of_motion_guidance_sl` s 
 
 Združljivo besedilno polje `range_of_motion` ostane za starejše odjemalce. Angleško polje `range_of_motion_en` je ločeno; slovensko besedilo se ne sme samodejno prikazati kot angleški prevod.
 
-## Pokritost — preverjeno 18. 12. 2026
+## Pokritost — preverjeno 20. 12. 2026
 
 - 128 zapisov v katalogu, 128 enoličnih ID-jev.
 - 64 zapisov ima popolna štiri polja v `range_of_motion_guidance_sl`.
 - Vseh 61 vaj z vlogo `main` ima popolno strukturirano slovensko ROM-usmeritev; 3 dodatni ne-glavni zapisi imajo prav tako popolna štiri polja.
-- Vseh 128 zapisov ima besedilno polje `range_of_motion_en`. Vendar je 122 zapisov označenih kot `draft`, pri 6 pa manjka izrecen status pregleda. Noben zapis nima izrecnega statusa `reviewed` za angleško ROM-usmeritev.
+- Vseh 128 zapisov ima besedilno polje `range_of_motion_en` in `range_of_motion_en_review_status=reviewed`.
+- Vseh 61 glavnih vaj je bilo vsebinsko preoblikovanih ali ponovno preverjenih z navodili, ki so specifična za izvedbo posamezne vaje; angleški ROM-opisi so zdaj unikatni za vseh 128 zapisov (brez podvojenih celotnih besedil).
+- `range_of_motion_en_review_note` beleži interni uredniški pregled z dne 20. 12. 2026. To ni neodvisna klinična potrditev ali podpis trenerja; pred javno uporabo je še potreben lastnikov/trenerjev končni pregled.
 - Vseh 128 zapisov ima `review_status_sl=needs_review`. Prisotnost strukturiranega slovenskega besedila ni dokaz potrjenega prevoda.
-- UI popravek PR #156 je združen v Preview: angleško ROM-besedilo se prikaže samo ob `range_of_motion_en_review_status=reviewed`; strukturirana slovenska ROM-usmeritev samo ob `review_status_sl=reviewed`. Trenutno se zato nobeno od teh neodobrenih ROM-navodil ne prikazuje kot potrjeno.
+- UI popravek PR #156 je združen v Preview: angleško ROM-besedilo se prikaže ob `range_of_motion_en_review_status=reviewed`; strukturirana slovenska ROM-usmeritev samo ob `review_status_sl=reviewed`. Po tem pregledu je angleški ROM na voljo za prikaz; slovenski ROM ostaja skrit kot nepotrjen prevod.
 
 ## Pokritost glavnih vzorcev
 
@@ -46,10 +48,10 @@ Posebej dopolnjeno v tej fazi:
 - Pri zahtevnejših različicah (npr. pistol squat, dips, step-up) mora program upoštevati predznanje in dejansko razpoložljivo opremo.
 - Učna ali ravnotežna vaja ne sme zapolniti glavne obremenjene delovne serije samo zato, ker ima enak splošni gibalni vzorec.
 
-## Odprte naloge — C2
+## Zaključek pregleda in preostala odobritev
 
-1. Strokovno pregledati in izrecno potrditi angleška ROM-navodila za vseh 61 glavnih vaj. Vseh 61 ima besedilo; 55 je označenih kot draft, pri 6 pa manjka izrecen status pregleda. Statusa ne spreminjati v `reviewed` brez vsebinske potrditve.
-2. Opraviti strokovni pregled slovenskih ROM-prevodov. Vseh 128 zapisov je trenutno `needs_review`; ne prikazovati jih kot potrjene prevode.
-3. Strukturirana štiri polja za ne-glavne vaje dopolnjevati samo tam, kjer jih uporabniški prikaz ali generator dejansko potrebuje.
-4. Ohraniti varnostna pravila pri prilagajanju amplitude: brez prisilne končne lege, brez hkratnega povečevanja amplitude in bremena ter brez napredovanja ob izgubi nadzora.
-5. C1 je zaključen v Preview; ROM vsebina ostaja ločena C2 naloga.
+1. **Zaključeno:** interni uredniški pregled angleškega ROM za vseh 128 vaj. Vseh 61 glavnih vaj ima specifična navodila; nobeno od 128 celotnih angleških ROM-besedil ni podvojeno.
+2. **Odprto:** strokovni/lastnikov končni podpis angleške vsebine pred javno uporabo. Interni status `reviewed` ne pomeni klinične potrditve ali individualne medicinske primernosti.
+3. **Odprto:** slovenski prevodi. Vseh 128 zapisov ostaja `review_status_sl=needs_review`; 64 zapisov ima strukturirana štiri slovenska polja, vključno z vsemi 61 glavnimi vajami. Ne prikazuj jih kot potrjene prevode.
+4. Strukturirana štiri polja za ne-glavne vaje dopolnjujemo samo, kadar jih uporabniški prikaz ali generator dejansko potrebuje.
+5. Ohraniti varnostna pravila pri prilagajanju amplitude: brez prisilne končne lege, brez hkratnega povečevanja amplitude in bremena ter brez napredovanja ob izgubi nadzora.

@@ -64,8 +64,9 @@ Additional verified facts:
 - 31 machine-readable `progression_ids` links exist across 24 source records.
 - There are 155 free-text regression entries, 151 free-text progression entries and 68 free-text alternatives. These are not equivalent to validated machine-readable links.
 - All 31 current progression IDs resolve to a record and remain within the same current `pattern` and training role; no missing IDs or pattern-crossing links were found in this pass.
-- 64 records have all four structured Slovenian ROM guidance fields. 64 do not; all 61 main-role exercises are covered.
-- All 128 records have English cue and warning fields, but **all 128 currently have Slovenian review status `needs_review`**. Do not treat presence of translated text as approved Slovenian content.
+- 64 records have all four structured Slovenian ROM guidance fields; all 61 main-role exercises are covered.
+- As of 20 Dec 2026, all 128 records have English `range_of_motion_en` guidance and `range_of_motion_en_review_status=reviewed`; all 128 English ROM descriptions are unique. This is an internal editorial review, not independent clinical approval or owner/coach sign-off.
+- All 128 records have English cue and warning fields. **All 128 still have Slovenian review status `needs_review`**. Do not treat presence of translated text as approved Slovenian content.
 - One record (`supported_split_squat`) has a populated `demonstration_reference_id`; the broader demonstration registry remains separately maintained. This field alone does not prove that the linked video plays in Preview.
 - The video audit dated 2026-12-10 records 27 ATENA video IDs in the frontend library, 41 backend registry records, and identifies specific exercises with no exact approved video. Registry consistency does not prove that videos play in Preview.
 
@@ -430,7 +431,8 @@ For each allowed parameter:
 - [ ] Confirm the canonical family and variant relationships.
 - [ ] Map every legacy ID to exactly one canonical ID or explicitly mark it as a retired-but-resolvable record.
 - [ ] Validate regression and progression directions with explicit preconditions.
-- [ ] Reconcile English and Slovenian review status; all current Slovenian records are still `needs_review`.
+- [x] Complete internal editorial review of English ROM guidance for all 128 catalogue records; all 128 have a specific ROM review status. Owner/coach sign-off remains a separate release approval.
+- [ ] Reconcile Slovenian review status; all current Slovenian records are still `needs_review`.
 - [x] Reconcile ROM audit documentation against the 64 structured entries in the current JSON.
 - [ ] Reconcile backend and frontend demonstration registries; verify exact demo playback separately in Preview.
 - [ ] Confirm all six learning modules and their video references remain unchanged.

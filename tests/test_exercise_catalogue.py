@@ -632,3 +632,16 @@ def test_catalogue_rejects_unknown_program_pattern_and_movement_family():
     records[0]["movement_family"] = "miscellaneous"
     with pytest.raises(CatalogueValidationError, match="movement_family"):
         validate_catalogue(records)
+
+
+
+def test_all_catalogue_rom_entries_have_an_explicit_completed_editorial_review():
+    records = load_catalogue()
+    assert len(records) == 128
+    rom_texts = [item["range_of_motion_en"].strip() for item in records]
+    assert all(rom_texts)
+    assert len(set(rom_texts)) == len(rom_texts), "ROM guidance must be exercise-specific, not copied from a generic template"
+    for item in records:
+        assert item["range_of_motion_en_review_status"] == "reviewed", item["id"]
+        assert "Internal content audit completed 2026-12-20" in item["range_of_motion_en_review_note"], item["id"]
+        assert item["review_status_sl"] == "needs_review", item["id"]
