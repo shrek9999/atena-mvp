@@ -805,12 +805,10 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
                     automatic_tempo_change = False
                     _set_localized_field(
                         prescription, "variation_progression_guidance",
-                        "Dosegel/-la si zgornjo mejo ponovitev, vendar ATENA nima potrjenega naslednjega bremena ali ustrezne različice za tvojo opremo. "
-                        + "Ne dodajaj ponovitev v nedogled; tempo ostane nespremenjen. "
-                        + "Za nadaljevanje uporabi najmanjši varen zunanji dodatek bremena ali skupaj s trenerjem izberi preverjeno zahtevnejšo različico.",
-                        "You reached the top of the rep range, but ATENA has no verified next load or suitable variation for your equipment. "
-                        + "Do not add repetitions indefinitely; keep the prescribed tempo unchanged. "
-                        + "Use the smallest safe external load increase or choose a verified harder variation with your coach.",
+                        "Dosegel/-la si zgornjo mejo ponovitev, vendar za to vajo in tvojo trenutno opremo ni potrjena naslednja različica. "
+                        + "Ne dodajaj ponovitev v nedogled in ne spreminjaj sam/-a vzvoda, amplitude ali bremena. Ohrani trenutno različico in tempo; naslednji korak mora trener potrditi ali pa ga je treba najprej dodati v strokovno pregledan katalog.",
+                        "You reached the top of the rep range, but no next variation is verified for this exercise and your current equipment. "
+                        + "Do not add repetitions indefinitely or change leverage, range or load on your own. Keep the current variation and tempo; a coach must confirm the next step or it must first be added to the reviewed catalogue.",
                     )
                 prescription["adjustment_note"] = (
                     (prescription.get("adjustment_note", "") + " ") + prescription["variation_progression_guidance"]
