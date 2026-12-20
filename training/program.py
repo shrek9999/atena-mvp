@@ -1558,7 +1558,13 @@ def generate_program(
         None,
     ) if camera_coordination_observed else None
 
-    def safe_references(values: list[str], current_id: str, current_pattern: str) -> list[str]:
+    def safe_references(
+        values: list[str],
+        current_id: str,
+        current_pattern: str,
+        *,
+        manual_progression: bool = False,
+    ) -> list[str]:
         resolved = []
         compatible_patterns = {current_pattern}
         if current_pattern in {"anti_rotation", "trunk_stability"}:
@@ -1619,6 +1625,33 @@ def generate_program(
                 continue
             if reference["equipment_any"] and not set(reference["equipment_any"]).intersection(available):
                 continue
+            if manual_progression:
+                source = next((item for item in reference_catalogue if item["id"] == current_id), None)
+                allowed_roles = {source.get("training_role")} if source else set()
+                if source and source.get("training_role") == "mobility":
+                    allowed_roles.add("main")
+                if (
+                    reference.get("catalogue_status") != "active"
+                    or reference.get("training_role") not in allowed_roles
+                    or level_rank_for_selection.get(reference.get("level"), 99) > target_level_for_selection
+                    or reference.get("review_status_en") not in {"reviewed", "approved"}
+                    or reference.get("technique_review_status") not in {"reviewed", "approved"}
+                    or reference.get("safety_review_status") not in {"reviewed", "approved"}
+                    or reference.get("guidance_review", {}).get("en", {}).get("status") not in {"reviewed", "approved"}
+                ):
+                    continue
+                goal_compatibility = {
+                    "strength_hypertrophy": {"strength", "hypertrophy", "general_fitness"},
+                    "strength": {"strength", "general_fitness"},
+                    "hypertrophy": {"hypertrophy", "general_fitness"},
+                    "fat_loss": {"fat_loss", "strength", "hypertrophy", "general_fitness", "functional"},
+                    "functional": {"functional", "general_fitness", "strength", "hypertrophy", "mobility"},
+                    "mobility": {"mobility", "functional", "general_fitness"},
+                    "endurance": {"endurance", "functional", "general_fitness"},
+                }
+                compatible_goals = goal_compatibility.get(planning_goal, {planning_goal})
+                if not compatible_goals.intersection(reference.get("goals", [])):
+                    continue
             if reference["name"] not in resolved:
                 resolved.append(reference["name"])
         return resolved
@@ -2835,6 +2868,7 @@ def generate_program(
                 manual_progression_values,
                 candidate["id"],
                 effective_pattern,
+                manual_progression=True,
             )
             alternatives = [
                 value for value in safe_references(candidate["alternatives"], candidate["id"], effective_pattern)
