@@ -800,16 +800,31 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
                         + ". It matches your equipment, goal and experience. Maintain control, the prescribed tempo and at least 3 RIR.",
                     )
                 else:
-                    # Do not invent a tempo progression when no safe next variant
-                    # or logged load is available. Preserve the simple rep-first rule.
+                    # Descriptive catalogue progressions are guidance only. They
+                    # are never silently converted into a new exercise or load.
                     automatic_tempo_change = False
-                    _set_localized_field(
-                        prescription, "variation_progression_guidance",
-                        "Dosegel/-la si zgornjo mejo ponovitev, vendar za to vajo in tvojo trenutno opremo ni potrjena naslednja različica. "
-                        + "Ne dodajaj ponovitev v nedogled in ne spreminjaj sam/-a vzvoda, amplitude ali bremena. Ohrani trenutno različico in tempo; naslednji korak mora trener potrditi ali pa ga je treba najprej dodati v strokovno pregledan katalog.",
-                        "You reached the top of the rep range, but no next variation is verified for this exercise and your current equipment. "
-                        + "Do not add repetitions indefinitely or change leverage, range or load on your own. Keep the current variation and tempo; a coach must confirm the next step or it must first be added to the reviewed catalogue.",
-                    )
+                    manual_steps = exercise.get("manual_progression_notes")
+                    if isinstance(manual_steps, list):
+                        manual_steps = [item for item in manual_steps if isinstance(item, str) and item.strip()]
+                    else:
+                        manual_steps = []
+                    if manual_steps:
+                        next_step = manual_steps[0]
+                        _set_localized_field(
+                            prescription, "variation_progression_guidance",
+                            "Kataloški opis navaja možen naslednji korak: " + next_step + ". "
+                            + "To je priporočilo za ročno potrditev, ne samodejna sprememba. Pred izvedbo potrdi ustrezno opremo, pripravljenost in nadzor tehnike; spreminjaj samo eno glavno spremenljivko.",
+                            "The catalogue lists a possible next step: " + next_step + ". "
+                            + "This is a recommendation for manual confirmation, not an automatic change. Confirm equipment, readiness and technique control before using it; change only one main variable.",
+                        )
+                    else:
+                        _set_localized_field(
+                            prescription, "variation_progression_guidance",
+                            "Dosegel/-la si zgornjo mejo ponovitev, vendar za to vajo in tvojo trenutno opremo ni potrjena naslednja različica. "
+                            + "Ne dodajaj ponovitev v nedogled in ne spreminjaj sam/-a vzvoda, amplitude ali bremena. Ohrani trenutno različico in tempo; naslednji korak mora trener potrditi ali pa ga je treba najprej dodati v strokovno pregledan katalog.",
+                            "You reached the top of the rep range, but no next variation is verified for this exercise and your current equipment. "
+                            + "Do not add repetitions indefinitely or change leverage, range or load on your own. Keep the current variation and tempo; a coach must confirm the next step or it must first be added to the reviewed catalogue.",
+                        )
                 prescription["adjustment_note"] = (
                     (prescription.get("adjustment_note", "") + " ") + prescription["variation_progression_guidance"]
                 ).strip()
