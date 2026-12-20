@@ -2883,8 +2883,11 @@ def generate_program(
                 else "accessory" if candidate["single_joint"]
                 else "compound"
             )
+            # Only implements whose actual kilogram load is captured per set
+            # count as an automatic load-progression path. Band tension is a
+            # manually confirmed resistance change, not a kg-based load record.
             external_load_implements = {
-                "barbell", "dumbbell", "kettlebell", "resistance_band",
+                "barbell", "dumbbell", "kettlebell",
                 "weight_plate", "household_load", "backpack",
             }
             has_external_load_step = bool(external_load_implements & set(selected_equipment))
@@ -2913,6 +2916,10 @@ def generate_program(
             elif parameterized_steps:
                 progression_order.append(
                     "spremeni parameter izvedbe samo po izrecni potrditvi posebnega kriterija pripravljenosti"
+                )
+            elif manual_progression_notes:
+                progression_order.append(
+                    "kataloški opis uporabi samo kot ročno potrjen korak; ne spreminjaj vaje ali upora samodejno"
                 )
             else:
                 progression_order.append(
@@ -3011,6 +3018,7 @@ def generate_program(
                         "external_load_step": has_external_load_step,
                         "verified_catalogue_variant": has_catalogue_variant_step,
                         "parameterized_execution_step": bool(parameterized_steps),
+                        "manual_catalogue_step": bool(manual_progression_notes),
                         "parameterized_steps": parameterized_steps,
                     },
                     "regressions": regressions,
