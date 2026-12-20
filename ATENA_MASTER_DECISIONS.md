@@ -338,3 +338,11 @@ The 18 December open-item list above is historical. The following owner-confirme
 - Glute bridge remains the canonical bilateral exercise by default. After two comparable high-quality exposures, the single-leg version may be suggested only as a manual next step; pelvic and trunk control through the full bilateral range must be explicitly confirmed. ATENA does not switch it automatically or silently mark it as per-side.
 - The 39 main exercises without a non-empty `progression_ids` list are not automatically 39 defects: many have a same-exercise load progression or a descriptive/manual execution progression in the reviewed `progressions` field. Do not fabricate IDs to make the count look complete. Each such route must be classified from its actual catalog entry before any automatic transition is added.
 - Existing movement-readiness, equipment, level, goal and user-approved exercise rules remain unchanged. No demonstration/video work, production changes, persistence or infrastructure changes are included.
+
+### Progression range and manual-step safeguards — 20. 12. 2026
+
+- Rep-first progression increases the prescribed lower bound by exactly one while preserving the upper bound. It must never collapse a range such as 12–20 or 6–8 into a single target.
+- After a verified load increase, restart near 10 only when that target lies inside the exercise's current range; never prescribe below the current lower bound. ATENA still gives load guidance only and never invents or applies kilograms.
+- Descriptive catalogue progressions are now kept separate from explicit exercise-to-exercise links. They may be shown only as manual suggestions after checking active status, reviewed English guidance/technique/safety, same pattern and compatible role, goal, experience level and equipment. They never trigger an automatic exercise swap.
+- If no verified or manually confirmed next step exists, ATENA holds the current variation and tempo instead of suggesting an unverified load or leverage change. Actual changes include localized Slovenian and English explanations.
+- Validation on the latest Preview branch candidate: **1,734 tests passed** (GitHub Actions run 50637542013). This is CI validation; live authenticated two-session Preview acceptance remains a separate check.
