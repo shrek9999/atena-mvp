@@ -59,6 +59,15 @@ def _next_progression_variant(exercise_id, profile, ready_patterns=None):
         target = get_exercise(target_id)
         if not isinstance(target, dict):
             continue
+        target_review = target.get("guidance_review", {}).get("en", {})
+        if (
+            target.get("catalogue_status") != "active"
+            or target.get("review_status_en") not in {"reviewed", "approved"}
+            or target.get("technique_review_status") not in {"reviewed", "approved"}
+            or target.get("safety_review_status") not in {"reviewed", "approved"}
+            or target_review.get("status") not in {"reviewed", "approved"}
+        ):
+            continue
         if target.get("training_role") not in allowed_target_roles or target.get("pattern") != current.get("pattern"):
             continue
         if compatible_goals and not (compatible_goals & set(target.get("goals", []))):
@@ -691,7 +700,23 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
                 next_variant = compatible_variant if ready_to_apply else None
                 selected_variant_id = None
                 automatic_tempo_change = False
-                if not ready_to_apply:
+                if current_id == "glute_bridge":
+                    # The catalogue defines single-leg work as an execution-parameter
+                    # progression, not a separate public exercise. Keep the default
+                    # bilateral until pelvic and trunk control are explicitly confirmed.
+                    prescription["execution_parameter_progression"] = {
+                        "parameter": "leg_mode",
+                        "current": "bilateral",
+                        "suggested": "single_leg",
+                        "automatic": False,
+                        "requires_user_confirmation": "pelvic_and_trunk_control",
+                    }
+                    _set_localized_field(
+                        prescription, "variation_progression_guidance",
+                        "Dve primerljivi kakovostni izvedbi dopuščata razmislek o naslednjem koraku: enonožni most. To ni samodejna sprememba. Pred prehodom moraš potrditi, da medenico in trup nadzoruješ stabilno skozi celoten obseg dvostranskega mostu. Če nadzora ne ohraniš, nadaljuj dvostransko; ne povečuj hkrati zahtevnosti in obsega.",
+                        "Two comparable, high-quality exposures allow consideration of the next step: a single-leg glute bridge. This is not an automatic change. Before progressing, confirm that you can keep the pelvis and trunk stable through the full bilateral range. If control is not maintained, continue with the bilateral version; do not increase difficulty and range at the same time.",
+                    )
+                elif not ready_to_apply:
                     next_step_sl = compatible_variant.get("name") if compatible_variant else None
                     next_step_en = (
                         compatible_variant.get("name_en") or compatible_variant.get("name")
