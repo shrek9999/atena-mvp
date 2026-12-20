@@ -778,6 +778,9 @@ def test_no_load_progression_returns_a_small_variation_step_without_automatic_ex
     assert "Ne dodajaj ponovitev v nedogled" in exercise_item["prescription"]["variation_progression_guidance"]
     assert exercise_item["prescription"]["variation_progression_guidance_sl"] == exercise_item["prescription"]["variation_progression_guidance"]
     assert exercise_item["prescription"]["variation_progression_guidance_en"]
+    assert "ne spreminjaj sam/-a" in exercise_item["prescription"]["variation_progression_guidance_sl"]
+    assert "Do not add repetitions indefinitely" in exercise_item["prescription"]["variation_progression_guidance_en"]
+    assert "zunanji dodatek bremena" not in exercise_item["prescription"]["variation_progression_guidance_sl"]
 
 
 def test_incomplete_sessions_are_not_used_as_progression_exposures():
