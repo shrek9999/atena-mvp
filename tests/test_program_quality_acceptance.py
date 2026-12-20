@@ -144,7 +144,7 @@ def test_unilateral_exercises_are_explicitly_prescribed_per_side():
                 assert exercise["prescription"]["rep_unit"] == "per_side", (persona, exercise)
 
 
-def test_programme_explains_progression_and_changes_only_a_small_dose_after_easy_feedback():
+def test_programme_explains_progression_but_holds_after_one_easy_session():
     profile = PERSONAS["regular_functional"]
     baseline = generate_program(profile)
     easier = generate_program(
@@ -155,10 +155,11 @@ def test_programme_explains_progression_and_changes_only_a_small_dose_after_easy
     easy_by_id = _by_id(easier)
     common_ids = set(base_by_id) & set(easy_by_id)
     assert common_ids
-    assert any(
-        easy_by_id[key]["prescription"] != base_by_id[key]["prescription"]
+    assert all(
+        easy_by_id[key]["prescription"] == base_by_id[key]["prescription"]
         for key in common_ids
     )
+    assert easier["methodology"]["last_session_adjustment"] == "hold_pending_two_comparable_exposures"
     for exercise in _all_exercises(baseline):
         logic = exercise["coaching_logic"]
         assert any("dveh izpostavitvah" in condition for condition in logic["progress_when"])

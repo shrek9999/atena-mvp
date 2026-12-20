@@ -323,3 +323,10 @@ The 18 December open-item list above is historical. The following owner-confirme
 - Render Preview deployment `dep-dcj3ljc9v7es73c9bt60` is LIVE. Render health-check requests returned HTTP 200 on the new instance after deployment.
 - No production branch, production flag, or persistent profile storage was changed.
 - C2 prescription/progression implementation and Preview deployment are complete. The sole remaining acceptance check is a live authenticated two-session Preview request through the Pages proxy, followed by explicit verification that no profile/session rows are written. The connected tools do not expose the Preview secret values or an authenticated browser session, so this check has not been claimed as passed. Do not copy secrets into chat or enable profile persistence to work around this limitation.
+
+### Generator progression guard — 20. 12. 2026
+
+- **IMPLEMENTATION / VERIFY —** a single session-level `difficulty=easy` rating must not increase target repetitions or work duration in `training/program.py`. It does not contain exercise-specific set-by-set evidence and cannot prove that every set met the target RIR, range, tempo and technique.
+- Per-exercise progression remains exclusively in `training/exercise_progression.py` and the adaptive-decision workflow. It requires two comparable exposures and checks completed sets, actual reps, per-set load where applicable, target RIR, execution quality, tempo, range and recovery. Load is guidance only; ATENA never invents or applies kilograms.
+- A single easy rating now holds the generated dose pending sufficient history. Hard, incomplete or poorly recovered sessions retain their conservative dose-reduction path. Regression tests cover both behaviours.
+- This change does not alter movement-readiness decisions, exercise eligibility, the approved beginner 8–12 / 3 RIR / 3 bilateral and 2 unilateral set baseline, or the deliberate use of repeatable exercises across two weekly beginner sessions. No demonstration work, persistence, production deployment or infrastructure change is included.

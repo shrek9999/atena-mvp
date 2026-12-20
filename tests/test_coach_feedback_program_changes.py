@@ -50,7 +50,7 @@ def test_endurance_is_a_distinct_conditioning_program_not_a_strength_template():
     assert endurance_patterns != strength_patterns
 
 
-def test_easy_feedback_changes_next_prescription_and_explains_why():
+def test_single_easy_feedback_holds_until_two_comparable_exposures_are_logged():
     base = generate_program(profile("strength", "intermediate"))
     adapted = generate_program(
         profile("strength", "intermediate"),
@@ -64,14 +64,15 @@ def test_easy_feedback_changes_next_prescription_and_explains_why():
     before = {x["exercise_id"]: x["prescription"] for x in exercises(base)}
     after = {x["exercise_id"]: x["prescription"] for x in exercises(adapted)}
 
-    changed = [
-        exercise_id for exercise_id in before
-        if before[exercise_id].get("reps") != after[exercise_id].get("reps")
-        or before[exercise_id].get("work_seconds") != after[exercise_id].get("work_seconds")
-    ]
-    assert changed
-    assert all(after[item].get("adjustment_note") for item in changed)
+    assert {
+        exercise_id: (item.get("reps"), item.get("work_seconds"), item.get("sets"))
+        for exercise_id, item in before.items()
+    } == {
+        exercise_id: (item.get("reps"), item.get("work_seconds"), item.get("sets"))
+        for exercise_id, item in after.items()
+    }
     assert adapted["feedback_applied"]["difficulty"] == "easy"
+    assert adapted["methodology"]["last_session_adjustment"] == "hold_pending_two_comparable_exposures"
 
 
 def test_hard_feedback_changes_next_prescription_and_explains_why():
@@ -120,7 +121,7 @@ def test_easy_and_hard_feedback_also_change_endurance_work():
     baseline = timed_work(base)
     easier = timed_work(easy)
     harder = timed_work(hard)
-    assert any(easier[key] > baseline[key] for key in baseline if key in easier)
+    assert all(easier[key] == baseline[key] for key in baseline if key in easier)
     assert any(harder[key] < baseline[key] for key in baseline if key in harder)
 
 
