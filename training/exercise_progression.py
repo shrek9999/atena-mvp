@@ -616,14 +616,10 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
                 reps = prescription.get("reps", "")
                 parts = [int(value) for value in str(reps).split("–") if value.isdigit()]
                 if len(parts) == 2 and parts[0] < parts[1]:
-                    # Simple three-step rep ladder: about 10 -> 12 -> 15,
-                    # then add the smallest safe load and restart near 10.
-                    if parts[0] < 10 and parts[1] >= 10:
-                        next_min = 10
-                    elif parts[0] < 12 and parts[1] >= 12:
-                        next_min = 12
-                    else:
-                        next_min = parts[1]
+                    # Advance the lower bound by exactly one rep while
+                    # preserving the exercise's upper target. Never collapse
+                    # a range (e.g. 12–20 or 6–8) into a single target.
+                    next_min = min(parts[0] + 1, parts[1])
                     prescription["reps"] = f"{next_min}–{parts[1]}"
             elif decision == "reduce_dose":
                 reps = prescription.get("reps", "")
@@ -651,8 +647,12 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
                 if len(parts) == 2:
                     # Restart near the lower end of this exercise's actual
                     # target range; never assume that every exercise uses 10–15.
-                    high = parts[1]
-                    low = min(10, max(1, high - 2))
+                    current_low, high = parts
+                    # Restart near 10 only when that value belongs to the
+                    # current range. Never prescribe below the exercise's
+                    # existing minimum or collapse a short range.
+                    restart_floor = min(10, max(1, high - 2))
+                    low = max(current_low, restart_floor)
                     prescription["reps"] = f"{low}–{high}"
                     restart_guidance_sl = (
                         f"Začni pri {low} ponovitvah v vsaki seriji in postopno gradi do {high}."
