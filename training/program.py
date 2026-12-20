@@ -1492,8 +1492,9 @@ def generate_program(
     reduce_load = bool(response and (
         response["difficulty"] == "hard" or not response["completed"] or response["recovery"] == "poor"
     ))
-    progress_load = bool(response and response["difficulty"] == "easy"
-                         and response["completed"] and response["recovery"] != "poor")
+    # A single session-level "easy" rating is not sufficient progression evidence.
+    # Per-exercise progression is handled by training.exercise_progression using
+    # two comparable, set-by-set logged exposures and readiness/recovery gates.
     include_stability = bool(response and response.get("movement_control", "none") != "none")
     goal_sources = {
         "fat_loss": ["strength", "hypertrophy", "general_fitness", "endurance"],
@@ -2790,29 +2791,6 @@ def generate_program(
                     "Ker je bil zadnji trening pretežek oziroma regeneracija slabša, "
                     "je naslednji vadbeni odmerek konservativno zmanjšan. Ohrani nadzorovano izvedbo."
                 )
-            elif progress_load and movement_status not in {"needs_support", "uncertain"}:
-                # One easy report earns only a small, reversible progression:
-                # one additional target rep or a small work-time increase. Never
-                # invent a kilogram increase without knowing the actual load.
-                if prescription.get("work_seconds") is not None:
-                    ceiling = 1800 if pattern == "locomotion" else 300
-                    prescription["work_seconds"] = min(
-                        ceiling, int(prescription["work_seconds"] * 1.05)
-                    )
-                    prescription["adjustment_note"] = (
-                        "Ker je bil zadnji trening prelahek, je delovni interval "
-                        "podaljšan za majhen korak. Ohrani predpisano ciljno intenzivnost."
-                    )
-                else:
-                    bounds = [int(value) for value in prescription.get("reps", "").split("–") if value.isdigit()]
-                    if len(bounds) == 2 and bounds[0] < bounds[1]:
-                        low, high = bounds
-                        prescription["reps"] = f"{low + 1}–{high}"
-                    prescription["adjustment_note"] = (
-                        "Ker je bil zadnji trening prelahek, je cilj naslednjič nekoliko višji: "
-                        "dodaj eno kakovostno ponovitev na serijo. Breme povečaj šele, ko "
-                        "večkrat dosežeš zgornjo mejo z ustrezno rezervo in tehniko."
-                    )
             if movement_note:
                 existing_note = prescription.get("adjustment_note")
                 prescription["adjustment_note"] = movement_note + ((" " + existing_note) if existing_note else "")
@@ -3676,7 +3654,7 @@ def generate_program(
                 "Ko pri vseh serijah dosežeš zgornjo mejo ponovitev in ohraniš predpisano rezervo ter tehniko, povečaj dražljaj postopno: najprej obremenitev, če je na voljo; sicer težjo različico, daljši vzvod ali večjo nadzorovano amplitudo. Hitrost ni samodejna stopnja napredovanja: hitrejšo oziroma eksplozivno namero uvedi šele po ponovljivem obvladovanju giba skozi celotno tolerirano amplitudo v najmanj dveh primerljivih izpostavitvah in po izrecni strokovni potrditvi. Samoocena READY ali oznaka naprednih izkušenj sami po sebi ne dokazujeta obvladovanja. Če tehnika, simptomi ali regeneracija odstopajo, obdrži ali zmanjša zahtevnost."
             ),
             "deload": "Razbremenitev se ne določa avtomatično po koledarju; uporabi jo ob vztrajnem slabšanju zmogljivosti, regeneracije ali kakovosti izvedbe.",
-            "last_session_adjustment": "reduce_sets_increase_reserve" if reduce_load else ("hold_and_progress_by_rule" if response and response["difficulty"] == "easy" else "maintain"),
+            "last_session_adjustment": "reduce_sets_increase_reserve" if reduce_load else ("hold_pending_two_comparable_exposures" if response and response["difficulty"] == "easy" else "maintain"),
         },
         "feedback_applied": response,
         "sessions": plans,
