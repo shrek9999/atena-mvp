@@ -17,6 +17,17 @@ def _set_localized_field(prescription, key, sl_text, en_text):
     prescription[f"{key}_en"] = en_text
 
 
+def _append_adjustment_note(prescription, sl_text, en_text):
+    existing_sl = prescription.get("adjustment_note_sl") or prescription.get("adjustment_note") or ""
+    existing_en = prescription.get("adjustment_note_en") or ""
+    _set_localized_field(
+        prescription,
+        "adjustment_note",
+        " ".join(value for value in (existing_sl, sl_text) if value).strip(),
+        " ".join(value for value in (existing_en, en_text) if value).strip(),
+    )
+
+
 LEVEL_RANK = {"beginner": 0, "intermediate": 1, "advanced": 2}
 GOAL_COMPATIBILITY = {
     "strength_hypertrophy": {"strength", "hypertrophy", "general_fitness"},
@@ -58,6 +69,15 @@ def _next_progression_variant(exercise_id, profile, ready_patterns=None):
     for target_id in current.get("progression_ids", []):
         target = get_exercise(target_id)
         if not isinstance(target, dict):
+            continue
+        target_review = target.get("guidance_review", {}).get("en", {})
+        if (
+            target.get("catalogue_status") != "active"
+            or target.get("review_status_en") not in {"reviewed", "approved"}
+            or target.get("technique_review_status") not in {"reviewed", "approved"}
+            or target.get("safety_review_status") not in {"reviewed", "approved"}
+            or target_review.get("status") not in {"reviewed", "approved"}
+        ):
             continue
         if target.get("training_role") not in allowed_target_roles or target.get("pattern") != current.get("pattern"):
             continue
@@ -607,15 +627,16 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
                 reps = prescription.get("reps", "")
                 parts = [int(value) for value in str(reps).split("–") if value.isdigit()]
                 if len(parts) == 2 and parts[0] < parts[1]:
-                    # Simple three-step rep ladder: about 10 -> 12 -> 15,
-                    # then add the smallest safe load and restart near 10.
-                    if parts[0] < 10 and parts[1] >= 10:
-                        next_min = 10
-                    elif parts[0] < 12 and parts[1] >= 12:
-                        next_min = 12
-                    else:
-                        next_min = parts[1]
+                    # Advance the lower bound by exactly one rep while
+                    # preserving the exercise's upper target. Never collapse
+                    # a range (e.g. 12–20 or 6–8) into a single target.
+                    next_min = min(parts[0] + 1, parts[1])
                     prescription["reps"] = f"{next_min}–{parts[1]}"
+                    _append_adjustment_note(
+                        prescription,
+                        "V dveh primerljivih kakovostnih izvedbah si ohranil/-a predpisani RIR in nadzor. Spodnja meja se poveča za eno ponovitev na serijo; število serij, breme in tempo ostanejo nespremenjeni.",
+                        "Across two comparable high-quality exposures, you maintained the target RIR and control. The lower rep target increases by one rep per set; sets, load and tempo remain unchanged.",
+                    )
             elif decision == "reduce_dose":
                 reps = prescription.get("reps", "")
                 parts = [int(value) for value in str(reps).split("–") if value.isdigit()]
@@ -625,10 +646,20 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
                     if prescription.get("rir") is not None:
                         prescription["rir"] = max(3, prescription["rir"])
                     prescription["rest_seconds"] = min(300, prescription.get("rest_seconds", 0) + 30)
+                    _append_adjustment_note(
+                        prescription,
+                        "Odziv je bil zahtevnejši od ciljnega. Naslednjič zmanjšaš cilj za eno ponovitev na serijo in podaljšaš odmor; serij ne dodajaj. Če je težava v bremenu, ga zmanjšaš za najmanjši razpoložljivi korak.",
+                        "The response was harder than intended. Reduce the target by one rep per set and extend rest; do not add sets. If load contributed, reduce it by the smallest available increment.",
+                    )
             elif decision == "increase_work_time" and isinstance(prescription.get("work_seconds"), int):
                 current_seconds = prescription["work_seconds"]
                 increment = max(5, int(round(current_seconds * 0.05)))
                 prescription["work_seconds"] = min(1800, current_seconds + increment)
+                _append_adjustment_note(
+                    prescription,
+                    "Po dveh primerljivih kakovostnih izpostavitvah se trajanje poveča za majhen korak. Intenzivnost, tehnika in druge spremenljivke ostanejo nespremenjene.",
+                    "After two comparable high-quality exposures, work duration increases by a small step. Intensity, technique and all other variables remain unchanged.",
+                )
             elif decision == "increase_load":
                 current_load = recommendation.get("recent_load_kg")
                 load_text = (
@@ -642,8 +673,12 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
                 if len(parts) == 2:
                     # Restart near the lower end of this exercise's actual
                     # target range; never assume that every exercise uses 10–15.
-                    high = parts[1]
-                    low = min(10, max(1, high - 2))
+                    current_low, high = parts
+                    # Restart near 10 only when that value belongs to the
+                    # current range. Never prescribe below the exercise's
+                    # existing minimum or collapse a short range.
+                    restart_floor = min(10, max(1, high - 2))
+                    low = max(current_low, restart_floor)
                     prescription["reps"] = f"{low}–{high}"
                     restart_guidance_sl = (
                         f"Začni pri {low} ponovitvah v vsaki seriji in postopno gradi do {high}."
@@ -691,7 +726,23 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
                 next_variant = compatible_variant if ready_to_apply else None
                 selected_variant_id = None
                 automatic_tempo_change = False
-                if not ready_to_apply:
+                if current_id == "glute_bridge":
+                    # The catalogue defines single-leg work as an execution-parameter
+                    # progression, not a separate public exercise. Keep the default
+                    # bilateral until pelvic and trunk control are explicitly confirmed.
+                    prescription["execution_parameter_progression"] = {
+                        "parameter": "leg_mode",
+                        "current": "bilateral",
+                        "suggested": "single_leg",
+                        "automatic": False,
+                        "requires_user_confirmation": "pelvic_and_trunk_control",
+                    }
+                    _set_localized_field(
+                        prescription, "variation_progression_guidance",
+                        "Dve primerljivi kakovostni izvedbi dopuščata razmislek o naslednjem koraku: enonožni most. To ni samodejna sprememba. Pred prehodom moraš potrditi, da medenico in trup nadzoruješ stabilno skozi celoten obseg dvostranskega mostu. Če nadzora ne ohraniš, nadaljuj dvostransko; ne povečuj hkrati zahtevnosti in obsega.",
+                        "Two comparable, high-quality exposures allow consideration of the next step: a single-leg glute bridge. This is not an automatic change. Before progressing, confirm that you can keep the pelvis and trunk stable through the full bilateral range. If control is not maintained, continue with the bilateral version; do not increase difficulty and range at the same time.",
+                    )
+                elif not ready_to_apply:
                     next_step_sl = compatible_variant.get("name") if compatible_variant else None
                     next_step_en = (
                         compatible_variant.get("name_en") or compatible_variant.get("name")
@@ -701,10 +752,10 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
                         prescription, "variation_progression_guidance",
                         "Dve kakovostni izpostavitvi sta pokazali možnost napredovanja. "
                         + (f"Možna naslednja različica, ki ustreza tvoji opremi: {next_step_sl}. " if next_step_sl else "Naslednja različica še ni potrjena za tvojo opremo in pripravljenost. ")
-                        + "Ne dodajaj ponovitev v nedogled; tempo ostane nespremenjen. Spremeni samo eno glavno spremenljivko. Samodejna sprememba počaka, dokler niso potrjeni vsi kriteriji.",
+                        + "Ne dodajaj ponovitev v nedogled; ne spreminjaj sam/-a vzvoda, amplitude ali bremena. Predpisani tempo ostane nespremenjen. Spremeni samo eno glavno spremenljivko šele po potrditvi vseh kriterijev.",
                         "Two quality exposures suggest that progression may be appropriate. "
                         + (f"A possible next variation matching your equipment is: {next_step_en}. " if next_step_en else "A suitable next variation is not yet confirmed for your equipment and readiness. ")
-                        + "Do not add repetitions indefinitely; change only one main variable. Automatic changes wait until all criteria are confirmed.",
+                        + "Do not add repetitions indefinitely or change leverage, range or load on your own. Keep the prescribed tempo unchanged. Change only one main variable after all criteria are confirmed.",
                     )
                 elif next_variant is not None:
                     selected_variant_id = next_variant["id"]
@@ -749,18 +800,31 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
                         + ". It matches your equipment, goal and experience. Maintain control, the prescribed tempo and at least 3 RIR.",
                     )
                 else:
-                    # Do not invent a tempo progression when no safe next variant
-                    # or logged load is available. Preserve the simple rep-first rule.
+                    # Descriptive catalogue progressions are guidance only. They
+                    # are never silently converted into a new exercise or load.
                     automatic_tempo_change = False
-                    _set_localized_field(
-                        prescription, "variation_progression_guidance",
-                        "Dosegel/-la si zgornjo mejo ponovitev, vendar ATENA nima potrjenega naslednjega bremena ali ustrezne različice za tvojo opremo. "
-                        + "Ne dodajaj ponovitev v nedogled; tempo ostane nespremenjen. "
-                        + "Za nadaljevanje uporabi najmanjši varen zunanji dodatek bremena ali skupaj s trenerjem izberi preverjeno zahtevnejšo različico.",
-                        "You reached the top of the rep range, but ATENA has no verified next load or suitable variation for your equipment. "
-                        + "Do not add repetitions indefinitely; keep the prescribed tempo unchanged. "
-                        + "Use the smallest safe external load increase or choose a verified harder variation with your coach.",
-                    )
+                    manual_steps = exercise.get("manual_progression_notes")
+                    if isinstance(manual_steps, list):
+                        manual_steps = [item for item in manual_steps if isinstance(item, str) and item.strip()]
+                    else:
+                        manual_steps = []
+                    if manual_steps:
+                        next_step = manual_steps[0]
+                        _set_localized_field(
+                            prescription, "variation_progression_guidance",
+                            "Kataloški opis navaja možen naslednji korak: " + next_step + ". "
+                            + "To je priporočilo za ročno potrditev, ne samodejna sprememba. Pred izvedbo potrdi ustrezno opremo, pripravljenost in nadzor tehnike; predpisani tempo ostane nespremenjen, spreminjaj samo eno glavno spremenljivko.",
+                            "The catalogue lists a possible next step: " + next_step + ". "
+                            + "This is a recommendation for manual confirmation, not an automatic change. Confirm equipment, readiness and technique control before using it; keep the prescribed tempo unchanged and change only one main variable.",
+                        )
+                    else:
+                        _set_localized_field(
+                            prescription, "variation_progression_guidance",
+                            "Dosegel/-la si zgornjo mejo ponovitev, vendar za to vajo in tvojo trenutno opremo ni potrjena naslednja različica. "
+                            + "Ne dodajaj ponovitev v nedogled in ne spreminjaj sam/-a vzvoda, amplitude ali bremena. Ohrani trenutno različico; predpisani tempo ostane nespremenjen. Naslednji korak mora trener potrditi ali pa ga je treba najprej dodati v strokovno pregledan katalog.",
+                            "You reached the top of the rep range, but no next variation is verified for this exercise and your current equipment. "
+                            + "Do not add repetitions indefinitely or change leverage, range or load on your own. Keep the current variation and prescribed tempo unchanged; a coach must confirm the next step or it must first be added to the reviewed catalogue.",
+                        )
                 prescription["adjustment_note"] = (
                     (prescription.get("adjustment_note", "") + " ") + prescription["variation_progression_guidance"]
                 ).strip()

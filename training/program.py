@@ -1558,7 +1558,13 @@ def generate_program(
         None,
     ) if camera_coordination_observed else None
 
-    def safe_references(values: list[str], current_id: str, current_pattern: str) -> list[str]:
+    def safe_references(
+        values: list[str],
+        current_id: str,
+        current_pattern: str,
+        *,
+        manual_progression: bool = False,
+    ) -> list[str]:
         resolved = []
         compatible_patterns = {current_pattern}
         if current_pattern in {"anti_rotation", "trunk_stability"}:
@@ -1619,6 +1625,33 @@ def generate_program(
                 continue
             if reference["equipment_any"] and not set(reference["equipment_any"]).intersection(available):
                 continue
+            if manual_progression:
+                source = next((item for item in reference_catalogue if item["id"] == current_id), None)
+                allowed_roles = {source.get("training_role")} if source else set()
+                if source and source.get("training_role") == "mobility":
+                    allowed_roles.add("main")
+                if (
+                    reference.get("catalogue_status") != "active"
+                    or reference.get("training_role") not in allowed_roles
+                    or level_rank_for_selection.get(reference.get("level"), 99) > target_level_for_selection
+                    or reference.get("review_status_en") not in {"reviewed", "approved"}
+                    or reference.get("technique_review_status") not in {"reviewed", "approved"}
+                    or reference.get("safety_review_status") not in {"reviewed", "approved"}
+                    or reference.get("guidance_review", {}).get("en", {}).get("status") not in {"reviewed", "approved"}
+                ):
+                    continue
+                goal_compatibility = {
+                    "strength_hypertrophy": {"strength", "hypertrophy", "general_fitness"},
+                    "strength": {"strength", "general_fitness"},
+                    "hypertrophy": {"hypertrophy", "general_fitness"},
+                    "fat_loss": {"fat_loss", "strength", "hypertrophy", "general_fitness", "functional"},
+                    "functional": {"functional", "general_fitness", "strength", "hypertrophy", "mobility"},
+                    "mobility": {"mobility", "functional", "general_fitness"},
+                    "endurance": {"endurance", "functional", "general_fitness"},
+                }
+                compatible_goals = goal_compatibility.get(planning_goal, {planning_goal})
+                if not compatible_goals.intersection(reference.get("goals", [])):
+                    continue
             if reference["name"] not in resolved:
                 resolved.append(reference["name"])
         return resolved
@@ -2821,6 +2854,22 @@ def generate_program(
                 candidate["id"],
                 effective_pattern,
             )
+            # Keep descriptive, manually reviewed steps distinct from links to
+            # another catalogue exercise. They may be suggested for coach/user
+            # confirmation, but must never trigger an automatic exercise swap.
+            progression_id_values = set(candidate.get("progression_ids") or [])
+            manual_progression_values = [
+                value for value in (candidate.get("progressions") or [])
+                if value not in progression_id_values
+                and value not in reference_by_name
+                and not any(item["id"] == value for item in reference_catalogue)
+            ]
+            manual_progression_notes = safe_references(
+                manual_progression_values,
+                candidate["id"],
+                effective_pattern,
+                manual_progression=True,
+            )
             alternatives = [
                 value for value in safe_references(candidate["alternatives"], candidate["id"], effective_pattern)
                 if value not in regressions
@@ -2833,6 +2882,51 @@ def generate_program(
                 else "hip_extension" if effective_pattern == "hip_extension"
                 else "accessory" if candidate["single_joint"]
                 else "compound"
+            )
+            # Only implements whose actual kilogram load is captured per set
+            # count as an automatic load-progression path. Band tension is a
+            # manually confirmed resistance change, not a kg-based load record.
+            external_load_implements = {
+                "barbell", "dumbbell", "kettlebell",
+                "weight_plate", "household_load", "backpack",
+            }
+            has_external_load_step = bool(external_load_implements & set(selected_equipment))
+            has_catalogue_variant_step = bool(candidate.get("progression_ids"))
+            execution_parameters = candidate.get("execution_parameters", {})
+            parameterized_steps = {
+                key: {
+                    "allowed": value.get("allowed", []),
+                    "default": value.get("default"),
+                    "readiness_requirement": value.get("single_leg_readiness") or value.get("readiness_requirement"),
+                }
+                for key, value in execution_parameters.items()
+                if isinstance(value, dict) and len(value.get("allowed", [])) > 1
+            } if isinstance(execution_parameters, dict) else {}
+            progression_order = [
+                "najprej postopno dodaj ponovitve znotraj predpisanega razpona",
+            ]
+            if has_external_load_step:
+                progression_order.append(
+                    "nato dodaj najmanjši razpoložljivi zunanji upor, če ostaneta tehnika in predpisani RIR ustrezna"
+                )
+            if has_catalogue_variant_step:
+                progression_order.append(
+                    "nato uporabi samo naslednjo javno aktivno, strokovno pregledano različico, ki ustreza cilju, ravni in opremi"
+                )
+            elif parameterized_steps:
+                progression_order.append(
+                    "spremeni parameter izvedbe samo po izrecni potrditvi posebnega kriterija pripravljenosti"
+                )
+            elif manual_progression_notes:
+                progression_order.append(
+                    "kataloški opis uporabi samo kot ročno potrjen korak; ne spreminjaj vaje ali upora samodejno"
+                )
+            else:
+                progression_order.append(
+                    "če ni potrjene naslednje različice ali varnega dodatnega bremena, ohrani vajo; ne izmišljaj zahtevnejše različice"
+                )
+            progression_order.append(
+                "spreminjaj samo eno glavno spremenljivko naenkrat"
             )
             selected.append({
                 "exercise_id": candidate["id"],
@@ -2899,6 +2993,7 @@ def generate_program(
                 "warnings_sl": candidate["warnings"],
                 "regressions": regressions,
                 "progressions": progressions,
+                "manual_progression_notes": manual_progression_notes,
                 "alternatives": alternatives,
                 # Machine-readable coaching criteria keep the progression logic
                 # available to the application even when the UI stays minimal.
@@ -2917,12 +3012,15 @@ def generate_program(
                         "enak uspeh se ponovi na najmanj dveh izpostavitvah in regeneracija je ustrezna",
                         "ni bolečine ali novega zaskrbljujočega simptoma",
                     ],
-                    "progression_order": [
-                        "najprej postopno dodaj ponovitve znotraj predpisanega razpona",
-                        "nato dodaj majhno obremenitev, če je na voljo in varna",
-                        "sicer uporabi naslednjo preverjeno progresijo iz kataloga",
-                        "spreminjaj samo eno glavno spremenljivko naenkrat",
-                    ],
+                    "progression_order": progression_order,
+                    "progression_capabilities": {
+                        "repetition_step": True,
+                        "external_load_step": has_external_load_step,
+                        "verified_catalogue_variant": has_catalogue_variant_step,
+                        "parameterized_execution_step": bool(parameterized_steps),
+                        "manual_catalogue_step": bool(manual_progression_notes),
+                        "parameterized_steps": parameterized_steps,
+                    },
                     "regressions": regressions,
                     "progressions": progressions,
                 },

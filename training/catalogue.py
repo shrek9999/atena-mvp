@@ -225,6 +225,20 @@ def validate_catalogue(exercises: object) -> None:
             target = by_id.get(target_id)
             if target is None:
                 raise CatalogueValidationError(f"{exercise['id']}: progression_ids vsebuje neznan ID {target_id}.")
+            if target.get("catalogue_status") != "active":
+                raise CatalogueValidationError(
+                    f"{exercise['id']}: avtomatska progresija {target_id} ni javno aktivna vaja."
+                )
+            target_review = target.get("guidance_review", {}).get("en", {})
+            if (
+                target.get("review_status_en") not in {"reviewed", "approved"}
+                or target.get("technique_review_status") not in {"reviewed", "approved"}
+                or target.get("safety_review_status") not in {"reviewed", "approved"}
+                or target_review.get("status") not in {"reviewed", "approved"}
+            ):
+                raise CatalogueValidationError(
+                    f"{exercise['id']}: avtomatska progresija {target_id} nima potrjenih angleških navodil, tehnike in varnosti."
+                )
             source_role = exercise.get("training_role")
             target_role = target.get("training_role")
             allowed_target_roles = {source_role}

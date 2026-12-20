@@ -63,6 +63,11 @@ def test_runtime_progression_selector_skips_main_to_mobility_role_mismatch(monke
         "equipment": ["bodyweight"],
         "equipment_any": [],
         "unilateral": False,
+        "catalogue_status": "active",
+        "review_status_en": "reviewed",
+        "technique_review_status": "reviewed",
+        "safety_review_status": "reviewed",
+        "guidance_review": {"en": {"status": "reviewed"}},
     }
     monkeypatch.setattr(engine, "get_exercise", lambda item_id: source if item_id == "test_main" else target)
     profile = {"goal": "strength_hypertrophy", "experience": "beginner", "equipment": ["bodyweight"]}
@@ -124,6 +129,39 @@ def test_bodyweight_glute_bridge_uses_a_single_leg_execution_parameter_not_a_new
     # The legacy long-lever variant remains available internally, not as the
     # default progression presented to every bodyweight user.
     assert get_exercise("long_lever_glute_bridge")["catalogue_status"] == "internal_support"
+
+    program = {"sessions": [{"exercises": [{
+        "exercise_id": "glute_bridge",
+        "name": "Most za zadnjico",
+        "pattern": "hip_extension",
+        "reps_per_side": False,
+        "prescription": {"sets": 3, "reps": "10–15", "tempo": "2–1–1–0", "rir": 3},
+    }]}]}
+    updated = apply_exercise_progression(
+        program,
+        [{
+            "exercise_id": "glute_bridge",
+            "decision": "progress_variation",
+            "reason": "Two high-quality exposures.",
+            "recent_execution_quality": "controlled",
+            "recent_range_control": "maintained",
+        }],
+        profile=beginner,
+        capacity_ready_patterns=set(),
+    )
+    exercise_result = updated["sessions"][0]["exercises"][0]
+    prescription = exercise_result["prescription"]
+    assert exercise_result["exercise_id"] == "glute_bridge"
+    assert exercise_result["reps_per_side"] is False
+    assert prescription["execution_parameter_progression"] == {
+        "parameter": "leg_mode",
+        "current": "bilateral",
+        "suggested": "single_leg",
+        "automatic": False,
+        "requires_user_confirmation": "pelvic_and_trunk_control",
+    }
+    assert "medenico in trup" in prescription["variation_progression_guidance_sl"]
+    assert "pelvis and trunk" in prescription["variation_progression_guidance_en"]
 
 
 def test_heel_elevated_squat_keeps_its_support_until_user_confirms_it_is_no_longer_needed():
@@ -650,11 +688,54 @@ def test_recommendations_are_applied_to_matching_exercises_only():
     ]
     result = apply_exercise_progression(program, recommendations)
     squat, push = result["sessions"][0]["exercises"]
-    assert squat["prescription"]["reps"] == "10–12"
+    assert squat["prescription"]["reps"] == "9–12"
     assert push["prescription"]["reps"] == "7–11"
+    assert "eno ponovitev na serijo" in squat["prescription"]["adjustment_note_sl"]
+    assert "one rep per set" in squat["prescription"]["adjustment_note_en"]
+    assert "zmanjšaš cilj" in push["prescription"]["adjustment_note_sl"]
+    assert "Reduce the target" in push["prescription"]["adjustment_note_en"]
     assert squat["prescription"]["sets"] == 3
     assert push["prescription"]["sets"] == 3
     assert squat["prescription"]["exercise_progression"]["automatic_load_change"] is False
+
+
+def test_rep_progression_preserves_valid_ranges_without_collapsing_them():
+    cases = {
+        "8–12": "9–12",
+        "12–20": "13–20",
+        "6–8": "7–8",
+        "10–15": "11–15",
+        "12–15": "13–15",
+    }
+    for original, expected in cases.items():
+        program = {"sessions": [{"exercises": [{
+            "exercise_id": "test_exercise",
+            "prescription": {"sets": 3, "reps": original, "rir": 3},
+        }]}]}
+        apply_exercise_progression(
+            program,
+            [{"exercise_id": "test_exercise", "decision": "add_repetitions", "reason": "positive response"}],
+        )
+        assert program["sessions"][0]["exercises"][0]["prescription"]["reps"] == expected
+
+
+def test_load_progression_does_not_restart_below_the_exercise_rep_range():
+    cases = {
+        "8–12": "10–12",
+        "12–20": "12–20",
+        "6–8": "6–8",
+        "10–15": "10–15",
+    }
+    for original, expected in cases.items():
+        program = {"sessions": [{"exercises": [{
+            "exercise_id": "test_exercise",
+            "prescription": {"sets": 3, "reps": original, "rir": 3},
+        }]}]}
+        apply_exercise_progression(
+            program,
+            [{"exercise_id": "test_exercise", "decision": "increase_load", "recent_load_kg": 20, "reason": "top range twice"}],
+        )
+        assert program["sessions"][0]["exercises"][0]["prescription"]["reps"] == expected
 
 
 def test_load_increase_recommendation_is_applied_as_guidance_without_inventing_a_new_load():
@@ -697,6 +778,35 @@ def test_no_load_progression_returns_a_small_variation_step_without_automatic_ex
     assert "Ne dodajaj ponovitev v nedogled" in exercise_item["prescription"]["variation_progression_guidance"]
     assert exercise_item["prescription"]["variation_progression_guidance_sl"] == exercise_item["prescription"]["variation_progression_guidance"]
     assert exercise_item["prescription"]["variation_progression_guidance_en"]
+    assert "ne spreminjaj sam/-a" in exercise_item["prescription"]["variation_progression_guidance_sl"]
+    assert "Do not add repetitions indefinitely" in exercise_item["prescription"]["variation_progression_guidance_en"]
+    assert "zunanji dodatek bremena" not in exercise_item["prescription"]["variation_progression_guidance_sl"]
+
+
+def test_manual_catalogue_progression_is_suggested_but_never_applied_automatically():
+    program = {"sessions": [{"exercises": [{
+        "exercise_id": "push_up",
+        "name": "Skleca",
+        "pattern": "horizontal_push",
+        "manual_progression_notes": ["Skleca z nogami na povišani opori"],
+        "prescription": {"sets": 3, "reps": "8–12", "tempo": "2–1–1–0", "rir": 3},
+    }]}]}
+    updated = apply_exercise_progression(
+        program,
+        [{
+            "exercise_id": "push_up",
+            "decision": "progress_variation",
+            "reason": "Two high-quality exposures.",
+        }],
+        profile={"goal": "strength_hypertrophy", "experience": "intermediate", "equipment": ["bodyweight", "household_support"]},
+        capacity_ready_patterns={"horizontal_push"},
+    )
+    exercise_result = updated["sessions"][0]["exercises"][0]
+    assert exercise_result["exercise_id"] == "push_up"
+    assert exercise_result["prescription"]["exercise_progression"]["automatic_variant_change"] is False
+    assert "Skleca z nogami na povišani opori" in exercise_result["prescription"]["variation_progression_guidance_sl"]
+    assert "ročno potrditev" in exercise_result["prescription"]["variation_progression_guidance_sl"]
+    assert "manual confirmation" in exercise_result["prescription"]["variation_progression_guidance_en"]
 
 
 def test_incomplete_sessions_are_not_used_as_progression_exposures():

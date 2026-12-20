@@ -144,6 +144,26 @@ def test_progression_ids_reject_unknown_and_cross_pattern_targets():
         validate_catalogue(records)
 
 
+def test_progression_ids_reject_non_active_or_unreviewed_targets():
+    records = load_catalogue()
+    by_id = {item["id"]: item for item in records}
+    source = by_id["air_squat"]
+    target = by_id["squat_goblet"]
+    source["progression_ids"] = ["squat_goblet"]
+    target["catalogue_status"] = "internal_support"
+    with pytest.raises(CatalogueValidationError, match="ni javno aktivna"):
+        validate_catalogue(records)
+
+    records = load_catalogue()
+    by_id = {item["id"]: item for item in records}
+    by_id["air_squat"]["progression_ids"] = ["squat_goblet"]
+    by_id["squat_goblet"]["review_status"] = "needs_review"
+    by_id["squat_goblet"]["review_status_en"] = "needs_review"
+    by_id["squat_goblet"]["guidance_review"]["en"]["status"] = "needs_review"
+    with pytest.raises(CatalogueValidationError, match="nima potrjenih angleških navodil"):
+        validate_catalogue(records)
+
+
 def test_progression_ids_reject_main_to_mobility_role_transition():
     records = load_catalogue()
     chair_sit = next(item for item in records if item["id"] == "chair_sit_to_stand")
@@ -552,10 +572,11 @@ def test_every_exercise_has_reviewed_canonical_english_and_explicit_pending_slov
 
 def test_language_specific_catalogue_filter_excludes_unreviewed_guidance(tmp_path):
     records = load_catalogue()
-    blocked_id = records[0]["id"]
-    records[0]["review_status"] = "needs_review"
-    records[0]["review_status_en"] = "needs_review"
-    records[0]["guidance_review"]["en"]["status"] = "needs_review"
+    blocked_id = "glute_bridge"
+    blocked = next(item for item in records if item["id"] == blocked_id)
+    blocked["review_status"] = "needs_review"
+    blocked["review_status_en"] = "needs_review"
+    blocked["guidance_review"]["en"]["status"] = "needs_review"
     path = tmp_path / "exercises.json"
     path.write_text(json.dumps(records, ensure_ascii=False), encoding="utf-8")
 
