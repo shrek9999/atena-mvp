@@ -144,6 +144,24 @@ def test_progression_ids_reject_unknown_and_cross_pattern_targets():
         validate_catalogue(records)
 
 
+def test_progression_ids_reject_non_active_or_unreviewed_targets():
+    records = load_catalogue()
+    by_id = {item["id"]: item for item in records}
+    source = by_id["air_squat"]
+    target = by_id["squat_goblet"]
+    source["progression_ids"] = ["squat_goblet"]
+    target["catalogue_status"] = "internal_support"
+    with pytest.raises(CatalogueValidationError, match="ni javno aktivna"):
+        validate_catalogue(records)
+
+    records = load_catalogue()
+    by_id = {item["id"]: item for item in records}
+    by_id["air_squat"]["progression_ids"] = ["squat_goblet"]
+    by_id["squat_goblet"]["guidance_review"]["en"]["status"] = "needs_review"
+    with pytest.raises(CatalogueValidationError, match="nima potrjenih angleških navodil"):
+        validate_catalogue(records)
+
+
 def test_progression_ids_reject_main_to_mobility_role_transition():
     records = load_catalogue()
     chair_sit = next(item for item in records if item["id"] == "chair_sit_to_stand")
