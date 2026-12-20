@@ -752,10 +752,10 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
                         prescription, "variation_progression_guidance",
                         "Dve kakovostni izpostavitvi sta pokazali možnost napredovanja. "
                         + (f"Možna naslednja različica, ki ustreza tvoji opremi: {next_step_sl}. " if next_step_sl else "Naslednja različica še ni potrjena za tvojo opremo in pripravljenost. ")
-                        + "Ne dodajaj ponovitev v nedogled; tempo ostane nespremenjen. Spremeni samo eno glavno spremenljivko. Samodejna sprememba počaka, dokler niso potrjeni vsi kriteriji.",
+                        + "Ne dodajaj ponovitev v nedogled; ne spreminjaj sam/-a vzvoda, amplitude ali bremena. Predpisani tempo ostane nespremenjen. Spremeni samo eno glavno spremenljivko šele po potrditvi vseh kriterijev.",
                         "Two quality exposures suggest that progression may be appropriate. "
                         + (f"A possible next variation matching your equipment is: {next_step_en}. " if next_step_en else "A suitable next variation is not yet confirmed for your equipment and readiness. ")
-                        + "Do not add repetitions indefinitely; change only one main variable. Automatic changes wait until all criteria are confirmed.",
+                        + "Do not add repetitions indefinitely or change leverage, range or load on your own. Keep the prescribed tempo unchanged. Change only one main variable after all criteria are confirmed.",
                     )
                 elif next_variant is not None:
                     selected_variant_id = next_variant["id"]
@@ -813,17 +813,17 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
                         _set_localized_field(
                             prescription, "variation_progression_guidance",
                             "Kataloški opis navaja možen naslednji korak: " + next_step + ". "
-                            + "To je priporočilo za ročno potrditev, ne samodejna sprememba. Pred izvedbo potrdi ustrezno opremo, pripravljenost in nadzor tehnike; spreminjaj samo eno glavno spremenljivko.",
+                            + "To je priporočilo za ročno potrditev, ne samodejna sprememba. Pred izvedbo potrdi ustrezno opremo, pripravljenost in nadzor tehnike; predpisani tempo ostane nespremenjen, spreminjaj samo eno glavno spremenljivko.",
                             "The catalogue lists a possible next step: " + next_step + ". "
-                            + "This is a recommendation for manual confirmation, not an automatic change. Confirm equipment, readiness and technique control before using it; change only one main variable.",
+                            + "This is a recommendation for manual confirmation, not an automatic change. Confirm equipment, readiness and technique control before using it; keep the prescribed tempo unchanged and change only one main variable.",
                         )
                     else:
                         _set_localized_field(
                             prescription, "variation_progression_guidance",
                             "Dosegel/-la si zgornjo mejo ponovitev, vendar za to vajo in tvojo trenutno opremo ni potrjena naslednja različica. "
-                            + "Ne dodajaj ponovitev v nedogled in ne spreminjaj sam/-a vzvoda, amplitude ali bremena. Ohrani trenutno različico in tempo; naslednji korak mora trener potrditi ali pa ga je treba najprej dodati v strokovno pregledan katalog.",
+                            + "Ne dodajaj ponovitev v nedogled in ne spreminjaj sam/-a vzvoda, amplitude ali bremena. Ohrani trenutno različico; predpisani tempo ostane nespremenjen. Naslednji korak mora trener potrditi ali pa ga je treba najprej dodati v strokovno pregledan katalog.",
                             "You reached the top of the rep range, but no next variation is verified for this exercise and your current equipment. "
-                            + "Do not add repetitions indefinitely or change leverage, range or load on your own. Keep the current variation and tempo; a coach must confirm the next step or it must first be added to the reviewed catalogue.",
+                            + "Do not add repetitions indefinitely or change leverage, range or load on your own. Keep the current variation and prescribed tempo unchanged; a coach must confirm the next step or it must first be added to the reviewed catalogue.",
                         )
                 prescription["adjustment_note"] = (
                     (prescription.get("adjustment_note", "") + " ") + prescription["variation_progression_guidance"]
