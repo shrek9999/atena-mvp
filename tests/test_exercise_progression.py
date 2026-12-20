@@ -63,6 +63,11 @@ def test_runtime_progression_selector_skips_main_to_mobility_role_mismatch(monke
         "equipment": ["bodyweight"],
         "equipment_any": [],
         "unilateral": False,
+        "catalogue_status": "active",
+        "review_status_en": "reviewed",
+        "technique_review_status": "reviewed",
+        "safety_review_status": "reviewed",
+        "guidance_review": {"en": {"status": "reviewed"}},
     }
     monkeypatch.setattr(engine, "get_exercise", lambda item_id: source if item_id == "test_main" else target)
     profile = {"goal": "strength_hypertrophy", "experience": "beginner", "equipment": ["bodyweight"]}
@@ -124,6 +129,39 @@ def test_bodyweight_glute_bridge_uses_a_single_leg_execution_parameter_not_a_new
     # The legacy long-lever variant remains available internally, not as the
     # default progression presented to every bodyweight user.
     assert get_exercise("long_lever_glute_bridge")["catalogue_status"] == "internal_support"
+
+    program = {"sessions": [{"exercises": [{
+        "exercise_id": "glute_bridge",
+        "name": "Most za zadnjico",
+        "pattern": "hip_extension",
+        "reps_per_side": False,
+        "prescription": {"sets": 3, "reps": "10–15", "tempo": "2–1–1–0", "rir": 3},
+    }]}]}
+    updated = apply_exercise_progression(
+        program,
+        [{
+            "exercise_id": "glute_bridge",
+            "decision": "progress_variation",
+            "reason": "Two high-quality exposures.",
+            "recent_execution_quality": "controlled",
+            "recent_range_control": "maintained",
+        }],
+        profile=beginner,
+        capacity_ready_patterns=set(),
+    )
+    exercise_result = updated["sessions"][0]["exercises"][0]
+    prescription = exercise_result["prescription"]
+    assert exercise_result["exercise_id"] == "glute_bridge"
+    assert exercise_result["reps_per_side"] is False
+    assert prescription["execution_parameter_progression"] == {
+        "parameter": "leg_mode",
+        "current": "bilateral",
+        "suggested": "single_leg",
+        "automatic": False,
+        "requires_user_confirmation": "pelvic_and_trunk_control",
+    }
+    assert "medenico in trup" in prescription["variation_progression_guidance_sl"]
+    assert "pelvis and trunk" in prescription["variation_progression_guidance_en"]
 
 
 def test_heel_elevated_squat_keeps_its_support_until_user_confirms_it_is_no_longer_needed():
