@@ -154,9 +154,9 @@
     ],
     "catalogue_status": "active",
     "unilateral": false,
-    "range_of_motion_en": "Descend only as far as you can keep the whole foot supported, the knees tracking in line with the feet, and the trunk controlled. Reverse the movement without bouncing or gaining extra depth by losing spinal or pelvic position.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Lower the goblet between the thighs until the deepest position you can repeat with both feet fully supported, knees tracking with the feet and the trunk braced. Keep the weight close to the chest; stop the descent before the heels lift, the knees collapse inward or the pelvis and spine lose control. Stand through the whole foot without bouncing.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "back_squat",
@@ -296,9 +296,9 @@
     "localization_status": "needs_review",
     "catalogue_status": "active",
     "unilateral": false,
-    "range_of_motion_en": "Descend only as far as you can keep the whole foot supported, the knees tracking in line with the feet, and the trunk controlled. Reverse the movement without bouncing or gaining extra depth by losing spinal or pelvic position.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Descend with the bar secured across the upper back until the deepest position at which the whole foot remains loaded, the knees track with the feet and the trunk stays braced. Thighs near parallel are a reference, not a compulsory depth. Reverse smoothly; reduce depth or raise the start standard if spinal or pelvic position changes.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "front_squat",
@@ -433,9 +433,9 @@
     "localization_status": "needs_review",
     "catalogue_status": "active",
     "unilateral": false,
-    "range_of_motion_en": "Descend only as far as you can keep the whole foot supported, the knees tracking in line with the feet, and the trunk controlled. Reverse the movement without bouncing or gaining extra depth by losing spinal or pelvic position.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Descend while maintaining the front-rack shelf, lifted elbows and an upright, braced trunk. Use the deepest repeatable position in which the whole foot stays grounded and the knees track with the feet; stop before the elbows drop or the trunk folds. Drive up without bouncing out of the bottom.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "split_squat",
@@ -582,9 +582,9 @@
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
     "catalogue_status": "active",
-    "range_of_motion_en": "Lower through the deepest range in which the working foot remains stable, the knee tracks with the foot, and the pelvis stays controlled. Use a shorter step or reduced depth if balance or alignment is lost; return smoothly without bouncing.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Lower vertically until the rear knee approaches the floor or until the front foot, knee and pelvis can no longer remain controlled. Keep both feet planted on separate tracks and the front knee aligned with the foot. Shorten the depth or stance if balance or pelvic control is lost; rise smoothly through the front leg.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "supported_split_squat",
@@ -736,9 +736,9 @@
     "localization_status": "needs_review",
     "demonstration_reference_id": "split_squat",
     "catalogue_status": "active",
-    "range_of_motion_en": "Lower through the deepest range in which the working foot remains stable, the knee tracks with the foot, and the pelvis stays controlled. Use a shorter step or reduced depth if balance or alignment is lost; return smoothly without bouncing.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Lower the rear knee toward the floor through the deepest range that keeps the front foot planted and pelvis level. Use the hand support only to steady balance, not to pull the body upward. Increase hand assistance or shorten the range if the knee, foot or trunk loses control.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "reverse_lunge",
@@ -880,9 +880,9 @@
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
     "catalogue_status": "active",
-    "range_of_motion_en": "Lower through the deepest range in which the working foot remains stable, the knee tracks with the foot, and the pelvis stays controlled. Use a shorter step or reduced depth if balance or alignment is lost; return smoothly without bouncing.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Step back far enough to keep a stable base, then lower the rear knee toward the floor while the front foot stays planted and the front knee tracks with the foot. Stop before balance shifts or the pelvis rotates; push through the front foot to return without using a sudden push from the rear leg.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "forward_lunge",
@@ -1024,9 +1024,9 @@
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
     "catalogue_status": "active",
-    "range_of_motion_en": "Lower through the deepest range in which the working foot remains stable, the knee tracks with the foot, and the pelvis stays controlled. Use a shorter step or reduced depth if balance or alignment is lost; return smoothly without bouncing.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Step forward and absorb the landing by bending both knees until the rear knee approaches the floor or the front foot and knee reach their controlled limit. Keep the front heel grounded and pelvis steady. Shorten the step or depth if braking becomes uncontrolled; push back to the start without bouncing.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "rear_foot_elevated_split_squat",
@@ -1169,9 +1169,9 @@
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
     "catalogue_status": "active",
-    "range_of_motion_en": "Lower through the deepest range in which the working foot remains stable, the knee tracks with the foot, and the pelvis stays controlled. Use a shorter step or reduced depth if balance or alignment is lost; return smoothly without bouncing.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Lower the rear knee toward the floor while the front foot remains fully supported and the pelvis stays square. Use only enough rear-foot elevation to maintain balance and control; stop before the front heel lifts, the pelvis rotates or the trunk collapses. Reduce the elevation or depth if needed.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "atg_split_squat",
@@ -1315,9 +1315,9 @@
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
     "catalogue_status": "active",
-    "range_of_motion_en": "Lower through the deepest range in which the working foot remains stable, the knee tracks with the foot, and the pelvis stays controlled. Use a shorter step or reduced depth if balance or alignment is lost; return smoothly without bouncing.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Lower under control while allowing the front knee to travel forward over the toes as ankle mobility permits and the heel remains grounded. Continue only while the foot, knee and pelvis stay aligned and symptoms do not increase. Use support or a shorter range first; do not force the deepest position.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "romanian_deadlift",
@@ -1464,9 +1464,9 @@
     "localization_status": "needs_review",
     "catalogue_status": "active",
     "unilateral": false,
-    "range_of_motion_en": "Hinge back and lower the load close to the legs until the hamstrings limit further hip flexion while the spine remains controlled; do not use floor contact as the depth target.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Push the hips back and lower the load close along the thighs and shins until hamstring tension limits further hip flexion without spinal movement. Keep the knees softly bent and the trunk fixed; floor contact is not the depth target. Reverse by extending the hips without leaning back.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "deadlift",
@@ -1609,9 +1609,9 @@
     "localization_status": "needs_review",
     "catalogue_status": "active",
     "unilateral": false,
-    "range_of_motion_en": "Lift from the set starting position to a tall, controlled standing position, then lower the bar to the floor while maintaining the same spinal control and keeping it close to the body. Raise the start height if the floor position cannot be reached without compensation.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "From the chosen start height, lift the bar close to the legs until hips and knees reach a tall standing position without leaning back. Lower along the same path while keeping the trunk braced. Raise the bar on blocks if reaching the floor requires spinal rounding or loss of balance.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "hip_thrust",
@@ -1746,9 +1746,9 @@
     "localization_status": "needs_review",
     "catalogue_status": "active",
     "unilateral": false,
-    "range_of_motion_en": "Lower the pelvis under control, then extend the hips until the trunk and thighs align. Do not gain extra height by arching the lower back.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Lower the pelvis until the hips flex through a comfortable, controlled range while the ribs and pelvis remain stacked. Extend the hips until the trunk and thighs align; stop before the lower back arches or the ribs flare. Reduce the top or bottom range if the bench position or control changes.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "push_up",
@@ -1846,7 +1846,7 @@
     "alternatives_en": [
       "dumbbell_bench_press"
     ],
-    "range_of_motion_en": "Lower your chest towards the floor or support through the greatest range in which you can maintain trunk stability and shoulder-blade control. Choose a support height that matches your current ability; lower it gradually as the movement becomes repeatable.",
+    "range_of_motion_en": "Lower the chest toward the floor or stable hand support until the deepest position that preserves a straight body line and controlled shoulder blades. Keep the elbows and shoulders moving smoothly; stop before the hips sag, the shoulders collapse or the head reaches forward. Raise the hand support to reduce depth and difficulty.",
     "canonical_language": "en",
     "review_status": "reviewed",
     "technique_review_status": "reviewed",
@@ -1890,7 +1890,9 @@
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
     "catalogue_status": "active",
-    "unilateral": false
+    "unilateral": false,
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "dumbbell_bench_press",
@@ -1983,7 +1985,7 @@
     "alternatives_en": [
       "push_up"
     ],
-    "range_of_motion_en": "Lower the dumbbells to a depth at which you can maintain shoulder-blade and shoulder control. Use the full pain-free range available to you; do not restrict it unnecessarily.",
+    "range_of_motion_en": "Lower both dumbbells beside the chest until the upper arms reach the deepest position that keeps the shoulders comfortable and the shoulder blades stable on the bench. Keep wrists stacked over elbows; do not force the elbows below the torso. Shorten the descent or use a lighter load if the shoulders roll forward.",
     "canonical_language": "en",
     "review_status": "reviewed",
     "technique_review_status": "reviewed",
@@ -2025,7 +2027,9 @@
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
     "catalogue_status": "active",
-    "unilateral": false
+    "unilateral": false,
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "barbell_bench_press",
@@ -2170,9 +2174,9 @@
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
     "catalogue_status": "active",
-    "range_of_motion_en": "Lower the bar toward the mid-chest to the deepest position at which the shoulder blades remain set and the wrists stay over the elbows; press to controlled elbow extension without bouncing.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Lower the bar toward the mid-chest until the upper arms reach the deepest controlled position with shoulder blades stable and wrists stacked over elbows. Touch lightly only if this position is comfortable; do not bounce. Press to controlled elbow extension without losing shoulder or trunk position.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "overhead_press",
@@ -2272,7 +2276,7 @@
     "alternatives_en": [
       "Incline barbell press"
     ],
-    "range_of_motion_en": "Press the load overhead as far as your pain-free shoulder mobility allows while keeping your trunk stable. Do not compensate for limited mobility by excessively arching your lower back or flaring your ribs.",
+    "range_of_motion_en": "Press from shoulder height to the highest position available without pain or trunk compensation, ideally with the arms aligned overhead. Keep ribs over pelvis and avoid leaning back or flaring the ribs to gain range. Shorten the top range or reduce load if the shoulders or trunk cannot stay controlled.",
     "canonical_language": "en",
     "review_status": "reviewed",
     "technique_review_status": "reviewed",
@@ -2314,7 +2318,9 @@
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
     "catalogue_status": "active",
-    "unilateral": false
+    "unilateral": false,
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "pull_up",
@@ -2451,9 +2457,9 @@
     "localization_status": "needs_review",
     "catalogue_status": "active",
     "unilateral": false,
-    "range_of_motion_en": "Start from a controlled hang and pull until the chin clears the bar without craning the neck or swinging; lower to straight elbows only while the shoulders remain controlled.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Begin from a controlled hang with the shoulders active, then pull until the chin clears the bar without reaching the neck forward or swinging. Lower toward straight elbows only as far as the shoulders remain controlled. Use assistance or a shorter range if the bottom position cannot be controlled.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "one_arm_row",
@@ -2592,9 +2598,9 @@
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
     "catalogue_status": "internal_support",
-    "range_of_motion_en": "Pull the elbow toward the hip until the shoulder blade moves back without rotating the trunk; lower to a controlled arm extension without letting the shoulder collapse forward.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "From a supported hip hinge, let the arm reach down until the shoulder blade moves forward naturally without rounding or rotating the trunk. Pull the elbow toward the hip until the shoulder blade moves back, then lower to the same controlled reach. Reduce load or range if the torso rotates or the shoulder rolls forward.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "farmer_carry",
@@ -3824,9 +3830,9 @@
     "localization_status": "needs_review",
     "catalogue_status": "active",
     "unilateral": false,
-    "range_of_motion_en": "Descend only as far as you can keep the whole foot supported, the knees tracking in line with the feet, and the trunk controlled. Reverse the movement without bouncing or gaining extra depth by losing spinal or pelvic position.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Hold one dumbbell at each shoulder and descend until the deepest repeatable position that keeps both feet grounded, knees tracking with the feet and elbows in a stable front-rack position. Stop before the trunk folds or the weights drift forward. Reduce depth or load if the rack position changes.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "glute_bridge",
@@ -3974,9 +3980,9 @@
       }
     },
     "unilateral": false,
-    "range_of_motion_en": "Lower the pelvis toward the floor and lift until the hips are extended, stopping before the lower back arches or the ribs flare.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Lower the pelvis toward the floor while keeping the feet planted, then lift until the hips are extended and the trunk aligns with the thighs. Stop before the lower back arches or ribs flare; adjust foot position or shorten the lift if the movement shifts into the lumbar spine.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "dumbbell_floor_press",
@@ -4070,7 +4076,7 @@
       "push_up",
       "dumbbell_bench_press"
     ],
-    "range_of_motion_en": "The range is limited by your upper arms contacting the floor. When equipment and ability allow, prefer a push-up with an adjusted support height or a dumbbell press on a stable bench.",
+    "range_of_motion_en": "Lower the dumbbells until the upper arms make a gentle contact with the floor, keeping wrists over elbows and shoulders controlled. The floor defines the lower limit; do not bounce the arms off it. Use a shorter range if shoulder discomfort occurs and do not try to extend below the floor.",
     "canonical_language": "en",
     "review_status": "reviewed",
     "technique_review_status": "reviewed",
@@ -4112,7 +4118,9 @@
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
     "catalogue_status": "active",
-    "unilateral": false
+    "unilateral": false,
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "band_row",
@@ -4256,9 +4264,9 @@
     "localization_status": "needs_review",
     "catalogue_status": "active",
     "unilateral": false,
-    "range_of_motion_en": "Pull the hands toward the torso until the shoulder blades move back without leaning or rotating; return to a controlled reach without losing trunk position.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Reach forward until the arms are extended and the shoulder blades move naturally without losing trunk position. Pull the hands toward the torso until the shoulder blades draw back, without leaning or rotating. Adjust band tension or distance so both the reach and finish remain controlled.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "dumbbell_bent_over_row",
@@ -4419,9 +4427,9 @@
       }
     },
     "unilateral": false,
-    "range_of_motion_en": "Move from a controlled reach to the strongest comfortable pulling position without rotating or swinging the trunk. Allow the shoulder blades to move naturally, and stop the pull before the shoulder or spine loses control.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Hold a fixed hip-hinge position and allow the arms to reach beneath the shoulders without rounding the back. Row the dumbbells toward the lower ribs or hips until the elbows pass the torso only as far as the shoulder blades can move without trunk rotation. Keep the torso angle unchanged; reduce load or range if it shifts.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "band_lat_pulldown",
@@ -4560,9 +4568,9 @@
     "localization_status": "needs_review",
     "catalogue_status": "internal_support",
     "unilateral": false,
-    "range_of_motion_en": "Move from a controlled reach to the strongest comfortable pulling position without rotating or swinging the trunk. Allow the shoulder blades to move naturally, and stop the pull before the shoulder or spine loses control.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "From an overhead reach, pull the elbows down toward the sides until the hands approach the upper chest and the shoulder blades move down naturally. Keep the ribs stacked over the pelvis and avoid leaning back to finish. Shorten the overhead reach if it causes shoulder discomfort or trunk extension.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "dumbbell_deadlift",
@@ -4705,9 +4713,9 @@
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
     "catalogue_status": "active",
-    "range_of_motion_en": "Move through the hips while keeping the load close (when used) and the spine controlled. End the lowering phase when further range would require spinal movement or loss of balance; return by extending the hips without leaning back.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Lower the dumbbells along the legs by bending the hips and knees until they reach the selected start height while the spine remains controlled and the feet stay planted. Lift by extending hips and knees together; raise the start height if the weights cannot be reached without rounding the back.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "bodyweight_hip_hinge",
@@ -5104,7 +5112,7 @@
       "Goblet squat with gradually increased external load"
     ],
     "alternatives_en": [],
-    "range_of_motion_en": "Choose the deepest position you can control. Stop before your heels lift, balance shifts or your lower back rounds.",
+    "range_of_motion_en": "Lower between the hips to the deepest position that keeps both heels and forefeet grounded, knees tracking with the feet and trunk controlled. Stop before the heels rise, balance shifts or the lower back rounds. Use a shallower range or stable hand support until the movement is repeatable.",
     "canonical_language": "en",
     "review_status": "reviewed",
     "technique_review_status": "reviewed",
@@ -5152,7 +5160,9 @@
       "squat"
     ],
     "catalogue_status": "active",
-    "unilateral": false
+    "unilateral": false,
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "reaching_squat",
@@ -5301,14 +5311,16 @@
     "localization_status": "needs_review",
     "catalogue_status": "active",
     "range_of_motion": "Spusti se v nadzorovano globino, v kateri ohraniš stabilna stopala, ravnotežje in nadzor trupa. Roke iztegni naprej kot protiutež; lahek kolut uporabi samo, če izboljša nadzor, ne za dodatno obremenitev. Končaj gib pred dvigom pet, izgubo ravnotežja ali sesedanjem trupa.",
-    "range_of_motion_en": "Lower only as far as you can keep your feet stable, balance and trunk control. Reach your arms forward as a counterbalance; use a light plate only if it improves control, not to add training load. Stop before your heels lift, balance is lost or your trunk collapses.",
+    "range_of_motion_en": "Reach the arms forward as a counterbalance while lowering between the hips to the deepest position that preserves whole-foot contact and balance. Stop before the heels lift or the trunk collapses. A light plate is only a counterbalance, not a strength load; reduce depth if control is lost.",
     "range_of_motion_guidance_sl": {
       "start_position": "Začni stoje s stopali v udobni širini, trupom pod nadzorom in rokami iztegnjenimi naprej.",
       "target_range": "Spusti se samo do globine, pri kateri ohraniš stabilna stopala, ravnotežje in nadzor trupa.",
       "control_criteria": "Pete ostanejo na tleh, kolena sledijo smeri stopal, trup se ne sesede. Roke ali lahek kolut služijo kot protiutež, ne kot cilj obremenitve.",
       "adjustment": "Zmanjšaj globino ali uporabi stabilno oporo, če izgubiš ravnotežje. Kolut odstrani, če poslabša nadzor; preidi na počep z lastno težo šele, ko protiutež ni več potrebna."
     },
-    "unilateral": false
+    "unilateral": false,
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "dumbbell_squat_side",
@@ -5439,9 +5451,9 @@
     "localization_status": "needs_review",
     "catalogue_status": "legacy_inactive",
     "unilateral": false,
-    "range_of_motion_en": "Descend only as far as you can keep the whole foot supported, the knees tracking in line with the feet, and the trunk controlled. Reverse the movement without bouncing or gaining extra depth by losing spinal or pelvic position.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Hold the dumbbells at the sides and descend while keeping them close to the body and the whole foot grounded. Use the deepest repeatable range in which knees track with the feet and the trunk stays braced. Stop before the weights pull the trunk forward or spinal and pelvic control changes.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "dumbbell_squat_front_rack",
@@ -5596,9 +5608,9 @@
     "localization_status": "needs_review",
     "catalogue_status": "active",
     "unilateral": true,
-    "range_of_motion_en": "Descend only as far as you can keep the whole foot supported, the knees tracking in line with the feet, and the trunk controlled. Reverse the movement without bouncing or gaining extra depth by losing spinal or pelvic position.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Hold one dumbbell or kettlebell at the shoulder in a secure front-rack position. Descend to the deepest controlled squat while keeping the elbow and load close, the whole foot grounded and the trunk stable. Reduce depth or load if the rack position or balance changes.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "walking_lunge",
@@ -5745,9 +5757,9 @@
       "lunge"
     ],
     "catalogue_status": "active",
-    "range_of_motion_en": "Lower through the deepest range in which the working foot remains stable, the knee tracks with the foot, and the pelvis stays controlled. Use a shorter step or reduced depth if balance or alignment is lost; return smoothly without bouncing.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Take a controlled step forward and lower until the rear knee approaches the floor while the front foot remains planted and the pelvis stays level. Stand and transfer into the next step without bouncing or rushing the transition. Shorten the stride or depth if balance or knee tracking deteriorates.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "lateral_lunge",
@@ -5884,9 +5896,9 @@
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
     "catalogue_status": "legacy_inactive",
-    "range_of_motion_en": "Lower through the deepest range in which the working foot remains stable, the knee tracks with the foot, and the pelvis stays controlled. Use a shorter step or reduced depth if balance or alignment is lost; return smoothly without bouncing.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Shift the hips toward the stepping leg and bend that knee while the opposite leg lengthens. Descend only while the working heel remains grounded, the knee tracks with the foot and the pelvis stays controlled. Reduce stance width or depth if the foot rolls or the trunk twists.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "step_up",
@@ -6024,9 +6036,9 @@
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
     "catalogue_status": "active",
-    "range_of_motion_en": "Lower through the deepest range in which the working foot remains stable, the knee tracks with the foot, and the pelvis stays controlled. Use a shorter step or reduced depth if balance or alignment is lost; return smoothly without bouncing.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Place the whole working foot on a stable step and rise until the hip and knee are extended without pushing off strongly from the trailing leg. Lower until the free foot returns to the floor under control. Reduce step height if the pelvis drops, the knee collapses or the descent becomes uncontrolled.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "bench_dip",
@@ -6280,9 +6292,9 @@
     "localization_status": "needs_review",
     "catalogue_status": "active",
     "unilateral": false,
-    "range_of_motion_en": "Use the greatest controlled range available while keeping the shoulder position and trunk stable. Stop before the shoulders roll forward, the ribs flare, or discomfort occurs; return to the start without bouncing or forcing end range.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Lower between the bars only until the shoulders remain controlled and comfortable, stopping before the upper arm moves into forced deep shoulder extension or the shoulders roll forward. Press back to a stable support without bouncing or shrugging. Use assistance or a shorter range if needed.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "trx_row",
@@ -6418,9 +6430,9 @@
     "localization_status": "needs_review",
     "catalogue_status": "active",
     "unilateral": false,
-    "range_of_motion_en": "Move from a controlled reach to the strongest comfortable pulling position without rotating or swinging the trunk. Allow the shoulder blades to move naturally, and stop the pull before the shoulder or spine loses control.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "From a straight-body lean, allow the arms to reach forward until the shoulder blades move naturally while the trunk remains aligned. Pull the chest toward the handles until the elbows pass the torso without the hips sagging or the shoulders rolling forward. Change body angle to adjust range and difficulty.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "ring_row",
@@ -6555,9 +6567,9 @@
     "localization_status": "needs_review",
     "catalogue_status": "active",
     "unilateral": false,
-    "range_of_motion_en": "Move from a controlled reach to the strongest comfortable pulling position without rotating or swinging the trunk. Allow the shoulder blades to move naturally, and stop the pull before the shoulder or spine loses control.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "From a straight-body lean, reach through the arms while keeping the body in one line, then pull the chest toward the rings until the shoulder blades draw back and elbows travel beside the torso. Stop before the hips sag or shoulders shrug; adjust foot position to keep the full range controlled.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "inverted_row_table",
@@ -6689,9 +6701,9 @@
     "localization_status": "needs_review",
     "catalogue_status": "legacy_inactive",
     "unilateral": false,
-    "range_of_motion_en": "Move from a controlled reach to the strongest comfortable pulling position without rotating or swinging the trunk. Allow the shoulder blades to move naturally, and stop the pull before the shoulder or spine loses control.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Under a table confirmed to be stable, lower the chest away from the edge until the arms are extended and shoulder blades reach naturally without the hips sagging. Pull the chest toward the edge while maintaining a straight body line. Do not use the exercise if table stability cannot be verified.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "kettlebell_one_arm_row",
@@ -6822,9 +6834,9 @@
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
     "catalogue_status": "internal_support",
-    "range_of_motion_en": "Move from a controlled reach to the strongest comfortable pulling position without rotating or swinging the trunk. Allow the shoulder blades to move naturally, and stop the pull before the shoulder or spine loses control.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "With the torso supported or held in a stable hip hinge, let the kettlebell arm reach down without rotating the trunk. Pull the elbow toward the hip, then lower until the shoulder blade reaches naturally while the spine remains still. Reduce load or use a bilateral supported row if rotation occurs.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "chin_up",
@@ -6954,9 +6966,9 @@
     "localization_status": "needs_review",
     "catalogue_status": "active",
     "unilateral": false,
-    "range_of_motion_en": "Start from a controlled hang and pull until the chin clears the bar without swinging or reaching the chin forward; lower to straight elbows with control.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Start from a controlled hang using a supinated grip, then pull until the chin clears the bar without craning the neck or swinging. Lower toward straight elbows while maintaining shoulder control. Use assistance or stop short of the bottom if the shoulders cannot control the hang.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "foot_assisted_pull_up",
@@ -7120,9 +7132,9 @@
     "localization_status": "needs_review",
     "catalogue_status": "active",
     "unilateral": false,
-    "range_of_motion_en": "Move from a controlled reach to the strongest comfortable pulling position without rotating or swinging the trunk. Allow the shoulder blades to move naturally, and stop the pull before the shoulder or spine loses control.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Begin with the feet providing only enough support to maintain a stable, near-vertical body position. Pull until the chin clears the bar, then lower to a controlled arm extension while keeping the trunk quiet. Increase foot assistance or shorten the range if the body swings or leans into a row.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "barbell_overhead_press",
@@ -7254,9 +7266,9 @@
     "localization_status": "needs_review",
     "catalogue_status": "active",
     "unilateral": false,
-    "range_of_motion_en": "Press the bar from the upper chest/shoulder position to a controlled overhead lockout while keeping the ribs stacked over the pelvis; do not lean back to create extra range.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "From the bar resting at the upper chest, press vertically until the elbows extend and the bar finishes over the mid-foot. Move the head out of the bar path and return it underneath without arching the lower back. Stop short of lockout if it requires rib flare or lumbar extension.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "band_overhead_press",
@@ -7387,9 +7399,9 @@
     "localization_status": "needs_review",
     "catalogue_status": "active",
     "unilateral": false,
-    "range_of_motion_en": "Press the hands overhead through the available shoulder range while keeping the trunk stacked; stop before the ribs flare or the lower back arches, then return under control.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Press the hands from shoulder height overhead through the available shoulder range while the band remains securely under the feet. Keep ribs stacked and wrists controlled; stop before the lower back arches or the shoulders become uncomfortable. Reduce band tension or shorten the top range if alignment changes.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "single_leg_rdl",
@@ -7669,9 +7681,9 @@
     "localization_status": "needs_review",
     "catalogue_status": "internal_support",
     "unilateral": false,
-    "range_of_motion_en": "Move from controlled hip flexion to hip extension only as far as the hips can extend without arching the lower back. Keep the ribs and pelvis controlled and reverse smoothly through the same range.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "With the heels set farther from the hips, lower the pelvis under control and lift only until the hips extend without the lower back arching. Keep the knee angle nearly fixed so the hamstrings contribute; move the heels closer if cramps or loss of pelvic height limit the range.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "elevated_heel_hip_lift",
@@ -7810,9 +7822,9 @@
     "localization_status": "needs_review",
     "catalogue_status": "active",
     "unilateral": false,
-    "range_of_motion_en": "Move from controlled hip flexion to hip extension only as far as the hips can extend without arching the lower back. Keep the ribs and pelvis controlled and reverse smoothly through the same range.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "With the heels on a stable, non-moving support, lower the pelvis and lift until the hips extend while the ribs and pelvis stay controlled. Stop before the lower back arches or the support shifts. Lower the support height or bend the knees more if the full range cannot be controlled.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "slider_leg_curl",
@@ -7943,9 +7955,9 @@
     "localization_status": "needs_review",
     "catalogue_status": "active",
     "unilateral": false,
-    "range_of_motion_en": "Extend the knees while keeping the hips lifted only as far as the pelvis remains controlled; curl the heels back without dropping the hips.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "From a bridge position, slide the heels away by extending the knees only as far as the pelvis can remain lifted and level. Curl the heels back without dropping the hips or jerking the sliders. Shorten the extension or lower the bridge height if hamstring control fails.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "nordic_hamstring_curl",
@@ -8071,9 +8083,9 @@
     "localization_status": "needs_review",
     "catalogue_status": "active",
     "unilateral": false,
-    "range_of_motion_en": "Lean forward from the knees only as far as you can control the descent, keeping the hips extended; use hand assistance to return and reduce the range if the hips fold.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "From a tall kneeling position with the hips extended, lean the body forward as one unit by extending the knees. Stop at the furthest point you can slow and control, then use the hands to assist the return. Reduce the lean distance or increase assistance if the hips fold or descent accelerates.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "farmer_carry_bodyweight",
@@ -9789,9 +9801,9 @@
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
     "catalogue_status": "active",
-    "range_of_motion_en": "Shift the hips toward the bent leg while the opposite leg lengthens; descend only while the bent heel stays grounded and the knee tracks with the foot.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Shift the hips toward one side while bending that knee and extending the opposite leg. Descend only while the bent-leg heel stays grounded and the knee tracks with the foot; stop before the pelvis rotates or the extended foot loses position. Reduce stance width or use support to limit depth.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "pistol_squat",
@@ -9940,9 +9952,9 @@
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
     "catalogue_status": "active",
-    "range_of_motion_en": "Lower on one leg only as far as the heel stays grounded and the knee and pelvis remain controlled; use a box or hand support to limit depth as needed.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Lower on one leg while reaching the free leg forward, stopping at the deepest position where the working heel stays grounded and the knee and pelvis remain controlled. Use a box or hand support to set a repeatable depth. Do not force a full-depth repetition if balance or knee control is lost.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "hip_90_90_switch",
@@ -10559,9 +10571,9 @@
       "stable_heel_support"
     ],
     "unilateral": false,
-    "range_of_motion_en": "Descend only to the deepest controlled position available with both heels securely supported, knees tracking with the feet, and the trunk stable; do not force the hips to the heels.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "With the prescribed load held as a counterbalance or resistance, descend to the deepest position that keeps both heels supported, knees tracking with the feet and the trunk stable. The hips do not need to touch the heels. Reduce depth or load if the pelvis tucks abruptly or foot pressure shifts.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "calf_raise_full_rom",
@@ -11196,9 +11208,9 @@
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
     "catalogue_status": "internal_support",
-    "range_of_motion_en": "Reach the hips back and lower toward the box until a light, controlled touch; raise the box height if you cannot stand without dropping or losing knee control.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Reach the hips back and lower on one leg until the pelvis makes a light, controlled touch on the box. Keep the standing foot grounded and knee aligned; do not drop onto the box or push off it. Raise the box or use hand support if you cannot stand smoothly.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "pike_push_up",
@@ -11331,9 +11343,9 @@
     "localization_status": "needs_review",
     "catalogue_status": "active",
     "unilateral": false,
-    "range_of_motion_en": "Use the greatest controlled range available while keeping the shoulder position and trunk stable. Stop before the shoulders roll forward, the ribs flare, or discomfort occurs; return to the start without bouncing or forcing end range.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "From the pike position, lower the head toward the floor between the hands by bending the elbows while the hips stay high and the shoulder blades remain active. Stop before the shoulders collapse or the neck takes the load. Raise the hand support or shorten depth if needed.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "band_assisted_pull_up",
@@ -11466,9 +11478,9 @@
     "localization_status": "needs_review",
     "catalogue_status": "active",
     "unilateral": false,
-    "range_of_motion_en": "Move from a controlled reach to the strongest comfortable pulling position without rotating or swinging the trunk. Allow the shoulder blades to move naturally, and stop the pull before the shoulder or spine loses control.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Start from a controlled hang with the band providing consistent assistance, then pull until the chin clears the bar without swinging. Lower under control toward straight elbows while keeping the shoulders stable. Adjust band assistance or stop short of the bottom if the return is uncontrolled.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "barbell_bent_over_row",
@@ -11596,9 +11608,9 @@
     "localization_status": "needs_review",
     "catalogue_status": "active",
     "unilateral": false,
-    "range_of_motion_en": "From a fixed hip-hinge position, pull the bar toward the lower ribs and lower until the arms are extended. Keep the torso angle unchanged throughout the repetition.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Hold a fixed hip hinge and lower the bar until the elbows extend without changing the torso angle. Pull the bar toward the lower ribs, then return to the same arm-extended position. Reduce load or shorten the pull if the torso rises, rotates or the lower back moves.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "shoulder_pass_through_stick",
@@ -12638,9 +12650,9 @@
     "localization_status": "needs_review",
     "catalogue_status": "active",
     "unilateral": false,
-    "range_of_motion_en": "Use the greatest controlled range available while keeping the shoulder position and trunk stable. Stop before the shoulders roll forward, the ribs flare, or discomfort occurs; return to the start without bouncing or forcing end range.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Use the band for steady assistance while lowering only to the deepest comfortable shoulder position that remains controlled. Press back to stable elbow extension without bouncing or allowing the shoulders to roll forward. Increase assistance or shorten depth if shoulder position changes.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "box_jump_intervals",
@@ -13395,9 +13407,9 @@
     "localization_status": "needs_review",
     "catalogue_status": "active",
     "unilateral": false,
-    "range_of_motion_en": "Lower the chest toward the stable support while keeping the body in one line; use the deepest range that preserves trunk and shoulder control, then press away without allowing the hips to drop.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Lower the chest toward the stable elevated support until the deepest point that preserves a straight body line and shoulder control. Keep the hips level and elbows moving smoothly; raise the support if the chest cannot approach it without sagging or reaching the head forward.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "push_up_decline",
@@ -13531,9 +13543,9 @@
     "localization_status": "needs_review",
     "catalogue_status": "legacy_inactive",
     "unilateral": false,
-    "range_of_motion_en": "Lower the chest toward the floor through a controlled range while maintaining a straight body line and stable shoulders; reduce foot elevation or depth if the hips sag or the shoulders lose control.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "With the feet elevated, lower the chest toward the floor through the deepest range that preserves trunk alignment and controlled shoulders. Stop before the hips sag or the shoulders lose position. Reduce foot elevation or shorten depth if the increased leverage prevents a smooth repetition.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "dead_hang",
@@ -14442,9 +14454,9 @@
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
     "catalogue_status": "active",
-    "range_of_motion_en": "Allow the knee to travel forward over the foot while keeping the heel grounded; lower only through the range in which the foot and knee remain aligned.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Allow the working knee to travel forward over the toes while the heel stays fully grounded. Lower through the range in which the foot remains stable and the knee tracks with it; stop before the heel lifts or the pelvis shifts. Reduce step height or forward travel if control is lost.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "reverse_nordic_curl",
@@ -15432,9 +15444,9 @@
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
     "catalogue_status": "active",
-    "range_of_motion_en": "Descend through a controlled squat range with both heels supported on a stable, even surface; keep the knees tracking with the feet and the trunk upright without forcing extra depth.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "With both heels on an even, stable support, descend through a controlled squat while keeping the knees tracking with the feet and trunk upright. Stop at the deepest position that preserves balance and foot pressure; do not force extra depth. Reduce load or support height if alignment changes.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "sissy_squat",
@@ -16681,9 +16693,9 @@
     "localization_status": "needs_review",
     "catalogue_status": "active",
     "unilateral": false,
-    "range_of_motion_en": "Lean forward as needed to stand fully, then lower until the hips lightly contact the seat; control the descent rather than dropping onto the chair.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Lean forward as needed to bring the centre of mass over the feet, stand to a tall position, then lower until the hips lightly touch the seat. Control the descent rather than dropping. Raise the seat or use hand support if the stand or return cannot be completed smoothly.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "superman",
@@ -16971,9 +16983,9 @@
     "localization_status": "needs_review",
     "catalogue_status": "legacy_inactive",
     "unilateral": false,
-    "range_of_motion_en": "Move through the hips while keeping the load close (when used) and the spine controlled. End the lowering phase when further range would require spinal movement or loss of balance; return by extending the hips without leaning back.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "With the kettlebell set beside the working foot, hinge and bend the knees to reach the handle while keeping the trunk controlled and pelvis facing forward. Lift to standing and return to the same start height. Raise the kettlebell if reaching it requires side-bending or trunk rotation.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "plate_overhead_press",
@@ -17117,9 +17129,9 @@
     "localization_status": "needs_review",
     "catalogue_status": "active",
     "unilateral": false,
-    "range_of_motion_en": "Use the greatest controlled range available while keeping the shoulder position and trunk stable. Stop before the shoulders roll forward, the ribs flare, or discomfort occurs; return to the start without bouncing or forcing end range.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Hold the plate close to the chest and press overhead only through the shoulder range that keeps the ribs stacked over the pelvis. Finish with the arms controlled, not forced behind the head; lower to the same start position. Use a lighter plate or shorter range if the trunk arches.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "supported_squat",
@@ -17288,9 +17300,9 @@
     "localization_status": "needs_review",
     "catalogue_status": "active",
     "unilateral": false,
-    "range_of_motion_en": "Descend only as far as you can keep the whole foot supported, the knees tracking in line with the feet, and the trunk controlled. Reverse the movement without bouncing or gaining extra depth by losing spinal or pelvic position.",
-    "range_of_motion_en_review_status": "draft",
-    "range_of_motion_en_review_note": "Draft amplitude guidance generated from the exercise catalogue; pending qualified exercise-science and safety review. Not approved for clinical or coaching use."
+    "range_of_motion_en": "Use a fixed support for balance while lowering to the deepest position that keeps both feet grounded, knees tracking with the feet and trunk controlled. The hands may assist balance but should not pull the body through the repetition. Increase support or reduce depth if the movement becomes unstable.",
+    "range_of_motion_en_review_status": "reviewed",
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific start/end range, control limits and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
   },
   {
     "id": "barbell_thruster",
