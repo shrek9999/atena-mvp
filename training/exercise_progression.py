@@ -17,6 +17,17 @@ def _set_localized_field(prescription, key, sl_text, en_text):
     prescription[f"{key}_en"] = en_text
 
 
+def _append_adjustment_note(prescription, sl_text, en_text):
+    existing_sl = prescription.get("adjustment_note_sl") or prescription.get("adjustment_note") or ""
+    existing_en = prescription.get("adjustment_note_en") or ""
+    _set_localized_field(
+        prescription,
+        "adjustment_note",
+        " ".join(value for value in (existing_sl, sl_text) if value).strip(),
+        " ".join(value for value in (existing_en, en_text) if value).strip(),
+    )
+
+
 LEVEL_RANK = {"beginner": 0, "intermediate": 1, "advanced": 2}
 GOAL_COMPATIBILITY = {
     "strength_hypertrophy": {"strength", "hypertrophy", "general_fitness"},
@@ -621,6 +632,11 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
                     # a range (e.g. 12–20 or 6–8) into a single target.
                     next_min = min(parts[0] + 1, parts[1])
                     prescription["reps"] = f"{next_min}–{parts[1]}"
+                    _append_adjustment_note(
+                        prescription,
+                        "V dveh primerljivih kakovostnih izvedbah si ohranil/-a predpisani RIR in nadzor. Spodnja meja se poveča za eno ponovitev na serijo; število serij, breme in tempo ostanejo nespremenjeni.",
+                        "Across two comparable high-quality exposures, you maintained the target RIR and control. The lower rep target increases by one rep per set; sets, load and tempo remain unchanged.",
+                    )
             elif decision == "reduce_dose":
                 reps = prescription.get("reps", "")
                 parts = [int(value) for value in str(reps).split("–") if value.isdigit()]
@@ -630,10 +646,20 @@ def apply_exercise_progression(program, recommendations, *, profile=None, capaci
                     if prescription.get("rir") is not None:
                         prescription["rir"] = max(3, prescription["rir"])
                     prescription["rest_seconds"] = min(300, prescription.get("rest_seconds", 0) + 30)
+                    _append_adjustment_note(
+                        prescription,
+                        "Odziv je bil zahtevnejši od ciljnega. Naslednjič zmanjšaš cilj za eno ponovitev na serijo in podaljšaš odmor; serij ne dodajaj. Če je težava v bremenu, ga zmanjšaš za najmanjši razpoložljivi korak.",
+                        "The response was harder than intended. Reduce the target by one rep per set and extend rest; do not add sets. If load contributed, reduce it by the smallest available increment.",
+                    )
             elif decision == "increase_work_time" and isinstance(prescription.get("work_seconds"), int):
                 current_seconds = prescription["work_seconds"]
                 increment = max(5, int(round(current_seconds * 0.05)))
                 prescription["work_seconds"] = min(1800, current_seconds + increment)
+                _append_adjustment_note(
+                    prescription,
+                    "Po dveh primerljivih kakovostnih izpostavitvah se trajanje poveča za majhen korak. Intenzivnost, tehnika in druge spremenljivke ostanejo nespremenjene.",
+                    "After two comparable high-quality exposures, work duration increases by a small step. Intensity, technique and all other variables remain unchanged.",
+                )
             elif decision == "increase_load":
                 current_load = recommendation.get("recent_load_kg")
                 load_text = (
