@@ -165,6 +165,13 @@ def test_programme_explains_progression_but_holds_after_one_easy_session():
         assert any("dveh izpostavitvah" in condition for condition in logic["progress_when"])
         assert len(logic["progression_order"]) >= 3
         assert "spreminjaj samo eno glavno spremenljivko naenkrat" in logic["progression_order"]
+        capabilities = logic["progression_capabilities"]
+        assert capabilities["repetition_step"] is True
+        assert isinstance(capabilities["external_load_step"], bool)
+        assert isinstance(capabilities["verified_catalogue_variant"], bool)
+        assert isinstance(capabilities["parameterized_execution_step"], bool)
+        if not capabilities["external_load_step"] and not capabilities["verified_catalogue_variant"] and not capabilities["parameterized_execution_step"]:
+            assert any("ne izmišljaj" in step for step in logic["progression_order"])
 
 
 def test_hard_feedback_reduces_actual_next_training_dose():
