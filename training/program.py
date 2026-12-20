@@ -2821,6 +2821,21 @@ def generate_program(
                 candidate["id"],
                 effective_pattern,
             )
+            # Keep descriptive, manually reviewed steps distinct from links to
+            # another catalogue exercise. They may be suggested for coach/user
+            # confirmation, but must never trigger an automatic exercise swap.
+            progression_id_values = set(candidate.get("progression_ids") or [])
+            manual_progression_values = [
+                value for value in (candidate.get("progressions") or [])
+                if value not in progression_id_values
+                and value not in reference_by_name
+                and not any(item["id"] == value for item in reference_catalogue)
+            ]
+            manual_progression_notes = safe_references(
+                manual_progression_values,
+                candidate["id"],
+                effective_pattern,
+            )
             alternatives = [
                 value for value in safe_references(candidate["alternatives"], candidate["id"], effective_pattern)
                 if value not in regressions
@@ -2937,6 +2952,7 @@ def generate_program(
                 "warnings_sl": candidate["warnings"],
                 "regressions": regressions,
                 "progressions": progressions,
+                "manual_progression_notes": manual_progression_notes,
                 "alternatives": alternatives,
                 # Machine-readable coaching criteria keep the progression logic
                 # available to the application even when the UI stays minimal.
