@@ -690,7 +690,7 @@ def test_recommendations_are_applied_to_matching_exercises_only():
     squat, push = result["sessions"][0]["exercises"]
     assert squat["prescription"]["reps"] == "9–12"
     assert push["prescription"]["reps"] == "7–11"
-    assert "ena ponovitev na serijo" in squat["prescription"]["adjustment_note_sl"]
+    assert "eno ponovitev na serijo" in squat["prescription"]["adjustment_note_sl"]
     assert "one rep per set" in squat["prescription"]["adjustment_note_en"]
     assert "zmanjšaš cilj" in push["prescription"]["adjustment_note_sl"]
     assert "Reduce the target" in push["prescription"]["adjustment_note_en"]
