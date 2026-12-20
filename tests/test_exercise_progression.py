@@ -688,11 +688,50 @@ def test_recommendations_are_applied_to_matching_exercises_only():
     ]
     result = apply_exercise_progression(program, recommendations)
     squat, push = result["sessions"][0]["exercises"]
-    assert squat["prescription"]["reps"] == "10–12"
+    assert squat["prescription"]["reps"] == "9–12"
     assert push["prescription"]["reps"] == "7–11"
     assert squat["prescription"]["sets"] == 3
     assert push["prescription"]["sets"] == 3
     assert squat["prescription"]["exercise_progression"]["automatic_load_change"] is False
+
+
+def test_rep_progression_preserves_valid_ranges_without_collapsing_them():
+    cases = {
+        "8–12": "9–12",
+        "12–20": "13–20",
+        "6–8": "7–8",
+        "10–15": "11–15",
+        "12–15": "13–15",
+    }
+    for original, expected in cases.items():
+        program = {"sessions": [{"exercises": [{
+            "exercise_id": "test_exercise",
+            "prescription": {"sets": 3, "reps": original, "rir": 3},
+        }]}]}
+        apply_exercise_progression(
+            program,
+            [{"exercise_id": "test_exercise", "decision": "add_repetitions", "reason": "positive response"}],
+        )
+        assert program["sessions"][0]["exercises"][0]["prescription"]["reps"] == expected
+
+
+def test_load_progression_does_not_restart_below_the_exercise_rep_range():
+    cases = {
+        "8–12": "10–12",
+        "12–20": "12–20",
+        "6–8": "6–8",
+        "10–15": "10–15",
+    }
+    for original, expected in cases.items():
+        program = {"sessions": [{"exercises": [{
+            "exercise_id": "test_exercise",
+            "prescription": {"sets": 3, "reps": original, "rir": 3},
+        }]}]}
+        apply_exercise_progression(
+            program,
+            [{"exercise_id": "test_exercise", "decision": "increase_load", "recent_load_kg": 20, "reason": "top range twice"}],
+        )
+        assert program["sessions"][0]["exercises"][0]["prescription"]["reps"] == expected
 
 
 def test_load_increase_recommendation_is_applied_as_guidance_without_inventing_a_new_load():
