@@ -35,7 +35,7 @@ This document records decisions explicitly confirmed by the owner and the workin
 - **CONFIRMED — Product direction:** continue and improve the existing ATENA project, preserving sound work. Do not restart from zero without a documented audit showing that continuation is materially worse.
 - **CONFIRMED — Core product:** an AI digital personal trainer that produces individualized, usable training plans and explains what to do, how to do it, with what load, how many repetitions and when to progress.
 - **CONFIRMED — Communication and interface:** concise, clear Slovenian; minimal unnecessary text, repeated explanations and forms. The product should guide the user conversationally.
-- **CONFIRMED — Cost constraint:** prefer free options and avoid introducing costs before revenue without the owner's explicit approval.
+- **CONFIRMED — Cost constraint (reaffirmed 2026-12-20):** ATENA development must remain free until the product generates revenue. Do not use paid tools, paid browser automation, wallet top-ups, paid plans or new paid infrastructure before revenue. Use existing free tiers and local/offline verification. Revisit paid tooling only after revenue begins or the owner explicitly changes this decision.
 
 ## 3. Training methodology and programming rules
 
