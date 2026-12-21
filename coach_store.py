@@ -70,11 +70,26 @@ def _is_expected_supabase_database_url(url: str) -> bool:
         return False
 
 def _is_expected_neon_database_url(url: str) -> bool:
-    """Accept Neon-hosted PostgreSQL endpoints without weakening the host allowlist."""
+    """Accept only Neon endpoint hostnames and PostgreSQL credentials."""
     try:
         parsed = urlsplit(url)
         host = (parsed.hostname or "").lower().rstrip(".")
-        return parsed.scheme in {"postgres", "postgresql"} and host.endswith(".neon.tech") and bool(parsed.username)
+        labels = host.split(".")
+        # Neon endpoint URLs use <ep-id>[-pooler].<region>.aws.neon.tech.
+        # Requiring the endpoint prefix and AWS Neon domain avoids accepting
+        # arbitrary subdomains merely because they end in neon.tech.
+        valid_host = (
+            len(labels) >= 5
+            and labels[0].startswith("ep-")
+            and labels[0] != "ep-"
+            and labels[-3:] == ["aws", "neon", "tech"]
+        )
+        return (
+            parsed.scheme in {"postgres", "postgresql"}
+            and valid_host
+            and bool(parsed.username)
+            and parsed.port in (None, 5432)
+        )
     except (TypeError, ValueError):
         return False
 
