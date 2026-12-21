@@ -69,6 +69,20 @@ def _is_expected_supabase_database_url(url: str) -> bool:
     except (TypeError, ValueError):
         return False
 
+def _is_expected_neon_database_url(url: str) -> bool:
+    """Accept Neon-hosted PostgreSQL endpoints without weakening the host allowlist."""
+    try:
+        parsed = urlsplit(url)
+        host = (parsed.hostname or "").lower().rstrip(".")
+        return parsed.scheme in {"postgres", "postgresql"} and host.endswith(".neon.tech") and bool(parsed.username)
+    except (TypeError, ValueError):
+        return False
+
+
+def _is_supported_hosted_database_url(url: str) -> bool:
+    """Allow only the explicitly supported Supabase project or Neon PostgreSQL endpoints."""
+    return _is_expected_supabase_database_url(url) or _is_expected_neon_database_url(url)
+
 
 class StorageUnavailable(RuntimeError):
     def __init__(self, message: str, reason: str = "storage_unavailable"):
@@ -97,9 +111,9 @@ def _config(require_enabled=True):
         if not enabled or not notice_approved:
             raise StorageUnavailable("Profile storage is not enabled or approved.")
     normalized_url = "postgresql://" + url[len("postgres://"):] if url.startswith("postgres://") else url
-    if normalized_url.startswith("postgresql://") and not _is_expected_supabase_database_url(normalized_url):
+    if normalized_url.startswith("postgresql://") and not _is_supported_hosted_database_url(normalized_url):
         raise StorageUnavailable(
-            "Configured database does not match the ATENA Supabase project.",
+            "Configured database host is not an approved ATENA PostgreSQL provider.",
             "database_project_mismatch",
         )
     return url
@@ -238,7 +252,7 @@ def _init(conn, dialect):
     _execute(conn, dialect, "CREATE INDEX IF NOT EXISTS atena_sessions_program_version ON atena_training_sessions(program_version_id)")
 
 def check_database_connection():
-    """Verify the configured ATENA Supabase project without enabling or creating user-data tables."""
+    """Verify the configured hosted PostgreSQL provider without enabling or creating user-data tables."""
     url = _config(require_enabled=False)
     if url.startswith("postgres://"):
         url = "postgresql://" + url[len("postgres://"):]
