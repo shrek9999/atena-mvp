@@ -3815,9 +3815,16 @@ def generate_program(
             if missing_patterns else []
         ) + (
             [
+                "The following patterns are practice-only in this programme and are not prescribed as resistance work sets: "
+                + ", ".join(PATTERN_LABELS_EN.get(pattern, pattern.replace("_", " ")) for pattern in practice_only_patterns)
+                + ". Complete the guided learning tasks, then reassess readiness before adding these patterns as work sets."
+            ]
+            if compact_bodyweight_beginner else []
+        ) + (
+            [
                 "Effective horizontal pulling (such as rowing) cannot be provided without suitable equipment. ATENA does not replace it with an unsuitable unweighted exercise. Without external resistance, long-term strength and muscle-mass development is limited; add a safe anchor, resistance band, pull-up bar or external load when available."
             ]
-            if "horizontal_pull" in missing_patterns
+            if "horizontal_pull" in missing_patterns or compact_bodyweight_beginner
             else []
         ) + (
             [
