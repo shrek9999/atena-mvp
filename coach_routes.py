@@ -3075,6 +3075,11 @@ def coach_program():
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict):
         return jsonify({"error": "Pričakovan je JSON objekt s profilom vadečega."}), 400
+    test_mode = payload.get("test_mode") is True
+    if test_mode and os.getenv("ATENA_TEST_MODE_ENABLED", "").strip().lower() != "true":
+        return jsonify({
+            "error": "Testni način je dovoljen samo v izrecno omogočenem ATENA Preview okolju."
+        }), 403
     profile = payload.get("profile", payload)
     feedback = payload.get("feedback")
     camera_observations = None
@@ -3246,6 +3251,9 @@ def coach_program():
         logger.exception("ATENA catalogue/program generation failed")
         return jsonify({"error": "Programa trenutno ni mogoče sestaviti iz kataloga."}), 500
     response = {"program": result, "source": "curated_exercise_catalogue", "pilot": True}
+    if test_mode:
+        response["test_mode"] = True
+        response["test_mode_notice"] = "Synthetic movement-learning data was used for Preview programme testing only; it is not a real movement assessment and is not stored."
     if result.get("movement_adaptation") is not None:
         response["movement_adaptation"] = result["movement_adaptation"]
     # The six guided-learning checklists are used for this programme only.
