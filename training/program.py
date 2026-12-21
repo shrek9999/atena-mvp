@@ -212,6 +212,29 @@ PATTERN_LABELS = {
     "balance": "ravnotežje",
     "coordination": "koordinacija",
 }
+PATTERN_LABELS_EN = {
+    "squat": "squat",
+    "lunge": "lunge",
+    "hinge": "hip hinge",
+    "hip_extension": "hip extension",
+    "horizontal_push": "horizontal push",
+    "horizontal_pull": "horizontal pull",
+    "vertical_push": "vertical push",
+    "vertical_pull": "vertical pull",
+    "carry": "loaded carry",
+    "anti_rotation": "anti-rotation",
+    "trunk_stability": "trunk stability",
+    "jump": "jumping",
+    "hinge_power": "hip-hinge power",
+    "accessory": "accessory work",
+    "conditioning": "conditioning",
+    "locomotion": "aerobic locomotion",
+    "mobility": "active mobility",
+    "mobility_stretch": "mobility/stretching",
+    "knee_flexion": "knee flexion",
+    "balance": "balance",
+    "coordination": "coordination",
+}
 GOAL_PRIMARY_PURPOSE = {
     "strength": "strength",
     "hypertrophy": "hypertrophy",
@@ -3778,6 +3801,32 @@ def generate_program(
             "pattern_work_sets": dict(pattern_work_sets),
             "unfilled_patterns": sorted(missing_patterns),
         },
+        "limitations_en": [
+            "Session duration is an estimate; reserve about 5–10 minutes for warm-up and adjust the remaining time to exercise pace, rest and complexity.",
+            "Stability exercises are not automatic filler in a strength or hypertrophy plan; include them when feedback identifies a specific control need.",
+            "The exercise catalogue does not assess medical conditions. Have relevant symptoms and restrictions reviewed by an appropriate professional before exercise selection.",
+            "Weekly muscle-group exposure from multi-joint exercises is not the same as the number of direct work sets for each muscle.",
+        ] + (
+            [
+                "The following movement patterns are not included: "
+                + ", ".join(PATTERN_LABELS_EN.get(pattern, pattern.replace("_", " ")) for pattern in sorted(missing_patterns))
+                + ". ATENA has not substituted a different movement. The omission may reflect available equipment, movement readiness, profile exclusions or session time. To include these patterns, review equipment, reassess readiness or adjust session duration."
+            ]
+            if missing_patterns else []
+        ) + (
+            [
+                "Effective horizontal pulling (such as rowing) cannot be provided without suitable equipment. ATENA does not replace it with an unsuitable unweighted exercise. Without external resistance, long-term strength and muscle-mass development is limited; add a safe anchor, resistance band, pull-up bar or external load when available."
+            ]
+            if "horizontal_pull" in missing_patterns
+            else []
+        ) + (
+            [
+                "Long-term strength and muscle-mass development is limited without external resistance. This programme uses suitable unilateral and tempo variations where possible; additional resistance will eventually be useful for continued progression."
+            ]
+            if planning_goal in {"strength", "hypertrophy", "strength_hypertrophy", "fat_loss"}
+            and not ({"barbell", "dumbbell", "kettlebell"} & available_equipment)
+            else []
+        ),
         "limitations": [
             "Čas treninga je okviren; ogrevanje traja približno 5–10 minut, preostanek pa se prilagodi tempu, odmorom in zahtevnosti vaj.",
             "Stabilizacijske vaje niso privzeti dodatek k hipertrofiji; vključijo se ciljno, kadar povratna informacija pokaže težavo z nadzorom trupa.",
