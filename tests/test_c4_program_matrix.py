@@ -493,3 +493,26 @@ def test_c4_bodyweight_beginner_discloses_practice_only_patterns_and_equipment_l
     assert "vertical push" in limitations
     assert "without suitable equipment" in limitations
     assert "limited without external resistance" in limitations
+
+
+def test_c4_bodyweight_beginner_45_keeps_three_real_work_patterns_in_both_sessions():
+    profile = next(item for item in PROFILES if item["case"] == "bodyweight_beginner_30")
+    profile = {**profile, "session_minutes": 45}
+    plan = generate_program(
+        {key: value for key, value in profile.items() if key != "case"},
+        movement_decisions=_all_learn_bodyweight_decisions(profile),
+    )
+
+    assert len(plan["sessions"]) == 2
+    expected_patterns = {"lunge", "horizontal_push", "hip_extension"}
+    for session in plan["sessions"]:
+        actual_patterns = {item["pattern"] for item in session["exercises"]}
+        assert actual_patterns == expected_patterns
+        assert session["exercise_count"] == 3
+        assert session["working_patterns"] == sorted(expected_patterns)
+        assert session["covered_patterns"]
+        assert session["session_focus"] == "targeted"
+        assert session["work_sets"] >= 7
+        assert session["estimated_minutes"] <= 45
+        assert session["estimated_minutes"] >= 15
+        assert len({item["exercise_id"] for item in session["exercises"]}) == 3
