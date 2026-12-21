@@ -53,6 +53,48 @@ def _completed_six_pattern_decisions():
     for record in decisions.values():
         record["user_report"]["status"] = "learning_completed_by_user"
     return decisions
+def test_program_endpoint_rejects_preview_test_mode_unless_explicitly_enabled(monkeypatch):
+    client = _client(monkeypatch)
+    response = client.post(
+        "/coach/program",
+        headers={"X-Pilot-Token": "test-only-secret"},
+        json={
+            "test_mode": True,
+            "movement_assessment_consent": True,
+            "learning_progress": _complete_learning_progress(),
+            "movement_decisions": _six_pattern_decisions(),
+            "goal": "hypertrophy", "experience": "intermediate",
+            "equipment": ["dumbbell", "bench"], "sessions_per_week": 2,
+            "session_minutes": 60,
+        },
+    )
+    assert response.status_code == 403
+    assert "Preview" in response.get_json()["error"]
+
+
+def test_program_endpoint_labels_enabled_test_mode_and_does_not_store_learning(monkeypatch):
+    monkeypatch.setenv("ATENA_TEST_MODE_ENABLED", "true")
+    response = _client(monkeypatch).post(
+        "/coach/program",
+        headers={"X-Pilot-Token": "test-only-secret"},
+        json={
+            "test_mode": True,
+            "movement_assessment_consent": True,
+            "learning_progress": _complete_learning_progress(),
+            "movement_decisions": _six_pattern_decisions(),
+            "goal": "hypertrophy", "experience": "intermediate",
+            "equipment": ["dumbbell", "bench"], "sessions_per_week": 2,
+            "session_minutes": 60,
+        },
+    )
+    assert response.status_code == 200, response.get_json()
+    body = response.get_json()
+    assert body["test_mode"] is True
+    assert "not a real movement assessment" in body["test_mode_notice"]
+    assert body["guided_learning_stored"] is False
+    assert body["movement_decisions_stored"] is False
+
+
 def test_program_endpoint_requires_all_six_guided_learning_checklists_when_payload_is_supplied(monkeypatch):
     client = _client(monkeypatch)
     learning = {"patterns": {
