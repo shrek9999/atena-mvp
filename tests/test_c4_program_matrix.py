@@ -474,3 +474,21 @@ def test_specific_strength_displays_flexible_three_to_five_minute_rest():
     assert prescription["rir"] == 2
     assert prescription["rir_range"] == "2"
     assert prescription["rest_range_seconds"] == [180, 300]
+
+
+
+def test_c4_bodyweight_beginner_exposes_missing_patterns_and_equipment_limits_in_english():
+    profile = next(item for item in PROFILES if item["case"] == "bodyweight_beginner_30")
+    plan = generate_program(
+        {key: value for key, value in profile.items() if key != "case"},
+        movement_decisions=_movement_decisions(profile),
+        language="en",
+    )
+
+    limitations = " ".join(plan.get("limitations_en", [])).lower()
+    assert "not included" in limitations
+    assert "hip hinge" in limitations
+    assert "horizontal pull" in limitations
+    assert "vertical push" in limitations
+    assert "without suitable equipment" in limitations
+    assert "limited without external resistance" in limitations
