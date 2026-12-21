@@ -1821,7 +1821,7 @@ def generate_program(
         movement_decisions_by_pattern
         and planning_goal == "strength_hypertrophy"
         and p["experience"] == "beginner"
-        and p["session_minutes"] <= 30
+        and p["session_minutes"] <= 45
         and not (external_load_items & set(p["equipment"]))
         and all(
             movement_decisions_by_pattern.get(pattern, {}).get("decision") in {"READY", "LEARN"}
