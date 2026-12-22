@@ -15470,7 +15470,10 @@
     "catalogue_status": "active",
     "range_of_motion_en": "With both heels on an even, stable support, descend through a controlled squat while keeping the knees tracking with the feet and trunk upright. Stop at the deepest position that preserves balance and foot pressure; do not force extra depth. Reduce load or support height if alignment changes.",
     "range_of_motion_en_review_status": "reviewed",
-    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use.",
+    "required_setup": [
+      "stable_heel_support"
+    ]
   },
   {
     "id": "sissy_squat",
