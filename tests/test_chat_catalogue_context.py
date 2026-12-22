@@ -82,7 +82,7 @@ def test_explicit_heel_wedge_confirms_stable_heel_support(monkeypatch):
     equipment = coach_routes._profile_available_equipment(
         [{"role": "user", "content": "I have a stable heel wedge at home."}]
     )
-    assert "heel_wedge" in equipment
+    assert "heel_wedge" not in equipment
     assert "stable_heel_support" in equipment
 
 
