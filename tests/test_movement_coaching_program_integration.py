@@ -275,7 +275,6 @@ def test_dowel_row_learning_does_not_require_hinge_ready_in_advance():
         selected_learning_method="dowel_bent_over_row",
         decision_reason="Začetni preizkus ostane pri dogovorjenem veslanju s palico; predklon se preverja ločeno.",
     )
-    row["training_phase"] = "capacity_development"
     plan = generate_program(BASE, movement_decisions={"horizontal_pull": row})
     assert _pattern_exercises(plan, "horizontal_pull") == []
     assert any(
@@ -330,6 +329,7 @@ def test_band_row_work_does_not_require_bent_over_hinge_readiness():
         }},
         decision_reason="Ustrezno sidrišče je potrjeno, zato je veslanje z elastiko varna delovna različica.",
     )
+    row["training_phase"] = "capacity_development"
     plan = generate_program(BASE, movement_decisions={"horizontal_pull": row})
     assert _pattern_exercises(plan, "horizontal_pull")
 
