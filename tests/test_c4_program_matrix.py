@@ -495,7 +495,7 @@ def test_c4_bodyweight_beginner_discloses_practice_only_patterns_and_equipment_l
     assert "limited without external resistance" in limitations
 
 
-def test_c4_bodyweight_beginner_45_keeps_three_real_work_patterns_in_both_sessions():
+def test_c4_bodyweight_beginner_45_uses_a_b_structure_and_prompts_for_safe_pulling_options():
     profile = next(item for item in PROFILES if item["case"] == "bodyweight_beginner_30")
     profile = {**profile, "session_minutes": 45}
     plan = generate_program(
@@ -504,15 +504,68 @@ def test_c4_bodyweight_beginner_45_keeps_three_real_work_patterns_in_both_sessio
     )
 
     assert len(plan["sessions"]) == 2
-    expected_patterns = {"lunge", "horizontal_push", "hip_extension"}
-    for session in plan["sessions"]:
+    first, second = plan["sessions"]
+    first_ids = _exercise_ids(first)
+    second_ids = _exercise_ids(second)
+    assert len(first_ids) >= 4
+    assert len(second_ids) >= 4
+    assert set(first_ids) != set(second_ids)
+    for session in (first, second):
         actual_patterns = {item["pattern"] for item in session["exercises"]}
-        assert actual_patterns == expected_patterns
-        assert session["exercise_count"] == 3
-        assert session["working_patterns"] == sorted(expected_patterns)
+        assert "horizontal_push" in actual_patterns
+        assert "trunk_stability" in actual_patterns
+        assert "squat" not in actual_patterns  # LEARN is not promoted to a work set.
+        assert "horizontal_pull" not in actual_patterns
+        assert "vertical_pull" not in actual_patterns
         assert session["covered_patterns"]
         assert session["session_focus"] == "targeted"
-        assert session["work_sets"] >= 7
         assert session["estimated_minutes"] <= 45
         assert session["estimated_minutes"] >= 15
-        assert len({item["exercise_id"] for item in session["exercises"]}) == 3
+    prompts = [
+        event for event in plan["movement_adaptation"]["events"]
+        if event.get("action") == "coach_prompt_pull_options"
+    ]
+    assert len(prompts) == 1
+    assert set(prompts[0]["missing_patterns"]) == {"horizontal_pull", "vertical_pull"}
+    assert "park" in prompts[0]["message_sl"].lower()
+
+
+def test_c4_bodyweight_beginner_45_uses_band_row_and_assisted_pullup_when_user_confirms_both():
+    profile = next(item for item in PROFILES if item["case"] == "bodyweight_beginner_30")
+    profile = {
+        **profile,
+        "session_minutes": 45,
+        "equipment": [
+            "bodyweight", "household_support", "resistance_band",
+            "anchor_point", "pull_up_bar",
+        ],
+    }
+    decisions = _all_learn_bodyweight_decisions(profile)
+    decisions["horizontal_pull"] = build_movement_decision(
+        "horizontal_pull",
+        "READY",
+        equipment=profile["equipment"],
+        selected_exercise_id="band_row",
+        user_report={
+            "status": "movement_controlled",
+            "movement_control": {
+                "confirmed_by_user": True,
+                "repeatable": True,
+                "criteria": {key: True for key in CAPACITY_CONTROL_CRITERIA["horizontal_pull"]},
+            },
+        },
+        decision_reason="The user confirmed a controlled band-row setup.",
+    )
+    plan = generate_program(
+        {key: value for key, value in profile.items() if key != "case"},
+        movement_decisions=decisions,
+    )
+    first, second = plan["sessions"]
+    assert "band_row" in _exercise_ids(first)
+    assert "band_assisted_pull_up" in _exercise_ids(second)
+    assert plan["weekly_summary"]["push_pull"]["horizontal_pull_sets"] > 0
+    assert plan["weekly_summary"]["push_pull"]["vertical_pull_sets"] > 0
+    assert not any(
+        event.get("action") == "coach_prompt_pull_options"
+        for event in plan["movement_adaptation"]["events"]
+    )
