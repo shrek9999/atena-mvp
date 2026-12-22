@@ -1821,7 +1821,7 @@ def generate_program(
         movement_decisions_by_pattern
         and planning_goal == "strength_hypertrophy"
         and p["experience"] == "beginner"
-        and p["session_minutes"] <= 45
+        and p["session_minutes"] <= 30
         and not (external_load_items & set(p["equipment"]))
         and all(
             movement_decisions_by_pattern.get(pattern, {}).get("decision") in {"READY", "LEARN"}
@@ -1849,6 +1849,15 @@ def generate_program(
         ["squat", "hinge", "horizontal_push", "lunge"],
         ["lunge", "horizontal_pull", "vertical_push"],
     )
+    # Forty-five-minute bodyweight beginner sessions use the fuller A/B
+    # template. If vertical pressing is still learning-only, retain a safe
+    # horizontal push rather than leaving the second day without upper-body push.
+    bodyweight_45_beginner = (
+        planning_goal == "strength_hypertrophy"
+        and p["experience"] == "beginner"
+        and p["session_minutes"] > 30
+        and not (external_load_items & set(p["equipment"]))
+    )
 
     for session_index in range(p["sessions_per_week"]):
         patterns = _session_patterns(
@@ -1859,6 +1868,10 @@ def generate_program(
             ) and not include_stability, include_stability,
             p["experience"], p["session_minutes"], p["fat_loss_conditioning"]
         )
+        if bodyweight_45_beginner:
+            vertical_push_decision = movement_decisions_by_pattern.get("vertical_push", {}).get("decision")
+            if vertical_push_decision in {"LEARN", "REGRESS", "UNASSESSABLE"} and "horizontal_push" not in patterns:
+                patterns.append("horizontal_push")
         # Kettlebell-only strength profiles currently have no approved,
         # equipment-compatible hip-extension main exercise in the catalogue:
         # glute_bridge is bodyweight/dumbbell, while hip_thrust requires a bench
@@ -3862,7 +3875,7 @@ def generate_program(
             if compact_bodyweight_beginner else []
         ) + (
             [
-                "Horizontal pulling is not included because no safe row setup was confirmed. Choose a bilateral barbell or dumbbell/kettlebell row, a resistance band with a purpose-built secure anchor, or a correctly installed suspension trainer/ring setup. A pull-up bar alone does not provide a horizontal row."
+                "Effective horizontal pulling (rowing) is not included because no safe setup could be confirmed without suitable equipment. Choose a bilateral barbell or dumbbell/kettlebell row, a resistance band with a purpose-built secure anchor, or a correctly installed suspension trainer/ring setup. A pull-up bar alone does not provide a horizontal row."
             ]
             if not has_safe_horizontal_pull_setup and planning_goal in STRENGTH_RESISTANCE_GOALS
             else []
@@ -3896,7 +3909,7 @@ def generate_program(
             if missing_patterns else []
         ) + (
             [
-                "Horizontalni priteg ni vključen, ker varna možnost za veslanje ni bila potrjena. Izberi obojeročno veslanje z drogom ali parom ročk/kettlebellov, elastiko z namenskim varnim sidriščem ali pravilno nameščen TRX oziroma obroče. Sam drog za zgibe ne omogoča horizontalnega veslanja."
+                "Učinkovitega horizontalnega potega (veslanja) trenutno ni mogoče vključiti, ker brez ustrezne opreme ni bila potrjena varna izvedba. Izberi obojeročno veslanje z drogom ali parom ročk/kettlebellov, elastiko z namenskim varnim sidriščem ali pravilno nameščen TRX oziroma obroče. Sam drog za zgibe ne omogoča horizontalnega veslanja."
             ]
             if not has_safe_horizontal_pull_setup and planning_goal in STRENGTH_RESISTANCE_GOALS
             else []
