@@ -41,3 +41,16 @@ def test_chat_equipment_parser_distinguishes_one_kettlebell_from_a_pair(monkeypa
     assert "two_implements" not in one
     assert "kettlebell" in pair
     assert "two_implements" in pair
+
+
+def test_structured_equipment_can_be_explicitly_extended_by_chat_pair_confirmation(monkeypatch):
+    monkeypatch.setattr(
+        coach_routes,
+        "_profile_from_messages",
+        lambda _messages: {"equipment": ["kettlebell"], "equipment_confirmed": True},
+    )
+    pair = coach_routes._profile_available_equipment(
+        [{"role": "user", "content": "I have two kettlebells at home."}]
+    )
+    assert "kettlebell" in pair
+    assert "two_implements" in pair
