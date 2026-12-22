@@ -21,6 +21,7 @@ def _complete_equipment_set():
     for exercise in load_catalogue():
         equipment.update(exercise["equipment"])
         equipment.update(exercise.get("equipment_any", []))
+        equipment.update(exercise.get("required_setup", []))
     return sorted(equipment)
 
 
@@ -641,7 +642,7 @@ def test_phase4_recovery_audit_does_not_invent_calendar_spacing():
         ("bodyweight_regular_with_household_support", "intermediate",
          ["bodyweight", "chair", "household_support"], False),
         ("kettlebell_only_beginner", "beginner", ["bodyweight", "kettlebell"], False),
-        ("kettlebell_only_regular", "intermediate", ["bodyweight", "kettlebell"], True),
+        ("kettlebell_only_regular", "intermediate", ["bodyweight", "kettlebell", "two_implements"], True),
     ],
 )
 def test_phase5_four_realistic_profiles_receive_two_distinct_equipment_safe_workouts(

@@ -1244,3 +1244,19 @@ def test_bodyweight_exercise_can_still_use_rep_first_progression_without_load_re
     ]), "air_squat")
     assert result["decision"] == "add_repetitions"
 
+
+
+def test_one_arm_row_variants_are_never_suggested_as_progressions():
+    profile = {
+        "goal": "strength",
+        "experience": "intermediate",
+        "equipment": ["kettlebell", "two_implements"],
+    }
+    suggestion = _next_progression_variant(
+        "one_arm_row",
+        profile,
+        ready_patterns={"hinge", "lunge"},
+    )
+    assert suggestion is None or suggestion["id"] not in {
+        "one_arm_row", "kettlebell_one_arm_row",
+    }

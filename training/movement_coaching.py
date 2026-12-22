@@ -157,9 +157,12 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
         "label": "Horizontalni poteg – veslanje",
         "task_id": "bent_over_row",
         "task": "Izvedi 3 ponovitve veslanja v predklonu s palico ali metlo v tempu 1–1–2. Najprej vzpostavi predklon s tremi stičnimi točkami palice; nato z njo vadi pot komolcev in nadzor lopatic. Trup ostane stabilen. Palica je učni pripomoček brez dodatne obremenitve. TRX oziroma inverzno veslanje in veslanje z elastiko sta ločeni različici horizontalnega potega.",
+        # Keep the learner-facing and generator-supported horizontal-pull choices
+        # bilateral or safely supported. One-arm row variants are not part of the
+        # approved ATENA pathway and must not create a required demo dependency.
         "exercise_ids": [
-            "band_row", "trx_row", "ring_row", "one_arm_row",
-            "kettlebell_one_arm_row", "dumbbell_bent_over_row", "barbell_bent_over_row",
+            "band_row", "trx_row", "ring_row",
+            "dumbbell_bent_over_row", "barbell_bent_over_row",
         ],
         "learning_methods": [
             {
@@ -178,19 +181,6 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
                 "exercise_id": None,
             },
             {
-                "id": "light_one_arm_hinge_row",
-                "label": "Veslanje v predklonu z zelo lahkim bremenom",
-                "description": (
-                    "Najprej neposredno preveri tri nadzorovane ponovitve veslanja v predklonu "
-                    "z zelo lahkim bremenom. Kot trupa ostane stabilen, brez zibanja ali "
-                    "rotacije. Če položaj trupa ni stabilen, dodaj predklon s palico in nato "
-                    "ponovi veslanje. Če je nadzor lopatic slab, dodaj približevanje in "
-                    "odmikanje lopatic brez bremena; to je ciljana učna naloga, ne regresija "
-                    "veslanja. Breme ne povečuj, dokler izvedba ni ponovljiva."
-                ),
-                "exercise_id": "one_arm_row",
-            },
-            {
                 "id": "scapular_coordination",
                 "learning_only": True,
                 "label": "Približevanje in odmikanje lopatic brez bremena (po potrebi)",
@@ -202,23 +192,7 @@ PATTERN_DEFINITIONS: dict[str, dict[str, Any]] = {
                 ),
                 "exercise_id": None,
             },
-            {
-                "id": "light_barbell_row",
-                "label": "Veslanje v predklonu z zelo lahko palico",
-                "description": (
-                    "Izvedi tri nadzorovane ponovitve z zelo lahko palico in ohrani stabilen "
-                    "kot trupa. Če se trup premika, najprej utrdi predklon s palico; če je "
-                    "nadzor lopatic slab, dodaj brezbremensko koordinacijo lopatic. Nato "
-                    "ponovi veslanje. Breme povečuj šele ob ponovljivi izvedbi."
-                ),
-                "exercise_id": "barbell_bent_over_row",
-            },
-            {
-                "id": "band_row",
-                "label": "Veslanje z elastiko – ločena različica",
-                "description": "Samostojna različica horizontalnega potega, ne regresija veslanja v predklonu. Uporabi jo le z varno potrjenim sidriščem.",
-                "exercise_id": "band_row",
-            },
+
         ],
     },
     "vertical_push": {
@@ -477,6 +451,8 @@ def get_exercise_options(
         if not required.issubset(available):
             continue
         if optional and not (optional & available):
+            continue
+        if not set(exercise.get("required_setup", [])).issubset(available):
             continue
         if exercise_id == "supported_squat":
             # A band is only a support when anchored to a verified anchor point;

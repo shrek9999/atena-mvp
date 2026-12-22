@@ -403,7 +403,7 @@ def test_two_day_home_and_kettlebell_users_receive_distinct_sessions(experience,
 
 
 def test_weekly_summary_reports_actual_pattern_exposure():
-    plan = generate_program({**BASE, "equipment": ["dumbbell", "resistance_band"]})
+    plan = generate_program({**BASE, "equipment": ["dumbbell", "two_implements", "resistance_band"]})
     summary = plan["weekly_summary"]
     assert summary["pattern_session_frequency"]["horizontal_pull"] == 1
     assert summary["pattern_work_sets"]["horizontal_pull"] > 0

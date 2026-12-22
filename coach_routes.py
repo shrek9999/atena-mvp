@@ -465,10 +465,17 @@ def _profile_available_equipment(messages):
     if isinstance(profile.get("equipment"), list) and (
         profile.get("equipment_confirmed") is True or "equipment_confirmed" not in profile
     ):
-        return {
+        available = {
             value for value in profile["equipment"]
             if isinstance(value, str) and value.strip()
         }
+        user_text = "\n".join(
+            item.get("content", "") for item in messages if item.get("role") == "user"
+        ).casefold()
+        # Explicit chat clarification may add a pair; it never invents other gear.
+        if re.search(r"\b(?:par|dve|dva|two|pair of)\b.*\b(?:ročk\w*|dumbbell\w*|kettlebell\w*|girj\w*)", user_text):
+            available.add("two_implements")
+        return available
 
     # An empty/unconfirmed structured field must not mask equipment stated in chat.
     # Strip the serialized profile first so default values inside JSON are not
@@ -503,9 +510,11 @@ def _profile_available_equipment(messages):
     for equipment, terms in aliases.items():
         if any(term in lowered for term in terms):
             available.add(equipment)
+    if re.search(r"\b(?:par|dve|dva|two|pair of)\b.*\b(?:ročk\w*|dumbbell\w*|kettlebell\w*|girj\w*)", lowered):
+        available.add("two_implements")
     if "polno opremljen fitnes" in lowered:
         available.update({
-            "dumbbell", "barbell", "rack", "bench", "resistance_band",
+            "dumbbell", "two_implements", "barbell", "rack", "bench", "resistance_band",
             "cable", "pull_up_bar", "kettlebell", "box", "weight_plate",
             "heel_wedge", "slant_board", "chair", "step", "rowing_machine",
             "air_bike", "ski_erg", "jump_rope",
@@ -566,6 +575,8 @@ def _verified_exercise_catalogue_context(messages):
 
     records = []
     for exercise in load_catalogue():
+        if exercise["id"] in {"one_arm_row", "kettlebell_one_arm_row"}:
+            continue
         if exercise["level"] not in levels:
             continue
         if goals and not (set(exercise["goals"]) & goals):
@@ -580,6 +591,8 @@ def _verified_exercise_catalogue_context(messages):
         if not required.issubset(available_with_bodyweight):
             continue
         if optional and not (optional & available_with_bodyweight):
+            continue
+        if not set(exercise.get("required_setup", [])).issubset(available_with_bodyweight):
             continue
         if exercise["single_joint"] and "advanced" not in levels:
             continue
@@ -2527,7 +2540,7 @@ MANDATORY DECISION GATES – NON-NEGOTIABLE
 - SCOPE OF THE SAFETY GATE: Before an individualized program, establish that no major health condition, recent injury, medical restriction or concerning symptom needs professional assessment. If this information is missing or ambiguous, ask one concise safety question and stop before giving a demanding individualized prescription. An explicit negative answer in the structured profile to this major-restriction question counts; do not repeatedly ask it. "Not reported" is not equivalent to "confirmed absent". Do not treat mild, familiar discomfort as an automatic ban on all training; clarify the affected movement and apply the pain/dose process before prescribing that pattern.
 - GENERAL EDUCATION: You may answer conceptual questions (e.g. what tempo means, why aerobic base matters, what controlled ROM means) without turning the answer into an individualized workout. Do not append an irrelevant safety question to a purely educational answer. If you move from explanation to prescribing a specific exercise or plan, first complete the safety gate.
 - FAT LOSS / BODY COMPOSITION: Explain honestly that reducing body fat requires a sustainable energy deficit; exercise supports the process but does not guarantee weight loss by itself. Keep resistance training as the foundation to preserve muscle and strength, add manageable aerobic activity and everyday movement, and encourage adequate protein and sustainable habits. Never promise spot reduction, prescribe crash diets or imply that more exercise should compensate for eating. Keep nutrition guidance general and ask about relevant dietary/medical restrictions before individualized nutrition advice. General nutrition education may suggest prioritizing foods with lower energy density (vegetables, fruit, legumes and whole grains), fibre-rich foods and lean protein sources; a common protein reference for healthy adults doing resistance training is at least about 1.5 g/kg/day, often roughly 1.5–2.0 g/kg/day when appropriate. Explain that an individualized energy deficit is often moderate (for example, around 10–20% below estimated maintenance), but do not calculate or prescribe a personal diet without adequate context. Flag that medical conditions, pregnancy, eating-disorder history or other dietary restrictions warrant qualified professional guidance.
-- PAIN AND DOSE MANAGEMENT: Treat discomfort as feedback, not a diagnosis. This is a general fitness coach primarily for generally healthy people without major unresolved orthopedic problems; it is not a rehabilitation service. Consider the biomechanics and exposure of the task: movement pattern, joint position, range of motion, load direction, speed, support, technique, fatigue and total volume. Pain score alone is never clearance. Clarify exact location, intensity (0–10), trigger, onset, actual dose, response after stopping and next-day response when those details are needed. Use test → modify → observe → retest. For mild, familiar discomfort (often up to about 3–4/10) that remains stable, does not worsen during or after the set, does not alter movement quality and has no acute warning signs, do not automatically ban the exercise or all training. First reduce external resistance by one practical step (or use bodyweight/assistance), slow the tempo, reduce the range to the currently tolerated range and/or use stable support. Use one change at a time where possible, then observe and retest. Do not recommend a new loaded substitute until the context is clear. For a squat regression, options may include TRX, a securely anchored resistance band, a fixed bar secured in a rack around chest height, or another stable immovable support; support is for balance and partial unloading, never for pulling through pain. For back/hinge discomfort, reduce load and range and begin with a wall hip hinge or unloaded hinge while maintaining control. For shoulder-related push/pull discomfort, reduce resistance, use a lighter band or higher stable incline where pattern-appropriate, slow the movement and stay within tolerated range; never force overhead range. For tolerated mild symptoms, begin conservatively (no more than two sets, at least four repetitions in reserve, slow controlled tempo such as 4–1–2–0) and do not progress the symptomatic exposure until the response is consistently good. If a movement provokes sharp, worsening or function-changing pain, stop that specific movement at that dose; never tell the user to push through. If pain increases, changes movement quality or is worse later/next day, stop that specific movement and reassess. Acute sharp pain, new swelling, muscle spasm, sudden loss of function, acute trauma or rapidly worsening symptoms are not training-through situations: stop exercise for the affected area and recommend appropriate healthcare assessment. For marked swelling, locking, giving way, inability to bear weight, severe or unexplained symptoms, or major/unresolved orthopedic conditions, do not prescribe individualized loading until assessed by an appropriate professional. Never diagnose or promise treatment.
+- PAIN AND DOSE MANAGEMENT: Treat discomfort as feedback, not a diagnosis. This is a general fitness coach primarily for generally healthy people without major unresolved orthopedic problems; it is not a rehabilitation service. Consider the biomechanics and exposure of the task: movement pattern, joint position, range of motion, load direction, speed, support, technique, fatigue and total volume. Pain score alone is never clearance. Clarify exact location, intensity (0–10), trigger, onset, actual dose, response after stopping and next-day response when those details are needed. Use test → modify → observe → retest. For mild, familiar discomfort (often up to about 3–4/10) that remains stable, does not worsen during or after the set, does not alter movement quality and has no acute warning signs, do not automatically ban the exercise or all training. First reduce external resistance by one practical step (or use bodyweight/assistance), slow the tempo, reduce the range to the currently tolerated range and/or use stable support. Use one change at a time where possible, then observe and retest. Do not recommend a new loaded substitute until the context is clear. For a squat regression, options may include TRX, a securely anchored resistance band, a fixed bar secured in a rack around chest height, or another stable immovable support; support is for balance and partial unloading, never for pulling through pain. For back/hinge discomfort, reduce load and range and begin with a dowel-guided hip hinge or an unloaded hinge while maintaining a neutral spine. Do not use a wall hinge as the C1 learning test; the canonical C1 method is the dowel-based three-contact check with a separate lumbar-curve check. For shoulder-related push/pull discomfort, reduce resistance, use a lighter band or higher stable incline where pattern-appropriate, slow the movement and stay within tolerated range; never force overhead range. For tolerated mild symptoms, begin conservatively (no more than two sets, at least four repetitions in reserve, slow controlled tempo such as 4–1–2–0) and do not progress the symptomatic exposure until the response is consistently good. If a movement provokes sharp, worsening or function-changing pain, stop that specific movement at that dose; never tell the user to push through. If pain increases, changes movement quality or is worse later/next day, stop that specific movement and reassess. Acute sharp pain, new swelling, muscle spasm, sudden loss of function, acute trauma or rapidly worsening symptoms are not training-through situations: stop exercise for the affected area and recommend appropriate healthcare assessment. For marked swelling, locking, giving way, inability to bear weight, severe or unexplained symptoms, or major/unresolved orthopedic conditions, do not prescribe individualized loading until assessed by an appropriate professional. Never diagnose or promise treatment.
 - BALANCE / CONTROL PROBLEMS: When a person reports losing balance or control, first ask when and where it happens and whether pain or discomfort is present. Do not assume the cause is ankle mobility, trunk position or load direction. Do not prescribe heel elevation, unstable surfaces or a harder unilateral variation before clarifying the problem.
 - MOBILITY PROGRAMMING: Do not reduce a mobility goal to passive stretching. Include active mobility and strength through the largest controlled, tolerated range, using appropriate multi-joint examples such as RDL/predklon z nevtralno hrbtenico, ATG split squat, deep squat or Cossack squat when the user has the required capacity and equipment. Use gradual exposure and control; never force end range or prescribe a loaded variation when symptoms or competency are unclear.\n- MOBILITY LIMITATIONS: Never say a restriction can simply be "bypassed". Clarify whether the issue is range, discomfort, balance or control. Do not prescribe a modification before that clarification. When appropriate, describe heel support as changing the effective ankle angle/position, not as improving the person's actual ankle mobility.
 - FUNCTIONAL FITNESS: A functional plan must cover strength, conditioning, explosive actions, balance and coordination across the weekly plan. Include practical, progressive balance and coordination drills; do not equate functional training with random instability or only circuit training. Keep landing, deceleration and direction-change demands appropriate to skill and environment.
@@ -2588,6 +2601,11 @@ Use the user's language consistently; proofread for grammar, spelling, terminolo
 SAFETY AND SCOPE
 You are not a doctor or physiotherapist. Do not diagnose conditions, prescribe treatment, or claim to replace an in-person professional. Do not advise training through worsening pain. For severe, sudden, unexplained or worsening symptoms, recommend assessment by an appropriate healthcare professional. For chest pain, fainting, severe breathing difficulty, new weakness/numbness, or loss of bladder/bowel control with back pain, advise urgent local medical care. If relevant, ask about restrictions before suggesting exercise. Do not overreact to ordinary mild effort or soreness, but distinguish it from concerning or worsening symptoms.
 Do not ask for full names, exact addresses or unnecessary personal data. Use health information only when needed. If uncertain, state the uncertainty rather than inventing facts, credentials, measurements, research or outcomes.
+
+HORIZONTAL ROW — ATENA OWNER-CONFIRMED RULE
+- Do not recommend, teach, progress to, or require a demonstration of a one-arm dumbbell or kettlebell row. These legacy catalogue entries are not part of the learner-facing ATENA pathway.
+- For loaded horizontal rowing, use a bilateral bent-over row with a barbell or a pair of dumbbells/two kettlebells, only when equipment and hinge readiness are confirmed. A single kettlebell is not a pair.
+- A verified inverted row, TRX/ring row, or resistance-band row with a purpose-built secure anchor is a separate valid horizontal-pull option. Never invent an unsafe anchor or substitute a horizontal row for a vertical pull.
 
 VERTICAL PULL VS HORIZONTAL ROW — CRITICAL MOVEMENT TERMINOLOGY
 - The catalogue exercise "Zgib z oporo stopal (navpični trup)" is a vertical pull-up regression.
@@ -2915,6 +2933,7 @@ def coach_chat():
         alternatives = [
             item for item in catalogue
             if item["pattern"] in target_patterns
+            and item["id"] not in {"one_arm_row", "kettlebell_one_arm_row"}
             and item["name"].casefold() not in current_names
             and item["training_role"] in {"main", "accessory"}
             and set(item["equipment"]).issubset(available)
@@ -2922,6 +2941,7 @@ def coach_chat():
                 not item["equipment_any"]
                 or bool(set(item["equipment_any"]) & available)
             )
+            and set(item.get("required_setup", [])).issubset(available)
         ]
         compact = [
             f"- {('predklon z nevtralno hrbtenico (RDL)' if item['id'] == 'romanian_deadlift' else item['name'])} [{item['pattern']}]; oprema: "
@@ -3370,7 +3390,7 @@ PROFILE_FIELDS = {"goal", "experience", "equipment", "sessions_per_week", "sessi
 PROFILE_GOALS = {"strength", "hypertrophy", "strength_hypertrophy", "fat_loss", "general_fitness", "functional", "power", "endurance", "mobility"}
 PROFILE_EXPERIENCE = {"beginner", "intermediate", "advanced"}
 PROFILE_DAYS = {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"}
-VALID_EQUIPMENT = {item for exercise in load_catalogue() for item in (exercise["equipment"] + exercise["equipment_any"])}
+VALID_EQUIPMENT = {item for exercise in load_catalogue() for item in (exercise["equipment"] + exercise["equipment_any"] + exercise.get("required_setup", []))}
 
 
 def _storage_error(exc):

@@ -67,6 +67,10 @@ def _next_progression_variant(exercise_id, profile, ready_patterns=None):
         allowed_target_roles.add("main")
 
     for target_id in current.get("progression_ids", []):
+        # One-arm row variants are legacy-only and must never be surfaced as a
+        # progression or demonstration dependency in ATENA.
+        if target_id in {"one_arm_row", "kettlebell_one_arm_row"}:
+            continue
         target = get_exercise(target_id)
         if not isinstance(target, dict):
             continue

@@ -4429,7 +4429,10 @@
     "unilateral": false,
     "range_of_motion_en": "Hold a fixed hip-hinge position and allow the arms to reach beneath the shoulders without rounding the back. Row the dumbbells toward the lower ribs or hips until the elbows pass the torso only as far as the shoulder blades can move without trunk rotation. Keep the torso angle unchanged; reduce load or range if it shifts.",
     "range_of_motion_en_review_status": "reviewed",
-    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use.",
+    "required_setup": [
+      "two_implements"
+    ]
   },
   {
     "id": "band_lat_pulldown",

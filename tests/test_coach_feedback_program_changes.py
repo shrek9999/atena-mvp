@@ -4,7 +4,7 @@ from training.program import generate_program
 
 EQUIPMENT = [
     "barbell", "rack", "dumbbell", "bench", "pull_up_bar",
-    "kettlebell", "cable", "resistance_band", "box",
+    "kettlebell", "two_implements", "cable", "resistance_band", "box",
 ]
 
 
@@ -199,7 +199,7 @@ def test_strength_and_hypertrophy_select_different_horizontal_pull_variants():
     hypertrophy_pull = next(x for x in exercises(hypertrophy) if x["pattern"] == "horizontal_pull")
 
     assert strength_pull["exercise_id"] == "barbell_bent_over_row"
-    assert hypertrophy_pull["exercise_id"] in {"dumbbell_bent_over_row", "one_arm_row", "kettlebell_one_arm_row"}
+    assert hypertrophy_pull["exercise_id"] == "dumbbell_bent_over_row"
 
 
 def test_beginner_bodyweight_strength_does_not_use_supported_single_leg_hinge_as_loaded_work():

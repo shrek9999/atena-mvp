@@ -1,0 +1,56 @@
+import coach_routes
+
+
+def test_chat_catalogue_context_excludes_one_arm_rows_and_keeps_bilateral_rows(monkeypatch):
+    monkeypatch.setattr(
+        coach_routes,
+        "_profile_from_messages",
+        lambda _messages: {"goal": "strength_hypertrophy", "experience": "intermediate"},
+    )
+    monkeypatch.setattr(
+        coach_routes,
+        "_profile_available_equipment",
+        lambda _messages: {"bodyweight", "dumbbell", "kettlebell", "barbell", "two_implements"},
+    )
+
+    context = coach_routes._verified_exercise_catalogue_context(
+        [{"role": "user", "content": "I want strength and muscle mass."}]
+    )
+
+    assert "Veslanje z eno roko" not in context
+    assert "Enoročno veslanje s kettlebellom" not in context
+    assert "Predklonjeno veslanje z ročkami ali kettlebelli" in context
+
+
+def test_c1_hinge_chat_guidance_uses_the_dowel_method_not_a_wall_hinge():
+    assert "wall hip hinge" not in coach_routes.SYSTEM_PROMPT
+    assert "dowel-based three-contact check" in coach_routes.SYSTEM_PROMPT
+    assert "Do not use a wall hinge as the C1 learning test" in coach_routes.SYSTEM_PROMPT
+    assert "Do not recommend, teach, progress to, or require a demonstration of a one-arm" in coach_routes.SYSTEM_PROMPT
+
+
+def test_chat_equipment_parser_distinguishes_one_kettlebell_from_a_pair(monkeypatch):
+    monkeypatch.setattr(coach_routes, "_profile_from_messages", lambda _messages: {})
+    one = coach_routes._profile_available_equipment(
+        [{"role": "user", "content": "I have one kettlebell at home."}]
+    )
+    pair = coach_routes._profile_available_equipment(
+        [{"role": "user", "content": "I have two kettlebells at home."}]
+    )
+    assert "kettlebell" in one
+    assert "two_implements" not in one
+    assert "kettlebell" in pair
+    assert "two_implements" in pair
+
+
+def test_structured_equipment_can_be_explicitly_extended_by_chat_pair_confirmation(monkeypatch):
+    monkeypatch.setattr(
+        coach_routes,
+        "_profile_from_messages",
+        lambda _messages: {"equipment": ["kettlebell"], "equipment_confirmed": True},
+    )
+    pair = coach_routes._profile_available_equipment(
+        [{"role": "user", "content": "I have two kettlebells at home."}]
+    )
+    assert "kettlebell" in pair
+    assert "two_implements" in pair
