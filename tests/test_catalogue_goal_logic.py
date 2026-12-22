@@ -172,7 +172,7 @@ def test_full_gym_strength_plan_keeps_loaded_main_lifts_and_bodyweight_upper_bod
     result = generate_program({
         "goal": "strength_hypertrophy", "experience": "advanced",
         "sessions_per_week": 2, "session_minutes": 90,
-        "equipment": ["barbell", "rack", "plates", "dumbbell", "kettlebell",
+        "equipment": ["barbell", "rack", "plates", "dumbbell", "two_implements", "kettlebell",
                       "bench", "cable", "pull_up_bar"],
     })
     ids = {item["exercise_id"] for session in result["sessions"] for item in session["exercises"]}
