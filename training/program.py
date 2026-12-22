@@ -1988,7 +1988,11 @@ def generate_program(
             planning_goal in {"strength", "hypertrophy"}
             and p["experience"] == "advanced"
             and any(pattern in {"horizontal_pull", "vertical_pull"} for pattern in patterns)
-            and not ({"dumbbell", "kettlebell", "barbell", "resistance_band", "suspension_trainer", "gymnastic_rings", "pull_up_bar"} & set(p["equipment"]))
+            and not (
+                {"barbell", "suspension_trainer", "gymnastic_rings", "pull_up_bar"} & set(p["equipment"])
+                or ("two_implements" in set(p["equipment"]) and bool({"dumbbell", "kettlebell"} & set(p["equipment"])))
+                or {"resistance_band", "anchor_point"}.issubset(set(p["equipment"]))
+            )
         ):
             # Do not invent a bodyweight row or pull-up when the profile has no
             # safe pulling implement; use a different supported lower-body pattern.
