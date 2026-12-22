@@ -459,6 +459,46 @@ def _profile_from_messages(messages):
     return {}
 
 
+
+
+def _explicit_equipment_from_text(lowered: str) -> set[str]:
+    """Only add specialized equipment after the user explicitly names it."""
+    patterns = {
+        "secure_ankle_anchor": r"nordic (?:hamstring )?bench|secure ankle anchor|ankle anchor|partner.{0,30}(?:hold|drži).{0,30}(?:ankle|gležnj)",
+        "dip_bars": r"\b(?:bradlj[ae]|dip bars?|parallel bars?|dip station)\b",
+        "parallettes": r"\b(?:parallettes?|paralete)\b",
+        "backpack": r"\b(?:nahrbtnik|backpack)\b",
+        "household_load": r"\b(?:nahrbtnik|backpack|plastenka|water bottle|domače breme|household load)\b",
+        "bicycle": r"\b(?:sobno kolo|kolo|bike|bicycle|stationary bike)\b",
+        "sled": r"\b(?:sani|sled)\b",
+        "couch": r"\b(?:kavč|sofa|couch)\b",
+        "towel": r"\b(?:brisača|towel)\b",
+        "stick": r"\b(?:metla|broomstick|dowel|palica za metlo|lesena palica)\b",
+        "stable_support": r"\b(?:stabilna opora|nepremična opora|stable support|fixed support)\b",
+        "rowing_machine": r"\b(?:veslaški ergometer|veslaška naprava|rowing machine|rower)\b",
+        "air_bike": r"\b(?:air bike|assault bike)\b",
+        "ski_erg": r"\b(?:ski erg|smučarski ergometer)\b",
+        "jump_rope": r"\b(?:kolebnica|jump rope|skipping rope)\b",
+        "heel_wedge": r"podložk\w* za pete|heel wedge",
+        "slant_board": r"poševn\w* podlag\w*|slant board",
+    }
+    available = {
+        equipment
+        for equipment, pattern in patterns.items()
+        if re.search(pattern, lowered)
+    }
+    if {"heel_wedge", "slant_board"} & available or re.search(
+        r"stabiln\w* (?:podlag\w*|opora).*pet|stable heel support|stable plate under heels",
+        lowered,
+    ):
+        available.add("stable_heel_support")
+    if re.search(r"\b(?:par|dve|dva|two|2|pair of)\b.*\b(?:ročk\w*|dumbbell\w*|kettlebell\w*|girj\w*)", lowered):
+        available.add("two_implements")
+    if re.search(r"varn\w*.*sidrišč|sidrišč.*varn\w*|secure.*anchor|anchor.*secure|purpose-built anchor", lowered):
+        available.add("anchor_point")
+    return available
+
+
 def _profile_available_equipment(messages):
     """Use structured equipment as authoritative; use text aliases only without a structured profile."""
     profile = _profile_from_messages(messages)
@@ -475,12 +515,7 @@ def _profile_available_equipment(messages):
             item.get("content", "") for item in messages if item.get("role") == "user"
         ).casefold()
         # Explicit chat clarification may add a pair; it never invents other gear.
-        if re.search(r"\b(?:par|dve|dva|two|2|pair of)\b.*\b(?:ročk\w*|dumbbell\w*|kettlebell\w*|girj\w*)", user_text):
-            available.add("two_implements")
-        if re.search(r"podložk\w* za pete|heel wedge|poševn\w* podlag\w*|slant board", user_text):
-            available.add("stable_heel_support")
-        if re.search(r"varn\w*.*sidrišč|sidrišč.*varn\w*|secure.*anchor|anchor.*secure|purpose-built anchor", user_text):
-            available.add("anchor_point")
+        available.update(_explicit_equipment_from_text(user_text))
         return available
 
     # An empty/unconfirmed structured field must not mask equipment stated in chat.
@@ -516,6 +551,7 @@ def _profile_available_equipment(messages):
     for equipment, terms in aliases.items():
         if any(term in lowered for term in terms):
             available.add(equipment)
+    available.update(_explicit_equipment_from_text(lowered))
     if re.search(r"\b(?:par|dve|dva|two|2|pair of)\b.*\b(?:ročk\w*|dumbbell\w*|kettlebell\w*|girj\w*)", lowered):
         available.add("two_implements")
     if re.search(r"varn\w*.*sidrišč|sidrišč.*varn\w*|secure.*anchor|anchor.*secure|purpose-built anchor", lowered):
