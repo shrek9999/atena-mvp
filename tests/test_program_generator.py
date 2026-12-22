@@ -30,10 +30,14 @@ def test_bilateral_dumbbell_and_kettlebell_exercises_require_a_confirmed_pair(ex
     exercise = get_exercise(exercise_id)
     assert exercise is not None
     assert "two_implements" in exercise.get("required_setup", [])
-    single_implement = set(exercise.get("equipment", [])) | set(exercise.get("equipment_any", []))
-    single_implement.discard("two_implements")
-    assert not _exercise_equipment_is_available(exercise, single_implement)
-    assert _exercise_equipment_is_available(exercise, single_implement | {"two_implements"})
+    required = set(exercise.get("equipment", []))
+    optional = set(exercise.get("equipment_any", []))
+    implement_options = {"dumbbell", "kettlebell"} & (required | optional)
+    assert implement_options
+    for implement in implement_options:
+        single_implement = (required - {"dumbbell", "kettlebell"}) | {implement}
+        assert not _exercise_equipment_is_available(exercise, single_implement)
+        assert _exercise_equipment_is_available(exercise, single_implement | {"two_implements"})
 
 
 def test_supported_squat_does_not_treat_a_band_as_a_safe_anchor():
