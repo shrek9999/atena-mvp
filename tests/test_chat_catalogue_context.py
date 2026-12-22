@@ -82,7 +82,7 @@ def test_explicit_heel_wedge_confirms_stable_heel_support(monkeypatch):
     equipment = coach_routes._profile_available_equipment(
         [{"role": "user", "content": "I have a stable heel wedge at home."}]
     )
-    assert "heel_wedge" not in equipment
+    assert "heel_wedge" in equipment
     assert "stable_heel_support" in equipment
 
 
@@ -90,13 +90,13 @@ def test_structured_heel_wedge_profile_unlocks_stable_heel_support(monkeypatch):
     monkeypatch.setattr(
         coach_routes,
         "_profile_from_messages",
-        lambda _messages: {"equipment": ["stable_heel_support"], "equipment_confirmed": True},
+        lambda _messages: {"equipment": ["heel_wedge"], "equipment_confirmed": True},
     )
     equipment = coach_routes._profile_available_equipment(
         [{"role": "user", "content": "I have a heel wedge."}]
     )
     assert "stable_heel_support" in equipment
-    assert "heel_wedge" not in equipment
+    assert "heel_wedge" in equipment
 
 
 
