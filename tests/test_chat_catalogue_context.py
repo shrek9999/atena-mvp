@@ -224,3 +224,11 @@ def test_structured_profile_can_be_extended_by_explicit_specialized_equipment(mo
     assert "secure_ankle_anchor" in equipment
 
 
+
+
+def test_stable_plate_under_heels_confirms_both_plate_and_support():
+    equipment = coach_routes._profile_available_equipment([
+        {"role": "user", "content": "I use a stable plate under my heels."}
+    ])
+    assert "weight_plate" in equipment
+    assert "stable_heel_support" in equipment
