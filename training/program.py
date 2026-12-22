@@ -67,6 +67,7 @@ def _exercise_equipment_is_available(exercise: dict, equipment: set[str]) -> boo
     """Validate mandatory, optional and explicitly required setup for a chosen item."""
     equipment = set(equipment)
     available = equipment | {"bodyweight"}
+    optional = set(exercise.get("equipment_any", []))
     # ATENA currently has no approved kettlebell hip-extension implementation.
     # Do not let the mixed glute-bridge record silently become an unloaded
     # substitute in a kettlebell-only strength plan. Keep its bodyweight and
