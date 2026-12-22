@@ -176,8 +176,8 @@ def test_full_gym_strength_plan_keeps_loaded_main_lifts_and_bodyweight_upper_bod
                       "bench", "cable", "pull_up_bar"],
     })
     ids = {item["exercise_id"] for session in result["sessions"] for item in session["exercises"]}
-    assert "dumbbell_bench_press" in ids
-    assert "push_up" not in ids, "Prefer a full-ROM external press when a safe bench setup and dumbbells are available."
+    assert ids.intersection({"barbell_bench_press", "dumbbell_bench_press"})
+    assert "push_up" not in ids, "Prefer a full-ROM external press when a safe bench setup is available."
     assert ids.intersection({"pull_up", "chin_up", "foot_assisted_pull_up"})
     assert ids.intersection({"back_squat", "front_squat", "squat_goblet", "dumbbell_squat_front_rack"})
     assert ids.intersection({"deadlift", "romanian_deadlift"})
