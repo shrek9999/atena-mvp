@@ -503,9 +503,11 @@ def _profile_available_equipment(messages):
     for equipment, terms in aliases.items():
         if any(term in lowered for term in terms):
             available.add(equipment)
+    if re.search(r"\b(?:par|dve|dva|two|pair of)\b.*\b(?:ročk\w*|dumbbell\w*|kettlebell\w*|girj\w*)", lowered):
+        available.add("two_implements")
     if "polno opremljen fitnes" in lowered:
         available.update({
-            "dumbbell", "barbell", "rack", "bench", "resistance_band",
+            "dumbbell", "two_implements", "barbell", "rack", "bench", "resistance_band",
             "cable", "pull_up_bar", "kettlebell", "box", "weight_plate",
             "heel_wedge", "slant_board", "chair", "step", "rowing_machine",
             "air_bike", "ski_erg", "jump_rope",
@@ -2927,6 +2929,7 @@ def coach_chat():
                 not item["equipment_any"]
                 or bool(set(item["equipment_any"]) & available)
             )
+            and set(item.get("required_setup", [])).issubset(available)
         ]
         compact = [
             f"- {('predklon z nevtralno hrbtenico (RDL)' if item['id'] == 'romanian_deadlift' else item['name'])} [{item['pattern']}]; oprema: "
@@ -3375,7 +3378,7 @@ PROFILE_FIELDS = {"goal", "experience", "equipment", "sessions_per_week", "sessi
 PROFILE_GOALS = {"strength", "hypertrophy", "strength_hypertrophy", "fat_loss", "general_fitness", "functional", "power", "endurance", "mobility"}
 PROFILE_EXPERIENCE = {"beginner", "intermediate", "advanced"}
 PROFILE_DAYS = {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"}
-VALID_EQUIPMENT = {item for exercise in load_catalogue() for item in (exercise["equipment"] + exercise["equipment_any"])}
+VALID_EQUIPMENT = {item for exercise in load_catalogue() for item in (exercise["equipment"] + exercise["equipment_any"] + exercise.get("required_setup", []))}
 
 
 def _storage_error(exc):
