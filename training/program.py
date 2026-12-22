@@ -1821,7 +1821,7 @@ def generate_program(
         movement_decisions_by_pattern
         and planning_goal == "strength_hypertrophy"
         and p["experience"] == "beginner"
-        and p["session_minutes"] <= 45
+        and p["session_minutes"] <= 30
         and not (external_load_items & set(p["equipment"]))
         and all(
             movement_decisions_by_pattern.get(pattern, {}).get("decision") in {"READY", "LEARN"}
@@ -1849,6 +1849,15 @@ def generate_program(
         ["squat", "hinge", "horizontal_push", "lunge"],
         ["lunge", "horizontal_pull", "vertical_push"],
     )
+    # Forty-five-minute bodyweight beginner sessions use the fuller A/B
+    # template. If vertical pressing is still learning-only, retain a safe
+    # horizontal push rather than leaving the second day without upper-body push.
+    bodyweight_45_beginner = (
+        planning_goal == "strength_hypertrophy"
+        and p["experience"] == "beginner"
+        and p["session_minutes"] > 30
+        and not (external_load_items & set(p["equipment"]))
+    )
 
     for session_index in range(p["sessions_per_week"]):
         patterns = _session_patterns(
@@ -1859,6 +1868,10 @@ def generate_program(
             ) and not include_stability, include_stability,
             p["experience"], p["session_minutes"], p["fat_loss_conditioning"]
         )
+        if bodyweight_45_beginner:
+            vertical_push_decision = movement_decisions_by_pattern.get("vertical_push", {}).get("decision")
+            if vertical_push_decision in {"LEARN", "REGRESS", "UNASSESSABLE"} and "horizontal_push" not in patterns:
+                patterns.append("horizontal_push")
         # Kettlebell-only strength profiles currently have no approved,
         # equipment-compatible hip-extension main exercise in the catalogue:
         # glute_bridge is bodyweight/dumbbell, while hip_thrust requires a bench
@@ -3716,6 +3729,55 @@ def generate_program(
             "knee_to_hip_ratio": round(knee_dominant_sets / hip_dominant_sets, 2) if hip_dominant_sets else None,
         },
     }
+    # Coach-led equipment discovery: do not silently omit pulling from a
+    # strength programme when the profile has not yet described a safe setup.
+    # A pull-up bar is not treated as a horizontal row, and a band is not safe
+    # unless a purpose-built anchor is confirmed.
+    profile_equipment = set(p["equipment"])
+    has_safe_horizontal_pull_setup = bool(
+        {"dumbbell", "kettlebell", "barbell", "suspension_trainer", "gymnastic_rings"} & profile_equipment
+        or {"resistance_band", "anchor_point"}.issubset(profile_equipment)
+    )
+    has_safe_vertical_pull_setup = (
+        "pull_up_bar" in profile_equipment
+        and (
+            p["experience"] != "beginner"
+            or "resistance_band" in profile_equipment
+            or {"barbell", "rack"}.issubset(profile_equipment)
+        )
+    )
+    if planning_goal in (STRENGTH_RESISTANCE_GOALS | {"functional", "general_fitness"}) and (
+        not has_safe_horizontal_pull_setup or not has_safe_vertical_pull_setup
+    ):
+        missing_pull_options = []
+        if not has_safe_horizontal_pull_setup:
+            missing_pull_options.append("horizontal_pull")
+        if not has_safe_vertical_pull_setup:
+            missing_pull_options.append("vertical_pull")
+        movement_adaptation_events.append({
+            "pattern": "pull",
+            "action": "coach_prompt_pull_options",
+            "missing_patterns": missing_pull_options,
+            "message_sl": (
+                "Za celovit razvoj hrbta preveriva še možnosti pritega. Za horizontalni priteg lahko uporabiš "
+                "veslanje z drogom ali parom ročk/kettlebellov, elastiko z namenskim varnim sidriščem ali "
+                "pravilno nameščen TRX/obroče. Za vertikalni priteg potrebuješ varen drog doma ali v parku. "
+                "Za začetnika sam drog morda ne zadošča: preveriva, ali že zmoreš nadzorovan zgib ali imaš "
+                "elastiko za asistenco oziroma ustrezno stojalo za varno pomoč stopal. "
+                "Povej, do katerih možnosti imaš dostop. Če jih trenutno nimaš, pritega ne bom nadomestila z "
+                "neustrezno vajo, ampak bom jasno označila omejitev."
+            ),
+            "message_en": (
+                "Let's check your pulling options to make the programme more complete. Horizontal pulling can "
+                "use a barbell or pair of dumbbells/kettlebells, a resistance band with a purpose-built secure "
+                "anchor, or correctly installed suspension trainer/rings. Vertical pulling needs a secure "
+                "pull-up bar at home or in a park. For a beginner, the bar alone may not be enough: confirm "
+                "controlled pull-up ability or access to a band or suitable rack setup for assistance. "
+                "Tell ATENA which options you can access. If none are available, "
+                "the pull is clearly marked as a limitation rather than replaced with an unsuitable exercise."
+            ),
+        })
+
     canonical_goal = normalize_goal(p["goal"])
     return {
         "program_version": "3.1.0",
@@ -3822,9 +3884,15 @@ def generate_program(
             if compact_bodyweight_beginner else []
         ) + (
             [
-                "Effective horizontal pulling (such as rowing) cannot be provided without suitable equipment. ATENA does not replace it with an unsuitable unweighted exercise. Without external resistance, long-term strength and muscle-mass development is limited; add a safe anchor, resistance band, pull-up bar or external load when available."
+                "Effective horizontal pulling (rowing) is not included because no safe setup could be confirmed without suitable equipment. Choose a bilateral barbell or dumbbell/kettlebell row, a resistance band with a purpose-built secure anchor, or a correctly installed suspension trainer/ring setup. A pull-up bar alone does not provide a horizontal row."
             ]
-            if "horizontal_pull" in missing_patterns or compact_bodyweight_beginner
+            if not has_safe_horizontal_pull_setup and planning_goal in (STRENGTH_RESISTANCE_GOALS | {"functional", "general_fitness"})
+            else []
+        ) + (
+            [
+                "Vertical pulling is not included because no secure pull-up bar was confirmed. A home or park bar can be an option; use band or foot assistance only when the exact setup and exercise variation are verified."
+            ]
+            if not has_safe_vertical_pull_setup and planning_goal in (STRENGTH_RESISTANCE_GOALS | {"functional", "general_fitness"})
             else []
         ) + (
             [
@@ -3850,9 +3918,15 @@ def generate_program(
             if missing_patterns else []
         ) + (
             [
-                "Brez ustrezne opreme ni mogoče zagotoviti učinkovitega horizontalnega potega (npr. veslanja). Program tega ne nadomešča z neustreznimi samoupornimi vajami; za uravnotežen razvoj hrbtnih mišic dodaj varno oporo, elastiko, drog ali utež."
+                "Učinkovitega horizontalnega potega (veslanja) trenutno ni mogoče vključiti, ker brez ustrezne opreme ni bila potrjena varna izvedba. Izberi obojeročno veslanje z drogom ali parom ročk/kettlebellov, elastiko z namenskim varnim sidriščem ali pravilno nameščen TRX oziroma obroče. Sam drog za zgibe ne omogoča horizontalnega veslanja."
             ]
-            if "horizontal_pull" in missing_patterns
+            if not has_safe_horizontal_pull_setup and planning_goal in (STRENGTH_RESISTANCE_GOALS | {"functional", "general_fitness"})
+            else []
+        ) + (
+            [
+                "Vertikalni priteg ni vključen, ker ni bil potrjen varen drog za zgibe. Možnost je drog doma ali v parku; asistenco z elastiko ali stopali uporabi le, če sta konkretna postavitev in različica preverjeni."
+            ]
+            if not has_safe_vertical_pull_setup and planning_goal in (STRENGTH_RESISTANCE_GOALS | {"functional", "general_fitness"})
             else []
         ) + (
             [
