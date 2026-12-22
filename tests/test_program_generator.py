@@ -1,6 +1,6 @@
 import pytest
 
-from training.catalogue import get_exercise
+from training.catalogue import get_exercise, get_exercises
 from training.program import ProgramValidationError, _exercise_equipment_is_available, generate_program, validate_profile
 
 
@@ -26,6 +26,22 @@ BASE = {
         "farmer_carry",
     ],
 )
+def test_catalogue_queries_apply_empty_pair_and_conditional_equipment_gates():
+    bodyweight = {item["id"] for item in get_exercises(equipment=[])}
+    assert "air_squat" in bodyweight
+    assert "dumbbell_bench_press" not in bodyweight
+
+    band_only = {item["id"] for item in get_exercises(equipment=["resistance_band"])}
+    band_anchor = {item["id"] for item in get_exercises(equipment=["resistance_band", "anchor_point"])}
+    assert "supported_squat" not in band_only
+    assert "supported_squat" in band_anchor
+
+    single_kettlebell = {item["id"] for item in get_exercises(equipment=["kettlebell"])}
+    pair_kettlebell = {item["id"] for item in get_exercises(equipment=["kettlebell", "two_implements"])}
+    assert "dumbbell_bent_over_row" not in single_kettlebell
+    assert "dumbbell_bent_over_row" in pair_kettlebell
+
+
 def test_bilateral_dumbbell_and_kettlebell_exercises_require_a_confirmed_pair(exercise_id):
     exercise = get_exercise(exercise_id)
     assert exercise is not None
