@@ -14884,7 +14884,7 @@
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
     "catalogue_status": "active",
-    "unilateral": false,
+    "unilateral": true,
     "range_of_motion_en": "Keep the load supported at the front rack while walking with controlled steps. Maintain stacked ribs and pelvis and avoid leaning back or allowing the elbows/load to drop.",
     "range_of_motion_en_review_status": "reviewed",
     "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
