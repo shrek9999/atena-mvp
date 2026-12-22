@@ -98,9 +98,12 @@ def _next_progression_variant(exercise_id, profile, ready_patterns=None):
             continue
         required = set(target.get("equipment", []))
         optional = set(target.get("equipment_any", []))
+        required_setup = set(target.get("required_setup", []))
         if not required.issubset(available):
             continue
         if optional and not (optional & available):
+            continue
+        if not required_setup.issubset(available):
             continue
         return target
     return None
