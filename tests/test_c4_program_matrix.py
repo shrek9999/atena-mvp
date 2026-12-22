@@ -387,6 +387,7 @@ def test_kettlebell_beginner_cannot_force_bilateral_row_before_hinge_readiness()
         },
         decision_reason="Horizontal pull is controlled, but hinge readiness is still missing.",
     )
+    decisions["horizontal_pull"]["training_phase"] = "capacity_development"
     with pytest.raises(ProgramValidationError, match="predklona.*READY"):
         generate_program(
             {key: value for key, value in profile.items() if key != "case"},
