@@ -16,7 +16,7 @@ from training.program import (
 
 FULL_GYM = [
     "barbell", "rack", "dumbbell", "bench", "pull_up_bar",
-    "kettlebell", "resistance_band", "box", "anchor_point",
+    "kettlebell", "two_implements", "resistance_band", "box", "anchor_point",
     "household_support",
 ]
 
@@ -33,7 +33,7 @@ PROFILES = [
         "case": "kettlebell_beginner_45",
         "goal": "strength_hypertrophy",
         "experience": "beginner",
-        "equipment": ["bodyweight", "kettlebell", "household_support"],
+        "equipment": ["bodyweight", "kettlebell", "two_implements", "household_support"],
         "sessions_per_week": 2,
         "session_minutes": 45,
     },
