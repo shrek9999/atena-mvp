@@ -10,7 +10,7 @@ def test_chat_catalogue_context_excludes_one_arm_rows_and_keeps_bilateral_rows(m
     monkeypatch.setattr(
         coach_routes,
         "_profile_available_equipment",
-        lambda _messages: {"bodyweight", "dumbbell", "kettlebell", "barbell"},
+        lambda _messages: {"bodyweight", "dumbbell", "kettlebell", "barbell", "two_implements"},
     )
 
     context = coach_routes._verified_exercise_catalogue_context(
@@ -27,3 +27,17 @@ def test_c1_hinge_chat_guidance_uses_the_dowel_method_not_a_wall_hinge():
     assert "dowel-based three-contact check" in coach_routes.SYSTEM_PROMPT
     assert "Do not use a wall hinge as the C1 learning test" in coach_routes.SYSTEM_PROMPT
     assert "Do not recommend, teach, progress to, or require a demonstration of a one-arm" in coach_routes.SYSTEM_PROMPT
+
+
+def test_chat_equipment_parser_distinguishes_one_kettlebell_from_a_pair(monkeypatch):
+    monkeypatch.setattr(coach_routes, "_profile_from_messages", lambda _messages: {})
+    one = coach_routes._profile_available_equipment(
+        [{"role": "user", "content": "I have one kettlebell at home."}]
+    )
+    pair = coach_routes._profile_available_equipment(
+        [{"role": "user", "content": "I have two kettlebells at home."}]
+    )
+    assert "kettlebell" in one
+    assert "two_implements" not in one
+    assert "kettlebell" in pair
+    assert "two_implements" in pair
