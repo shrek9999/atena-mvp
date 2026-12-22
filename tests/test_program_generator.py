@@ -13,19 +13,6 @@ BASE = {
 }
 
 
-@pytest.mark.parametrize(
-    "exercise_id",
-    [
-        "two_dumbbell_squat",
-        "dumbbell_bench_press",
-        "dumbbell_floor_press",
-        "dumbbell_deadlift",
-        "dumbbell_bent_over_row",
-        "lateral_raise",
-        "biceps_curl",
-        "farmer_carry",
-    ],
-)
 def test_catalogue_queries_apply_empty_pair_and_conditional_equipment_gates():
     bodyweight = {item["id"] for item in get_exercises(equipment=[])}
     assert "air_squat" in bodyweight
@@ -42,6 +29,19 @@ def test_catalogue_queries_apply_empty_pair_and_conditional_equipment_gates():
     assert "dumbbell_bent_over_row" in pair_kettlebell
 
 
+@pytest.mark.parametrize(
+    "exercise_id",
+    [
+        "two_dumbbell_squat",
+        "dumbbell_bench_press",
+        "dumbbell_floor_press",
+        "dumbbell_deadlift",
+        "dumbbell_bent_over_row",
+        "lateral_raise",
+        "biceps_curl",
+        "farmer_carry",
+    ],
+)
 def test_bilateral_dumbbell_and_kettlebell_exercises_require_a_confirmed_pair(exercise_id):
     exercise = get_exercise(exercise_id)
     assert exercise is not None
