@@ -465,10 +465,17 @@ def _profile_available_equipment(messages):
     if isinstance(profile.get("equipment"), list) and (
         profile.get("equipment_confirmed") is True or "equipment_confirmed" not in profile
     ):
-        return {
+        available = {
             value for value in profile["equipment"]
             if isinstance(value, str) and value.strip()
         }
+        user_text = "\n".join(
+            item.get("content", "") for item in messages if item.get("role") == "user"
+        ).casefold()
+        # Explicit chat clarification may add a pair; it never invents other gear.
+        if re.search(r"\\b(?:par|dve|dva|two|pair of)\\b.*\\b(?:ročk\\w*|dumbbell\\w*|kettlebell\\w*|girj\\w*)", user_text):
+            available.add("two_implements")
+        return available
 
     # An empty/unconfirmed structured field must not mask equipment stated in chat.
     # Strip the serialized profile first so default values inside JSON are not
