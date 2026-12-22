@@ -141,3 +141,32 @@ def test_structured_chat_profile_can_be_extended_by_explicit_secure_anchor(monke
     assert "anchor_point" in equipment
 
 
+
+
+def test_chat_catalogue_exposes_band_row_only_with_confirmed_secure_anchor(monkeypatch):
+    monkeypatch.setattr(
+        coach_routes,
+        "_profile_from_messages",
+        lambda _messages: {"goal": "strength_hypertrophy", "experience": "intermediate"},
+    )
+    monkeypatch.setattr(
+        coach_routes,
+        "_profile_available_equipment",
+        lambda _messages: {"resistance_band"},
+    )
+    without_anchor = coach_routes._verified_exercise_catalogue_context(
+        [{"role": "user", "content": "I want a horizontal pull."}]
+    )
+    assert "Veslanje z elastiko" not in without_anchor
+
+    monkeypatch.setattr(
+        coach_routes,
+        "_profile_available_equipment",
+        lambda _messages: {"resistance_band", "anchor_point"},
+    )
+    with_anchor = coach_routes._verified_exercise_catalogue_context(
+        [{"role": "user", "content": "I want a horizontal pull."}]
+    )
+    assert "Veslanje z elastiko" in with_anchor
+
+
