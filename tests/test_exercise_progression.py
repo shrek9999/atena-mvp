@@ -189,6 +189,36 @@ def test_kettlebell_only_user_has_a_squat_variant_after_goblet_squat():
     assert target["id"] == "dumbbell_squat_front_rack"
 
 
+def test_bilateral_row_progression_requires_an_explicit_pair_of_implements(monkeypatch):
+    from training import exercise_progression as engine
+
+    original_get_exercise = engine.get_exercise
+    source = {
+        "id": "test_row_start",
+        "pattern": "horizontal_pull",
+        "training_role": "main",
+        "progression_ids": ["dumbbell_bent_over_row"],
+    }
+    monkeypatch.setattr(
+        engine,
+        "get_exercise",
+        lambda item_id: source if item_id == "test_row_start" else original_get_exercise(item_id),
+    )
+    single = {
+        "goal": "strength_hypertrophy",
+        "experience": "intermediate",
+        "equipment": ["bodyweight", "kettlebell"],
+    }
+    pair = {
+        **single,
+        "equipment": ["bodyweight", "kettlebell", "two_implements"],
+    }
+    assert engine._next_progression_variant("test_row_start", single) is None
+    target = engine._next_progression_variant("test_row_start", pair)
+    assert target is not None
+    assert target["id"] == "dumbbell_bent_over_row"
+
+
 def test_progression_guidance_never_exposes_internal_catalogue_ids():
     program = {
         "sessions": [{
