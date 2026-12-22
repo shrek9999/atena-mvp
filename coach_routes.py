@@ -562,8 +562,7 @@ def _profile_available_equipment(messages):
         available.update({
             "dumbbell", "two_implements", "barbell", "rack", "bench", "resistance_band",
             "cable", "pull_up_bar", "kettlebell", "box", "weight_plate",
-            "chair", "step", "rowing_machine",
-            "air_bike", "ski_erg", "jump_rope",
+            "chair", "step",
         })
     return available
 
