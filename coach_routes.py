@@ -473,7 +473,7 @@ def _profile_available_equipment(messages):
             item.get("content", "") for item in messages if item.get("role") == "user"
         ).casefold()
         # Explicit chat clarification may add a pair; it never invents other gear.
-        if re.search(r"\\b(?:par|dve|dva|two|pair of)\\b.*\\b(?:ročk\\w*|dumbbell\\w*|kettlebell\\w*|girj\\w*)", user_text):
+        if re.search(r"\b(?:par|dve|dva|two|pair of)\b.*\b(?:ročk\w*|dumbbell\w*|kettlebell\w*|girj\w*)", user_text):
             available.add("two_implements")
         return available
 
