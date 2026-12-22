@@ -170,3 +170,52 @@ def test_chat_catalogue_exposes_band_row_only_with_confirmed_secure_anchor(monke
     assert "Veslanje z elastiko" in with_anchor
 
 
+
+
+def test_chat_equipment_parser_recognizes_explicit_catalogue_specific_setup():
+    equipment = coach_routes._profile_available_equipment([
+        {"role": "user", "content": (
+            "I have a Nordic bench, dip bars, parallettes, a backpack, a stationary bike, "
+            "a sled, a couch, a towel, a broomstick, stable support, a heel wedge, "
+            "and a slant board."
+        )}
+    ])
+    assert {
+        "secure_ankle_anchor", "dip_bars", "parallettes", "backpack",
+        "household_load", "bicycle", "sled", "couch", "towel", "stick",
+        "stable_support", "heel_wedge", "slant_board", "stable_heel_support",
+    }.issubset(equipment)
+
+
+def test_full_gym_does_not_invent_nordic_anchor_or_specialized_equipment():
+    equipment = coach_routes._profile_available_equipment([
+        {"role": "user", "content": "I train at a fully equipped gym."}
+    ])
+    assert "secure_ankle_anchor" not in equipment
+    assert "dip_bars" not in equipment
+    assert "parallettes" not in equipment
+    assert "sled" not in equipment
+    assert "bicycle" not in equipment
+    assert "stable_heel_support" not in equipment
+
+
+def test_partner_holding_ankles_is_an_explicit_secure_nordic_setup():
+    equipment = coach_routes._profile_available_equipment([
+        {"role": "user", "content": "My partner can securely hold my ankles for Nordic curls."}
+    ])
+    assert "secure_ankle_anchor" in equipment
+
+
+def test_structured_profile_can_be_extended_by_explicit_specialized_equipment(monkeypatch):
+    monkeypatch.setattr(
+        coach_routes,
+        "_profile_from_messages",
+        lambda _messages: {"equipment": ["bodyweight"], "equipment_confirmed": True},
+    )
+    equipment = coach_routes._profile_available_equipment([
+        {"role": "user", "content": "I also have dip bars and a Nordic bench."}
+    ])
+    assert "dip_bars" in equipment
+    assert "secure_ankle_anchor" in equipment
+
+
