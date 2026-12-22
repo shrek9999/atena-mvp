@@ -577,8 +577,8 @@ def test_c4_bodyweight_beginner_45_uses_band_row_and_assisted_pullup_when_user_c
     first, second = plan["sessions"]
     assert "band_row" in _exercise_ids(first)
     assert "band_assisted_pull_up" in _exercise_ids(second)
-    assert plan["weekly_summary"]["push_pull"]["horizontal_pull_sets"] > 0
-    assert plan["weekly_summary"]["push_pull"]["vertical_pull_sets"] > 0
+    assert plan["weekly_summary"]["weekly_volume_audit"]["push_pull"]["horizontal_pull_sets"] > 0
+    assert plan["weekly_summary"]["weekly_volume_audit"]["push_pull"]["vertical_pull_sets"] > 0
     assert not any(
         event.get("action") == "coach_prompt_pull_options"
         for event in plan["movement_adaptation"]["events"]
