@@ -8,7 +8,7 @@ BASE = {
     "experience": "intermediate",
     "equipment": [
         "barbell", "rack", "dumbbell", "bench", "pull_up_bar",
-        "kettlebell", "cable", "resistance_band", "box",
+        "kettlebell", "two_implements", "cable", "resistance_band", "box",
         "household_support", "wall", "anchor_point",
     ],
     "sessions_per_week": 2,
@@ -142,10 +142,9 @@ def test_ready_decision_starts_conservatively_without_automatic_progression():
 def test_horizontal_pull_and_overhead_press_learning_use_real_catalogue_exercises_when_equipment_exists():
     pull = build_movement_decision(
         "horizontal_pull", "LEARN",
-        selected_learning_method="light_one_arm_hinge_row",
-        selected_exercise_id="one_arm_row",
-        user_report={"status": "comfortable"},
-        decision_reason="Najprej preveri dejansko veslanje z zelo lahkim bremenom; predklon in lopatice prilagodi samo, če je potrebno.",
+        equipment=["dumbbell", "two_implements"],
+        selected_learning_method="dowel_bent_over_row",
+        decision_reason="Najprej preveri dogovorjeni vzorec veslanja s palico; obremenjena vaja počaka na READY.",
     )
     overhead = build_movement_decision(
         "vertical_push", "LEARN",
@@ -160,9 +159,11 @@ def test_horizontal_pull_and_overhead_press_learning_use_real_catalogue_exercise
     })
     pulls = _pattern_exercises(plan, "horizontal_pull")
     presses = _pattern_exercises(plan, "vertical_push")
-    assert pulls and all(item["exercise_id"] == "one_arm_row" for item in pulls)
+    assert pulls == []
     assert presses == []
-    assert any(task["movement_pattern"] == "vertical_push" and task["method_id"] == "light_overhead_press" for session in plan["sessions"] for task in session["learning_tasks"])
+    tasks = [task for session in plan["sessions"] for task in session["learning_tasks"]]
+    assert any(task["movement_pattern"] == "horizontal_pull" and task["method_id"] == "dowel_bent_over_row" for task in tasks)
+    assert any(task["movement_pattern"] == "vertical_push" and task["method_id"] == "light_overhead_press" for task in tasks)
     assert all(item["prescription"]["sets"] <= 2 for item in pulls + presses)
     assert all(item["prescription"]["rir"] >= 3 for item in pulls + presses)
     tasks = [task for session in plan["sessions"] for task in session["learning_tasks"]]
@@ -271,12 +272,15 @@ def test_very_light_bent_over_row_learning_does_not_require_hinge_ready_in_advan
     row = build_movement_decision(
         "horizontal_pull", "LEARN",
         equipment=["dumbbell"],
-        selected_learning_method="light_one_arm_hinge_row",
-        selected_exercise_id="one_arm_row",
-        decision_reason="Začetni preizkus uporablja zelo lahko breme; stabilnost trupa se preveri znotraj veslanja.",
+        selected_learning_method="dowel_bent_over_row",
+        decision_reason="Začetni preizkus ostane pri dogovorjenem veslanju s palico; predklon se preverja ločeno.",
     )
     plan = generate_program(BASE, movement_decisions={"horizontal_pull": row})
-    assert _pattern_exercises(plan, "horizontal_pull")
+    assert _pattern_exercises(plan, "horizontal_pull") == []
+    assert any(
+        task["movement_pattern"] == "horizontal_pull" and task["method_id"] == "dowel_bent_over_row"
+        for session in plan["sessions"] for task in session["learning_tasks"]
+    )
 
 
 def test_loaded_bent_over_row_is_allowed_after_hinge_is_marked_ready():
@@ -293,11 +297,17 @@ def test_loaded_bent_over_row_is_allowed_after_hinge_is_marked_ready():
     )
     hinge["training_phase"] = "capacity_development"
     row = build_movement_decision(
-        "horizontal_pull", "LEARN",
-        equipment=["dumbbell"],
-        selected_learning_method="light_one_arm_hinge_row",
-        selected_exercise_id="one_arm_row",
-        decision_reason="Utrdi koordinacijo lopatice in komolca z lahkim bremenom.",
+        "horizontal_pull", "READY",
+        equipment=["dumbbell", "two_implements"],
+        selected_exercise_id="dumbbell_bent_over_row",
+        user_report={"status": "movement_controlled", "movement_control": {
+            "confirmed_by_user": True, "repeatable": True,
+            "criteria": {
+                "tempo": True, "scapular_arm_control": True, "trunk_control": True,
+                "stable_base": True, "tolerated_rom": True,
+            },
+        }},
+        decision_reason="Po uspešno opravljenem učenju je bilateralno veslanje potrjeno kot READY.",
     )
     plan = generate_program(BASE, movement_decisions={"hinge": hinge, "horizontal_pull": row})
     assert _pattern_exercises(plan, "horizontal_pull")
@@ -305,11 +315,17 @@ def test_loaded_bent_over_row_is_allowed_after_hinge_is_marked_ready():
 
 def test_band_row_learning_does_not_require_bent_over_hinge_readiness():
     row = build_movement_decision(
-        "horizontal_pull", "LEARN",
+        "horizontal_pull", "READY",
         equipment=["resistance_band", "anchor_point"],
-        selected_learning_method="band_row",
         selected_exercise_id="band_row",
-        decision_reason="Uporabi stabilno pritrjeno elastiko za učenje horizontalnega potega.",
+        user_report={"status": "movement_controlled", "movement_control": {
+            "confirmed_by_user": True, "repeatable": True,
+            "criteria": {
+                "tempo": True, "scapular_arm_control": True, "trunk_control": True,
+                "stable_base": True, "tolerated_rom": True,
+            },
+        }},
+        decision_reason="Ustrezno sidrišče je potrjeno, zato je veslanje z elastiko varna delovna različica.",
     )
     plan = generate_program(BASE, movement_decisions={"horizontal_pull": row})
     assert _pattern_exercises(plan, "horizontal_pull")
@@ -388,7 +404,7 @@ def test_needs_support_without_compatible_equipment_omits_only_that_pattern():
     assert all("oprema" in event["message"].lower() for event in omissions.values())
 
 
-def test_kettlebell_only_hinge_row_uses_the_kettlebell_catalogue_variant():
+def test_single_kettlebell_does_not_unlock_bilateral_row_and_prompts_for_safe_pull_options():
     profile = {
         **BASE,
         "experience": "beginner",
@@ -405,19 +421,55 @@ def test_kettlebell_only_hinge_row_uses_the_kettlebell_catalogue_variant():
         }},
         decision_reason="Predklon je po učenju ponovljivo obvladan.",
     )
-    hinge["training_phase"] = "capacity_development"
     row = build_movement_decision(
         "horizontal_pull", "LEARN",
         equipment=["kettlebell"],
-        selected_learning_method="light_one_arm_hinge_row",
-        selected_exercise_id="kettlebell_one_arm_row",
-        user_report={"status": "needs_support"},
-        decision_reason="Za učenje je izbrana kettlebell različica, ki ustreza opremi.",
+        selected_learning_method="dowel_bent_over_row",
+        decision_reason="En kettlebell ne zadošča za bilateralno predklonjeno veslanje.",
+    )
+    plan = generate_program(profile, movement_decisions={"hinge": hinge, "horizontal_pull": row})
+    assert _pattern_exercises(plan, "horizontal_pull") == []
+    assert any(
+        event["action"] == "coach_prompt_pull_options"
+        and "horizontal_pull" in event["missing_patterns"]
+        for event in plan["movement_adaptation"]["events"]
+    )
+
+
+def test_two_kettlebells_unlock_bilateral_row_after_hinge_and_row_are_ready():
+    profile = {
+        **BASE,
+        "experience": "beginner",
+        "equipment": ["kettlebell", "two_implements", "bodyweight", "chair", "wall", "household_support"],
+    }
+    hinge = build_movement_decision(
+        "hinge", "READY",
+        user_report={"status": "movement_controlled", "movement_control": {
+            "confirmed_by_user": True, "repeatable": True,
+            "criteria": {
+                "tempo": True, "balance": True, "hip_hinge_coordination": True,
+                "spine_control": True, "tolerated_rom": True,
+            },
+        }},
+        decision_reason="Predklon je po učenju ponovljivo obvladan.",
+    )
+    row = build_movement_decision(
+        "horizontal_pull", "READY",
+        equipment=["kettlebell", "two_implements"],
+        selected_exercise_id="dumbbell_bent_over_row",
+        user_report={"status": "movement_controlled", "movement_control": {
+            "confirmed_by_user": True, "repeatable": True,
+            "criteria": {
+                "tempo": True, "scapular_arm_control": True, "trunk_control": True,
+                "stable_base": True, "tolerated_rom": True,
+            },
+        }},
+        decision_reason="Na voljo sta dva kettlebella in bilateralna izvedba je potrjena.",
     )
     plan = generate_program(profile, movement_decisions={"hinge": hinge, "horizontal_pull": row})
     rows = _pattern_exercises(plan, "horizontal_pull")
     assert rows
-    assert all(item["exercise_id"] == "kettlebell_one_arm_row" for item in rows)
+    assert all(item["exercise_id"] == "dumbbell_bent_over_row" for item in rows)
 
 
 
