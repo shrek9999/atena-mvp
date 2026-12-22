@@ -75,6 +75,10 @@ def test_full_gym_does_not_assume_a_heel_wedge_or_stable_heel_support(monkeypatc
     assert "heel_wedge" not in equipment
     assert "slant_board" not in equipment
     assert "stable_heel_support" not in equipment
+    assert "rowing_machine" not in equipment
+    assert "air_bike" not in equipment
+    assert "ski_erg" not in equipment
+    assert "jump_rope" not in equipment
 
 
 def test_explicit_heel_wedge_confirms_stable_heel_support(monkeypatch):
@@ -177,13 +181,14 @@ def test_chat_equipment_parser_recognizes_explicit_catalogue_specific_setup():
         {"role": "user", "content": (
             "I have a Nordic bench, dip bars, parallettes, a backpack, a stationary bike, "
             "a sled, a couch, a towel, a broomstick, stable support, a heel wedge, "
-            "and a slant board."
+            "a slant board, a rowing machine, an air bike, a ski erg and a jump rope."
         )}
     ])
     assert {
         "secure_ankle_anchor", "dip_bars", "parallettes", "backpack",
         "household_load", "bicycle", "sled", "couch", "towel", "stick",
         "stable_support", "heel_wedge", "slant_board", "stable_heel_support",
+        "rowing_machine", "air_bike", "ski_erg", "jump_rope",
     }.issubset(equipment)
 
 
