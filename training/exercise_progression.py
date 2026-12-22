@@ -8,7 +8,7 @@ from __future__ import annotations
 from collections import defaultdict
 from datetime import date
 
-from training.catalogue import get_exercise
+from training.catalogue import equipment_is_available, get_exercise
 
 
 def _set_localized_field(prescription, key, sl_text, en_text):
@@ -96,14 +96,7 @@ def _next_progression_variant(exercise_id, profile, ready_patterns=None):
         # application on readiness for the current movement pattern.
         if target.get("unilateral") and target.get("pattern") == "hinge" and "lunge" not in ready_patterns:
             continue
-        required = set(target.get("equipment", []))
-        optional = set(target.get("equipment_any", []))
-        required_setup = set(target.get("required_setup", []))
-        if not required.issubset(available):
-            continue
-        if optional and not (optional & available):
-            continue
-        if not required_setup.issubset(available):
+        if not equipment_is_available(target, available):
             continue
         return target
     return None
