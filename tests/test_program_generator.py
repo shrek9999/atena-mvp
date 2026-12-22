@@ -66,11 +66,12 @@ def test_loaded_deep_squat_requires_an_explicit_stable_heel_support():
     )
 
 
-def test_supported_squat_does_not_treat_a_band_as_a_safe_anchor():
+def test_supported_squat_requires_an_anchor_when_using_a_band():
     exercise = get_exercise("supported_squat")
     assert exercise is not None
-    assert "resistance_band" not in exercise.get("equipment_any", [])
+    assert "resistance_band" in exercise.get("equipment_any", [])
     assert not _exercise_equipment_is_available(exercise, {"resistance_band", "bodyweight"})
+    assert _exercise_equipment_is_available(exercise, {"resistance_band", "anchor_point", "bodyweight"})
 
 
 def test_generates_two_day_hypertrophy_program_from_catalogue_only():
@@ -1592,7 +1593,7 @@ def test_equipped_horizontal_push_prefers_external_full_range_bench_press():
         **BASE,
         "goal": "strength_hypertrophy",
         "experience": "intermediate",
-        "equipment": ["bodyweight", "dumbbell", "bench"],
+        "equipment": ["bodyweight", "dumbbell", "two_implements", "bench"],
         "session_minutes": 60,
     })
     presses = [
