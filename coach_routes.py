@@ -469,11 +469,13 @@ def _profile_available_equipment(messages):
             value for value in profile["equipment"]
             if isinstance(value, str) and value.strip()
         }
+        if {"heel_wedge", "slant_board"} & available:
+            available.add("stable_heel_support")
         user_text = "\n".join(
             item.get("content", "") for item in messages if item.get("role") == "user"
         ).casefold()
         # Explicit chat clarification may add a pair; it never invents other gear.
-        if re.search(r"\b(?:par|dve|dva|two|pair of)\b.*\b(?:ročk\w*|dumbbell\w*|kettlebell\w*|girj\w*)", user_text):
+        if re.search(r"\b(?:par|dve|dva|two|2|pair of)\b.*\b(?:ročk\w*|dumbbell\w*|kettlebell\w*|girj\w*)", user_text):
             available.add("two_implements")
         return available
 
@@ -510,13 +512,15 @@ def _profile_available_equipment(messages):
     for equipment, terms in aliases.items():
         if any(term in lowered for term in terms):
             available.add(equipment)
-    if re.search(r"\b(?:par|dve|dva|two|pair of)\b.*\b(?:ročk\w*|dumbbell\w*|kettlebell\w*|girj\w*)", lowered):
+    if re.search(r"\b(?:par|dve|dva|two|2|pair of)\b.*\b(?:ročk\w*|dumbbell\w*|kettlebell\w*|girj\w*)", lowered):
         available.add("two_implements")
+    if {"heel_wedge", "slant_board"} & available:
+        available.add("stable_heel_support")
     if "polno opremljen fitnes" in lowered:
         available.update({
             "dumbbell", "two_implements", "barbell", "rack", "bench", "resistance_band",
             "cable", "pull_up_bar", "kettlebell", "box", "weight_plate",
-            "heel_wedge", "slant_board", "chair", "step", "rowing_machine",
+            "chair", "step", "rowing_machine",
             "air_bike", "ski_erg", "jump_rope",
         })
     return available
