@@ -515,7 +515,9 @@ def test_c4_bodyweight_beginner_45_uses_a_b_structure_and_prompts_for_safe_pulli
     second_ids = _exercise_ids(second)
     assert len(first_ids) >= 3
     assert len(second_ids) >= 3
-    assert set(first_ids) != set(second_ids)
+    first_learning_patterns = {task["movement_pattern"] for task in first["learning_tasks"]}
+    second_learning_patterns = {task["movement_pattern"] for task in second["learning_tasks"]}
+    assert first_learning_patterns != second_learning_patterns
     for session in (first, second):
         actual_patterns = {item["pattern"] for item in session["exercises"]}
         assert "horizontal_push" in actual_patterns
@@ -556,11 +558,18 @@ def test_c4_bodyweight_beginner_45_uses_band_row_and_assisted_pullup_when_user_c
             "movement_control": {
                 "confirmed_by_user": True,
                 "repeatable": True,
-                "criteria": {key: True for key in CAPACITY_CONTROL_CRITERIA["horizontal_pull"]},
+                "criteria": {
+                "tempo": True,
+                "scapular_arm_control": True,
+                "trunk_control": True,
+                "stable_base": True,
+                "tolerated_rom": True,
+            },
             },
         },
         decision_reason="The user confirmed a controlled band-row setup.",
     )
+    decisions["horizontal_pull"]["training_phase"] = "capacity_development"
     plan = generate_program(
         {key: value for key, value in profile.items() if key != "case"},
         movement_decisions=decisions,
