@@ -54,3 +54,43 @@ def test_structured_equipment_can_be_explicitly_extended_by_chat_pair_confirmati
     )
     assert "kettlebell" in pair
     assert "two_implements" in pair
+
+
+def test_chat_equipment_parser_accepts_numeric_pair_confirmation(monkeypatch):
+    monkeypatch.setattr(coach_routes, "_profile_from_messages", lambda _messages: {})
+    equipment = coach_routes._profile_available_equipment(
+        [{"role": "user", "content": "I have 2 kettlebells."}]
+    )
+    assert "kettlebell" in equipment
+    assert "two_implements" in equipment
+
+
+def test_full_gym_does_not_assume_a_heel_wedge_or_stable_heel_support(monkeypatch):
+    monkeypatch.setattr(coach_routes, "_profile_from_messages", lambda _messages: {})
+    equipment = coach_routes._profile_available_equipment(
+        [{"role": "user", "content": "I train at a fully equipped gym."}]
+    )
+    assert "heel_wedge" not in equipment
+    assert "slant_board" not in equipment
+    assert "stable_heel_support" not in equipment
+
+
+def test_explicit_heel_wedge_confirms_stable_heel_support(monkeypatch):
+    monkeypatch.setattr(coach_routes, "_profile_from_messages", lambda _messages: {})
+    equipment = coach_routes._profile_available_equipment(
+        [{"role": "user", "content": "I have a stable heel wedge at home."}]
+    )
+    assert "heel_wedge" in equipment
+    assert "stable_heel_support" in equipment
+
+
+def test_structured_heel_wedge_profile_unlocks_stable_heel_support(monkeypatch):
+    monkeypatch.setattr(
+        coach_routes,
+        "_profile_from_messages",
+        lambda _messages: {"equipment": ["heel_wedge"], "equipment_confirmed": True},
+    )
+    equipment = coach_routes._profile_available_equipment(
+        [{"role": "user", "content": "I have a heel wedge."}]
+    )
+    assert "stable_heel_support" in equipment
