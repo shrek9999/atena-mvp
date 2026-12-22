@@ -3739,7 +3739,7 @@ def generate_program(
         or {"resistance_band", "anchor_point"}.issubset(profile_equipment)
     )
     has_safe_vertical_pull_setup = "pull_up_bar" in profile_equipment
-    if planning_goal in STRENGTH_RESISTANCE_GOALS and (
+    if planning_goal in (STRENGTH_RESISTANCE_GOALS | {"functional", "general_fitness"}) and (
         not has_safe_horizontal_pull_setup or not has_safe_vertical_pull_setup
     ):
         missing_pull_options = []
@@ -3877,13 +3877,13 @@ def generate_program(
             [
                 "Effective horizontal pulling (rowing) is not included because no safe setup could be confirmed without suitable equipment. Choose a bilateral barbell or dumbbell/kettlebell row, a resistance band with a purpose-built secure anchor, or a correctly installed suspension trainer/ring setup. A pull-up bar alone does not provide a horizontal row."
             ]
-            if not has_safe_horizontal_pull_setup and planning_goal in STRENGTH_RESISTANCE_GOALS
+            if not has_safe_horizontal_pull_setup and planning_goal in (STRENGTH_RESISTANCE_GOALS | {"functional", "general_fitness"})
             else []
         ) + (
             [
                 "Vertical pulling is not included because no secure pull-up bar was confirmed. A home or park bar can be an option; use band or foot assistance only when the exact setup and exercise variation are verified."
             ]
-            if not has_safe_vertical_pull_setup and planning_goal in STRENGTH_RESISTANCE_GOALS
+            if not has_safe_vertical_pull_setup and planning_goal in (STRENGTH_RESISTANCE_GOALS | {"functional", "general_fitness"})
             else []
         ) + (
             [
