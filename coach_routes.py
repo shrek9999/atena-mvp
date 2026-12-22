@@ -478,6 +478,8 @@ def _profile_available_equipment(messages):
         # Explicit chat clarification may add a pair; it never invents other gear.
         if re.search(r"\b(?:par|dve|dva|two|2|pair of)\b.*\b(?:ročk\w*|dumbbell\w*|kettlebell\w*|girj\w*)", user_text):
             available.add("two_implements")
+        if re.search(r"podložk\w* za pete|heel wedge|poševn\w* podlag\w*|slant board", user_text):
+            available.add("stable_heel_support")
         return available
 
     # An empty/unconfirmed structured field must not mask equipment stated in chat.
