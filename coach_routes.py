@@ -3384,7 +3384,20 @@ PROFILE_FIELDS = {"goal", "experience", "equipment", "sessions_per_week", "sessi
 PROFILE_GOALS = {"strength", "hypertrophy", "strength_hypertrophy", "fat_loss", "general_fitness", "functional", "power", "endurance", "mobility"}
 PROFILE_EXPERIENCE = {"beginner", "intermediate", "advanced"}
 PROFILE_DAYS = {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"}
-VALID_EQUIPMENT = {item for exercise in load_catalogue() for item in (exercise["equipment"] + exercise["equipment_any"] + exercise.get("required_setup", []))}
+VALID_EQUIPMENT = {
+    item
+    for exercise in load_catalogue()
+    for item in (
+        exercise["equipment"]
+        + exercise["equipment_any"]
+        + exercise.get("required_setup", [])
+        + [
+            requirement
+            for requirements in exercise.get("equipment_any_requirements", {}).values()
+            for requirement in requirements
+        ]
+    )
+}
 
 
 def _storage_error(exc):
