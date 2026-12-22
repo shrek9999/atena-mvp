@@ -1,7 +1,7 @@
 import pytest
 
 from training.catalogue import get_exercise
-from training.program import ProgramValidationError, generate_program, validate_profile
+from training.program import ProgramValidationError, _exercise_equipment_is_available, generate_program, validate_profile
 
 
 BASE = {
@@ -11,6 +11,36 @@ BASE = {
     "sessions_per_week": 2,
     "session_minutes": 60,
 }
+
+
+@pytest.mark.parametrize(
+    "exercise_id",
+    [
+        "two_dumbbell_squat",
+        "dumbbell_bench_press",
+        "dumbbell_floor_press",
+        "dumbbell_deadlift",
+        "dumbbell_bent_over_row",
+        "lateral_raise",
+        "biceps_curl",
+        "farmer_carry",
+    ],
+)
+def test_bilateral_dumbbell_and_kettlebell_exercises_require_a_confirmed_pair(exercise_id):
+    exercise = get_exercise(exercise_id)
+    assert exercise is not None
+    assert "two_implements" in exercise.get("required_setup", [])
+    single_implement = set(exercise.get("equipment", [])) | set(exercise.get("equipment_any", []))
+    single_implement.discard("two_implements")
+    assert not _exercise_equipment_is_available(exercise, single_implement)
+    assert _exercise_equipment_is_available(exercise, single_implement | {"two_implements"})
+
+
+def test_supported_squat_does_not_treat_a_band_as_a_safe_anchor():
+    exercise = get_exercise("supported_squat")
+    assert exercise is not None
+    assert "resistance_band" not in exercise.get("equipment_any", [])
+    assert not _exercise_equipment_is_available(exercise, {"resistance_band", "bodyweight"})
 
 
 def test_generates_two_day_hypertrophy_program_from_catalogue_only():
