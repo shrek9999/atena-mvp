@@ -50,6 +50,13 @@ def test_single_implement_front_rack_squat_is_unilateral_and_has_singular_rom_gu
     assert "ročki" not in " ".join(guidance.values())
 
 
+def test_single_implement_front_rack_carry_is_programmed_per_side():
+    exercise = get_exercise("front_rack_carry")
+    assert exercise is not None
+    assert exercise["unilateral"] is True
+    assert "two_implements" not in exercise.get("required_setup", [])
+
+
 def test_cossack_squat_has_a_slovene_display_name():
     exercise = get_exercise("cossack_squat")
     assert exercise["name"] == "Kozaški počep"
