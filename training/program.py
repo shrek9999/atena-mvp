@@ -3738,7 +3738,14 @@ def generate_program(
         {"dumbbell", "kettlebell", "barbell", "suspension_trainer", "gymnastic_rings"} & profile_equipment
         or {"resistance_band", "anchor_point"}.issubset(profile_equipment)
     )
-    has_safe_vertical_pull_setup = "pull_up_bar" in profile_equipment
+    has_safe_vertical_pull_setup = (
+        "pull_up_bar" in profile_equipment
+        and (
+            p["experience"] != "beginner"
+            or "resistance_band" in profile_equipment
+            or {"barbell", "rack"}.issubset(profile_equipment)
+        )
+    )
     if planning_goal in (STRENGTH_RESISTANCE_GOALS | {"functional", "general_fitness"}) and (
         not has_safe_horizontal_pull_setup or not has_safe_vertical_pull_setup
     ):
@@ -3754,8 +3761,9 @@ def generate_program(
             "message_sl": (
                 "Za celovit razvoj hrbta preveriva še možnosti pritega. Za horizontalni priteg lahko uporabiš "
                 "veslanje z drogom ali parom ročk/kettlebellov, elastiko z namenskim varnim sidriščem ali "
-                "pravilno nameščen TRX/obroče. Za vertikalni priteg potrebuješ varen drog doma ali v parku; "
-                "asistenco z elastiko ali stopali uporabiva le, če je konkretna izvedba primerna in preverjena. "
+                "pravilno nameščen TRX/obroče. Za vertikalni priteg potrebuješ varen drog doma ali v parku. "
+                "Za začetnika sam drog morda ne zadošča: preveriva, ali že zmoreš nadzorovan zgib ali imaš "
+                "elastiko za asistenco oziroma ustrezno stojalo za varno pomoč stopal. "
                 "Povej, do katerih možnosti imaš dostop. Če jih trenutno nimaš, pritega ne bom nadomestila z "
                 "neustrezno vajo, ampak bom jasno označila omejitev."
             ),
@@ -3763,8 +3771,9 @@ def generate_program(
                 "Let's check your pulling options to make the programme more complete. Horizontal pulling can "
                 "use a barbell or pair of dumbbells/kettlebells, a resistance band with a purpose-built secure "
                 "anchor, or correctly installed suspension trainer/rings. Vertical pulling needs a secure "
-                "pull-up bar at home or in a park; band or foot assistance is used only when the exact setup "
-                "and variation are verified. Tell ATENA which options you can access. If none are available, "
+                "pull-up bar at home or in a park. For a beginner, the bar alone may not be enough: confirm "
+                "controlled pull-up ability or access to a band or suitable rack setup for assistance. "
+                "Tell ATENA which options you can access. If none are available, "
                 "the pull is clearly marked as a limitation rather than replaced with an unsuitable exercise."
             ),
         })
