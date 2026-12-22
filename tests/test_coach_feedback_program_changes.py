@@ -239,7 +239,7 @@ def test_heel_elevated_squat_requires_an_explicit_trunk_lean_or_balance_reason()
     decision = build_movement_decision(
         "squat",
         "REGRESS",
-        equipment=["weight_plate"],
+        equipment=["weight_plate", "stable_heel_support"],
         selected_exercise_id="heel_elevated_squat",
         user_report={
             "status": "needs_support",
@@ -251,7 +251,7 @@ def test_heel_elevated_squat_requires_an_explicit_trunk_lean_or_balance_reason()
         decision_reason="Začasna podpora pod petami zaradi prekomernega predklona trupa.",
     )
     plan = generate_program(
-        profile("strength", "beginner", equipment=["weight_plate"]),
+        profile("strength", "beginner", equipment=["weight_plate", "stable_heel_support"]),
         movement_decisions={"squat": decision},
     )
     squat = next(x for x in exercises(plan) if x["pattern"] == "squat")
@@ -269,7 +269,7 @@ def test_heel_elevated_squat_is_valid_for_limited_dorsiflexion():
     from training.movement_coaching import build_movement_decision
 
     decision = build_movement_decision(
-        "squat", "REGRESS", equipment=["weight_plate"],
+        "squat", "REGRESS", equipment=["weight_plate", "stable_heel_support"],
         selected_exercise_id="heel_elevated_squat",
         user_report={
             "status": "needs_support",
@@ -281,7 +281,7 @@ def test_heel_elevated_squat_is_valid_for_limited_dorsiflexion():
         decision_reason="Začasna prilagoditev zaradi omejene dorzalne fleksije.",
     )
     plan = generate_program(
-        profile("strength", "beginner", equipment=["weight_plate"]),
+        profile("strength", "beginner", equipment=["weight_plate", "stable_heel_support"]),
         movement_decisions={"squat": decision},
     )
     squat = next(x for x in exercises(plan) if x["pattern"] == "squat")
@@ -292,7 +292,7 @@ def test_heel_elevated_squat_is_a_quad_bias_progression_for_strength_and_hypertr
     from training.movement_coaching import build_movement_decision
 
     decision = build_movement_decision(
-        "squat", "READY", equipment=["weight_plate"],
+        "squat", "READY", equipment=["weight_plate", "stable_heel_support"],
         selected_exercise_id="heel_elevated_squat",
         user_report={
             "status": "movement_controlled",
@@ -311,7 +311,7 @@ def test_heel_elevated_squat_is_a_quad_bias_progression_for_strength_and_hypertr
     )
     decision["training_phase"] = "capacity_development"
     plan = generate_program(
-        profile("hypertrophy", "intermediate", equipment=["weight_plate"]),
+        profile("hypertrophy", "intermediate", equipment=["weight_plate", "stable_heel_support"]),
         movement_decisions={"squat": decision},
     )
     squat = next(x for x in exercises(plan) if x["pattern"] == "squat")

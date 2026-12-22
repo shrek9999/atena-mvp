@@ -1,6 +1,6 @@
 import pytest
 
-from training.catalogue import get_exercise
+from training.catalogue import get_exercise, get_exercises
 from training.program import ProgramValidationError, _exercise_equipment_is_available, generate_program, validate_profile
 
 
@@ -11,6 +11,22 @@ BASE = {
     "sessions_per_week": 2,
     "session_minutes": 60,
 }
+
+
+def test_catalogue_queries_apply_empty_pair_and_conditional_equipment_gates():
+    bodyweight = {item["id"] for item in get_exercises(equipment=[])}
+    assert "air_squat" in bodyweight
+    assert "dumbbell_bench_press" not in bodyweight
+
+    band_only = {item["id"] for item in get_exercises(equipment=["resistance_band"])}
+    band_anchor = {item["id"] for item in get_exercises(equipment=["resistance_band", "anchor_point"])}
+    assert "supported_squat" not in band_only
+    assert "supported_squat" in band_anchor
+
+    single_kettlebell = {item["id"] for item in get_exercises(equipment=["kettlebell"])}
+    pair_kettlebell = {item["id"] for item in get_exercises(equipment=["kettlebell", "two_implements"])}
+    assert "dumbbell_bent_over_row" not in single_kettlebell
+    assert "dumbbell_bent_over_row" in pair_kettlebell
 
 
 @pytest.mark.parametrize(
@@ -65,9 +81,11 @@ def test_cossack_squat_has_a_slovene_display_name():
 def test_heel_elevated_squat_accepts_an_explicit_wedge_or_slant_board():
     exercise = get_exercise("heel_elevated_squat")
     assert exercise is not None
-    assert _exercise_equipment_is_available(exercise, {"heel_wedge"})
-    assert _exercise_equipment_is_available(exercise, {"slant_board"})
+    assert _exercise_equipment_is_available(exercise, {"heel_wedge", "stable_heel_support"})
+    assert _exercise_equipment_is_available(exercise, {"slant_board", "stable_heel_support"})
+    assert not _exercise_equipment_is_available(exercise, {"weight_plate"})
     assert not _exercise_equipment_is_available(exercise, {"bodyweight"})
+    assert _exercise_equipment_is_available(exercise, {"weight_plate", "stable_heel_support"})
 
 
 def test_loaded_deep_squat_requires_an_explicit_stable_heel_support():

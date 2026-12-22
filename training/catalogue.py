@@ -351,16 +351,8 @@ def get_exercises(
         if exercise["single_joint"] and not include_accessories:
             if not (goal == "mobility" and (exercise.get("training_role") == "mobility" or exercise.get("mobility_strength") is True)):
                 continue
-        required = set(exercise["equipment"])
-        optional_match = set(exercise["equipment_any"])
-        required_setup = set(exercise.get("required_setup", []))
-        if equipment_provided and not required_setup.issubset(available):
+        if equipment_provided and not equipment_is_available(exercise, available):
             continue
-        if available:
-            if not required.issubset(available | {"bodyweight"}):
-                continue
-            if optional_match and not (optional_match & (available | {"bodyweight"})):
-                continue
         result.append(exercise)
     return result
 

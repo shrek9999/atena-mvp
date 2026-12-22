@@ -487,7 +487,7 @@ def test_heel_elevation_requires_the_explicit_reason_not_only_the_equipment():
     decision = build_movement_decision(
         "squat",
         "REGRESS",
-        equipment=["weight_plate"],
+        equipment=["weight_plate", "stable_heel_support"],
         selected_exercise_id="heel_elevated_squat",
         user_report={"status": "needs_support"},
         decision_reason="Preverjanje brez navedbe razloga za podlaganje pet.",
@@ -498,7 +498,7 @@ def test_heel_elevation_requires_the_explicit_reason_not_only_the_equipment():
             "experience": "beginner",
             "sessions_per_week": 2,
             "session_minutes": 60,
-            "equipment": ["bodyweight", "weight_plate"],
+            "equipment": ["bodyweight", "weight_plate", "stable_heel_support"],
         }, movement_decisions={"squat": decision})
 
 
