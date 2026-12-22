@@ -43,7 +43,7 @@ def test_squat_options_are_filtered_by_experience_and_available_equipment():
 def test_loaded_full_range_squat_is_available_as_a_main_strength_option():
     options = get_exercise_options(
         "squat",
-        equipment=["bodyweight", "dumbbell"],
+        equipment=["bodyweight", "dumbbell", "stable_heel_support"],
         experience="intermediate",
         goal="strength_hypertrophy",
     )
