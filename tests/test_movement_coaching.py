@@ -111,10 +111,15 @@ def test_bent_over_row_learning_starts_with_a_dowel_or_broomstick_for_every_prof
     assert stick_method["learning_only"] is True
     assert stick_method["exercise_id"] is None
     assert "trtico" in stick_method["description"]
-    assert "light_one_arm_hinge_row" in methods
+    assert set(methods) == {"dowel_bent_over_row", "scapular_coordination"}
+    assert "light_one_arm_hinge_row" not in methods
     assert "scapular_coordination" in methods
     assert "samo, če" in methods["scapular_coordination"]["description"]
-    assert "dumbbell_bent_over_row" in {item["id"] for item in row["exercise_options"]}
+    option_ids = {item["id"] for item in row["exercise_options"]}
+    assert "dumbbell_bent_over_row" in option_ids
+    assert "barbell_bent_over_row" in option_ids
+    assert "one_arm_row" not in option_ids
+    assert "kettlebell_one_arm_row" not in option_ids
 
 
 def test_equipment_filter_does_not_offer_barbell_row_without_barbell():
