@@ -452,6 +452,8 @@ def get_exercise_options(
             continue
         if optional and not (optional & available):
             continue
+        if not set(exercise.get("required_setup", [])).issubset(available):
+            continue
         if exercise_id == "supported_squat":
             # A band is only a support when anchored to a verified anchor point;
             # a fixed bar must be a stable rack, not an improvised loose bar.
