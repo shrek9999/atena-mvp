@@ -3911,13 +3911,13 @@ def generate_program(
             [
                 "Učinkovitega horizontalnega potega (veslanja) trenutno ni mogoče vključiti, ker brez ustrezne opreme ni bila potrjena varna izvedba. Izberi obojeročno veslanje z drogom ali parom ročk/kettlebellov, elastiko z namenskim varnim sidriščem ali pravilno nameščen TRX oziroma obroče. Sam drog za zgibe ne omogoča horizontalnega veslanja."
             ]
-            if not has_safe_horizontal_pull_setup and planning_goal in STRENGTH_RESISTANCE_GOALS
+            if not has_safe_horizontal_pull_setup and planning_goal in (STRENGTH_RESISTANCE_GOALS | {"functional", "general_fitness"})
             else []
         ) + (
             [
                 "Vertikalni priteg ni vključen, ker ni bil potrjen varen drog za zgibe. Možnost je drog doma ali v parku; asistenco z elastiko ali stopali uporabi le, če sta konkretna postavitev in različica preverjeni."
             ]
-            if not has_safe_vertical_pull_setup and planning_goal in STRENGTH_RESISTANCE_GOALS
+            if not has_safe_vertical_pull_setup and planning_goal in (STRENGTH_RESISTANCE_GOALS | {"functional", "general_fitness"})
             else []
         ) + (
             [
