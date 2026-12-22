@@ -464,7 +464,7 @@ def _profile_from_messages(messages):
 def _explicit_equipment_from_text(lowered: str) -> set[str]:
     """Only add specialized equipment after the user explicitly names it."""
     patterns = {
-        "secure_ankle_anchor": r"nordic (?:hamstring )?bench|secure ankle anchor|ankle anchor|partner.{0,30}(?:hold|drži).{0,30}(?:ankle|gležnj)",
+        "secure_ankle_anchor": r"nordic (?:hamstring )?(?:bench|klop)|secure ankle anchor|ankle anchor|partner.{0,30}(?:hold|drži).{0,30}(?:ankle|gležnj)",
         "dip_bars": r"\b(?:bradlj[ae]|dip bars?|parallel bars?|dip station)\b",
         "parallettes": r"\b(?:parallettes?|paralete)\b",
         "backpack": r"\b(?:nahrbtnik|backpack)\b",
