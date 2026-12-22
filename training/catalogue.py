@@ -123,6 +123,14 @@ def validate_catalogue(exercises: object) -> None:
         required_setup = exercise.get("required_setup", [])
         if not isinstance(required_setup, list) or not all(isinstance(value, str) and value for value in required_setup):
             raise CatalogueValidationError(f"{exercise_id}: required_setup mora biti seznam ne-praznih nizov.")
+        equipment_any_requirements = exercise.get("equipment_any_requirements", {})
+        if not isinstance(equipment_any_requirements, dict):
+            raise CatalogueValidationError(f"{exercise_id}: equipment_any_requirements mora biti objekt.")
+        for option, requirements in equipment_any_requirements.items():
+            if option not in exercise.get("equipment_any", []):
+                raise CatalogueValidationError(f"{exercise_id}: equipment_any_requirements vsebuje možnost, ki ni v equipment_any.")
+            if not isinstance(requirements, list) or not all(isinstance(value, str) and value for value in requirements):
+                raise CatalogueValidationError(f"{exercise_id}: vsaka zahteva equipment_any_requirements mora biti seznam ne-praznih nizov.")
         if exercise.get("loading_potential") not in VALID_LOADING_POTENTIALS:
             raise CatalogueValidationError(f"{exercise_id}: loading_potential mora biti low, moderate ali high.")
         if exercise.get("loading_mode") not in VALID_LOADING_MODES:
@@ -359,3 +367,25 @@ def get_exercises(
 
 def get_exercise(exercise_id: str, path: Path | str = CATALOGUE_PATH) -> dict | None:
     return next((item for item in load_catalogue(path) if item["id"] == exercise_id), None)
+
+
+def equipment_is_available(exercise: dict, equipment: object) -> bool:
+    """Check mandatory, optional, conditional and explicitly required setup."""
+    if not isinstance(exercise, dict):
+        return False
+    available = set(equipment) if isinstance(equipment, (list, tuple, set)) else set()
+    available.add("bodyweight")
+    required = set(exercise.get("equipment", []))
+    optional = set(exercise.get("equipment_any", []))
+    required_setup = set(exercise.get("required_setup", []))
+    conditional = exercise.get("equipment_any_requirements", {})
+    eligible_optional = {
+        option
+        for option in optional & available
+        if set(conditional.get(option, [])).issubset(available)
+    }
+    return (
+        required.issubset(available)
+        and (not optional or bool(eligible_optional))
+        and required_setup.issubset(available)
+    )
