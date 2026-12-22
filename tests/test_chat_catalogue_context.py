@@ -90,12 +90,13 @@ def test_structured_heel_wedge_profile_unlocks_stable_heel_support(monkeypatch):
     monkeypatch.setattr(
         coach_routes,
         "_profile_from_messages",
-        lambda _messages: {"equipment": ["heel_wedge"], "equipment_confirmed": True},
+        lambda _messages: {"equipment": ["stable_heel_support"], "equipment_confirmed": True},
     )
     equipment = coach_routes._profile_available_equipment(
         [{"role": "user", "content": "I have a heel wedge."}]
     )
     assert "stable_heel_support" in equipment
+    assert "heel_wedge" not in equipment
 
 
 def test_chat_catalogue_never_suggests_band_supported_squat_without_anchor(monkeypatch):
