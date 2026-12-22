@@ -55,6 +55,17 @@ def test_cossack_squat_has_a_slovene_display_name():
     assert exercise["name"] == "Kozaški počep"
 
 
+def test_loaded_deep_squat_requires_an_explicit_stable_heel_support():
+    exercise = get_exercise("loaded_deep_squat")
+    assert exercise is not None
+    assert not _exercise_equipment_is_available(
+        exercise, {"dumbbell", "two_implements", "weight_plate"}
+    )
+    assert _exercise_equipment_is_available(
+        exercise, {"dumbbell", "two_implements", "stable_heel_support"}
+    )
+
+
 def test_supported_squat_does_not_treat_a_band_as_a_safe_anchor():
     exercise = get_exercise("supported_squat")
     assert exercise is not None
