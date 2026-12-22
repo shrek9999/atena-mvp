@@ -122,6 +122,17 @@ def test_bent_over_row_learning_starts_with_a_dowel_or_broomstick_for_every_prof
     assert "kettlebell_one_arm_row" not in option_ids
 
 
+def test_bilateral_dumbbell_or_kettlebell_row_requires_two_implements():
+    single = {item["id"] for item in get_exercise_options(
+        "horizontal_pull", equipment=["kettlebell"], experience="intermediate"
+    )}
+    pair = {item["id"] for item in get_exercise_options(
+        "horizontal_pull", equipment=["kettlebell", "two_implements"], experience="intermediate"
+    )}
+    assert "dumbbell_bent_over_row" not in single
+    assert "dumbbell_bent_over_row" in pair
+
+
 def test_equipment_filter_does_not_offer_barbell_row_without_barbell():
     options = get_exercise_options(
         "horizontal_pull", equipment=["resistance_band", "anchor_point"], experience="beginner"
