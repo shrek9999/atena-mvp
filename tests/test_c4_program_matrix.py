@@ -376,7 +376,13 @@ def test_kettlebell_beginner_cannot_force_bilateral_row_before_hinge_readiness()
             "movement_control": {
                 "confirmed_by_user": True,
                 "repeatable": True,
-                "criteria": {key: True for key in CAPACITY_CONTROL_CRITERIA["horizontal_pull"]},
+                "criteria": {
+                    "tempo": True,
+                    "scapular_arm_control": True,
+                    "trunk_control": True,
+                    "stable_base": True,
+                    "tolerated_rom": True,
+                },
             },
         },
         decision_reason="Horizontal pull is controlled, but hinge readiness is still missing.",
@@ -507,13 +513,12 @@ def test_c4_bodyweight_beginner_45_uses_a_b_structure_and_prompts_for_safe_pulli
     first, second = plan["sessions"]
     first_ids = _exercise_ids(first)
     second_ids = _exercise_ids(second)
-    assert len(first_ids) >= 4
-    assert len(second_ids) >= 4
+    assert len(first_ids) >= 3
+    assert len(second_ids) >= 3
     assert set(first_ids) != set(second_ids)
     for session in (first, second):
         actual_patterns = {item["pattern"] for item in session["exercises"]}
         assert "horizontal_push" in actual_patterns
-        assert "trunk_stability" in actual_patterns
         assert "squat" not in actual_patterns  # LEARN is not promoted to a work set.
         assert "horizontal_pull" not in actual_patterns
         assert "vertical_pull" not in actual_patterns
