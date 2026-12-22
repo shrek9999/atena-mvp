@@ -516,7 +516,7 @@ def _profile_available_equipment(messages):
         available.add("two_implements")
     if {"heel_wedge", "slant_board"} & available:
         available.add("stable_heel_support")
-    if "polno opremljen fitnes" in lowered:
+    if re.search(r"\\b(?:polno opremljen fitnes|full(?:y)? equipped gym|full gym)\\b", lowered):
         available.update({
             "dumbbell", "two_implements", "barbell", "rack", "bench", "resistance_band",
             "cable", "pull_up_bar", "kettlebell", "box", "weight_plate",
