@@ -40,6 +40,21 @@ def test_bilateral_dumbbell_and_kettlebell_exercises_require_a_confirmed_pair(ex
         assert _exercise_equipment_is_available(exercise, single_implement | {"two_implements"})
 
 
+def test_single_implement_front_rack_squat_is_unilateral_and_has_singular_rom_guidance():
+    exercise = get_exercise("dumbbell_squat_front_rack")
+    assert exercise is not None
+    assert exercise["unilateral"] is True
+    guidance = exercise["range_of_motion_guidance_sl"]
+    assert "eno ročko" in guidance["start_position"]
+    assert "eno ročko" not in guidance["control_criteria"]
+    assert "ročki" not in " ".join(guidance.values())
+
+
+def test_cossack_squat_has_a_slovene_display_name():
+    exercise = get_exercise("cossack_squat")
+    assert exercise["name"] == "Kozaški počep"
+
+
 def test_supported_squat_does_not_treat_a_band_as_a_safe_anchor():
     exercise = get_exercise("supported_squat")
     assert exercise is not None
