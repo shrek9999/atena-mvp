@@ -17181,8 +17181,8 @@
       "trunk"
     ],
     "cues": [
-      "Izberi eno potrjeno oporo in pred vsako serijo preveri stabilnost; uporabljaj samo stabilne opore: pravilno nameščen TRX, stabilen fiksni drog v višini prsnega koša ali nepremično oporo.",
-      "TRX naj pomaga pri ravnotežju in razbremenitvi; preveri pravilno namestitev in pritrditev pred izvedbo.",
+      "Izberi eno potrjeno oporo in pred vsako serijo preveri stabilnost; uporabljaj samo stabilne opore: pravilno nameščen TRX, elastiko z namenskim varnim sidriščem, stabilen fiksni drog v višini prsnega koša ali nepremično oporo.",
+      "TRX ali elastika pomagata pri ravnotežju in razbremenitvi; pri elastiki mora biti sidrišče namensko, varno pritrjeno in preverjeno pred vsako serijo.",
       "Pri drogu uporabi samo stabilen rack; drog mora biti fiksiran in približno v višini prsnega koša.",
       "Opora naj pomaga pri ravnotežju in razbremenitvi; ne vleci se z rokami navzgor.",
       "Spuščaj se samo v amplitudo, ki jo lahko nadzoruješ brez stopnjevanja simptomov.",
@@ -17212,7 +17212,8 @@
     "equipment_any": [
       "household_support",
       "suspension_trainer",
-      "rack"
+      "rack",
+      "resistance_band"
     ],
     "loading_potential": "low",
     "training_role": "main",
@@ -17325,7 +17326,12 @@
     "unilateral": false,
     "range_of_motion_en": "Use a fixed support for balance while lowering to the deepest position that keeps both feet grounded, knees tracking with the feet and trunk controlled. The hands may assist balance but should not pull the body through the repetition. Increase support or reduce depth if the movement becomes unstable.",
     "range_of_motion_en_review_status": "reviewed",
-    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use.",
+    "equipment_any_requirements": {
+      "resistance_band": [
+        "anchor_point"
+      ]
+    }
   },
   {
     "id": "barbell_thruster",
