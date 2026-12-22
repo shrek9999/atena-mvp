@@ -70,6 +70,8 @@ def test_full_gym_does_not_assume_a_heel_wedge_or_stable_heel_support(monkeypatc
     equipment = coach_routes._profile_available_equipment(
         [{"role": "user", "content": "I train at a fully equipped gym."}]
     )
+    assert "dumbbell" in equipment
+    assert "two_implements" in equipment
     assert "heel_wedge" not in equipment
     assert "slant_board" not in equipment
     assert "stable_heel_support" not in equipment
