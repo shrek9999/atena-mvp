@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections import Counter
 from typing import Any
 
-from training.catalogue import get_exercises, has_reviewed_guidance
+from training.catalogue import equipment_is_available, get_exercises, has_reviewed_guidance
 from training.goals import CANONICAL_GOALS, normalize_goal
 from training.localization import normalize_language
 from training.movement_assessment import (
@@ -67,10 +67,6 @@ def _exercise_equipment_is_available(exercise: dict, equipment: set[str]) -> boo
     """Validate mandatory, optional and explicitly required setup for a chosen item."""
     equipment = set(equipment)
     available = equipment | {"bodyweight"}
-    required = set(exercise.get("equipment", []))
-    optional = set(exercise.get("equipment_any", []))
-    required_setup = set(exercise.get("required_setup", []))
-
     # ATENA currently has no approved kettlebell hip-extension implementation.
     # Do not let the mixed glute-bridge record silently become an unloaded
     # substitute in a kettlebell-only strength plan. Keep its bodyweight and
@@ -85,11 +81,7 @@ def _exercise_equipment_is_available(exercise: dict, equipment: set[str]) -> boo
     ):
         return False
 
-    return (
-        required.issubset(available)
-        and (not optional or bool(optional & available))
-        and required_setup.issubset(equipment)
-    )
+    return equipment_is_available(exercise, equipment)
 
 
 def _learning_task_videos(pattern: str, method_id: str | None, exercise_id: str | None) -> list[dict]:
