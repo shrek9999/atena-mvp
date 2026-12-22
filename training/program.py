@@ -1259,6 +1259,7 @@ def generate_program(
                 and selected_id == "dumbbell_bent_over_row"
                 and p["experience"] == "beginner"
                 and bool({"dumbbell", "kettlebell"} & set(p["equipment"]))
+                and "two_implements" in set(p["equipment"])
             )
             if beginner_bilateral_row_selection:
                 hinge_ready = movement_decisions_by_pattern.get("hinge", {}).get("decision") == "READY"
@@ -1276,6 +1277,7 @@ def generate_program(
                     or selected_catalogue_item.get("training_role") != "main"
                     or selected_catalogue_item.get("loading_mode") != "external_load"
                     or not ({"dumbbell", "kettlebell"} & set(p["equipment"]) & set(selected_catalogue_item.get("equipment_any", [])))
+                    or "two_implements" not in set(p["equipment"])
                     or not has_reviewed_guidance(selected_catalogue_item, language)
                 ):
                     raise ProgramValidationError(
@@ -1934,9 +1936,11 @@ def generate_program(
                     ),
                 })
         no_external_hinge_load = not bool({"barbell", "dumbbell", "kettlebell"} & set(p["equipment"]))
+        equipment_set = set(p["equipment"])
         has_safe_horizontal_pull_setup = bool(
-            {"dumbbell", "kettlebell", "barbell", "suspension_trainer", "gymnastic_rings"} & set(p["equipment"])
-            or {"resistance_band", "anchor_point"}.issubset(set(p["equipment"]))
+            {"barbell", "suspension_trainer", "gymnastic_rings"} & equipment_set
+            or ("two_implements" in equipment_set and bool({"dumbbell", "kettlebell"} & equipment_set))
+            or {"resistance_band", "anchor_point"}.issubset(equipment_set)
         )
         if (
             planning_goal in {"strength", "hypertrophy", "strength_hypertrophy", "fat_loss"}
@@ -3735,7 +3739,8 @@ def generate_program(
     # unless a purpose-built anchor is confirmed.
     profile_equipment = set(p["equipment"])
     has_safe_horizontal_pull_setup = bool(
-        {"dumbbell", "kettlebell", "barbell", "suspension_trainer", "gymnastic_rings"} & profile_equipment
+        {"barbell", "suspension_trainer", "gymnastic_rings"} & profile_equipment
+        or ("two_implements" in profile_equipment and bool({"dumbbell", "kettlebell"} & profile_equipment))
         or {"resistance_band", "anchor_point"}.issubset(profile_equipment)
     )
     has_safe_vertical_pull_setup = (
