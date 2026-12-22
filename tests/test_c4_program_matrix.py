@@ -537,6 +537,30 @@ def test_c4_bodyweight_beginner_45_uses_a_b_structure_and_prompts_for_safe_pulli
     assert "park" in prompts[0]["message_sl"].lower()
 
 
+def test_c4_beginner_with_pullup_bar_only_is_prompted_for_a_verified_assistance_option():
+    profile = next(item for item in PROFILES if item["case"] == "bodyweight_beginner_30")
+    profile = {
+        **profile,
+        "session_minutes": 45,
+        "equipment": ["bodyweight", "household_support", "pull_up_bar"],
+    }
+    plan = generate_program(
+        {key: value for key, value in profile.items() if key != "case"},
+        movement_decisions=_all_learn_bodyweight_decisions(profile),
+    )
+    prompt = next(
+        event for event in plan["movement_adaptation"]["events"]
+        if event.get("action") == "coach_prompt_pull_options"
+    )
+    assert "vertical_pull" in prompt["missing_patterns"]
+    assert "začetnika" in prompt["message_sl"].lower()
+    assert not any(
+        item["pattern"] == "vertical_pull"
+        for session in plan["sessions"]
+        for item in session["exercises"]
+    )
+
+
 def test_c4_bodyweight_beginner_45_uses_band_row_and_assisted_pullup_when_user_confirms_both():
     profile = next(item for item in PROFILES if item["case"] == "bodyweight_beginner_30")
     profile = {
