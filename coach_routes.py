@@ -470,7 +470,6 @@ def _profile_available_equipment(messages):
             if isinstance(value, str) and value.strip()
         }
         if {"heel_wedge", "slant_board"} & available:
-            available.difference_update({"heel_wedge", "slant_board"})
             available.add("stable_heel_support")
         user_text = "\n".join(
             item.get("content", "") for item in messages if item.get("role") == "user"
@@ -522,7 +521,6 @@ def _profile_available_equipment(messages):
     if re.search(r"varn\w*.*sidrišč|sidrišč.*varn\w*|secure.*anchor|anchor.*secure|purpose-built anchor", lowered):
         available.add("anchor_point")
     if {"heel_wedge", "slant_board"} & available:
-        available.difference_update({"heel_wedge", "slant_board"})
         available.add("stable_heel_support")
     if re.search(r"\b(?:polno opremljen fitnes|full(?:y)? equipped gym|full gym)\b", lowered):
         available.update({
