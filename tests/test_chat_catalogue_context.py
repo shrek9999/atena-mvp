@@ -99,3 +99,16 @@ def test_structured_heel_wedge_profile_unlocks_stable_heel_support(monkeypatch):
     assert "heel_wedge" not in equipment
 
 
+
+
+def test_structured_chat_profile_can_be_extended_by_explicit_heel_support_confirmation(monkeypatch):
+    monkeypatch.setattr(
+        coach_routes,
+        "_profile_from_messages",
+        lambda _messages: {"equipment": ["dumbbell"], "equipment_confirmed": True},
+    )
+    equipment = coach_routes._profile_available_equipment(
+        [{"role": "user", "content": "I also have a stable heel wedge."}]
+    )
+    assert "dumbbell" in equipment
+    assert "stable_heel_support" in equipment
