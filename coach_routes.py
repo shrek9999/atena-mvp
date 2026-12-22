@@ -480,6 +480,8 @@ def _profile_available_equipment(messages):
             available.add("two_implements")
         if re.search(r"podložk\w* za pete|heel wedge|poševn\w* podlag\w*|slant board", user_text):
             available.add("stable_heel_support")
+        if re.search(r"varn\w*.*sidrišč|sidrišč.*varn\w*|secure.*anchor|anchor.*secure|purpose-built anchor", user_text):
+            available.add("anchor_point")
         return available
 
     # An empty/unconfirmed structured field must not mask equipment stated in chat.
@@ -517,6 +519,8 @@ def _profile_available_equipment(messages):
             available.add(equipment)
     if re.search(r"\b(?:par|dve|dva|two|2|pair of)\b.*\b(?:ročk\w*|dumbbell\w*|kettlebell\w*|girj\w*)", lowered):
         available.add("two_implements")
+    if re.search(r"varn\w*.*sidrišč|sidrišč.*varn\w*|secure.*anchor|anchor.*secure|purpose-built anchor", lowered):
+        available.add("anchor_point")
     if {"heel_wedge", "slant_board"} & available:
         available.difference_update({"heel_wedge", "slant_board"})
         available.add("stable_heel_support")
