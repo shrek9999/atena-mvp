@@ -575,6 +575,8 @@ def _verified_exercise_catalogue_context(messages):
 
     records = []
     for exercise in load_catalogue():
+        if exercise["id"] in {"one_arm_row", "kettlebell_one_arm_row"}:
+            continue
         if exercise["level"] not in levels:
             continue
         if goals and not (set(exercise["goals"]) & goals):
@@ -589,6 +591,8 @@ def _verified_exercise_catalogue_context(messages):
         if not required.issubset(available_with_bodyweight):
             continue
         if optional and not (optional & available_with_bodyweight):
+            continue
+        if not set(exercise.get("required_setup", [])).issubset(available_with_bodyweight):
             continue
         if exercise["single_joint"] and "advanced" not in levels:
             continue
@@ -2929,6 +2933,7 @@ def coach_chat():
         alternatives = [
             item for item in catalogue
             if item["pattern"] in target_patterns
+            and item["id"] not in {"one_arm_row", "kettlebell_one_arm_row"}
             and item["name"].casefold() not in current_names
             and item["training_role"] in {"main", "accessory"}
             and set(item["equipment"]).issubset(available)
