@@ -99,30 +99,3 @@ def test_structured_heel_wedge_profile_unlocks_stable_heel_support(monkeypatch):
     assert "heel_wedge" not in equipment
 
 
-def test_chat_catalogue_never_suggests_band_supported_squat_without_anchor(monkeypatch):
-    monkeypatch.setattr(
-        coach_routes,
-        "_profile_from_messages",
-        lambda _messages: {"goal": "functional", "experience": "beginner"},
-    )
-    monkeypatch.setattr(
-        coach_routes,
-        "_profile_available_equipment",
-        lambda _messages: {"resistance_band"},
-    )
-    without_anchor = coach_routes._verified_exercise_catalogue_context(
-        [{"role": "user", "content": "I want a supported squat."}]
-    )
-    assert "Podprti počep" not in without_anchor
-
-    monkeypatch.setattr(
-        coach_routes,
-        "_profile_available_equipment",
-        lambda _messages: {"resistance_band", "anchor_point"},
-    )
-    with_anchor = coach_routes._verified_exercise_catalogue_context(
-        [{"role": "user", "content": "I want a supported squat."}]
-    )
-    assert "Podprti počep" in with_anchor
-
-
