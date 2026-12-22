@@ -108,7 +108,7 @@ def test_generated_functional_program_fits_a_normal_session():
     result = generate_program({
         "goal": "functional", "experience": "intermediate",
         "sessions_per_week": 2, "session_minutes": 60,
-        "equipment": ["barbell", "rack", "plates", "dumbbell", "kettlebell",
+        "equipment": ["barbell", "rack", "plates", "dumbbell", "two_implements", "kettlebell",
                       "bench", "cable", "pull_up_bar"],
     })
     assert len(result["sessions"]) == 2
@@ -213,11 +213,10 @@ def test_seated_leg_lift_is_prescribed_as_dynamic_unilateral_repetitions():
 
 
 
-def test_cossack_squat_uses_canonical_english_display_name():
+def test_cossack_squat_has_a_slovene_display_name_and_canonical_english_name():
     exercise = next(item for item in load_catalogue() if item["id"] == "cossack_squat")
-    assert exercise["name"] == "Cossack squat"
+    assert exercise["name"] == "Kozaški počep"
     assert exercise["name_en"] == "Cossack squat"
-    assert "kozaški" not in exercise["name"].casefold()
 
 
 def test_beginner_combined_strength_hypertrophy_uses_foundational_tempo():
