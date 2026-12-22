@@ -488,11 +488,11 @@ def _explicit_equipment_from_text(lowered: str) -> set[str]:
         if re.search(pattern, lowered)
     }
     if {"heel_wedge", "slant_board"} & available or re.search(
-        r"stabiln\w* (?:podlag\w*|opora).*pet|stable heel support|stable plate under heels",
+        r"stabiln\w* (?:podlag\w*|opora).*pet|stable heel support|stable plate.*heels",
         lowered,
     ):
         available.add("stable_heel_support")
-    if re.search(r"stable plate under heels|stabiln\w* plošč\w*.*pet", lowered):
+    if re.search(r"stable plate.*heels|stabiln\w* plošč\w*.*pet", lowered):
         available.add("weight_plate")
     if re.search(r"\b(?:par|dve|dva|two|2|pair of)\b.*\b(?:ročk\w*|dumbbell\w*|kettlebell\w*|girj\w*)", lowered):
         available.add("two_implements")
