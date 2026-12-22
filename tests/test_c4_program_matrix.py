@@ -161,7 +161,12 @@ def test_c4_profiles_generate_two_distinct_guided_workouts():
                     profile["case"], item["exercise_id"], catalogue_item.get("required_setup", [])
                 )
                 optional = set(catalogue_item.get("equipment_any", []))
-                assert not optional or bool(optional & available), (
+                conditional = catalogue_item.get("equipment_any_requirements", {})
+                eligible_optional = {
+                    option for option in optional & available
+                    if set(conditional.get(option, [])).issubset(available)
+                }
+                assert not optional or bool(eligible_optional), (
                     profile["case"], item["exercise_id"], catalogue_item.get("equipment_any", [])
                 )
                 optional = set(catalogue_item.get("equipment_any", []))
@@ -438,6 +443,7 @@ def test_c4_session_volume_scales_with_duration_and_general_strength_mass_keeps_
         # planning guide so exercise complexity does not force bad substitutions.
         "bodyweight_beginner_30": (5, 9),
         "kettlebell_beginner_45": (7, 13),
+        "two_kettlebell_beginner_45": (7, 13),
         "gym_beginner_45": (7, 14),
         "recreational_intermediate_60": (9, 16),
     }
