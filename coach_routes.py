@@ -26,7 +26,7 @@ from coach_store import (
     list_program_versions as store_list_program_versions,
     get_program_version as store_get_program_version,
 )
-from training.catalogue import get_exercise, load_catalogue
+from training.catalogue import equipment_is_available, get_exercise, load_catalogue
 from flask import Blueprint, jsonify, request
 from training.program import ProgramSafetyBlock, ProgramValidationError, generate_program, _learning_task_videos
 from training.progress import summarize_progress
@@ -585,18 +585,8 @@ def _verified_exercise_catalogue_context(messages):
             continue
         if goals and not (set(exercise["goals"]) & goals):
             continue
-        required = set(exercise["equipment"])
-        optional = set(exercise["equipment_any"])
-        # A resistance band alone is not a safe anchor. Only expose band rows
-        # when the profile explicitly confirms a stable anchor point.
-        if exercise["id"] == "band_row" and "anchor_point" not in available:
-            continue
         available_with_bodyweight = available | {"bodyweight"}
-        if not required.issubset(available_with_bodyweight):
-            continue
-        if optional and not (optional & available_with_bodyweight):
-            continue
-        if not set(exercise.get("required_setup", [])).issubset(available_with_bodyweight):
+        if not equipment_is_available(exercise, available_with_bodyweight):
             continue
         if exercise["single_joint"] and "advanced" not in levels:
             continue
