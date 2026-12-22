@@ -9,7 +9,7 @@ from __future__ import annotations
 from copy import deepcopy
 from typing import Any
 
-from training.catalogue import get_exercise, load_catalogue
+from training.catalogue import equipment_is_available, get_exercise, load_catalogue
 
 ASSESSMENT_VERSION = "six-pattern-coaching-v1"
 VALID_DECISIONS = {"READY", "LEARN", "REGRESS", "UNASSESSABLE"}
@@ -446,13 +446,7 @@ def get_exercise_options(
         exercise = catalogue[exercise_id]
         if LEVEL_RANK[exercise["level"]] > LEVEL_RANK[experience]:
             continue
-        required = set(exercise.get("equipment", []))
-        optional = set(exercise.get("equipment_any", []))
-        if not required.issubset(available):
-            continue
-        if optional and not (optional & available):
-            continue
-        if not set(exercise.get("required_setup", [])).issubset(available):
+        if not equipment_is_available(exercise, available):
             continue
         if exercise_id == "supported_squat":
             # A band is only a support when anchored to a verified anchor point;

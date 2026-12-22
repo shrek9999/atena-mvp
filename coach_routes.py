@@ -26,7 +26,7 @@ from coach_store import (
     list_program_versions as store_list_program_versions,
     get_program_version as store_get_program_version,
 )
-from training.catalogue import get_exercise, load_catalogue
+from training.catalogue import equipment_is_available, get_exercise, load_catalogue
 from flask import Blueprint, jsonify, request
 from training.program import ProgramSafetyBlock, ProgramValidationError, generate_program, _learning_task_videos
 from training.progress import summarize_progress
@@ -469,12 +469,18 @@ def _profile_available_equipment(messages):
             value for value in profile["equipment"]
             if isinstance(value, str) and value.strip()
         }
+        if {"heel_wedge", "slant_board"} & available:
+            available.add("stable_heel_support")
         user_text = "\n".join(
             item.get("content", "") for item in messages if item.get("role") == "user"
         ).casefold()
         # Explicit chat clarification may add a pair; it never invents other gear.
-        if re.search(r"\b(?:par|dve|dva|two|pair of)\b.*\b(?:ročk\w*|dumbbell\w*|kettlebell\w*|girj\w*)", user_text):
+        if re.search(r"\b(?:par|dve|dva|two|2|pair of)\b.*\b(?:ročk\w*|dumbbell\w*|kettlebell\w*|girj\w*)", user_text):
             available.add("two_implements")
+        if re.search(r"podložk\w* za pete|heel wedge|poševn\w* podlag\w*|slant board", user_text):
+            available.add("stable_heel_support")
+        if re.search(r"varn\w*.*sidrišč|sidrišč.*varn\w*|secure.*anchor|anchor.*secure|purpose-built anchor", user_text):
+            available.add("anchor_point")
         return available
 
     # An empty/unconfirmed structured field must not mask equipment stated in chat.
@@ -510,13 +516,17 @@ def _profile_available_equipment(messages):
     for equipment, terms in aliases.items():
         if any(term in lowered for term in terms):
             available.add(equipment)
-    if re.search(r"\b(?:par|dve|dva|two|pair of)\b.*\b(?:ročk\w*|dumbbell\w*|kettlebell\w*|girj\w*)", lowered):
+    if re.search(r"\b(?:par|dve|dva|two|2|pair of)\b.*\b(?:ročk\w*|dumbbell\w*|kettlebell\w*|girj\w*)", lowered):
         available.add("two_implements")
-    if "polno opremljen fitnes" in lowered:
+    if re.search(r"varn\w*.*sidrišč|sidrišč.*varn\w*|secure.*anchor|anchor.*secure|purpose-built anchor", lowered):
+        available.add("anchor_point")
+    if {"heel_wedge", "slant_board"} & available:
+        available.add("stable_heel_support")
+    if re.search(r"\b(?:polno opremljen fitnes|full(?:y)? equipped gym|full gym)\b", lowered):
         available.update({
             "dumbbell", "two_implements", "barbell", "rack", "bench", "resistance_band",
             "cable", "pull_up_bar", "kettlebell", "box", "weight_plate",
-            "heel_wedge", "slant_board", "chair", "step", "rowing_machine",
+            "chair", "step", "rowing_machine",
             "air_bike", "ski_erg", "jump_rope",
         })
     return available
@@ -581,18 +591,8 @@ def _verified_exercise_catalogue_context(messages):
             continue
         if goals and not (set(exercise["goals"]) & goals):
             continue
-        required = set(exercise["equipment"])
-        optional = set(exercise["equipment_any"])
-        # A resistance band alone is not a safe anchor. Only expose band rows
-        # when the profile explicitly confirms a stable anchor point.
-        if exercise["id"] == "band_row" and "anchor_point" not in available:
-            continue
         available_with_bodyweight = available | {"bodyweight"}
-        if not required.issubset(available_with_bodyweight):
-            continue
-        if optional and not (optional & available_with_bodyweight):
-            continue
-        if not set(exercise.get("required_setup", [])).issubset(available_with_bodyweight):
+        if not equipment_is_available(exercise, available_with_bodyweight):
             continue
         if exercise["single_joint"] and "advanced" not in levels:
             continue
@@ -3390,7 +3390,20 @@ PROFILE_FIELDS = {"goal", "experience", "equipment", "sessions_per_week", "sessi
 PROFILE_GOALS = {"strength", "hypertrophy", "strength_hypertrophy", "fat_loss", "general_fitness", "functional", "power", "endurance", "mobility"}
 PROFILE_EXPERIENCE = {"beginner", "intermediate", "advanced"}
 PROFILE_DAYS = {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"}
-VALID_EQUIPMENT = {item for exercise in load_catalogue() for item in (exercise["equipment"] + exercise["equipment_any"] + exercise.get("required_setup", []))}
+VALID_EQUIPMENT = {
+    item
+    for exercise in load_catalogue()
+    for item in (
+        exercise["equipment"]
+        + exercise["equipment_any"]
+        + exercise.get("required_setup", [])
+        + [
+            requirement
+            for requirements in exercise.get("equipment_any_requirements", {}).values()
+            for requirement in requirements
+        ]
+    )
+}
 
 
 def _storage_error(exc):

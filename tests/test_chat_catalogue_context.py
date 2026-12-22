@@ -54,3 +54,119 @@ def test_structured_equipment_can_be_explicitly_extended_by_chat_pair_confirmati
     )
     assert "kettlebell" in pair
     assert "two_implements" in pair
+
+
+def test_chat_equipment_parser_accepts_numeric_pair_confirmation(monkeypatch):
+    monkeypatch.setattr(coach_routes, "_profile_from_messages", lambda _messages: {})
+    equipment = coach_routes._profile_available_equipment(
+        [{"role": "user", "content": "I have 2 kettlebells."}]
+    )
+    assert "kettlebell" in equipment
+    assert "two_implements" in equipment
+
+
+def test_full_gym_does_not_assume_a_heel_wedge_or_stable_heel_support(monkeypatch):
+    monkeypatch.setattr(coach_routes, "_profile_from_messages", lambda _messages: {})
+    equipment = coach_routes._profile_available_equipment(
+        [{"role": "user", "content": "I train at a fully equipped gym."}]
+    )
+    assert "dumbbell" in equipment
+    assert "two_implements" in equipment
+    assert "heel_wedge" not in equipment
+    assert "slant_board" not in equipment
+    assert "stable_heel_support" not in equipment
+
+
+def test_explicit_heel_wedge_confirms_stable_heel_support(monkeypatch):
+    monkeypatch.setattr(coach_routes, "_profile_from_messages", lambda _messages: {})
+    equipment = coach_routes._profile_available_equipment(
+        [{"role": "user", "content": "I have a stable heel wedge at home."}]
+    )
+    assert "heel_wedge" in equipment
+    assert "stable_heel_support" in equipment
+
+
+def test_structured_heel_wedge_profile_unlocks_stable_heel_support(monkeypatch):
+    monkeypatch.setattr(
+        coach_routes,
+        "_profile_from_messages",
+        lambda _messages: {"equipment": ["heel_wedge"], "equipment_confirmed": True},
+    )
+    equipment = coach_routes._profile_available_equipment(
+        [{"role": "user", "content": "I have a heel wedge."}]
+    )
+    assert "stable_heel_support" in equipment
+    assert "heel_wedge" in equipment
+
+
+
+
+def test_structured_chat_profile_can_be_extended_by_explicit_heel_support_confirmation(monkeypatch):
+    monkeypatch.setattr(
+        coach_routes,
+        "_profile_from_messages",
+        lambda _messages: {"equipment": ["dumbbell"], "equipment_confirmed": True},
+    )
+    equipment = coach_routes._profile_available_equipment(
+        [{"role": "user", "content": "I also have a stable heel wedge."}]
+    )
+    assert "dumbbell" in equipment
+    assert "stable_heel_support" in equipment
+
+
+def test_chat_requires_explicit_secure_anchor_for_band_rows(monkeypatch):
+    monkeypatch.setattr(coach_routes, "_profile_from_messages", lambda _messages: {})
+    without_anchor = coach_routes._profile_available_equipment(
+        [{"role": "user", "content": "I have a resistance band."}]
+    )
+    with_anchor = coach_routes._profile_available_equipment(
+        [{"role": "user", "content": "I have a resistance band and a secure anchor point."}]
+    )
+    assert "resistance_band" in without_anchor
+    assert "anchor_point" not in without_anchor
+    assert "resistance_band" in with_anchor
+    assert "anchor_point" in with_anchor
+
+
+def test_structured_chat_profile_can_be_extended_by_explicit_secure_anchor(monkeypatch):
+    monkeypatch.setattr(
+        coach_routes,
+        "_profile_from_messages",
+        lambda _messages: {"equipment": ["resistance_band"], "equipment_confirmed": True},
+    )
+    equipment = coach_routes._profile_available_equipment(
+        [{"role": "user", "content": "I also have a purpose-built secure anchor."}]
+    )
+    assert "resistance_band" in equipment
+    assert "anchor_point" in equipment
+
+
+
+
+def test_chat_catalogue_exposes_band_row_only_with_confirmed_secure_anchor(monkeypatch):
+    monkeypatch.setattr(
+        coach_routes,
+        "_profile_from_messages",
+        lambda _messages: {"goal": "strength_hypertrophy", "experience": "intermediate"},
+    )
+    monkeypatch.setattr(
+        coach_routes,
+        "_profile_available_equipment",
+        lambda _messages: {"resistance_band"},
+    )
+    without_anchor = coach_routes._verified_exercise_catalogue_context(
+        [{"role": "user", "content": "I want a horizontal pull."}]
+    )
+    assert "Veslanje z elastiko" not in without_anchor
+
+    monkeypatch.setattr(
+        coach_routes,
+        "_profile_available_equipment",
+        lambda _messages: {"resistance_band", "anchor_point"},
+    )
+    with_anchor = coach_routes._verified_exercise_catalogue_context(
+        [{"role": "user", "content": "I want a horizontal pull."}]
+    )
+    assert "Veslanje z elastiko" in with_anchor
+
+

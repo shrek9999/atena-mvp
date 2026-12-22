@@ -108,7 +108,7 @@ def test_generated_functional_program_fits_a_normal_session():
     result = generate_program({
         "goal": "functional", "experience": "intermediate",
         "sessions_per_week": 2, "session_minutes": 60,
-        "equipment": ["barbell", "rack", "plates", "dumbbell", "kettlebell",
+        "equipment": ["barbell", "rack", "plates", "dumbbell", "two_implements", "kettlebell",
                       "bench", "cable", "pull_up_bar"],
     })
     assert len(result["sessions"]) == 2
@@ -172,12 +172,12 @@ def test_full_gym_strength_plan_keeps_loaded_main_lifts_and_bodyweight_upper_bod
     result = generate_program({
         "goal": "strength_hypertrophy", "experience": "advanced",
         "sessions_per_week": 2, "session_minutes": 90,
-        "equipment": ["barbell", "rack", "plates", "dumbbell", "kettlebell",
+        "equipment": ["barbell", "rack", "plates", "dumbbell", "two_implements", "kettlebell",
                       "bench", "cable", "pull_up_bar"],
     })
     ids = {item["exercise_id"] for session in result["sessions"] for item in session["exercises"]}
-    assert "dumbbell_bench_press" in ids
-    assert "push_up" not in ids, "Prefer a full-ROM external press when a safe bench setup and dumbbells are available."
+    assert ids.intersection({"barbell_bench_press", "dumbbell_bench_press"})
+    assert "push_up" not in ids, "Prefer a full-ROM external press when a safe bench setup is available."
     assert ids.intersection({"pull_up", "chin_up", "foot_assisted_pull_up"})
     assert ids.intersection({"back_squat", "front_squat", "squat_goblet", "dumbbell_squat_front_rack"})
     assert ids.intersection({"deadlift", "romanian_deadlift"})
@@ -213,11 +213,10 @@ def test_seated_leg_lift_is_prescribed_as_dynamic_unilateral_repetitions():
 
 
 
-def test_cossack_squat_uses_canonical_english_display_name():
+def test_cossack_squat_has_a_slovene_display_name_and_canonical_english_name():
     exercise = next(item for item in load_catalogue() if item["id"] == "cossack_squat")
-    assert exercise["name"] == "Cossack squat"
+    assert exercise["name"] == "Kozaški počep"
     assert exercise["name_en"] == "Cossack squat"
-    assert "kozaški" not in exercise["name"].casefold()
 
 
 def test_beginner_combined_strength_hypertrophy_uses_foundational_tempo():

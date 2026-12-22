@@ -1,7 +1,7 @@
 import pytest
 
 from training.catalogue import get_exercise
-from training.program import ProgramValidationError, generate_program, validate_profile
+from training.program import ProgramValidationError, _exercise_equipment_is_available, generate_program, validate_profile
 
 
 BASE = {
@@ -11,6 +11,82 @@ BASE = {
     "sessions_per_week": 2,
     "session_minutes": 60,
 }
+
+
+@pytest.mark.parametrize(
+    "exercise_id",
+    [
+        "two_dumbbell_squat",
+        "dumbbell_bench_press",
+        "dumbbell_floor_press",
+        "dumbbell_deadlift",
+        "dumbbell_bent_over_row",
+        "lateral_raise",
+        "biceps_curl",
+        "farmer_carry",
+    ],
+)
+def test_bilateral_dumbbell_and_kettlebell_exercises_require_a_confirmed_pair(exercise_id):
+    exercise = get_exercise(exercise_id)
+    assert exercise is not None
+    assert "two_implements" in exercise.get("required_setup", [])
+    required = set(exercise.get("equipment", []))
+    optional = set(exercise.get("equipment_any", []))
+    implement_options = {"dumbbell", "kettlebell"} & (required | optional)
+    assert implement_options
+    for implement in implement_options:
+        single_implement = (required - {"dumbbell", "kettlebell"}) | {implement}
+        assert not _exercise_equipment_is_available(exercise, single_implement)
+        assert _exercise_equipment_is_available(exercise, single_implement | {"two_implements"})
+
+
+def test_single_implement_front_rack_squat_is_unilateral_and_has_singular_rom_guidance():
+    exercise = get_exercise("dumbbell_squat_front_rack")
+    assert exercise is not None
+    assert exercise["unilateral"] is True
+    guidance = exercise["range_of_motion_guidance_sl"]
+    assert "eno ročko" in guidance["start_position"]
+    assert "eno ročko" not in guidance["control_criteria"]
+    assert "ročki" not in " ".join(guidance.values())
+
+
+def test_single_implement_front_rack_carry_is_programmed_per_side():
+    exercise = get_exercise("front_rack_carry")
+    assert exercise is not None
+    assert exercise["unilateral"] is True
+    assert "two_implements" not in exercise.get("required_setup", [])
+
+
+def test_cossack_squat_has_a_slovene_display_name():
+    exercise = get_exercise("cossack_squat")
+    assert exercise["name"] == "Kozaški počep"
+
+
+def test_heel_elevated_squat_accepts_an_explicit_wedge_or_slant_board():
+    exercise = get_exercise("heel_elevated_squat")
+    assert exercise is not None
+    assert _exercise_equipment_is_available(exercise, {"heel_wedge"})
+    assert _exercise_equipment_is_available(exercise, {"slant_board"})
+    assert not _exercise_equipment_is_available(exercise, {"bodyweight"})
+
+
+def test_loaded_deep_squat_requires_an_explicit_stable_heel_support():
+    exercise = get_exercise("loaded_deep_squat")
+    assert exercise is not None
+    assert not _exercise_equipment_is_available(
+        exercise, {"dumbbell", "two_implements", "weight_plate"}
+    )
+    assert _exercise_equipment_is_available(
+        exercise, {"dumbbell", "two_implements", "stable_heel_support"}
+    )
+
+
+def test_supported_squat_requires_an_anchor_when_using_a_band():
+    exercise = get_exercise("supported_squat")
+    assert exercise is not None
+    assert "resistance_band" in exercise.get("equipment_any", [])
+    assert not _exercise_equipment_is_available(exercise, {"resistance_band", "bodyweight"})
+    assert _exercise_equipment_is_available(exercise, {"resistance_band", "anchor_point", "bodyweight"})
 
 
 def test_generates_two_day_hypertrophy_program_from_catalogue_only():
@@ -1532,7 +1608,7 @@ def test_equipped_horizontal_push_prefers_external_full_range_bench_press():
         **BASE,
         "goal": "strength_hypertrophy",
         "experience": "intermediate",
-        "equipment": ["bodyweight", "dumbbell", "bench"],
+        "equipment": ["bodyweight", "dumbbell", "two_implements", "bench"],
         "session_minutes": 60,
     })
     presses = [

@@ -33,6 +33,14 @@ PROFILES = [
         "case": "kettlebell_beginner_45",
         "goal": "strength_hypertrophy",
         "experience": "beginner",
+        "equipment": ["bodyweight", "kettlebell", "household_support"],
+        "sessions_per_week": 2,
+        "session_minutes": 45,
+    },
+    {
+        "case": "two_kettlebell_beginner_45",
+        "goal": "strength_hypertrophy",
+        "experience": "beginner",
         "equipment": ["bodyweight", "kettlebell", "two_implements", "household_support"],
         "sessions_per_week": 2,
         "session_minutes": 45,
@@ -70,6 +78,7 @@ def _movement_decisions(profile):
     selected_push = {
         "bodyweight_beginner_30": "push_up_incline",
         "kettlebell_beginner_45": "push_up_incline",
+        "two_kettlebell_beginner_45": "push_up_incline",
         "gym_beginner_45": "dumbbell_bench_press",
         "recreational_intermediate_60": "barbell_bench_press",
     }[profile["case"]]
@@ -112,7 +121,7 @@ def _exercise_ids(session):
     return [item["exercise_id"] for item in session["exercises"]]
 
 
-def test_c4_four_profiles_generate_two_distinct_guided_workouts():
+def test_c4_profiles_generate_two_distinct_guided_workouts():
     for profile in PROFILES:
         movement_decisions = _movement_decisions(profile)
         plan = generate_program(
@@ -147,6 +156,18 @@ def test_c4_four_profiles_generate_two_distinct_guided_workouts():
                 assert catalogue_item is not None, (profile["case"], item["exercise_id"])
                 assert set(catalogue_item["equipment"]).issubset(available), (
                     profile["case"], item["exercise_id"], catalogue_item["equipment"]
+                )
+                assert set(catalogue_item.get("required_setup", [])).issubset(available), (
+                    profile["case"], item["exercise_id"], catalogue_item.get("required_setup", [])
+                )
+                optional = set(catalogue_item.get("equipment_any", []))
+                conditional = catalogue_item.get("equipment_any_requirements", {})
+                eligible_optional = {
+                    option for option in optional & available
+                    if set(conditional.get(option, [])).issubset(available)
+                }
+                assert not optional or bool(eligible_optional), (
+                    profile["case"], item["exercise_id"], catalogue_item.get("equipment_any", [])
                 )
                 optional = set(catalogue_item.get("equipment_any", []))
                 assert not optional or optional.intersection(available), (
@@ -304,8 +325,28 @@ def test_unilateral_resistance_sets_show_per_side_reps_and_flexible_rest_range()
     assert prescription["rest_range_seconds"] == [60, 120]
 
 
-def test_kettlebell_beginner_strength_uses_a_genuinely_loaded_horizontal_pull():
+def test_single_kettlebell_beginner_has_no_bilateral_row_and_gets_a_safe_equipment_prompt():
     profile = next(item for item in PROFILES if item["case"] == "kettlebell_beginner_45")
+    plan = generate_program(
+        {key: value for key, value in profile.items() if key != "case"},
+        movement_decisions=_movement_decisions(profile),
+    )
+    horizontal_pull_work = [
+        exercise
+        for session in plan["sessions"]
+        for exercise in session["exercises"]
+        if exercise["pattern"] == "horizontal_pull"
+    ]
+    assert horizontal_pull_work == []
+    assert any(
+        event["action"] == "coach_prompt_pull_options"
+        and "horizontal_pull" in event["missing_patterns"]
+        for event in plan["movement_adaptation"]["events"]
+    )
+
+
+def test_two_kettlebell_beginner_strength_uses_a_genuinely_loaded_horizontal_pull():
+    profile = next(item for item in PROFILES if item["case"] == "two_kettlebell_beginner_45")
     plan = generate_program(
         {key: value for key, value in profile.items() if key != "case"},
         movement_decisions=_movement_decisions(profile),
@@ -327,8 +368,8 @@ def test_kettlebell_beginner_strength_uses_a_genuinely_loaded_horizontal_pull():
         catalogue_item = get_exercise(exercise["exercise_id"])
         assert "kettlebell" in catalogue_item["equipment_any"]
 
-def test_kettlebell_beginner_without_ready_hinge_does_not_get_a_row_work_set():
-    profile = next(item for item in PROFILES if item["case"] == "kettlebell_beginner_45")
+def test_two_kettlebell_beginner_without_ready_hinge_does_not_get_a_row_work_set():
+    profile = next(item for item in PROFILES if item["case"] == "two_kettlebell_beginner_45")
     decisions = _movement_decisions(profile)
     decisions["hinge"] = build_movement_decision(
         "hinge",
@@ -355,8 +396,8 @@ def test_kettlebell_beginner_without_ready_hinge_does_not_get_a_row_work_set():
         for exercise in session["exercises"]
     )
 
-def test_kettlebell_beginner_cannot_force_bilateral_row_before_hinge_readiness():
-    profile = next(item for item in PROFILES if item["case"] == "kettlebell_beginner_45")
+def test_two_kettlebell_beginner_cannot_force_bilateral_row_before_hinge_readiness():
+    profile = next(item for item in PROFILES if item["case"] == "two_kettlebell_beginner_45")
     decisions = _movement_decisions(profile)
     decisions["hinge"] = build_movement_decision(
         "hinge",
@@ -402,6 +443,7 @@ def test_c4_session_volume_scales_with_duration_and_general_strength_mass_keeps_
         # planning guide so exercise complexity does not force bad substitutions.
         "bodyweight_beginner_30": (5, 9),
         "kettlebell_beginner_45": (7, 13),
+        "two_kettlebell_beginner_45": (7, 13),
         "gym_beginner_45": (7, 14),
         "recreational_intermediate_60": (9, 16),
     }

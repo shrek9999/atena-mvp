@@ -2029,7 +2029,10 @@
     "catalogue_status": "active",
     "unilateral": false,
     "range_of_motion_en_review_status": "reviewed",
-    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use.",
+    "required_setup": [
+      "two_implements"
+    ]
   },
   {
     "id": "barbell_bench_press",
@@ -2755,7 +2758,10 @@
     "unilateral": false,
     "range_of_motion_en": "Keep both loads at your sides and walk with short, even steps for the prescribed distance or time. Maintain an upright, steady trunk; stop if grip or posture can no longer be maintained.",
     "range_of_motion_en_review_status": "reviewed",
-    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use.",
+    "required_setup": [
+      "two_implements"
+    ]
   },
   {
     "id": "pallof_press",
@@ -3148,7 +3154,10 @@
     "unilateral": false,
     "range_of_motion_en": "Raise the arms out to the sides to approximately shoulder height, or lower if needed to keep the shoulders comfortable and avoid shrugging; lower slowly.",
     "range_of_motion_en_review_status": "reviewed",
-    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use.",
+    "required_setup": [
+      "two_implements"
+    ]
   },
   {
     "id": "biceps_curl",
@@ -3271,7 +3280,10 @@
     "unilateral": false,
     "range_of_motion_en": "Bend the elbows through the controlled range while keeping the upper arms still; stop before the elbows move forward or the trunk swings, then lower to near-full extension.",
     "range_of_motion_en_review_status": "reviewed",
-    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use.",
+    "required_setup": [
+      "two_implements"
+    ]
   },
   {
     "id": "triceps_pressdown",
@@ -3832,7 +3844,10 @@
     "unilateral": false,
     "range_of_motion_en": "Hold one dumbbell at each shoulder and descend until the deepest repeatable position that keeps both feet grounded, knees tracking with the feet and elbows in a stable front-rack position. Stop before the trunk folds or the weights drift forward. Reduce depth or load if the rack position changes.",
     "range_of_motion_en_review_status": "reviewed",
-    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use.",
+    "required_setup": [
+      "two_implements"
+    ]
   },
   {
     "id": "glute_bridge",
@@ -4120,7 +4135,10 @@
     "catalogue_status": "active",
     "unilateral": false,
     "range_of_motion_en_review_status": "reviewed",
-    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use.",
+    "required_setup": [
+      "two_implements"
+    ]
   },
   {
     "id": "band_row",
@@ -4718,7 +4736,10 @@
     "catalogue_status": "active",
     "range_of_motion_en": "Lower the dumbbells along the legs by bending the hips and knees until they reach the selected start height while the spine remains controlled and the feet stay planted. Lift by extending hips and knees together; raise the start height if the weights cannot be reached without rounding the back.",
     "range_of_motion_en_review_status": "reviewed",
-    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use.",
+    "required_setup": [
+      "two_implements"
+    ]
   },
   {
     "id": "bodyweight_hip_hinge",
@@ -5537,10 +5558,10 @@
     ],
     "range_of_motion": "Spusti se do najnižje globine, pri kateri lahko ohraniš ročki ob ramenih, komolce pod nadzorom in celotno stopalo na tleh. Ne sili v globino z zaokroževanjem hrbta.",
     "range_of_motion_guidance_sl": {
-      "start_position": "Ročki namesti ob ramena, komolci so rahlo naprej, trup čvrst in stopala stabilna.",
-      "target_range": "Spuščaj se v počep do nadzorovane globine, nato se dvigni brez izgube sprednjega položaja bremen.",
-      "control_criteria": "Ročki ostaneta ob ramenih, kolena sledijo stopalom, trup in medenica ostaneta stabilna.",
-      "adjustment": "Zmanjšaj breme ali globino, če komolci padejo ali se trup sesede."
+      "start_position": "Začni stoje z eno ročko ali kettlebellom ob sprednjem delu rame; komolec je rahlo naprej, trup čvrst in stopala stabilna.",
+      "target_range": "Spuščaj se v počep do nadzorovane globine, nato se dvigni brez izgube položaja bremena.",
+      "control_criteria": "Breme ostane ob eni rami; prepreči nagib ali rotacijo trupa proti bremenu, kolena sledijo stopalom, medenica ostane stabilna.",
+      "adjustment": "Zmanjšaj breme ali globino, če komolec pade ali se trup nagne oziroma zavrti."
     },
     "cues_en": [
       "Hold one dumbbell or kettlebell securely in a front-rack position at one shoulder.",
@@ -9671,7 +9692,7 @@
   },
   {
     "id": "cossack_squat",
-    "name": "Cossack squat",
+    "name": "Kozaški počep",
     "name_en": "Cossack squat",
     "pattern": "squat",
     "joint_type": "multi_joint",
@@ -14863,7 +14884,7 @@
     "review_status_sl": "needs_review",
     "localization_status": "needs_review",
     "catalogue_status": "active",
-    "unilateral": false,
+    "unilateral": true,
     "range_of_motion_en": "Keep the load supported at the front rack while walking with controlled steps. Maintain stacked ribs and pelvis and avoid leaning back or allowing the elbows/load to drop.",
     "range_of_motion_en_review_status": "reviewed",
     "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
@@ -17160,8 +17181,8 @@
       "trunk"
     ],
     "cues": [
-      "Izberi eno potrjeno oporo in pred vsako serijo preveri stabilnost; uporabljaj samo stabilne opore: TRX, varno pritrjeno elastiko, stabilen fiksni drog v višini prsnega koša ali nepremično oporo.",
-      "TRX ali elastika naj pomagata pri ravnotežju in razbremenitvi; pri elastiki preveri namensko sidrišče in stanje materiala.",
+      "Izberi eno potrjeno oporo in pred vsako serijo preveri stabilnost; uporabljaj samo stabilne opore: pravilno nameščen TRX, elastiko z namenskim varnim sidriščem, stabilen fiksni drog v višini prsnega koša ali nepremično oporo.",
+      "TRX ali elastika pomagata pri ravnotežju in razbremenitvi; pri elastiki mora biti sidrišče namensko, varno pritrjeno in preverjeno pred vsako serijo.",
       "Pri drogu uporabi samo stabilen rack; drog mora biti fiksiran in približno v višini prsnega koša.",
       "Opora naj pomaga pri ravnotežju in razbremenitvi; ne vleci se z rokami navzgor.",
       "Spuščaj se samo v amplitudo, ki jo lahko nadzoruješ brez stopnjevanja simptomov.",
@@ -17191,8 +17212,8 @@
     "equipment_any": [
       "household_support",
       "suspension_trainer",
-      "resistance_band",
-      "rack"
+      "rack",
+      "resistance_band"
     ],
     "loading_potential": "low",
     "training_role": "main",
@@ -17305,7 +17326,12 @@
     "unilateral": false,
     "range_of_motion_en": "Use a fixed support for balance while lowering to the deepest position that keeps both feet grounded, knees tracking with the feet and trunk controlled. The hands may assist balance but should not pull the body through the repetition. Increase support or reduce depth if the movement becomes unstable.",
     "range_of_motion_en_review_status": "reviewed",
-    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use.",
+    "equipment_any_requirements": {
+      "resistance_band": [
+        "anchor_point"
+      ]
+    }
   },
   {
     "id": "barbell_thruster",
