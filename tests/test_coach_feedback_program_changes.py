@@ -9,29 +9,38 @@ EQUIPMENT = [
 ]
 
 
-def _hinge_ready_decision(equipment):
-    decision = build_movement_decision(
-        "hinge",
-        "READY",
-        equipment=equipment,
-        user_report={
+def _ready_movement_decisions(equipment, horizontal_pull_exercise_id=None):
+    control_criteria = {
+        "squat": {"tempo", "balance", "knee_hip_foot_control", "lumbopelvic_control", "tolerated_rom"},
+        "hinge": {"tempo", "hip_hinge_coordination", "spine_control", "balance", "tolerated_rom"},
+        "horizontal_push": {"tempo", "shoulder_elbow_wrist_control", "trunk_control", "stable_support", "tolerated_rom"},
+        "horizontal_pull": {"tempo", "scapular_arm_control", "trunk_control", "stable_base", "tolerated_rom"},
+        "vertical_push": {"tempo", "overhead_control", "trunk_control", "balance", "tolerated_rom"},
+        "lunge": {"tempo", "balance", "pelvis_hip_knee_foot_control", "trunk_control", "tolerated_rom"},
+    }
+    decisions = {}
+    for pattern, criteria in control_criteria.items():
+        user_report = {
             "status": "movement_controlled",
             "movement_control": {
                 "confirmed_by_user": True,
                 "repeatable": True,
-                "criteria": {
-                    "tempo": True,
-                    "hip_hinge_coordination": True,
-                    "spine_control": True,
-                    "balance": True,
-                    "tolerated_rom": True,
-                },
+                "criteria": {criterion: True for criterion in criteria},
             },
-        },
-        decision_reason="The user confirms repeatable control of all hinge criteria.",
-    )
-    decision["training_phase"] = "capacity_development"
-    return decision
+        }
+        decision = build_movement_decision(
+            pattern,
+            "READY",
+            equipment=equipment,
+            selected_exercise_id=(
+                horizontal_pull_exercise_id if pattern == "horizontal_pull" else None
+            ),
+            user_report=user_report,
+            decision_reason="The user confirms repeatable control of all pattern-specific criteria.",
+        )
+        decision["training_phase"] = "capacity_development"
+        decisions[pattern] = decision
+    return decisions
 
 
 def profile(goal="strength", experience="beginner", **overrides):
@@ -219,14 +228,15 @@ def test_strength_and_hypertrophy_select_different_hinge_variants():
 
 
 def test_strength_and_hypertrophy_select_different_horizontal_pull_variants():
-    hinge_ready = _hinge_ready_decision(EQUIPMENT)
+    strength_decisions = _ready_movement_decisions(EQUIPMENT, "barbell_bent_over_row")
+    hypertrophy_decisions = _ready_movement_decisions(EQUIPMENT, "dumbbell_bent_over_row")
     strength = generate_program(
         profile("strength", "intermediate"),
-        movement_decisions={"hinge": hinge_ready},
+        movement_decisions=strength_decisions,
     )
     hypertrophy = generate_program(
         profile("hypertrophy", "intermediate"),
-        movement_decisions={"hinge": hinge_ready},
+        movement_decisions=hypertrophy_decisions,
     )
     strength_pull = next(x for x in exercises(strength) if x["pattern"] == "horizontal_pull")
     hypertrophy_pull = next(x for x in exercises(hypertrophy) if x["pattern"] == "horizontal_pull")
