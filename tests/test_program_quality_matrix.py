@@ -693,6 +693,12 @@ def test_phase5_four_realistic_profiles_receive_two_distinct_equipment_safe_work
             assert prescription.get("rest_seconds", 0) >= 0
             weekly_patterns.add(exercise["pattern"])
 
+    assert not any(
+        exercise["exercise_id"] in {"one_arm_row", "kettlebell_one_arm_row"}
+        for session in plan["sessions"]
+        for exercise in session["exercises"]
+    ), (profile_name, language, "one-arm row variants are never part of the ATENA pilot")
+
     if "kettlebell" in equipment:
         # The current catalogue has no verified kettlebell-specific hip-extension
         # implementation. Do not silently fill that strength slot with the
