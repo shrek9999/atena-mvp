@@ -219,6 +219,42 @@ def test_program_endpoint_accepts_six_completed_guided_learning_checklists(monke
     )
     assert response.status_code == 200, response.get_json()
 
+def test_slovene_pilot_program_endpoint_returns_two_reviewed_sessions_without_storage(monkeypatch):
+    client = _client(monkeypatch)
+    response = client.post(
+        "/coach/program",
+        headers={"X-Pilot-Token": "test-only-secret"},
+        json={
+            "movement_assessment_consent": True,
+            "learning_progress": _complete_learning_progress(),
+            "movement_decisions": _six_pattern_decisions(),
+            "language": "sl",
+            "profile": {
+                "goal": "strength_hypertrophy",
+                "experience": "intermediate",
+                "equipment": ["bodyweight", "kettlebell", "two_implements", "household_support"],
+                "sessions_per_week": 2,
+                "session_minutes": 60,
+                "include_accessories": False,
+            },
+        },
+    )
+    assert response.status_code == 200, response.get_json()
+    body = response.get_json()
+    assert body["source"] == "curated_exercise_catalogue"
+    assert body["pilot"] is True
+    assert body["guided_learning_stored"] is False
+    assert body["movement_decisions_stored"] is False
+    sessions = body["program"]["sessions"]
+    assert len(sessions) == 2
+    assert all(session["exercises"] for session in sessions)
+    for session in sessions:
+        for exercise in session["exercises"]:
+            assert exercise["review_status_sl"] == "reviewed", exercise["exercise_id"]
+            assert exercise["cues_sl"] and exercise["warnings_sl"], exercise["exercise_id"]
+            assert exercise["exercise_id"] not in {"one_arm_row", "kettlebell_one_arm_row"}
+
+
 def test_program_endpoint_requires_learning_progress_before_generating_a_programme(monkeypatch):
     response = _client(monkeypatch).post(
         "/coach/program",

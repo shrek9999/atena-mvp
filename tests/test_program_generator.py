@@ -2,6 +2,41 @@ import pytest
 
 from training.catalogue import get_exercise, get_exercises
 from training.program import ProgramValidationError, _exercise_equipment_is_available, generate_program, validate_profile
+from training.movement_coaching import build_movement_decision
+
+
+def _ready_movement_decisions(equipment, horizontal_pull_exercise_id=None):
+    control_criteria = {
+        "squat": {"tempo", "balance", "knee_hip_foot_control", "lumbopelvic_control", "tolerated_rom"},
+        "hinge": {"tempo", "hip_hinge_coordination", "spine_control", "balance", "tolerated_rom"},
+        "horizontal_push": {"tempo", "shoulder_elbow_wrist_control", "trunk_control", "stable_support", "tolerated_rom"},
+        "horizontal_pull": {"tempo", "scapular_arm_control", "trunk_control", "stable_base", "tolerated_rom"},
+        "vertical_push": {"tempo", "overhead_control", "trunk_control", "balance", "tolerated_rom"},
+        "lunge": {"tempo", "balance", "pelvis_hip_knee_foot_control", "trunk_control", "tolerated_rom"},
+    }
+    decisions = {}
+    for pattern, criteria in control_criteria.items():
+        user_report = {
+            "status": "movement_controlled",
+            "movement_control": {
+                "confirmed_by_user": True,
+                "repeatable": True,
+                "criteria": {criterion: True for criterion in criteria},
+            },
+        }
+        decision = build_movement_decision(
+            pattern,
+            "READY",
+            equipment=equipment,
+            selected_exercise_id=(
+                horizontal_pull_exercise_id if pattern == "horizontal_pull" else None
+            ),
+            user_report=user_report,
+            decision_reason="The user confirms repeatable control of all pattern-specific criteria.",
+        )
+        decision["training_phase"] = "capacity_development"
+        decisions[pattern] = decision
+    return decisions
 
 
 BASE = {
@@ -497,7 +532,11 @@ def test_two_day_home_and_kettlebell_users_receive_distinct_sessions(experience,
 
 
 def test_weekly_summary_reports_actual_pattern_exposure():
-    plan = generate_program({**BASE, "equipment": ["dumbbell", "two_implements", "resistance_band"]})
+    equipment = ["dumbbell", "two_implements", "resistance_band"]
+    plan = generate_program(
+        {**BASE, "equipment": equipment},
+        movement_decisions=_ready_movement_decisions(equipment),
+    )
     summary = plan["weekly_summary"]
     assert summary["pattern_session_frequency"]["horizontal_pull"] == 1
     assert summary["pattern_work_sets"]["horizontal_pull"] > 0

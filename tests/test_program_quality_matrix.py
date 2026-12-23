@@ -8,12 +8,47 @@ import json
 
 import pytest
 
-from training.catalogue import get_exercise, load_catalogue
+from training.catalogue import get_exercise, get_exercises, has_reviewed_guidance, load_catalogue
 from training.movement_assessment import MOVEMENT_TASKS
+from training.movement_coaching import build_movement_decision
 from training.program import (
     ProgramSafetyBlock, ProgramValidationError, _exercise_equipment_is_available,
     _prescription, generate_program,
 )
+
+
+def _ready_movement_decisions(equipment, horizontal_pull_exercise_id=None):
+    control_criteria = {
+        "squat": {"tempo", "balance", "knee_hip_foot_control", "lumbopelvic_control", "tolerated_rom"},
+        "hinge": {"tempo", "hip_hinge_coordination", "spine_control", "balance", "tolerated_rom"},
+        "horizontal_push": {"tempo", "shoulder_elbow_wrist_control", "trunk_control", "stable_support", "tolerated_rom"},
+        "horizontal_pull": {"tempo", "scapular_arm_control", "trunk_control", "stable_base", "tolerated_rom"},
+        "vertical_push": {"tempo", "overhead_control", "trunk_control", "balance", "tolerated_rom"},
+        "lunge": {"tempo", "balance", "pelvis_hip_knee_foot_control", "trunk_control", "tolerated_rom"},
+    }
+    decisions = {}
+    for pattern, criteria in control_criteria.items():
+        user_report = {
+            "status": "movement_controlled",
+            "movement_control": {
+                "confirmed_by_user": True,
+                "repeatable": True,
+                "criteria": {criterion: True for criterion in criteria},
+            },
+        }
+        decision = build_movement_decision(
+            pattern,
+            "READY",
+            equipment=equipment,
+            selected_exercise_id=(
+                horizontal_pull_exercise_id if pattern == "horizontal_pull" else None
+            ),
+            user_report=user_report,
+            decision_reason="The user confirms repeatable control of all pattern-specific criteria.",
+        )
+        decision["training_phase"] = "capacity_development"
+        decisions[pattern] = decision
+    return decisions
 
 
 def _complete_equipment_set():
@@ -568,6 +603,51 @@ def test_strength_hypertrophy_weekly_distribution_balances_movement_families(ses
     )
 
 
+@pytest.mark.parametrize("experience", ["beginner", "intermediate", "advanced"])
+def test_bilateral_kettlebell_row_requires_explicit_hinge_readiness_for_every_experience_level(experience):
+    plan = generate_program({
+        "goal": "strength_hypertrophy",
+        "experience": experience,
+        "sessions_per_week": 2,
+        "session_minutes": 45,
+        "equipment": ["bodyweight", "kettlebell", "two_implements"],
+        "include_accessories": False,
+    })
+    patterns = {
+        exercise["pattern"]
+        for session in plan["sessions"]
+        for exercise in session["exercises"]
+    }
+    assert "horizontal_pull" not in patterns
+    assert not any(
+        exercise["exercise_id"] in {"one_arm_row", "kettlebell_one_arm_row"}
+        for session in plan["sessions"]
+        for exercise in session["exercises"]
+    )
+
+
+@pytest.mark.parametrize("experience", ["beginner", "intermediate", "advanced"])
+def test_explicit_bilateral_kettlebell_row_selection_is_rejected_without_hinge_ready(experience):
+    equipment = ["bodyweight", "kettlebell", "two_implements"]
+    row_decision = build_movement_decision(
+        "horizontal_pull",
+        "READY",
+        equipment=equipment,
+        selected_exercise_id="dumbbell_bent_over_row",
+        user_report={"status": "comfortable"},
+        decision_reason="Explicit row selection without a confirmed hinge READY decision.",
+    )
+    with pytest.raises(ProgramValidationError, match="predklona.*READY"):
+        generate_program({
+            "goal": "strength_hypertrophy",
+            "experience": experience,
+            "sessions_per_week": 2,
+            "session_minutes": 45,
+            "equipment": equipment,
+            "include_accessories": False,
+        }, movement_decisions={"horizontal_pull": row_decision})
+
+
 def test_functional_training_includes_mobility_and_simple_metcon_every_session():
     plan = generate_program({
         "goal": "functional",
@@ -646,32 +726,11 @@ def test_phase4_recovery_audit_does_not_invent_calendar_spacing():
     ],
 )
 def test_phase5_four_realistic_profiles_receive_two_distinct_equipment_safe_workouts(
-    profile_name, experience, equipment, expects_horizontal_pull, language, monkeypatch, tmp_path
+    profile_name, experience, equipment, expects_horizontal_pull, language
 ):
-    if language == "sl":
-        # Test fixture only: simulate an explicit human approval of the existing
-        # Slovenian localization. Production catalogue status remains needs_review.
-        import training.catalogue as catalogue_module
-        import training.movement_coaching as movement_module
-        import training.program as program_module
-
-        records = load_catalogue()
-        for item in records:
-            item["review_status_sl"] = "reviewed"
-            item["localization_status"] = "reviewed"
-            item["guidance_review"]["sl"]["status"] = "reviewed"
-            item["guidance_review"]["sl"]["review_method"] = "test_only_explicit_approval_fixture"
-        reviewed_path = tmp_path / "sl_reviewed_exercises.json"
-        reviewed_path.write_text(json.dumps(records, ensure_ascii=False), encoding="utf-8")
-        original_get_exercises = catalogue_module.get_exercises
-
-        def get_reviewed_test_catalogue(*args, **kwargs):
-            kwargs["path"] = reviewed_path
-            return original_get_exercises(*args, **kwargs)
-
-        monkeypatch.setattr(program_module, "get_exercises", get_reviewed_test_catalogue)
-        monkeypatch.setattr(movement_module, "load_catalogue", lambda: records)
-
+    movement_decisions = None
+    if expects_horizontal_pull:
+        movement_decisions = _ready_movement_decisions(equipment)
     plan = generate_program({
         "goal": "strength_hypertrophy",
         "experience": experience,
@@ -679,7 +738,7 @@ def test_phase5_four_realistic_profiles_receive_two_distinct_equipment_safe_work
         "session_minutes": 30,
         "equipment": equipment,
         "include_accessories": False,
-    }, language=language)
+    }, movement_decisions=movement_decisions, language=language)
 
     assert plan["language"] == language
     assert len(plan["sessions"]) == 2, (profile_name, language)
@@ -708,6 +767,7 @@ def test_phase5_four_realistic_profiles_receive_two_distinct_equipment_safe_work
             else:
                 assert exercise["review_status_sl"] == "reviewed"
                 assert exercise["cues_sl"] and exercise["warnings_sl"], exercise["exercise_id"]
+                assert exercise["exercise_id"] in PILOT_SLOVENIAN_EXERCISE_IDS
             prescription = exercise["prescription"]
             assert prescription.get("sets", 0) > 0
             assert prescription.get("reps") or prescription.get("work_seconds")
@@ -715,6 +775,12 @@ def test_phase5_four_realistic_profiles_receive_two_distinct_equipment_safe_work
             assert prescription.get("tempo_description")
             assert prescription.get("rest_seconds", 0) >= 0
             weekly_patterns.add(exercise["pattern"])
+
+    assert not any(
+        exercise["exercise_id"] in {"one_arm_row", "kettlebell_one_arm_row"}
+        for session in plan["sessions"]
+        for exercise in session["exercises"]
+    ), (profile_name, language, "one-arm row variants are never part of the ATENA pilot")
 
     if "kettlebell" in equipment:
         # The current catalogue has no verified kettlebell-specific hip-extension
@@ -760,13 +826,27 @@ def test_phase5_four_realistic_profiles_receive_two_distinct_equipment_safe_work
 
 
 
-def test_slovene_program_generation_is_blocked_until_translation_review():
-    with pytest.raises(ProgramSafetyBlock, match="No exercises have reviewed technique and safety guidance"):
-        generate_program({
-            "goal": "strength_hypertrophy",
-            "experience": "beginner",
-            "sessions_per_week": 2,
-            "session_minutes": 30,
-            "equipment": ["bodyweight"],
-            "include_accessories": False,
-        }, language="sl")
+PILOT_SLOVENIAN_EXERCISE_IDS = {
+    "air_squat", "squat_goblet", "supported_squat",
+    "supported_split_squat", "reverse_lunge",
+    "bodyweight_hip_hinge", "romanian_deadlift",
+    "push_up_incline", "push_up", "dumbbell_floor_press",
+    "band_row", "dumbbell_bent_over_row", "trx_row", "barbell_bent_over_row",
+    "band_overhead_press", "overhead_press", "plate_overhead_press", "pike_push_up",
+    "glute_bridge", "dead_bug", "farmer_carry", "pull_up",
+}
+
+
+def test_slovene_catalogue_exposes_only_explicitly_reviewed_pilot_exercises():
+    available = get_exercises(
+        include_accessories=True,
+        include_learning=True,
+        include_internal=True,
+        language="sl",
+    )
+    available_ids = {item["id"] for item in available}
+    assert available_ids == PILOT_SLOVENIAN_EXERCISE_IDS
+    assert all(has_reviewed_guidance(item, "sl") for item in available)
+    assert "front_squat" not in available_ids
+    assert "inverted_row_table" not in available_ids
+    assert not ({"one_arm_row", "kettlebell_one_arm_row"} & available_ids)
