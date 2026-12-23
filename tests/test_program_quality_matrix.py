@@ -592,6 +592,28 @@ def test_bilateral_kettlebell_row_requires_explicit_hinge_readiness_for_every_ex
     )
 
 
+@pytest.mark.parametrize("experience", ["beginner", "intermediate", "advanced"])
+def test_explicit_bilateral_kettlebell_row_selection_is_rejected_without_hinge_ready(experience):
+    equipment = ["bodyweight", "kettlebell", "two_implements"]
+    row_decision = build_movement_decision(
+        "horizontal_pull",
+        "READY",
+        equipment=equipment,
+        selected_exercise_id="dumbbell_bent_over_row",
+        user_report={"status": "comfortable"},
+        decision_reason="Explicit row selection without a confirmed hinge READY decision.",
+    )
+    with pytest.raises(ProgramValidationError, match="predklona.*READY"):
+        generate_program({
+            "goal": "strength_hypertrophy",
+            "experience": experience,
+            "sessions_per_week": 2,
+            "session_minutes": 45,
+            "equipment": equipment,
+            "include_accessories": False,
+        }, movement_decisions={"horizontal_pull": row_decision})
+
+
 def test_functional_training_includes_mobility_and_simple_metcon_every_session():
     plan = generate_program({
         "goal": "functional",
