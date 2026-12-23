@@ -28,6 +28,7 @@ The English technique and safety review fields remain unchanged. This Slovenian 
 - A resistance-band row requires both a resistance band and a confirmed secure anchor.
 - TRX rows require purpose-built straps and a securely installed anchor.
 - Bilateral dumbbell/kettlebell bent-over rows require a confirmed pair of implements and a suitable hinge position. A single kettlebell is not enough.
+- Dumbbell floor press and farmer carry also require a confirmed pair of implements.
 - Barbell rows require the appropriate barbell setup.
 - A bodyweight-only profile, a chair or generic household support does not imply a safe horizontal pull. ATENA must not invent one.
 - `inverted_row_table` remains legacy-inactive and is not part of this pilot.
@@ -52,9 +53,10 @@ The video registry must continue to distinguish exact exercise demonstrations fr
 2. Confirm all generated Slovenian programme exercises belong to the approved set.
 3. Confirm bodyweight-only profiles do not receive an invented horizontal pull.
 4. Confirm regular kettlebell profiles can use bilateral bent-over rows only with a confirmed pair and appropriate hinge readiness.
-5. Run live Cloudflare Pages → Render API smoke tests in Preview.
-6. Verify all six learning demonstrations play in the browser.
-7. Keep production deployment and personal-data persistence disabled until privacy and pilot acceptance are confirmed.
+5. Run the new Render Preview backend smoke workflow (health, chat configuration, six approved demonstrations, Slovenian programme generation and no-storage assertions).
+6. Run live Cloudflare Pages → Render API smoke tests in Preview using the private preview session.
+7. Verify all six learning demonstrations play in the browser.
+8. Keep production deployment and personal-data persistence disabled until privacy and pilot acceptance are confirmed.
 
 ## Pilot release principle
 
