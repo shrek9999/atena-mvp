@@ -14,6 +14,17 @@ from training.catalogue import (
 )
 
 
+PILOT_SLOVENIAN_EXERCISE_IDS = {
+    "air_squat", "squat_goblet", "supported_squat",
+    "supported_split_squat", "reverse_lunge",
+    "bodyweight_hip_hinge", "romanian_deadlift",
+    "push_up_incline", "push_up", "dumbbell_floor_press",
+    "band_row", "dumbbell_bent_over_row", "trx_row", "barbell_bent_over_row",
+    "band_overhead_press", "overhead_press", "plate_overhead_press", "pike_push_up",
+    "glute_bridge", "dead_bug", "farmer_carry", "pull_up",
+}
+
+
 def test_slovenian_catalogue_uses_agreed_predklon_terminology():
     catalogue = load_catalogue()
     assert all(
@@ -549,13 +560,17 @@ def test_every_main_exercise_has_specific_range_of_motion_guidance():
         ), item["id"]
 
 
-def test_every_exercise_has_reviewed_canonical_english_and_explicit_pending_slovenian_translation():
-    for item in load_catalogue():
+def test_every_exercise_has_reviewed_english_and_only_the_explicit_slovenian_pilot_subset():
+    records = load_catalogue()
+    assert len(records) == 128
+    assert {item["id"] for item in records if item["review_status_sl"] == "reviewed"} == PILOT_SLOVENIAN_EXERCISE_IDS
+    for item in records:
+        is_pilot = item["id"] in PILOT_SLOVENIAN_EXERCISE_IDS
         assert item["canonical_language"] == "en", item["id"]
         assert item["review_status"] == "reviewed", item["id"]
         assert item["review_status_en"] == "reviewed", item["id"]
-        assert item["review_status_sl"] == "needs_review", item["id"]
-        assert item["localization_status"] == "needs_review", item["id"]
+        assert item["review_status_sl"] == ("reviewed" if is_pilot else "needs_review"), item["id"]
+        assert item["localization_status"] == ("reviewed" if is_pilot else "needs_review"), item["id"]
         assert item["technique_review_status"] == "reviewed", item["id"]
         assert item["safety_review_status"] == "reviewed", item["id"]
         assert item["cues_en"], item["id"]
@@ -565,25 +580,26 @@ def test_every_exercise_has_reviewed_canonical_english_and_explicit_pending_slov
         assert item["technique_guidance_en"]["instructions"], item["id"]
         assert item["safety_guidance_en"], item["id"]
         assert item["guidance_review"]["en"]["status"] == "reviewed", item["id"]
-        assert item["guidance_review"]["sl"]["status"] == "needs_review", item["id"]
+        assert item["guidance_review"]["sl"]["status"] == ("reviewed" if is_pilot else "needs_review"), item["id"]
         assert has_reviewed_guidance(item, "en"), item["id"]
-        assert not has_reviewed_guidance(item, "sl"), item["id"]
+        assert has_reviewed_guidance(item, "sl") is is_pilot, item["id"]
+        if is_pilot:
+            assert item["execution_steps_sl"] and item["cues"] and item["common_errors"] and item["warnings"], item["id"]
 
 
 def test_language_specific_catalogue_filter_excludes_unreviewed_guidance(tmp_path):
     records = load_catalogue()
-    blocked_id = "glute_bridge"
+    blocked_id = "front_squat"
     blocked = next(item for item in records if item["id"] == blocked_id)
-    blocked["review_status"] = "needs_review"
-    blocked["review_status_en"] = "needs_review"
-    blocked["guidance_review"]["en"]["status"] = "needs_review"
+    assert blocked["review_status_sl"] == "needs_review"
     path = tmp_path / "exercises.json"
     path.write_text(json.dumps(records, ensure_ascii=False), encoding="utf-8")
 
     english_ids = {item["id"] for item in get_exercises(path=path, language="en")}
     slovenian_ids = {item["id"] for item in get_exercises(path=path, language="sl")}
-    assert blocked_id not in english_ids
-    assert not slovenian_ids
+    assert blocked_id in english_ids
+    assert blocked_id not in slovenian_ids
+    assert slovenian_ids == PILOT_SLOVENIAN_EXERCISE_IDS
 
 
 def test_full_catalogue_mapping_covers_all_128_exercises_and_loading_metadata():
@@ -644,4 +660,4 @@ def test_all_catalogue_rom_entries_have_an_explicit_completed_editorial_review()
     for item in records:
         assert item["range_of_motion_en_review_status"] == "reviewed", item["id"]
         assert "Internal content audit completed 2026-12-20" in item["range_of_motion_en_review_note"], item["id"]
-        assert item["review_status_sl"] == "needs_review", item["id"]
+        assert item["review_status_sl"] == ("reviewed" if item["id"] in PILOT_SLOVENIAN_EXERCISE_IDS else "needs_review"), item["id"]
