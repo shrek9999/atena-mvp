@@ -17,6 +17,31 @@ from training.program import (
 )
 
 
+def _hinge_ready_decision(equipment):
+    decision = build_movement_decision(
+        "hinge",
+        "READY",
+        equipment=equipment,
+        user_report={
+            "status": "movement_controlled",
+            "movement_control": {
+                "confirmed_by_user": True,
+                "repeatable": True,
+                "criteria": {
+                    "tempo": True,
+                    "hip_hinge_coordination": True,
+                    "spine_control": True,
+                    "balance": True,
+                    "tolerated_rom": True,
+                },
+            },
+        },
+        decision_reason="The user confirms repeatable control of all hinge criteria.",
+    )
+    decision["training_phase"] = "capacity_development"
+    return decision
+
+
 def _complete_equipment_set():
     equipment = {"bodyweight"}
     for exercise in load_catalogue():
@@ -696,15 +721,7 @@ def test_phase5_four_realistic_profiles_receive_two_distinct_equipment_safe_work
 ):
     movement_decisions = None
     if expects_horizontal_pull:
-        movement_decisions = {
-            "hinge": build_movement_decision(
-                "hinge",
-                "READY",
-                equipment=equipment,
-                user_report={"status": "comfortable"},
-                decision_reason="C4 profile explicitly confirms controlled hinge readiness.",
-            )
-        }
+        movement_decisions = {"hinge": _hinge_ready_decision(equipment)}
     plan = generate_program({
         "goal": "strength_hypertrophy",
         "experience": experience,
