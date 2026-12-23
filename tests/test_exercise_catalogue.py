@@ -595,8 +595,8 @@ def test_language_specific_catalogue_filter_excludes_unreviewed_guidance(tmp_pat
     path = tmp_path / "exercises.json"
     path.write_text(json.dumps(records, ensure_ascii=False), encoding="utf-8")
 
-    english_ids = {item["id"] for item in get_exercises(path=path, language="en")}
-    slovenian_ids = {item["id"] for item in get_exercises(path=path, language="sl")}
+    english_ids = {item["id"] for item in get_exercises(path=path, language="en", include_learning=True)}
+    slovenian_ids = {item["id"] for item in get_exercises(path=path, language="sl", include_learning=True)}
     assert blocked_id in english_ids
     assert blocked_id not in slovenian_ids
     assert slovenian_ids == PILOT_SLOVENIAN_EXERCISE_IDS
