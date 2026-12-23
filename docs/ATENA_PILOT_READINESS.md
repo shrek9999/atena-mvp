@@ -27,7 +27,7 @@ The English technique and safety review fields remain unchanged. This Slovenian 
 
 - A resistance-band row requires both a resistance band and a confirmed secure anchor.
 - TRX rows require purpose-built straps and a securely installed anchor.
-- Bilateral dumbbell/kettlebell bent-over rows require a confirmed pair of implements and a suitable hinge position. A single kettlebell is not enough.
+- Bilateral dumbbell/kettlebell bent-over rows require a confirmed pair of implements and an explicit six-pattern hinge decision of `READY`, regardless of experience level. A single kettlebell, general training experience or a completed learning checklist is not enough.
 - Dumbbell floor press and farmer carry also require a confirmed pair of implements.
 - Barbell rows require the appropriate barbell setup.
 - A bodyweight-only profile, a chair or generic household support does not imply a safe horizontal pull. ATENA must not invent one.
