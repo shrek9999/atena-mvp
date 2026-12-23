@@ -1,11 +1,37 @@
 """Regression tests for goal specificity and feedback-driven next-session changes."""
 from training.program import generate_program
+from training.movement_coaching import build_movement_decision
 
 
 EQUIPMENT = [
     "barbell", "rack", "dumbbell", "bench", "pull_up_bar",
     "kettlebell", "two_implements", "cable", "resistance_band", "box",
 ]
+
+
+def _hinge_ready_decision(equipment):
+    decision = build_movement_decision(
+        "hinge",
+        "READY",
+        equipment=equipment,
+        user_report={
+            "status": "movement_controlled",
+            "movement_control": {
+                "confirmed_by_user": True,
+                "repeatable": True,
+                "criteria": {
+                    "tempo": True,
+                    "hip_hinge_coordination": True,
+                    "spine_control": True,
+                    "balance": True,
+                    "tolerated_rom": True,
+                },
+            },
+        },
+        decision_reason="The user confirms repeatable control of all hinge criteria.",
+    )
+    decision["training_phase"] = "capacity_development"
+    return decision
 
 
 def profile(goal="strength", experience="beginner", **overrides):
@@ -193,8 +219,15 @@ def test_strength_and_hypertrophy_select_different_hinge_variants():
 
 
 def test_strength_and_hypertrophy_select_different_horizontal_pull_variants():
-    strength = generate_program(profile("strength", "intermediate"))
-    hypertrophy = generate_program(profile("hypertrophy", "intermediate"))
+    hinge_ready = _hinge_ready_decision(EQUIPMENT)
+    strength = generate_program(
+        profile("strength", "intermediate"),
+        movement_decisions={"hinge": hinge_ready},
+    )
+    hypertrophy = generate_program(
+        profile("hypertrophy", "intermediate"),
+        movement_decisions={"hinge": hinge_ready},
+    )
     strength_pull = next(x for x in exercises(strength) if x["pattern"] == "horizontal_pull")
     hypertrophy_pull = next(x for x in exercises(hypertrophy) if x["pattern"] == "horizontal_pull")
 
