@@ -8,7 +8,7 @@ import json
 
 import pytest
 
-from training.catalogue import get_exercise, load_catalogue
+from training.catalogue import get_exercise, get_exercises, has_reviewed_guidance, load_catalogue
 from training.movement_assessment import MOVEMENT_TASKS
 from training.program import (
     ProgramSafetyBlock, ProgramValidationError, _exercise_equipment_is_available,
@@ -648,30 +648,6 @@ def test_phase4_recovery_audit_does_not_invent_calendar_spacing():
 def test_phase5_four_realistic_profiles_receive_two_distinct_equipment_safe_workouts(
     profile_name, experience, equipment, expects_horizontal_pull, language, monkeypatch, tmp_path
 ):
-    if language == "sl":
-        # Test fixture only: simulate an explicit human approval of the existing
-        # Slovenian localization. Production catalogue status remains needs_review.
-        import training.catalogue as catalogue_module
-        import training.movement_coaching as movement_module
-        import training.program as program_module
-
-        records = load_catalogue()
-        for item in records:
-            item["review_status_sl"] = "reviewed"
-            item["localization_status"] = "reviewed"
-            item["guidance_review"]["sl"]["status"] = "reviewed"
-            item["guidance_review"]["sl"]["review_method"] = "test_only_explicit_approval_fixture"
-        reviewed_path = tmp_path / "sl_reviewed_exercises.json"
-        reviewed_path.write_text(json.dumps(records, ensure_ascii=False), encoding="utf-8")
-        original_get_exercises = catalogue_module.get_exercises
-
-        def get_reviewed_test_catalogue(*args, **kwargs):
-            kwargs["path"] = reviewed_path
-            return original_get_exercises(*args, **kwargs)
-
-        monkeypatch.setattr(program_module, "get_exercises", get_reviewed_test_catalogue)
-        monkeypatch.setattr(movement_module, "load_catalogue", lambda: records)
-
     plan = generate_program({
         "goal": "strength_hypertrophy",
         "experience": experience,
@@ -708,6 +684,7 @@ def test_phase5_four_realistic_profiles_receive_two_distinct_equipment_safe_work
             else:
                 assert exercise["review_status_sl"] == "reviewed"
                 assert exercise["cues_sl"] and exercise["warnings_sl"], exercise["exercise_id"]
+                assert exercise["exercise_id"] in PILOT_SLOVENIAN_EXERCISE_IDS
             prescription = exercise["prescription"]
             assert prescription.get("sets", 0) > 0
             assert prescription.get("reps") or prescription.get("work_seconds")
@@ -760,13 +737,27 @@ def test_phase5_four_realistic_profiles_receive_two_distinct_equipment_safe_work
 
 
 
-def test_slovene_program_generation_is_blocked_until_translation_review():
-    with pytest.raises(ProgramSafetyBlock, match="No exercises have reviewed technique and safety guidance"):
-        generate_program({
-            "goal": "strength_hypertrophy",
-            "experience": "beginner",
-            "sessions_per_week": 2,
-            "session_minutes": 30,
-            "equipment": ["bodyweight"],
-            "include_accessories": False,
-        }, language="sl")
+PILOT_SLOVENIAN_EXERCISE_IDS = {
+    "air_squat", "squat_goblet", "supported_squat",
+    "supported_split_squat", "reverse_lunge",
+    "bodyweight_hip_hinge", "romanian_deadlift",
+    "push_up_incline", "push_up", "dumbbell_floor_press",
+    "band_row", "dumbbell_bent_over_row", "trx_row", "barbell_bent_over_row",
+    "band_overhead_press", "overhead_press", "plate_overhead_press", "pike_push_up",
+    "glute_bridge", "dead_bug", "farmer_carry", "pull_up",
+}
+
+
+def test_slovene_catalogue_exposes_only_explicitly_reviewed_pilot_exercises():
+    available = get_exercises(
+        include_accessories=True,
+        include_learning=True,
+        include_internal=True,
+        language="sl",
+    )
+    available_ids = {item["id"] for item in available}
+    assert available_ids == PILOT_SLOVENIAN_EXERCISE_IDS
+    assert all(has_reviewed_guidance(item, "sl") for item in available)
+    assert "front_squat" not in available_ids
+    assert "inverted_row_table" not in available_ids
+    assert not ({"one_arm_row", "kettlebell_one_arm_row"} & available_ids)
