@@ -1,0 +1,202 @@
+name: ATENA Pilot Preview Backend Smoke
+
+on:
+  push:
+    branches:
+      - feat/strict-six-pattern-program-gate-20261203
+    paths:
+      - "training/**"
+      - "coach_routes.py"
+      - ".github/workflows/atena-pilot-backend-smoke.yml"
+  pull_request:
+    branches:
+      - feat/strict-six-pattern-program-gate-20261203
+    paths:
+      - "training/**"
+      - "coach_routes.py"
+      - ".github/workflows/atena-pilot-backend-smoke.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: atena-pilot-preview-backend-smoke
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  preview-backend-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      BASE_URL: https://atena-phase1-preview.onrender.com
+      PILOT_TOKEN: ${{ secrets.AI_COACH_TEST_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Wait for the Render Preview deployment
+        run: sleep 90
+
+      - name: Verify Render health, pilot access and chat configuration
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import sys
+          import urllib.request
+
+          base = os.environ["BASE_URL"].rstrip("/")
+          token = os.environ.get("PILOT_TOKEN", "").strip()
+          if len(token) < 16:
+              raise SystemExit("GitHub Actions secret AI_COACH_TEST_TOKEN is missing or too short.")
+
+          with urllib.request.urlopen(base + "/health", timeout=90) as response:
+              health = json.loads(response.read().decode("utf-8"))
+              if response.status != 200 or health.get("status") != "ok":
+                  raise SystemExit("Render health endpoint is not ready.")
+              print(f"Render health: PASS (HTTP {response.status})")
+
+          request = urllib.request.Request(
+              base + "/coach/status",
+              headers={"X-Pilot-Token": token, "Accept": "application/json"},
+          )
+          with urllib.request.urlopen(request, timeout=45) as response:
+              status = json.loads(response.read().decode("utf-8"))
+              if response.status != 200 or status.get("program_available") is not True:
+                  raise SystemExit("ATENA programme generator is unavailable.")
+              if status.get("catalogue_count") != 128:
+                  raise SystemExit(f"Unexpected canonical catalogue size: {status.get('catalogue_count')}")
+              if status.get("chat_available") is not True:
+                  raise SystemExit("ATENA chat provider is not configured on the Preview backend; do not invite pilot users yet.")
+              print(f"Pilot backend status: PASS (catalogue={status['catalogue_count']}; chat configured; no model inference was triggered)")
+          PY
+
+      - name: Verify all six approved learning demonstrations
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import urllib.request
+
+          base = os.environ["BASE_URL"].rstrip("/")
+          request = urllib.request.Request(
+              base + "/coach/learning-demonstrations",
+              headers={"X-Pilot-Token": os.environ["PILOT_TOKEN"].strip(), "Accept": "application/json"},
+          )
+          with urllib.request.urlopen(request, timeout=45) as response:
+              body = json.loads(response.read().decode("utf-8"))
+          expected = {"squat", "hinge", "horizontal_push", "horizontal_pull", "vertical_push", "lunge"}
+          demos = body.get("demonstrations") or {}
+          if set(demos) != expected:
+              raise SystemExit(f"Learning pattern mismatch: {sorted(set(demos) ^ expected)}")
+          for pattern, records in demos.items():
+              if not records:
+                  raise SystemExit(f"No approved learning demonstration for {pattern}")
+              for record in records:
+                  if record.get("content_scope") not in {"exact_learning_method_demonstration", "exact_exercise_demonstration"}:
+                      raise SystemExit(f"Unapproved or overly broad demo scope for {pattern}")
+          print("Six-pattern learning demonstrations: PASS (all six patterns have approved exact-scope records)")
+          PY
+
+      - name: Verify a real Slovenian catalogue-backed programme without storing user data
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import urllib.request
+
+          from coach_routes import LEARNING_CONTROL_CRITERIA
+          from training.movement_coaching import build_movement_decision
+
+          base = os.environ["BASE_URL"].rstrip("/")
+          token = os.environ["PILOT_TOKEN"].strip()
+          methods = {
+              "squat": "air_squat_counterweight",
+              "hinge": "dowel_four_point",
+              "horizontal_push": "incline_push_up",
+              "horizontal_pull": "dowel_bent_over_row",
+              "vertical_push": "light_overhead_press",
+              "lunge": "supported_split_squat",
+          }
+          decisions = {}
+          for pattern in LEARNING_CONTROL_CRITERIA:
+              record = build_movement_decision(
+                  pattern,
+                  "LEARN",
+                  selected_learning_method=methods[pattern],
+                  user_report={"status": "comfortable"},
+                  decision_reason="Synthetic Preview smoke only; completed learning is not proof of technique mastery.",
+              )
+              record["training_phase"] = "movement_learning"
+              decisions[pattern] = record
+
+          learning = {
+              "version": "guided-six-pattern-learning-v1",
+              "patterns": {
+                  pattern: {"criteria": {criterion: True for criterion in criteria}}
+                  for pattern, criteria in LEARNING_CONTROL_CRITERIA.items()
+              },
+          }
+          payload = {
+              "movement_assessment_consent": True,
+              "learning_progress": learning,
+              "movement_decisions": decisions,
+              "language": "sl",
+              "profile": {
+                  "goal": "strength_hypertrophy",
+                  "experience": "intermediate",
+                  "equipment": ["bodyweight", "kettlebell", "two_implements", "household_support"],
+                  "sessions_per_week": 2,
+                  "session_minutes": 60,
+                  "include_accessories": False,
+              },
+          }
+          request = urllib.request.Request(
+              base + "/coach/program",
+              data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+              headers={
+                  "X-Pilot-Token": token,
+                  "Content-Type": "application/json",
+                  "Accept": "application/json",
+              },
+              method="POST",
+          )
+          with urllib.request.urlopen(request, timeout=90) as response:
+              body = json.loads(response.read().decode("utf-8"))
+              if response.status != 200:
+                  raise SystemExit(f"Programme endpoint returned HTTP {response.status}")
+          program = body.get("program") or {}
+          sessions = program.get("sessions")
+          if body.get("source") != "curated_exercise_catalogue" or body.get("pilot") is not True:
+              raise SystemExit("Programme response is not marked as a curated ATENA pilot.")
+          if not isinstance(sessions, list) or len(sessions) != 2:
+              raise SystemExit("Programme response does not contain two sessions.")
+          if not all(isinstance(s.get("exercises"), list) and s["exercises"] for s in sessions):
+              raise SystemExit("At least one programme session is empty.")
+
+          approved = {
+              "air_squat", "squat_goblet", "supported_squat",
+              "supported_split_squat", "reverse_lunge",
+              "bodyweight_hip_hinge", "romanian_deadlift",
+              "push_up_incline", "push_up", "dumbbell_floor_press",
+              "band_row", "dumbbell_bent_over_row", "trx_row", "barbell_bent_over_row",
+              "band_overhead_press", "overhead_press", "plate_overhead_press", "pike_push_up",
+              "glute_bridge", "dead_bug", "farmer_carry", "pull_up",
+          }
+          exercises = [item for session in sessions for item in session["exercises"]]
+          for item in exercises:
+              exercise_id = item.get("exercise_id")
+              if exercise_id not in approved:
+                  raise SystemExit(f"Programme selected an exercise outside the Slovenian pilot set: {exercise_id}")
+              if item.get("review_status_sl") != "reviewed" or not item.get("cues_sl") or not item.get("warnings_sl"):
+                  raise SystemExit(f"Slovenian exercise guidance is incomplete: {exercise_id}")
+              if exercise_id in {"one_arm_row", "kettlebell_one_arm_row"}:
+                  raise SystemExit("A prohibited one-arm row variant entered the pilot programme.")
+          if body.get("guided_learning_stored") is not False or body.get("movement_decisions_stored") is not False:
+              raise SystemExit("The Preview smoke unexpectedly stored synthetic learning data.")
+          print(f"Slovenian programme smoke: PASS (2 sessions; {len(exercises)} catalogue-backed exercises; no profile or learning data persisted)")
+          PY
