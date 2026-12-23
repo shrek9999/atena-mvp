@@ -8,13 +8,6 @@ on:
       - "training/**"
       - "coach_routes.py"
       - ".github/workflows/atena-pilot-backend-smoke.yml"
-  pull_request:
-    branches:
-      - feat/strict-six-pattern-program-gate-20261203
-    paths:
-      - "training/**"
-      - "coach_routes.py"
-      - ".github/workflows/atena-pilot-backend-smoke.yml"
   workflow_dispatch:
 
 concurrency:
