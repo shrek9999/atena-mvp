@@ -4,6 +4,31 @@ from training.catalogue import get_exercise, get_exercises
 from training.program import ProgramValidationError, _exercise_equipment_is_available, generate_program, validate_profile
 
 
+def _hinge_ready_decision(equipment):
+    decision = build_movement_decision(
+        "hinge",
+        "READY",
+        equipment=equipment,
+        user_report={
+            "status": "movement_controlled",
+            "movement_control": {
+                "confirmed_by_user": True,
+                "repeatable": True,
+                "criteria": {
+                    "tempo": True,
+                    "hip_hinge_coordination": True,
+                    "spine_control": True,
+                    "balance": True,
+                    "tolerated_rom": True,
+                },
+            },
+        },
+        decision_reason="The user confirms repeatable control of all hinge criteria.",
+    )
+    decision["training_phase"] = "capacity_development"
+    return decision
+
+
 BASE = {
     "goal": "hypertrophy",
     "experience": "intermediate",
@@ -497,7 +522,11 @@ def test_two_day_home_and_kettlebell_users_receive_distinct_sessions(experience,
 
 
 def test_weekly_summary_reports_actual_pattern_exposure():
-    plan = generate_program({**BASE, "equipment": ["dumbbell", "two_implements", "resistance_band"]})
+    equipment = ["dumbbell", "two_implements", "resistance_band"]
+    plan = generate_program(
+        {**BASE, "equipment": equipment},
+        movement_decisions={"hinge": _hinge_ready_decision(equipment)},
+    )
     summary = plan["weekly_summary"]
     assert summary["pattern_session_frequency"]["horizontal_pull"] == 1
     assert summary["pattern_work_sets"]["horizontal_pull"] > 0
