@@ -646,7 +646,7 @@ def test_phase4_recovery_audit_does_not_invent_calendar_spacing():
     ],
 )
 def test_phase5_four_realistic_profiles_receive_two_distinct_equipment_safe_workouts(
-    profile_name, experience, equipment, expects_horizontal_pull, language, monkeypatch, tmp_path
+    profile_name, experience, equipment, expects_horizontal_pull, language
 ):
     plan = generate_program({
         "goal": "strength_hypertrophy",
