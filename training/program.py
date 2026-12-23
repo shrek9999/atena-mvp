@@ -1705,6 +1705,11 @@ def generate_program(
         active_compatible = [
             item for item in options
             if item.get("catalogue_status", "active") == "active"
+            and not (
+                pattern_key == "horizontal_pull"
+                and item.get("id") == "dumbbell_bent_over_row"
+                and not bilateral_row_hinge_ready
+            )
             and (
                 level_rank_for_selection.get(item.get("level"), 0) <= target_level_for_selection
                 or (
