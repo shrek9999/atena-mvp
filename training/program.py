@@ -1247,15 +1247,20 @@ def generate_program(
             # default catalogue example is only a preference: if it does not fit
             # this profile's equipment or experience, choose a compatible starter
             # variation below rather than rejecting the entire programme.
-            beginner_bilateral_row_selection = (
+            bilateral_row_selection = (
                 pattern == "horizontal_pull"
                 and selected_id == "dumbbell_bent_over_row"
-                and p["experience"] == "beginner"
                 and bool({"dumbbell", "kettlebell"} & set(p["equipment"]))
                 and "two_implements" in set(p["equipment"])
             )
-            if beginner_bilateral_row_selection:
-                hinge_ready = movement_decisions_by_pattern.get("hinge", {}).get("decision") == "READY"
+            if bilateral_row_selection:
+                # A pair of implements is necessary but not sufficient: the
+                # hinge must be explicitly assessed READY for every experience
+                # level before loaded bent-over rowing enters a work programme.
+                hinge_ready = (
+                    isinstance(movement_decisions, dict)
+                    and movement_decisions.get("hinge", {}).get("decision") == "READY"
+                )
                 if not hinge_ready:
                     raise ProgramValidationError(
                         "Za predklonjeno obojeročno veslanje mora biti gibalni vzorec predklona najprej potrjen kot READY."
@@ -1276,7 +1281,7 @@ def generate_program(
                     raise ProgramValidationError(
                         f"Vaja {selected_id} ni potrjena za izbrano opremo, jezik ali glavni obremenjeni sklop."
                     )
-            if selected_id and selected_id not in available_ids and not beginner_bilateral_row_selection:
+            if selected_id and selected_id not in available_ids and not bilateral_row_selection:
                 raise ProgramValidationError(
                     f"Vaja {selected_id} za {pattern} ni združljiva z opremo ali izkušnjami v profilu."
                 )
@@ -1685,12 +1690,13 @@ def generate_program(
         "squat", "lunge", "hinge", "hip_extension",
         "horizontal_push", "horizontal_pull", "vertical_push", "vertical_pull",
     }
-    # A beginner may use the bilateral dumbbell/two-kettlebell bent-over row
-    # only after the hinge pattern is explicitly READY. Never promote a
-    # unilateral internal-support row into the main loaded horizontal-pull slot.
-    beginner_bilateral_row_ready = (
-        p["experience"] == "beginner"
-        and bool({"dumbbell", "kettlebell"} & set(p["equipment"]))
+    # A bilateral dumbbell/two-kettlebell bent-over row requires both a
+    # confirmed pair of implements and an explicitly READY hinge pattern,
+    # regardless of experience level. Never promote a unilateral internal-
+    # support row into the main loaded horizontal-pull slot.
+    bilateral_row_hinge_ready = (
+        bool({"dumbbell", "kettlebell"} & set(p["equipment"]))
+        and "two_implements" in set(p["equipment"])
         and movement_decisions_by_pattern.get("hinge", {}).get("decision") == "READY"
     )
     non_main_unilateral_pull_ids = {"one_arm_row", "kettlebell_one_arm_row"}
@@ -1704,7 +1710,7 @@ def generate_program(
                 or (
                     pattern_key == "horizontal_pull"
                     and item.get("id") == "dumbbell_bent_over_row"
-                    and beginner_bilateral_row_ready
+                    and bilateral_row_hinge_ready
                 )
             )
             and not (
@@ -2298,8 +2304,7 @@ def generate_program(
                 if (
                     pattern == "horizontal_pull"
                     and target["id"] == "dumbbell_bent_over_row"
-                    and p["experience"] == "beginner"
-                    and not beginner_bilateral_row_ready
+                    and not bilateral_row_hinge_ready
                 ):
                     raise ProgramValidationError(
                         "Za predklonjeno obojeročno veslanje mora biti gibalni vzorec predklona najprej potrjen kot READY."
