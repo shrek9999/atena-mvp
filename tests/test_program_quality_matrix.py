@@ -10,6 +10,7 @@ import pytest
 
 from training.catalogue import get_exercise, get_exercises, has_reviewed_guidance, load_catalogue
 from training.movement_assessment import MOVEMENT_TASKS
+from training.movement_coaching import build_movement_decision
 from training.program import (
     ProgramSafetyBlock, ProgramValidationError, _exercise_equipment_is_available,
     _prescription, generate_program,
@@ -568,6 +569,29 @@ def test_strength_hypertrophy_weekly_distribution_balances_movement_families(ses
     )
 
 
+@pytest.mark.parametrize("experience", ["beginner", "intermediate", "advanced"])
+def test_bilateral_kettlebell_row_requires_explicit_hinge_readiness_for_every_experience_level(experience):
+    plan = generate_program({
+        "goal": "strength_hypertrophy",
+        "experience": experience,
+        "sessions_per_week": 2,
+        "session_minutes": 45,
+        "equipment": ["bodyweight", "kettlebell", "two_implements"],
+        "include_accessories": False,
+    })
+    patterns = {
+        exercise["pattern"]
+        for session in plan["sessions"]
+        for exercise in session["exercises"]
+    }
+    assert "horizontal_pull" not in patterns
+    assert not any(
+        exercise["exercise_id"] in {"one_arm_row", "kettlebell_one_arm_row"}
+        for session in plan["sessions"]
+        for exercise in session["exercises"]
+    )
+
+
 def test_functional_training_includes_mobility_and_simple_metcon_every_session():
     plan = generate_program({
         "goal": "functional",
@@ -648,6 +672,17 @@ def test_phase4_recovery_audit_does_not_invent_calendar_spacing():
 def test_phase5_four_realistic_profiles_receive_two_distinct_equipment_safe_workouts(
     profile_name, experience, equipment, expects_horizontal_pull, language
 ):
+    movement_decisions = None
+    if expects_horizontal_pull:
+        movement_decisions = {
+            "hinge": build_movement_decision(
+                "hinge",
+                "READY",
+                equipment=equipment,
+                user_report={"status": "comfortable"},
+                decision_reason="C4 profile explicitly confirms controlled hinge readiness.",
+            )
+        }
     plan = generate_program({
         "goal": "strength_hypertrophy",
         "experience": experience,
@@ -655,7 +690,7 @@ def test_phase5_four_realistic_profiles_receive_two_distinct_equipment_safe_work
         "session_minutes": 30,
         "equipment": equipment,
         "include_accessories": False,
-    }, language=language)
+    }, movement_decisions=movement_decisions, language=language)
 
     assert plan["language"] == language
     assert len(plan["sessions"]) == 2, (profile_name, language)
