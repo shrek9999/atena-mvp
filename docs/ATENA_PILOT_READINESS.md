@@ -55,7 +55,7 @@ The video registry must continue to distinguish exact exercise demonstrations fr
 4. Confirm regular kettlebell profiles can use bilateral bent-over rows only with a confirmed pair and appropriate hinge readiness.
 5. Run the new Render Preview backend smoke workflow (health, chat configuration, six approved demonstrations, Slovenian programme generation and no-storage assertions).
 6. Run live Cloudflare Pages → Render API smoke tests in Preview using the private preview session.
-7. Verify all six learning demonstrations play in the browser.
+7. Verify all six learning demonstrations play in the browser and confirm the Gemini chat provider is configured. The smoke check verifies configuration only and does not make a paid model request.
 8. Keep production deployment and personal-data persistence disabled until privacy and pilot acceptance are confirmed.
 
 ## Pilot release principle
