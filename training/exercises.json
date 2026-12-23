@@ -23,7 +23,7 @@
       "trunk"
     ],
     "cues": [
-      "Obremenitev drži blizu trupa.",
+      "Utež drži blizu trupa.",
       "Spuščaj se nadzorovano do obsega, ki ga ohraniš brez kompenzacij.",
       "Stopala naj ostanejo stabilna."
     ],
@@ -118,9 +118,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "needs_review",
-        "reviewed_at": null,
-        "review_method": "pending_explicit_translation_review"
+        "status": "reviewed",
+        "reviewed_at": "2026-12-23",
+        "review_method": "manual_slovenian_editorial_review"
       }
     },
     "execution_steps_en": [
@@ -144,8 +144,8 @@
       "Adjust range of motion and load to your current ability."
     ],
     "review_status_en": "reviewed",
-    "review_status_sl": "needs_review",
-    "localization_status": "needs_review",
+    "review_status_sl": "reviewed",
+    "localization_status": "reviewed",
     "metcon_eligible": true,
     "metcon_priority": "core",
     "endurance_type": "muscular",
@@ -156,7 +156,12 @@
     "unilateral": false,
     "range_of_motion_en": "Lower the goblet between the thighs until the deepest position you can repeat with both feet fully supported, knees tracking with the feet and the trunk braced. Keep the weight close to the chest; stop the descent before the heels lift, the knees collapse inward or the pelvis and spine lose control. Stand through the whole foot without bouncing.",
     "range_of_motion_en_review_status": "reviewed",
-    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use.",
+    "execution_steps_sl": [
+      "Utež drži blizu trupa.",
+      "Spuščaj se nadzorovano do obsega, ki ga ohraniš brez kompenzacij.",
+      "Stopala naj ostanejo stabilna."
+    ]
   },
   {
     "id": "back_squat",
@@ -705,9 +710,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "needs_review",
-        "reviewed_at": null,
-        "review_method": "pending_explicit_translation_review"
+        "status": "reviewed",
+        "reviewed_at": "2026-12-23",
+        "review_method": "manual_slovenian_editorial_review"
       }
     },
     "execution_steps_en": [
@@ -732,13 +737,18 @@
       "Stop if pain or discomfort appears; support does not make it appropriate to move through symptoms."
     ],
     "review_status_en": "reviewed",
-    "review_status_sl": "needs_review",
-    "localization_status": "needs_review",
+    "review_status_sl": "reviewed",
+    "localization_status": "reviewed",
     "demonstration_reference_id": "split_squat",
     "catalogue_status": "active",
     "range_of_motion_en": "Lower the rear knee toward the floor through the deepest range that keeps the front foot planted and pelvis level. Use the hand support only to steady balance, not to pull the body upward. Increase hand assistance or shorten the range if the knee, foot or trunk loses control.",
     "range_of_motion_en_review_status": "reviewed",
-    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use.",
+    "execution_steps_sl": [
+      "Z eno ali obema rokama se rahlo oprimi stabilne, nepremične opore.",
+      "Ohrani stabilen položaj medenice in spuščaj se samo v nadzorovanem obsegu.",
+      "Obe nogi aktivno sodelujeta; oporo uporabi za ravnotežje, ne za vlečenje telesa navzgor."
+    ]
   },
   {
     "id": "reverse_lunge",
@@ -851,9 +861,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "needs_review",
-        "reviewed_at": null,
-        "review_method": "pending_explicit_translation_review"
+        "status": "reviewed",
+        "reviewed_at": "2026-12-23",
+        "review_method": "manual_slovenian_editorial_review"
       }
     },
     "execution_steps_en": [
@@ -877,12 +887,17 @@
       "Adjust step length and depth to your current control."
     ],
     "review_status_en": "reviewed",
-    "review_status_sl": "needs_review",
-    "localization_status": "needs_review",
+    "review_status_sl": "reviewed",
+    "localization_status": "reviewed",
     "catalogue_status": "active",
     "range_of_motion_en": "Step back far enough to keep a stable base, then lower the rear knee toward the floor while the front foot stays planted and the front knee tracks with the foot. Stop before balance shifts or the pelvis rotates; push through the front foot to return without using a sudden push from the rear leg.",
     "range_of_motion_en_review_status": "reviewed",
-    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use.",
+    "execution_steps_sl": [
+      "Stopi nazaj dovolj daleč za stabilen položaj.",
+      "Sprednje stopalo naj ostane stabilno.",
+      "Vrnitev izvedi nadzorovano."
+    ]
   },
   {
     "id": "forward_lunge",
@@ -1434,9 +1449,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "needs_review",
-        "reviewed_at": null,
-        "review_method": "pending_explicit_translation_review"
+        "status": "reviewed",
+        "reviewed_at": "2026-12-23",
+        "review_method": "manual_slovenian_editorial_review"
       }
     },
     "execution_steps_en": [
@@ -1460,13 +1475,18 @@
       "Choose a load that allows a secure grip and all prescribed repetitions. If grip fails before the target muscles, adjust the load or choose another variation."
     ],
     "review_status_en": "reviewed",
-    "review_status_sl": "needs_review",
-    "localization_status": "needs_review",
+    "review_status_sl": "reviewed",
+    "localization_status": "reviewed",
     "catalogue_status": "active",
     "unilateral": false,
     "range_of_motion_en": "Push the hips back and lower the load close along the thighs and shins until hamstring tension limits further hip flexion without spinal movement. Keep the knees softly bent and the trunk fixed; floor contact is not the depth target. Reverse by extending the hips without leaning back.",
     "range_of_motion_en_review_status": "reviewed",
-    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use.",
+    "execution_steps_sl": [
+      "Breme drži blizu nog.",
+      "Medenico pomakni nazaj; kolena naj ostanejo rahlo pokrčena.",
+      "Trup nagni naprej ob nadzorovanem položaju hrbtenice; vrni se z iztegom kolkov."
+    ]
   },
   {
     "id": "deadlift",
@@ -1859,9 +1879,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "needs_review",
-        "reviewed_at": null,
-        "review_method": "pending_explicit_translation_review"
+        "status": "reviewed",
+        "reviewed_at": "2026-12-23",
+        "review_method": "manual_slovenian_editorial_review"
       }
     },
     "execution_steps_en": [
@@ -1887,12 +1907,18 @@
       "Adjust the support height to your ability."
     ],
     "review_status_en": "reviewed",
-    "review_status_sl": "needs_review",
-    "localization_status": "needs_review",
+    "review_status_sl": "reviewed",
+    "localization_status": "reviewed",
     "catalogue_status": "active",
     "unilateral": false,
     "range_of_motion_en_review_status": "reviewed",
-    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use.",
+    "execution_steps_sl": [
+      "Telo ohrani v enotni liniji.",
+      "Komolce vodi pod nadzorovanim kotom.",
+      "Prsni koš približaj tlom oziroma opori skozi polno kontrolirano amplitudo.",
+      "Višino opore prilagodi tako, da ohraniš nadzor in postopno povečuješ zahtevnost."
+    ]
   },
   {
     "id": "dumbbell_bench_press",
@@ -2292,9 +2318,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "needs_review",
-        "reviewed_at": null,
-        "review_method": "pending_explicit_translation_review"
+        "status": "reviewed",
+        "reviewed_at": "2026-12-23",
+        "review_method": "manual_slovenian_editorial_review"
       }
     },
     "execution_steps_en": [
@@ -2318,12 +2344,17 @@
       "Adjust the range and variation to your shoulder mobility and tolerance."
     ],
     "review_status_en": "reviewed",
-    "review_status_sl": "needs_review",
-    "localization_status": "needs_review",
+    "review_status_sl": "reviewed",
+    "localization_status": "reviewed",
     "catalogue_status": "active",
     "unilateral": false,
     "range_of_motion_en_review_status": "reviewed",
-    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use.",
+    "execution_steps_sl": [
+      "Pri enoročni izvedbi s kettlebellom zapestje drži nad komolcem in stabiliziraj trup.",
+      "Breme vodi čim bližje obrazu.",
+      "Zaključi nad sredino telesa brez pretiranega usločenja."
+    ]
   },
   {
     "id": "pull_up",
@@ -2430,9 +2461,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "needs_review",
-        "reviewed_at": null,
-        "review_method": "pending_explicit_translation_review"
+        "status": "reviewed",
+        "reviewed_at": "2026-12-23",
+        "review_method": "manual_slovenian_editorial_review"
       }
     },
     "execution_steps_en": [
@@ -2456,13 +2487,18 @@
       "Adjust the range and assistance to your current ability."
     ],
     "review_status_en": "reviewed",
-    "review_status_sl": "needs_review",
-    "localization_status": "needs_review",
+    "review_status_sl": "reviewed",
+    "localization_status": "reviewed",
     "catalogue_status": "active",
     "unilateral": false,
     "range_of_motion_en": "Begin from a controlled hang with the shoulders active, then pull until the chin clears the bar without reaching the neck forward or swinging. Lower toward straight elbows only as far as the shoulders remain controlled. Use assistance or a shorter range if the bottom position cannot be controlled.",
     "range_of_motion_en_review_status": "reviewed",
-    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use.",
+    "execution_steps_sl": [
+      "Začni iz aktivnega, nadzorovanega položaja ramen.",
+      "Vleci komolce navzdol.",
+      "Spuščaj se nadzorovano."
+    ]
   },
   {
     "id": "one_arm_row",
@@ -2629,7 +2665,7 @@
     ],
     "cues": [
       "Hodi pokončno z naravnim korakom.",
-      "Bremeni drži stabilno ob telesu.",
+      "Bremena drži stabilno ob telesu.",
       "Ohrani enakomerno dihanje in nadzor trupa.",
       "Breme naj bo dovolj lahko, da ohraniš pokončno držo in naraven korak."
     ],
@@ -2718,9 +2754,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "needs_review",
-        "reviewed_at": null,
-        "review_method": "pending_explicit_translation_review"
+        "status": "reviewed",
+        "reviewed_at": "2026-12-23",
+        "review_method": "manual_slovenian_editorial_review"
       }
     },
     "execution_steps_en": [
@@ -2748,8 +2784,8 @@
       "Use a matched pair of dumbbells or kettlebells and a clear, level walking lane."
     ],
     "review_status_en": "reviewed",
-    "review_status_sl": "needs_review",
-    "localization_status": "needs_review",
+    "review_status_sl": "reviewed",
+    "localization_status": "reviewed",
     "metcon_eligible": true,
     "metcon_priority": "additional",
     "endurance_type": "muscular",
@@ -2761,6 +2797,12 @@
     "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use.",
     "required_setup": [
       "two_implements"
+    ],
+    "execution_steps_sl": [
+      "Hodi pokončno z naravnim korakom.",
+      "Bremena drži stabilno ob telesu.",
+      "Ohrani enakomerno dihanje in nadzor trupa.",
+      "Breme naj bo dovolj lahko, da ohraniš pokončno držo in naraven korak."
     ]
   },
   {
@@ -3000,9 +3042,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "needs_review",
-        "reviewed_at": null,
-        "review_method": "pending_explicit_translation_review"
+        "status": "reviewed",
+        "reviewed_at": "2026-12-23",
+        "review_method": "manual_slovenian_editorial_review"
       }
     },
     "execution_steps_en": [
@@ -3026,13 +3068,18 @@
       "Reduce the range of motion if you lose control."
     ],
     "review_status_en": "reviewed",
-    "review_status_sl": "needs_review",
-    "localization_status": "needs_review",
+    "review_status_sl": "reviewed",
+    "localization_status": "reviewed",
     "catalogue_status": "active",
     "unilateral": false,
     "range_of_motion_en": "Lower the opposite arm and leg only as far as the lower back and pelvis remain controlled; return before the back arches or the ribs flare.",
     "range_of_motion_en_review_status": "reviewed",
-    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use.",
+    "execution_steps_sl": [
+      "Ohrani nadzor nad položajem medenice.",
+      "Iztegni nasprotno roko in nogo le do obsega, ki ga obvladaš.",
+      "Dihaj tekoče."
+    ]
   },
   {
     "id": "lateral_raise",
@@ -3954,9 +4001,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "needs_review",
-        "reviewed_at": null,
-        "review_method": "pending_explicit_translation_review"
+        "status": "reviewed",
+        "reviewed_at": "2026-12-23",
+        "review_method": "manual_slovenian_editorial_review"
       }
     },
     "execution_steps_en": [
@@ -3980,8 +4027,8 @@
       "Use a non-slip surface on the floor. Stop if you feel pain or persistent cramping."
     ],
     "review_status_en": "reviewed",
-    "review_status_sl": "needs_review",
-    "localization_status": "needs_review",
+    "review_status_sl": "reviewed",
+    "localization_status": "reviewed",
     "catalogue_status": "active",
     "execution_parameters": {
       "leg_mode": {
@@ -3997,7 +4044,12 @@
     "unilateral": false,
     "range_of_motion_en": "Lower the pelvis toward the floor while keeping the feet planted, then lift until the hips are extended and the trunk aligns with the thighs. Stop before the lower back arches or ribs flare; adjust foot position or shorten the lift if the movement shifts into the lumbar spine.",
     "range_of_motion_en_review_status": "reviewed",
-    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use.",
+    "execution_steps_sl": [
+      "Stopala postavi tako, da so goleni približno navpične v vrhu giba.",
+      "Medenico dvigni z iztegovanjem kolkov.",
+      "Vrh giba dosezi brez pretiranega usločenja ledvenega dela."
+    ]
   },
   {
     "id": "dumbbell_floor_press",
@@ -4104,9 +4156,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "needs_review",
-        "reviewed_at": null,
-        "review_method": "pending_explicit_translation_review"
+        "status": "reviewed",
+        "reviewed_at": "2026-12-23",
+        "review_method": "manual_slovenian_editorial_review"
       }
     },
     "execution_steps_en": [
@@ -4130,14 +4182,19 @@
       "Put the dumbbells down under control and choose a load you can handle safely."
     ],
     "review_status_en": "reviewed",
-    "review_status_sl": "needs_review",
-    "localization_status": "needs_review",
+    "review_status_sl": "reviewed",
+    "localization_status": "reviewed",
     "catalogue_status": "active",
     "unilateral": false,
     "range_of_motion_en_review_status": "reviewed",
     "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use.",
     "required_setup": [
       "two_implements"
+    ],
+    "execution_steps_sl": [
+      "Lezi na hrbet s pokrčenimi koleni in stabilnim trupom.",
+      "Spuščaj ročki nadzorovano, dokler nadlakti nežno ne dosežeta tal.",
+      "Potisni ročki navzgor brez sunkov."
     ]
   },
   {
@@ -4170,7 +4227,7 @@
     "cues": [
       "Elastiko varno pritrdi v višini spodnjega dela prsnega koša.",
       "Vleci komolce nazaj ob trupu.",
-      "Vrnitev izvedi počasi, brez izgube položaja trupa."
+      "Vrnitev v začetni položaj izvedi počasi, brez izgube položaja trupa."
     ],
     "common_errors": [
       "Zamahovanje s trupom.",
@@ -4252,9 +4309,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "needs_review",
-        "reviewed_at": null,
-        "review_method": "pending_explicit_translation_review"
+        "status": "reviewed",
+        "reviewed_at": "2026-12-23",
+        "review_method": "manual_slovenian_editorial_review"
       }
     },
     "execution_steps_en": [
@@ -4278,13 +4335,18 @@
       "Check the band for wear and make sure its anchor is secure before training."
     ],
     "review_status_en": "reviewed",
-    "review_status_sl": "needs_review",
-    "localization_status": "needs_review",
+    "review_status_sl": "reviewed",
+    "localization_status": "reviewed",
     "catalogue_status": "active",
     "unilateral": false,
     "range_of_motion_en": "Reach forward until the arms are extended and the shoulder blades move naturally without losing trunk position. Pull the hands toward the torso until the shoulder blades draw back, without leaning or rotating. Adjust band tension or distance so both the reach and finish remain controlled.",
     "range_of_motion_en_review_status": "reviewed",
-    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use.",
+    "execution_steps_sl": [
+      "Elastiko varno pritrdi v višini spodnjega dela prsnega koša.",
+      "Vleci komolce nazaj ob trupu.",
+      "Vrnitev v začetni položaj izvedi počasi, brez izgube položaja trupa."
+    ]
   },
   {
     "id": "dumbbell_bent_over_row",
@@ -4310,10 +4372,10 @@
       "trunk"
     ],
     "cues": [
-      "V bokih se nagni naprej, kolena naj bodo rahlo pokrčena, hrbtenica pa v nevtralnem položaju.",
-      "Uporabi par ročk ali kettlebellov; breme naj visi pod rameni.",
-      "Komolce potegni nazaj ob trupu, nato breme nadzorovano spusti.",
-      "Trup in medenica ostaneta stabilna; ne ustvarjaj zagona z ledvenim delom."
+      "Predkloni se v kolkih; kolena naj bodo rahlo pokrčena, hrbtenica pa naj ostane v nevtralnem položaju.",
+      "Uporabi par ročk ali kettlebellov; uteži naj visita pod rameni.",
+      "Komolce potegni nazaj ob trupu, nato uteži nadzorovano spusti.",
+      "Trup in medenica naj ostaneta stabilna; zagona ne ustvarjaj z ledvenim delom."
     ],
     "common_errors": [
       "Zamahovanje s trupom.",
@@ -4401,9 +4463,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "needs_review",
-        "reviewed_at": null,
-        "review_method": "pending_explicit_translation_review"
+        "status": "reviewed",
+        "reviewed_at": "2026-12-23",
+        "review_method": "manual_slovenian_editorial_review"
       }
     },
     "execution_steps_en": [
@@ -4430,8 +4492,8 @@
       "Choose a load that lets you maintain a stable hip-hinged position throughout."
     ],
     "review_status_en": "reviewed",
-    "review_status_sl": "needs_review",
-    "localization_status": "needs_review",
+    "review_status_sl": "reviewed",
+    "localization_status": "reviewed",
     "catalogue_status": "active",
     "execution_parameters": {
       "implement_mode": {
@@ -4450,6 +4512,12 @@
     "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use.",
     "required_setup": [
       "two_implements"
+    ],
+    "execution_steps_sl": [
+      "Predkloni se v kolkih; kolena naj bodo rahlo pokrčena, hrbtenica pa naj ostane v nevtralnem položaju.",
+      "Uporabi par ročk ali kettlebellov; uteži naj visita pod rameni.",
+      "Komolce potegni nazaj ob trupu, nato uteži nadzorovano spusti.",
+      "Trup in medenica naj ostaneta stabilna; zagona ne ustvarjaj z ledvenim delom."
     ]
   },
   {
@@ -4846,9 +4914,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "needs_review",
-        "reviewed_at": null,
-        "review_method": "pending_explicit_translation_review"
+        "status": "reviewed",
+        "reviewed_at": "2026-12-23",
+        "review_method": "manual_slovenian_editorial_review"
       }
     },
     "execution_steps_en": [
@@ -4872,13 +4940,18 @@
       "This drill teaches the movement pattern. Progress gradually to external resistance when suitable equipment is available."
     ],
     "review_status_en": "reviewed",
-    "review_status_sl": "needs_review",
-    "localization_status": "needs_review",
+    "review_status_sl": "reviewed",
+    "localization_status": "reviewed",
     "catalogue_status": "active",
     "unilateral": false,
     "range_of_motion_en": "Stand with a soft bend in the knees and push the hips backward while the trunk inclines as one unit. Stop when the hamstrings limit further hip movement or the spine begins to change; return by extending the hips without leaning back.",
     "range_of_motion_en_review_status": "reviewed",
-    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use.",
+    "execution_steps_sl": [
+      "Stopala postavi v širino kolkov in kolena rahlo pokrči.",
+      "Medenico pomikaj nazaj, trup pa nagibaj naprej ob ohranjanju nevtralnega položaja hrbtenice.",
+      "Ustavi se pri meji gibljivosti, ki jo lahko nadzoruješ; nato se vrni v začetni položaj."
+    ]
   },
   {
     "id": "supported_single_leg_rdl",
@@ -5149,9 +5222,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "needs_review",
-        "reviewed_at": null,
-        "review_method": "pending_explicit_translation_review"
+        "status": "reviewed",
+        "reviewed_at": "2026-12-23",
+        "review_method": "manual_slovenian_editorial_review"
       }
     },
     "execution_steps_en": [
@@ -5175,8 +5248,8 @@
       "Stop if you feel pain or lose balance. Reduce the depth until every repetition remains controlled and pain-free."
     ],
     "review_status_en": "reviewed",
-    "review_status_sl": "needs_review",
-    "localization_status": "needs_review",
+    "review_status_sl": "reviewed",
+    "localization_status": "reviewed",
     "metcon_eligible": true,
     "metcon_priority": "core",
     "endurance_type": "muscular",
@@ -5186,7 +5259,12 @@
     "catalogue_status": "active",
     "unilateral": false,
     "range_of_motion_en_review_status": "reviewed",
-    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use.",
+    "execution_steps_sl": [
+      "Stopala ohrani stabilna.",
+      "Spuščaj se v največjo kontrolirano nebolečo amplitudo.",
+      "Kolena naj sledijo smeri stopal."
+    ]
   },
   {
     "id": "reaching_squat",
@@ -6426,9 +6504,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "needs_review",
-        "reviewed_at": null,
-        "review_method": "pending_explicit_translation_review"
+        "status": "reviewed",
+        "reviewed_at": "2026-12-23",
+        "review_method": "manual_slovenian_editorial_review"
       }
     },
     "execution_steps_en": [
@@ -6450,13 +6528,17 @@
       "The anchor and straps must be purpose-built and securely attached."
     ],
     "review_status_en": "reviewed",
-    "review_status_sl": "needs_review",
-    "localization_status": "needs_review",
+    "review_status_sl": "reviewed",
+    "localization_status": "reviewed",
     "catalogue_status": "active",
     "unilateral": false,
     "range_of_motion_en": "From a straight-body lean, allow the arms to reach forward until the shoulder blades move naturally while the trunk remains aligned. Pull the chest toward the handles until the elbows pass the torso without the hips sagging or the shoulders rolling forward. Change body angle to adjust range and difficulty.",
     "range_of_motion_en_review_status": "reviewed",
-    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use.",
+    "execution_steps_sl": [
+      "Telo ohrani v enotni liniji.",
+      "Naklon telesa prilagodi zahtevnosti."
+    ]
   },
   {
     "id": "ring_row",
@@ -7395,9 +7477,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "needs_review",
-        "reviewed_at": null,
-        "review_method": "pending_explicit_translation_review"
+        "status": "reviewed",
+        "reviewed_at": "2026-12-23",
+        "review_method": "manual_slovenian_editorial_review"
       }
     },
     "execution_steps_en": [
@@ -7419,13 +7501,17 @@
       "Do not use a damaged band or position it so it could snap back towards your face."
     ],
     "review_status_en": "reviewed",
-    "review_status_sl": "needs_review",
-    "localization_status": "needs_review",
+    "review_status_sl": "reviewed",
+    "localization_status": "reviewed",
     "catalogue_status": "active",
     "unilateral": false,
     "range_of_motion_en": "Press the hands from shoulder height overhead through the available shoulder range while the band remains securely under the feet. Keep ribs stacked and wrists controlled; stop before the lower back arches or the shoulders become uncomfortable. Reduce band tension or shorten the top range if alignment changes.",
     "range_of_motion_en_review_status": "reviewed",
-    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use.",
+    "execution_steps_sl": [
+      "Stopi na elastiko in preveri njeno stanje.",
+      "Potisk izvedi brez pretiranega usločenja."
+    ]
   },
   {
     "id": "single_leg_rdl",
@@ -11339,9 +11425,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "needs_review",
-        "reviewed_at": null,
-        "review_method": "pending_explicit_translation_review"
+        "status": "reviewed",
+        "reviewed_at": "2026-12-23",
+        "review_method": "manual_slovenian_editorial_review"
       }
     },
     "execution_steps_en": [
@@ -11363,13 +11449,17 @@
       "This places a high demand on the shoulders; adjust the angle and range of motion."
     ],
     "review_status_en": "reviewed",
-    "review_status_sl": "needs_review",
-    "localization_status": "needs_review",
+    "review_status_sl": "reviewed",
+    "localization_status": "reviewed",
     "catalogue_status": "active",
     "unilateral": false,
     "range_of_motion_en": "From the pike position, lower the head toward the floor between the hands by bending the elbows while the hips stay high and the shoulder blades remain active. Stop before the shoulders collapse or the neck takes the load. Raise the hand support or shorten depth if needed.",
     "range_of_motion_en_review_status": "reviewed",
-    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use.",
+    "execution_steps_sl": [
+      "Boke dvigni v položaj obrnjene črke V.",
+      "Glavo spuščaj med dlani z nadzorom."
+    ]
   },
   {
     "id": "band_assisted_pull_up",
@@ -11604,9 +11694,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "needs_review",
-        "reviewed_at": null,
-        "review_method": "pending_explicit_translation_review"
+        "status": "reviewed",
+        "reviewed_at": "2026-12-23",
+        "review_method": "manual_slovenian_editorial_review"
       }
     },
     "execution_steps_en": [
@@ -11628,13 +11718,17 @@
       "Adjust the load to your ability to maintain your trunk position."
     ],
     "review_status_en": "reviewed",
-    "review_status_sl": "needs_review",
-    "localization_status": "needs_review",
+    "review_status_sl": "reviewed",
+    "localization_status": "reviewed",
     "catalogue_status": "active",
     "unilateral": false,
     "range_of_motion_en": "Hold a fixed hip hinge and lower the bar until the elbows extend without changing the torso angle. Pull the bar toward the lower ribs, then return to the same arm-extended position. Reduce load or shorten the pull if the torso rises, rotates or the lower back moves.",
     "range_of_motion_en_review_status": "reviewed",
-    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use.",
+    "execution_steps_sl": [
+      "Predklon vzpostavi v kolkih in ohrani stabilen trup.",
+      "Drog vodi proti spodnjemu delu reber."
+    ]
   },
   {
     "id": "shoulder_pass_through_stick",
@@ -13401,9 +13495,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "needs_review",
-        "reviewed_at": null,
-        "review_method": "pending_explicit_translation_review"
+        "status": "reviewed",
+        "reviewed_at": "2026-12-23",
+        "review_method": "manual_slovenian_editorial_review"
       }
     },
     "execution_steps_en": [
@@ -13427,13 +13521,18 @@
       "Check the support before every set."
     ],
     "review_status_en": "reviewed",
-    "review_status_sl": "needs_review",
-    "localization_status": "needs_review",
+    "review_status_sl": "reviewed",
+    "localization_status": "reviewed",
     "catalogue_status": "active",
     "unilateral": false,
     "range_of_motion_en": "Lower the chest toward the stable elevated support until the deepest point that preserves a straight body line and shoulder control. Keep the hips level and elbows moving smoothly; raise the support if the chest cannot approach it without sagging or reaching the head forward.",
     "range_of_motion_en_review_status": "reviewed",
-    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use.",
+    "execution_steps_sl": [
+      "Dlani postavi na stabilno, nedrsečo oporo.",
+      "Višja opora zmanjša zahtevnost.",
+      "Telo ohrani v ravni liniji."
+    ]
   },
   {
     "id": "push_up_decline",
@@ -17125,9 +17224,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "needs_review",
-        "reviewed_at": null,
-        "review_method": "pending_explicit_translation_review"
+        "status": "reviewed",
+        "reviewed_at": "2026-12-23",
+        "review_method": "manual_slovenian_editorial_review"
       }
     },
     "execution_steps_en": [
@@ -17152,13 +17251,18 @@
       "Do not perform through pain or a feeling of shoulder instability."
     ],
     "review_status_en": "reviewed",
-    "review_status_sl": "needs_review",
-    "localization_status": "needs_review",
+    "review_status_sl": "reviewed",
+    "localization_status": "reviewed",
     "catalogue_status": "active",
     "unilateral": false,
     "range_of_motion_en": "Hold the plate close to the chest and press overhead only through the shoulder range that keeps the ribs stacked over the pelvis. Finish with the arms controlled, not forced behind the head; lower to the same start position. Use a lighter plate or shorter range if the trunk arches.",
     "range_of_motion_en_review_status": "reviewed",
-    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use."
+    "range_of_motion_en_review_note": "Internal content audit completed 2026-12-20: exercise-specific movement range, end-range control and adjustment cues checked. This is editorial review, not independent clinical approval; owner/coach sign-off remains required before public use.",
+    "execution_steps_sl": [
+      "Kolut primi varno z obema rokama in začni v stabilnem položaju pred zgornjim delom trupa.",
+      "Potisk izvedi v razpoložljivi neboleči amplitudi, brez pretiranega iztega ledvenega dela.",
+      "Kolut nadzorovano vrni v začetni položaj."
+    ]
   },
   {
     "id": "supported_squat",
@@ -17288,9 +17392,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "needs_review",
-        "reviewed_at": null,
-        "review_method": "pending_explicit_translation_review"
+        "status": "reviewed",
+        "reviewed_at": "2026-12-23",
+        "review_method": "manual_slovenian_editorial_review"
       }
     },
     "execution_steps_en": [
@@ -17323,8 +17427,8 @@
       "A supported variation is not permission to move through acute or worsening pain."
     ],
     "review_status_en": "reviewed",
-    "review_status_sl": "needs_review",
-    "localization_status": "needs_review",
+    "review_status_sl": "reviewed",
+    "localization_status": "reviewed",
     "catalogue_status": "active",
     "unilateral": false,
     "range_of_motion_en": "Use a fixed support for balance while lowering to the deepest position that keeps both feet grounded, knees tracking with the feet and trunk controlled. The hands may assist balance but should not pull the body through the repetition. Increase support or reduce depth if the movement becomes unstable.",
@@ -17334,7 +17438,15 @@
       "resistance_band": [
         "anchor_point"
       ]
-    }
+    },
+    "execution_steps_sl": [
+      "Izberi eno potrjeno oporo in pred vsako serijo preveri stabilnost; uporabljaj samo stabilne opore: pravilno nameščen TRX, elastiko z namenskim varnim sidriščem, stabilen fiksni drog v višini prsnega koša ali nepremično oporo.",
+      "TRX ali elastika pomagata pri ravnotežju in razbremenitvi; pri elastiki mora biti sidrišče namensko, varno pritrjeno in preverjeno pred vsako serijo.",
+      "Pri drogu uporabi samo stabilen rack; drog mora biti fiksiran in približno v višini prsnega koša.",
+      "Opora naj pomaga pri ravnotežju in razbremenitvi; ne vleci se z rokami navzgor.",
+      "Spuščaj se samo v amplitudo, ki jo lahko nadzoruješ brez stopnjevanja simptomov.",
+      "Ohrani stopala stabilna in kolena usmerjaj v smeri stopal."
+    ]
   },
   {
     "id": "barbell_thruster",
