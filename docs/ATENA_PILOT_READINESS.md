@@ -47,6 +47,17 @@ The existing learning endpoint returns only owner-approved, embed-approved recor
 
 The video registry must continue to distinguish exact exercise demonstrations from general pattern demonstrations. A general demonstration must not be presented as an exact exercise video. Preview playback still requires a real browser check.
 
+## Preview token alignment
+
+The Preview API uses one shared pilot token across three locations:
+- Render service: `AI_COACH_TEST_TOKEN`
+- Cloudflare Pages Preview: `ATENA_PILOT_TOKEN` (preferred) or `AI_TRAINER_PREVIEW_TOKEN`
+- GitHub Actions repository secret: `AI_COACH_TEST_TOKEN`
+
+All active values must match because Cloudflare forwards the token as `X-Pilot-Token` and the backend validates it against Render's `AI_COACH_TEST_TOKEN`. The first live smoke attempt returned HTTP 403 at `/coach/status`, confirming the Actions secret is not aligned with the Render token (or the value is stale). Secret values were not read or exposed. Update them directly in Render/GitHub/Cloudflare dashboards; never paste the token into chat or commit it.
+
+The Render service-level environment listing does not show `GEMINI_API_KEY`; a linked environment group may still provide it. The live smoke checks `chat_available` without making a model request. If no linked group supplies it, configure the existing free-tier Gemini key in Render before inviting chat-based pilot users.
+
 ## Release gates still required
 
 1. Run the four-profile, two-consecutive-session C4 matrix against this actual catalogue (no test-only blanket approval fixture).
