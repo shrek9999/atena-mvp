@@ -1,6 +1,6 @@
 # ATENA Pilot Readiness — Slovenian pilot catalogue
 
-Status date: 2026-12-23
+Status date: 2026-12-24
 
 ## Scope
 
@@ -54,9 +54,9 @@ The Preview API uses one shared pilot token across three locations:
 - Cloudflare Pages Preview: `ATENA_PILOT_TOKEN` (preferred) or `AI_TRAINER_PREVIEW_TOKEN`
 - GitHub Actions repository secret: `AI_COACH_TEST_TOKEN`
 
-All active values must match because Cloudflare forwards the token as `X-Pilot-Token` and the backend validates it against Render's `AI_COACH_TEST_TOKEN`. The first live smoke attempt returned HTTP 403 at `/coach/status`, confirming the Actions secret is not aligned with the Render token (or the value is stale). Secret values were not read or exposed. Update them directly in Render/GitHub/Cloudflare dashboards; never paste the token into chat or commit it.
+All active values must match because Cloudflare forwards the token as `X-Pilot-Token` and the backend validates it against Render's `AI_COACH_TEST_TOKEN`. The earlier token mismatch was resolved before the successful Preview smoke run. Secret values were not read or exposed. Keep them inside the relevant dashboards; never paste tokens into chat or commit them.
 
-The Render service-level environment listing does not show `GEMINI_API_KEY`; a linked environment group may still provide it. The live smoke checks `chat_available` without making a model request. If no linked group supplies it, configure the existing free-tier Gemini key in Render before inviting chat-based pilot users.
+The Render Preview service now has `GEMINI_API_KEY` configured. The key is kept server-side and was not read or exposed during this verification. The live smoke confirmed `chat_available=true` without making a model inference request.
 
 ## Release gates still required
 
@@ -64,11 +64,21 @@ The Render service-level environment listing does not show `GEMINI_API_KEY`; a l
 2. Confirm all generated Slovenian programme exercises belong to the approved set.
 3. Confirm bodyweight-only profiles do not receive an invented horizontal pull.
 4. Confirm regular kettlebell profiles can use bilateral bent-over rows only with a confirmed pair and appropriate hinge readiness.
-5. Run the new Render Preview backend smoke workflow (health, chat configuration, six approved demonstrations, Slovenian programme generation and no-storage assertions).
+5. **PASS (2026-12-24):** Render Preview backend smoke — health, pilot access and Gemini configuration, six approved demonstrations, Slovenian programme generation and no-storage assertions.
 6. Run live Cloudflare Pages → Render API smoke tests in Preview using the private preview session.
-7. Verify all six learning demonstrations play in the browser and confirm the Gemini chat provider is configured. The smoke check verifies configuration only and does not make a paid model request.
+7. Verify all six learning demonstrations play in the browser. Gemini configuration is confirmed; an actual model inference and conversational quality check remain outstanding. The automated smoke does not make a model request.
 8. Keep production deployment and personal-data persistence disabled until privacy and pilot acceptance are confirmed.
 
 ## Pilot release principle
 
 Do not widen the Slovenian catalogue by changing a status alone. Each new exercise requires review of its Slovenian instructions, execution, tempo where applicable, range of motion, control points, adaptations, common errors and warnings. Keep technique/safety approval separate from translation review.
+
+
+## Operational verification — 2026-12-24
+
+- Render Preview deployment is live and `/health` returned HTTP 200.
+- Backend CI passed on the active Preview baseline.
+- Live smoke workflow run `51311202502` completed successfully: health, pilot token, Gemini chat configuration, storage disabled, all six approved demonstration records and a real Slovenian catalogue-backed two-session programme all passed.
+- The smoke workflow did not invoke Gemini inference. A controlled conversational quality check remains a separate release gate.
+- Persistent user-data storage remains disabled. No database writes, migrations or production deployments were performed.
+- Backend tests now include an explicit `/coach/status` readiness contract: missing key fails closed, configured key reports provider/model without exposing the secret, and invalid pilot token is rejected.
