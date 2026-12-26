@@ -1775,20 +1775,18 @@ def generate_program(
     def metcon_dependencies_ready(exercise: dict) -> bool:
         """Require READY or an explicitly selected, catalogue-supported regression."""
         has_movement_screen = movement_assessment is not None or movement_decisions is not None
-        safe_regression_ids = {
-            "squat": {"supported_squat", "chair_sit_to_stand", "air_squat", "reaching_squat"},
-            "lunge": {"supported_split_squat", "reverse_lunge", "step_up"},
-            "horizontal_push": {"push_up_incline", "push_up"},
-        }
         for dependency in exercise.get("metcon_requires_patterns", []):
             status = movement_status_by_pattern.get(dependency)
             decision_record = movement_decisions_by_pattern.get(dependency)
             if decision_record and decision_record.get("decision") == "REGRESS":
                 selected_variant = decision_record.get("selected_exercise_id")
+                allowed_variants = set(
+                    exercise.get("metcon_allowed_regression_variants", {}).get(dependency, [])
+                )
                 report = decision_record.get("user_report", {})
                 report_status = report.get("status") if isinstance(report, dict) else None
                 if (
-                    selected_variant not in safe_regression_ids.get(dependency, set())
+                    selected_variant not in allowed_variants
                     or not exercise.get("regressions")
                     or report_status in {"uncertain", "not_assessed", "not_tolerated", "symptoms_reported"}
                     or decision_record.get("learning_task_only") is True
