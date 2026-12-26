@@ -26,6 +26,21 @@ def test_metcon_registry_is_separate_and_matches_canonical_exercise_records():
         )
 
 
+def test_modality_registry_has_no_ghost_or_unimplemented_selectable_entries():
+    implemented = {
+        exercise_id
+        for modality in METCON_MODALITIES.values()
+        for exercise_id in modality["implemented_ids"]
+    }
+    planned = {
+        exercise_id
+        for modality in METCON_MODALITIES.values()
+        for exercise_id in modality["planned"]
+    }
+    assert implemented.issubset(METCON_EXERCISE_IDS)
+    assert planned.isdisjoint(METCON_EXERCISE_IDS)
+
+
 def test_landing_demanding_metcon_options_are_gated_by_default():
     catalogue = load_catalogue()
     default_candidates = get_metcon_candidates(catalogue, strict=True)
