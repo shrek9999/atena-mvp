@@ -4013,14 +4013,14 @@ def generate_program(
         "Program vsebuje podvojene vaje ali manjkajoča obvezna polja."
     )
     quality_checks = [
-        {"id": "profile_equipment_schedule", "status": schedule_status, "label_sl": "Cilj, oprema, čas in pogostost", "detail_sl": schedule_detail},
-        {"id": "movement_readiness", "status": movement_status, "label_sl": "Gibalna pripravljenost", "detail_sl": movement_detail},
-        {"id": "pattern_coverage", "status": coverage_status, "label_sl": "Pokritost gibalnih vzorcev", "detail_sl": coverage_detail},
-        {"id": "volume_intensity", "status": effort_status, "label_sl": "Volumen in intenzivnost", "detail_sl": effort_detail},
-        {"id": "recovery", "status": recovery_status, "label_sl": "Regeneracija", "detail_sl": recovery_detail},
-        {"id": "demonstrations", "status": demonstration_status, "label_sl": "Demonstracije", "detail_sl": demonstration_detail},
-        {"id": "scaling", "status": scaling_status, "label_sl": "Regresije in progresije", "detail_sl": scaling_detail},
-        {"id": "instruction_consistency", "status": consistency_status, "label_sl": "Podvajanje in skladnost navodil", "detail_sl": consistency_detail},
+        {"id": "profile_equipment_schedule", "status": schedule_status, "label_sl": "Cilj, oprema, čas in pogostost", "label_en": "Goal, equipment, time and frequency", "detail_sl": schedule_detail, "detail_en": "Goal, frequency, duration and selected equipment are checked against the profile."},
+        {"id": "movement_readiness", "status": movement_status, "label_sl": "Gibalna pripravljenost", "label_en": "Movement readiness", "detail_sl": movement_detail, "detail_en": "Selected working patterns are checked against available movement-readiness decisions."},
+        {"id": "pattern_coverage", "status": coverage_status, "label_sl": "Pokritost gibalnih vzorcev", "label_en": coverage_detail, "detail_sl": coverage_detail, "detail_en": "Missing patterns are reported as limitations, not silently replaced."},
+        {"id": "volume_intensity", "status": effort_status, "label_sl": "Volumen in intenzivnost", "label_en": "Volume and intensity", "detail_sl": effort_detail, "detail_en": "Work sets carry an RPE target; MetCon uses the approved RPE 7–8 range."},
+        {"id": "recovery", "status": recovery_status, "label_sl": "Regeneracija", "label_en": "Recovery", "detail_sl": recovery_detail, "detail_en": "Overlap between consecutive sessions is checked; actual calendar gaps are not inferred."},
+        {"id": "demonstrations", "status": demonstration_status, "label_sl": "Demonstracije", "label_en": "Demonstrations", "detail_sl": demonstration_detail, "detail_en": "Each selected exercise must have an exact approved demonstration."},
+        {"id": "scaling", "status": scaling_status, "label_sl": "Regresije in progresije", "label_en": "Regressions and progressions", "detail_sl": scaling_detail, "detail_en": "Selected exercises must have supported scaling and progression guidance."},
+        {"id": "instruction_consistency", "status": consistency_status, "label_sl": "Podvajanje in skladnost navodil", "label_en": "Duplication and instruction consistency", "detail_sl": consistency_detail, "detail_en": "Duplicate exercises and missing fields are checked; semantic contradictions still require human review."},
     ]
     hard_quality_failure = any(
         item["status"] == "blocked" for item in quality_checks
@@ -4044,8 +4044,19 @@ def generate_program(
             if quality_gate_status == "passed_with_limitations" else
             "Program je uspešno prestal avtomatsko preverjanje kakovosti."
         ),
+        "summary_en": (
+            "The programme is blocked and must not be treated as complete."
+            if quality_gate_status == "blocked" else
+            "The programme is not approved as complete. Review the listed limitations before use."
+            if quality_gate_status == "passed_with_limitations" else
+            "The programme passed the automated quality checks."
+        ),
         "issues_sl": [
             item["label_sl"] for item in quality_checks
+            if item["status"] != "passed"
+        ],
+        "issues_en": [
+            item["label_en"] for item in quality_checks
             if item["status"] != "passed"
         ],
         "checks": quality_checks,
