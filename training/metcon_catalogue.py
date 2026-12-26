@@ -59,21 +59,74 @@ METCON_MODALITIES = {
 _DEFAULT_FORMATS = ("EMOM", "AMRAP", "INTERVALS", "CIRCUIT")
 
 METCON_EXERCISES = {
-    "squat_goblet": {"modality": "loaded_dynamic", "required_patterns": ["squat"]},
+    "squat_goblet": {
+        "modality": "loaded_dynamic",
+        "required_patterns": ["squat"],
+        "allowed_regression_variants": {"squat": ["squat_goblet"]},
+    },
     "farmer_carry": {"modality": "loaded_carry", "required_patterns": []},
-    "box_jump": {"modality": "jumps", "required_patterns": ["squat"], "requires_landing_readiness": True},
+    "box_jump": {
+        "modality": "jumps",
+        "required_patterns": ["squat"],
+        "requires_landing_readiness": True,
+    },
     "kettlebell_swing": {"modality": "loaded_dynamic", "required_patterns": ["hinge"]},
-    "air_squat": {"modality": "bodyweight", "required_patterns": ["squat"]},
-    "walking_lunge": {"modality": "locomotion", "required_patterns": ["lunge"]},
-    "jump_rope": {"modality": "jumps", "required_patterns": ["squat"], "requires_landing_readiness": True},
-    "burpee": {"modality": "bodyweight", "required_patterns": ["squat", "horizontal_push"]},
-    "sled_push": {"modality": "sled", "required_patterns": ["squat", "horizontal_push"]},
-    "mountain_climber": {"modality": "bodyweight", "required_patterns": ["horizontal_push"]},
+    "air_squat": {
+        "modality": "bodyweight",
+        "required_patterns": ["squat"],
+        "allowed_regression_variants": {"squat": ["supported_squat", "air_squat"]},
+    },
+    "walking_lunge": {
+        "modality": "locomotion",
+        "required_patterns": ["lunge"],
+        "allowed_regression_variants": {"lunge": ["supported_split_squat", "reverse_lunge", "step_up"]},
+    },
+    "jump_rope": {
+        "modality": "jumps",
+        "required_patterns": ["squat"],
+        "requires_landing_readiness": True,
+    },
+    "burpee": {
+        "modality": "bodyweight",
+        "required_patterns": ["squat", "horizontal_push"],
+        "allowed_regression_variants": {
+            "squat": ["supported_squat", "air_squat"],
+            "horizontal_push": ["push_up_incline", "push_up"],
+        },
+    },
+    "sled_push": {
+        "modality": "sled",
+        "required_patterns": ["squat", "horizontal_push"],
+        "allowed_regression_variants": {
+            "squat": ["supported_squat", "air_squat"],
+            "horizontal_push": ["push_up_incline", "push_up"],
+        },
+    },
+    "mountain_climber": {
+        "modality": "bodyweight",
+        "required_patterns": ["horizontal_push"],
+        "allowed_regression_variants": {"horizontal_push": ["push_up_incline", "push_up"]},
+    },
     "shuttle_run": {"modality": "locomotion", "required_patterns": ["lunge"]},
-    "step_up_intervals": {"modality": "locomotion", "required_patterns": ["lunge"]},
-    "squat_jump": {"modality": "jumps", "required_patterns": ["squat"], "requires_landing_readiness": True},
-    "barbell_thruster": {"modality": "loaded_dynamic", "required_patterns": ["squat", "vertical_push"]},
-    "jumping_jacks": {"modality": "bodyweight", "required_patterns": ["squat"]},
+    "step_up_intervals": {
+        "modality": "locomotion",
+        "required_patterns": ["lunge"],
+        "allowed_regression_variants": {"lunge": ["step_up", "supported_split_squat"]},
+    },
+    "squat_jump": {
+        "modality": "jumps",
+        "required_patterns": ["squat"],
+        "requires_landing_readiness": True,
+    },
+    "barbell_thruster": {
+        "modality": "loaded_dynamic",
+        "required_patterns": ["squat", "vertical_push"],
+    },
+    "jumping_jacks": {
+        "modality": "bodyweight",
+        "required_patterns": ["squat"],
+        "allowed_regression_variants": {"squat": ["supported_squat", "air_squat"]},
+    },
 }
 
 METCON_EXERCISE_IDS = frozenset(METCON_EXERCISES)
@@ -131,6 +184,9 @@ def get_metcon_candidates(
         modality = metadata["modality"]
         candidate["metcon_modality"] = modality
         candidate["metcon_modality_label_sl"] = METCON_MODALITIES[modality]["label_sl"]
+        candidate["metcon_allowed_regression_variants"] = deepcopy(
+            metadata.get("allowed_regression_variants", {})
+        )
         candidate["metcon_rpe_target_range"] = "7–8"
         candidate["metcon_formats"] = list(_DEFAULT_FORMATS)
         candidate["metcon_rx_source"] = "canonical_exercise_execution_guidance"
