@@ -87,7 +87,7 @@ def _f5_regressed_decisions(equipment):
     decisions = _ready_decisions(equipment)
     for pattern, exercise_id in {
         "squat": "supported_squat",
-        "lunge": "step_up",
+        "lunge": "supported_split_squat",
     }.items():
         decisions[pattern] = build_movement_decision(
             pattern,
