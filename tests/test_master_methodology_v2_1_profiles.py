@@ -55,7 +55,7 @@ PROFILES = {
         "session_minutes": 30,
         "equipment": [
             "bodyweight", "dumbbell", "resistance_band", "anchor_point",
-            "step", "household_support",
+            "step", "box", "household_support",
         ],
     },
 }
