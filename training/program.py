@@ -7,6 +7,7 @@ from typing import Any
 from training.catalogue import equipment_is_available, get_exercises, has_reviewed_guidance
 from training.goals import CANONICAL_GOALS, normalize_goal
 from training.localization import normalize_language
+from training.metcon_catalogue import get_metcon_candidates
 from training.movement_assessment import (
     MovementAssessmentError, SUPPORTED_VARIANTS, SYMPTOM_REGRESSION_VARIANTS, TASK_PATTERNS,
     assess_movement_competence,
@@ -1818,25 +1819,23 @@ def generate_program(
         return True
 
     if planning_goal == "functional":
-        # MetCon may draw from several biomechanical patterns while preserving
-        # each exercise's native pattern in the returned programme.
-        # Do not infer jump/landing readiness from age or training experience.
-        # Jumping variations remain in the catalogue and AMRAP dose table, but are
-        # not auto-selected until ATENA has an explicit landing-readiness signal.
-        jump_readiness_ids = {"box_jump", "box_jump_intervals", "squat_jump", "standing_broad_jump"}
-        by_pattern["conditioning"] = [
-            item for item in catalogue
-            if item.get("metcon_eligible") is True and item["id"] not in jump_readiness_ids
-        ]
+        # MetCon uses its own modality/selection registry. Exercise cues,
+        # regressions and exact demonstrations remain linked to the canonical
+        # exercise records. Landing-demanding options stay gated by readiness.
+        by_pattern["conditioning"] = get_metcon_candidates(
+            catalogue,
+            include_jumps=False,
+        )
     elif planning_goal == "fat_loss" and p["fat_loss_conditioning"] == "easy_metcon":
         easy_metcon_ids = {
             "air_squat", "step_up_intervals", "walking_lunge",
             "farmer_carry", "mountain_climber", "jumping_jacks",
         }
-        by_pattern["conditioning"] = [
-            item for item in catalogue
-            if item.get("metcon_eligible") is True and item["id"] in easy_metcon_ids
-        ]
+        by_pattern["conditioning"] = get_metcon_candidates(
+            catalogue,
+            allowed_ids=easy_metcon_ids,
+            include_jumps=False,
+        )
     elif planning_goal == "fat_loss" and p["fat_loss_conditioning"] == "intervals":
         # Aerobic intervals are not MetCon. Keep this pool modality-specific and
         # do not mix it with strength-oriented or high-impact MetCon exercises.
