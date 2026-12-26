@@ -4004,18 +4004,18 @@ def generate_program(
         for item in all_programme_exercises
     )
     consistency_status = (
-        "passed" if no_session_duplicates and required_structure_ok
+        "review_required" if no_session_duplicates and required_structure_ok
         else "blocked"
     )
     consistency_detail = (
-        "Ni podvojenih vaj znotraj vadbe in obvezna polja so prisotna; semantična skladnost navodil še vedno zahteva vsebinski pregled."
-        if consistency_status == "passed" else
+        "Struktura in podvajanje sta preverjena; semantična skladnost navodil še vedno zahteva vsebinski pregled."
+        if consistency_status == "review_required" else
         "Program vsebuje podvojene vaje ali manjkajoča obvezna polja."
     )
     quality_checks = [
         {"id": "profile_equipment_schedule", "status": schedule_status, "label_sl": "Cilj, oprema, čas in pogostost", "label_en": "Goal, equipment, time and frequency", "detail_sl": schedule_detail, "detail_en": "Goal, frequency, duration and selected equipment are checked against the profile."},
         {"id": "movement_readiness", "status": movement_status, "label_sl": "Gibalna pripravljenost", "label_en": "Movement readiness", "detail_sl": movement_detail, "detail_en": "Selected working patterns are checked against available movement-readiness decisions."},
-        {"id": "pattern_coverage", "status": coverage_status, "label_sl": "Pokritost gibalnih vzorcev", "label_en": coverage_detail, "detail_sl": coverage_detail, "detail_en": "Missing patterns are reported as limitations, not silently replaced."},
+        {"id": "pattern_coverage", "status": coverage_status, "label_sl": "Pokritost gibalnih vzorcev", "label_en": "Pattern coverage", "detail_sl": coverage_detail, "detail_en": "Missing patterns are reported as limitations, not silently replaced."},
         {"id": "volume_intensity", "status": effort_status, "label_sl": "Volumen in intenzivnost", "label_en": "Volume and intensity", "detail_sl": effort_detail, "detail_en": "Work sets carry an RPE target; MetCon uses the approved RPE 7–8 range."},
         {"id": "recovery", "status": recovery_status, "label_sl": "Regeneracija", "label_en": "Recovery", "detail_sl": recovery_detail, "detail_en": "Overlap between consecutive sessions is checked; actual calendar gaps are not inferred."},
         {"id": "demonstrations", "status": demonstration_status, "label_sl": "Demonstracije", "label_en": "Demonstrations", "detail_sl": demonstration_detail, "detail_en": "Each selected exercise must have an exact approved demonstration."},
