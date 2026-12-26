@@ -1,0 +1,129 @@
+"""Separate MetCon modality/selection registry.
+
+Exercise cues, safety notes and exact video references remain in the canonical
+exercise catalogue. This registry owns MetCon eligibility, modality, format and
+Scale source so the conditioning engine is not inferred from strength patterns.
+"""
+from copy import deepcopy
+
+
+METCON_CATALOGUE_VERSION = "1.0"
+
+METCON_MODALITIES = {
+    "cyclic_cardio": {
+        "label_sl": "Ciklično aerobno delo",
+        "status": "partial",
+        "implemented_ids": [],
+        "planned": ["rower", "air_bike", "running", "incline_walking"],
+    },
+    "locomotion": {
+        "label_sl": "Lokomocija",
+        "status": "implemented",
+        "implemented_ids": ["walking_lunge", "shuttle_run", "step_up_intervals"],
+        "planned": [],
+    },
+    "sled": {
+        "label_sl": "Sani",
+        "status": "partial",
+        "implemented_ids": ["sled_push"],
+        "planned": ["sled_pull"],
+    },
+    "bodyweight": {
+        "label_sl": "Lastna teža",
+        "status": "implemented",
+        "implemented_ids": [
+            "air_squat", "burpee", "mountain_climber", "jumping_jacks",
+        ],
+        "planned": [],
+    },
+    "jumps": {
+        "label_sl": "Skoki",
+        "status": "gated",
+        "implemented_ids": ["box_jump", "squat_jump", "jump_rope"],
+        "planned": [],
+    },
+    "loaded_dynamic": {
+        "label_sl": "Dinamično z bremeni",
+        "status": "implemented",
+        "implemented_ids": ["squat_goblet", "kettlebell_swing", "barbell_thruster"],
+        "planned": ["push_press", "wall_ball"],
+    },
+    "loaded_carry": {
+        "label_sl": "Nošenje bremena",
+        "status": "implemented",
+        "implemented_ids": ["farmer_carry"],
+        "planned": [],
+    },
+}
+
+_DEFAULT_FORMATS = ("EMOM", "AMRAP", "INTERVALS", "CIRCUIT")
+
+METCON_EXERCISES = {
+    "squat_goblet": {"modality": "loaded_dynamic", "required_patterns": ["squat"]},
+    "farmer_carry": {"modality": "loaded_carry", "required_patterns": []},
+    "box_jump": {"modality": "jumps", "required_patterns": ["squat"], "requires_landing_readiness": True},
+    "kettlebell_swing": {"modality": "loaded_dynamic", "required_patterns": ["hinge"]},
+    "air_squat": {"modality": "bodyweight", "required_patterns": ["squat"]},
+    "walking_lunge": {"modality": "locomotion", "required_patterns": ["lunge"]},
+    "jump_rope": {"modality": "jumps", "required_patterns": ["squat"], "requires_landing_readiness": True},
+    "burpee": {"modality": "bodyweight", "required_patterns": ["squat", "horizontal_push"]},
+    "sled_push": {"modality": "sled", "required_patterns": ["squat", "horizontal_push"]},
+    "mountain_climber": {"modality": "bodyweight", "required_patterns": ["horizontal_push"]},
+    "shuttle_run": {"modality": "locomotion", "required_patterns": ["lunge"]},
+    "step_up_intervals": {"modality": "locomotion", "required_patterns": ["lunge"]},
+    "squat_jump": {"modality": "jumps", "required_patterns": ["squat"], "requires_landing_readiness": True},
+    "barbell_thruster": {"modality": "loaded_dynamic", "required_patterns": ["squat", "vertical_push"]},
+    "jumping_jacks": {"modality": "bodyweight", "required_patterns": ["squat"]},
+}
+
+METCON_EXERCISE_IDS = frozenset(METCON_EXERCISES)
+
+
+class MetConCatalogueError(ValueError):
+    """Raised when the MetCon registry and canonical exercise catalogue diverge."""
+
+
+def get_metcon_candidates(
+    exercise_catalogue: list[dict],
+    *,
+    allowed_ids: set[str] | None = None,
+    include_jumps: bool = False,
+) -> list[dict]:
+    """Return validated MetCon candidates enriched with modality metadata."""
+    indexed = {
+        item.get("id"): item
+        for item in exercise_catalogue
+        if isinstance(item, dict) and item.get("id")
+    }
+    missing = METCON_EXERCISE_IDS - set(indexed)
+    if missing:
+        raise MetConCatalogueError(
+            "MetCon registry references missing exercise IDs: " + ", ".join(sorted(missing))
+        )
+
+    candidates = []
+    for exercise_id, metadata in METCON_EXERCISES.items():
+        exercise = indexed[exercise_id]
+        if exercise.get("metcon_eligible") is not True:
+            raise MetConCatalogueError(
+                f"Exercise {exercise_id} is in the MetCon registry but is not marked metcon_eligible."
+            )
+        if set(exercise.get("metcon_requires_patterns", [])) != set(metadata["required_patterns"]):
+            raise MetConCatalogueError(
+                f"MetCon readiness dependencies do not match for {exercise_id}."
+            )
+        if allowed_ids is not None and exercise_id not in allowed_ids:
+            continue
+        if metadata.get("requires_landing_readiness") and not include_jumps:
+            continue
+
+        candidate = deepcopy(exercise)
+        modality = metadata["modality"]
+        candidate["metcon_modality"] = modality
+        candidate["metcon_modality_label_sl"] = METCON_MODALITIES[modality]["label_sl"]
+        candidate["metcon_rpe_target_range"] = "7–8"
+        candidate["metcon_formats"] = list(_DEFAULT_FORMATS)
+        candidate["metcon_scale_source"] = "canonical_exercise_regressions"
+        candidates.append(candidate)
+
+    return candidates
