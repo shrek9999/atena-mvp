@@ -88,6 +88,7 @@ def get_metcon_candidates(
     *,
     allowed_ids: set[str] | None = None,
     include_jumps: bool = False,
+    strict: bool = False,
 ) -> list[dict]:
     """Return validated MetCon candidates enriched with modality metadata."""
     indexed = {
@@ -96,14 +97,19 @@ def get_metcon_candidates(
         if isinstance(item, dict) and item.get("id")
     }
     missing = METCON_EXERCISE_IDS - set(indexed)
-    if missing:
+    if strict and missing:
         raise MetConCatalogueError(
             "MetCon registry references missing exercise IDs: " + ", ".join(sorted(missing))
         )
 
     candidates = []
     for exercise_id, metadata in METCON_EXERCISES.items():
-        exercise = indexed[exercise_id]
+        exercise = indexed.get(exercise_id)
+        if exercise is None:
+            # Language-aware catalogues intentionally omit records whose guidance
+            # has not been reviewed in that language. Never use an unreviewed
+            # exercise as a fallback.
+            continue
         if exercise.get("metcon_eligible") is not True:
             raise MetConCatalogueError(
                 f"Exercise {exercise_id} is in the MetCon registry but is not marked metcon_eligible."
