@@ -3874,12 +3874,190 @@ def generate_program(
             ),
         })
 
+    all_programme_exercises = [
+        item for session in plans for item in session["exercises"]
+    ]
+    available_equipment_for_gate = profile_equipment | {"bodyweight"}
+    schedule_and_equipment_ok = (
+        len(plans) == p["sessions_per_week"]
+        and all(
+            session["estimated_minutes"] <= session["available_minutes"]
+            for session in plans
+        )
+        and all(
+            set(item.get("equipment", [])).issubset(available_equipment_for_gate)
+            for item in all_programme_exercises
+        )
+    )
+    if not schedule_and_equipment_ok:
+        schedule_status = "blocked"
+        schedule_detail = "Čas, pogostost ali izbrana oprema niso skladni s profilom."
+    else:
+        schedule_status = "passed"
+        schedule_detail = "Cilj, pogostost, trajanje in oprema so skladni s profilom."
+
+    selected_main_patterns = {
+        item["pattern"] for item in all_programme_exercises
+        if item.get("program_component") == "resistance"
+        and item.get("training_role") == "main"
+    }
+    screened_patterns = set(movement_decisions_by_pattern) | set(movement_status_by_pattern)
+    if not (movement_decisions_by_pattern or movement_summary):
+        movement_status = "review_required"
+        movement_detail = "Pred potrditvijo programa je potrebna ocena gibalne pripravljenosti."
+    elif not selected_main_patterns.issubset(screened_patterns):
+        movement_status = "limited"
+        movement_detail = "Nekateri delovni vzorci nimajo popolne ocene pripravljenosti."
+    else:
+        movement_status = "passed"
+        movement_detail = "Izbrane delovne vaje so preverjene glede na razpoložljive odločitve o gibanju."
+
+    coverage_status = "limited" if missing_patterns else "passed"
+    coverage_detail = (
+        "Nekateri vzorci so izpuščeni in morajo biti uporabniku prikazani kot omejitev: "
+        + ", ".join(sorted(missing_patterns))
+        if missing_patterns else
+        "Načrtovani vzorci so pokriti."
+    )
+
+    main_resistance_items = [
+        item for item in all_programme_exercises
+        if item.get("program_component") == "resistance"
+        and item.get("training_role") == "main"
+    ]
+    metcon_items = [
+        item for item in all_programme_exercises
+        if item.get("program_component") == "metcon"
+    ]
+    effort_ok = (
+        all(
+            item.get("prescription", {}).get("rpe_target") is not None
+            or item.get("prescription", {}).get("rpe_target_range")
+            for item in main_resistance_items
+        )
+        and all(
+            item.get("prescription", {}).get("rpe_target_range") == "7–8"
+            for item in metcon_items
+        )
+    )
+    effort_status = "passed" if effort_ok else "blocked"
+    effort_detail = (
+        "Delovne serije imajo ciljni RPE; MetCon uporablja RPE 7–8."
+        if effort_ok else
+        "Delovna intenzivnost nima popolnega ciljnega RPE."
+    )
+
+    recovery_levels = [
+        item.get("overlap_level")
+        for item in between_session_recovery
+    ]
+    if "high" in recovery_levels:
+        recovery_status = "review_required"
+        recovery_detail = "Med zaporednimi vadbami je veliko prekrivanja; potrebna je presoja regeneracije."
+    elif "moderate" in recovery_levels:
+        recovery_status = "limited"
+        recovery_detail = "Med vadbami je zmerno prekrivanje; preveri počutje in razporeditev."
+    else:
+        recovery_status = "passed"
+        recovery_detail = "Ni zaznanega velikega prekrivanja; koledarski razmik še vedno ni znan."
+
+    demonstrations_ok = all(
+        any(
+            demo.get("content_scope") == "exact_exercise_demonstration"
+            for demo in item.get("demonstrations", [])
+        )
+        for item in all_programme_exercises
+    )
+    demonstration_status = "passed" if demonstrations_ok else "review_required"
+    demonstration_detail = (
+        "Vse izbrane delovne vaje imajo natančno demonstracijo."
+        if demonstrations_ok else
+        "Za eno ali več izbranih vaj je treba ročno potrditi natančno demonstracijo."
+    )
+
+    scaling_ok = all(
+        item.get("regressions")
+        and (
+            item.get("progressions")
+            or item.get("manual_progression_notes")
+            or item.get("coaching_logic", {}).get("progression_capabilities")
+        )
+        for item in all_programme_exercises
+    )
+    scaling_status = "passed" if scaling_ok else "review_required"
+    scaling_detail = (
+        "Izbrane vaje imajo opredeljeno regresijo in pot napredovanja."
+        if scaling_ok else
+        "Pri eni ali več vajah je treba dopolniti oziroma pregledati skaliranje."
+    )
+
+    no_session_duplicates = all(
+        len([item["exercise_id"] for item in session["exercises"]])
+        == len({item["exercise_id"] for item in session["exercises"]})
+        for session in plans
+    )
+    required_structure_ok = all(
+        item.get("exercise_id")
+        and item.get("name")
+        and item.get("pattern")
+        and isinstance(item.get("prescription"), dict)
+        for item in all_programme_exercises
+    )
+    consistency_status = (
+        "passed" if no_session_duplicates and required_structure_ok
+        else "blocked"
+    )
+    consistency_detail = (
+        "Ni podvojenih vaj znotraj vadbe in obvezna polja so prisotna; semantična skladnost navodil še vedno zahteva vsebinski pregled."
+        if consistency_status == "passed" else
+        "Program vsebuje podvojene vaje ali manjkajoča obvezna polja."
+    )
+    quality_checks = [
+        {"id": "profile_equipment_schedule", "status": schedule_status, "label_sl": "Cilj, oprema, čas in pogostost", "detail_sl": schedule_detail},
+        {"id": "movement_readiness", "status": movement_status, "label_sl": "Gibalna pripravljenost", "detail_sl": movement_detail},
+        {"id": "pattern_coverage", "status": coverage_status, "label_sl": "Pokritost gibalnih vzorcev", "detail_sl": coverage_detail},
+        {"id": "volume_intensity", "status": effort_status, "label_sl": "Volumen in intenzivnost", "detail_sl": effort_detail},
+        {"id": "recovery", "status": recovery_status, "label_sl": "Regeneracija", "detail_sl": recovery_detail},
+        {"id": "demonstrations", "status": demonstration_status, "label_sl": "Demonstracije", "detail_sl": demonstration_detail},
+        {"id": "scaling", "status": scaling_status, "label_sl": "Regresije in progresije", "detail_sl": scaling_detail},
+        {"id": "instruction_consistency", "status": consistency_status, "label_sl": "Podvajanje in skladnost navodil", "detail_sl": consistency_detail},
+    ]
+    hard_quality_failure = any(
+        item["status"] == "blocked" for item in quality_checks
+    )
+    has_quality_limitations = any(
+        item["status"] in {"limited", "review_required"}
+        for item in quality_checks
+    )
+    quality_gate_status = (
+        "blocked" if hard_quality_failure
+        else "passed_with_limitations" if has_quality_limitations
+        else "passed"
+    )
+    quality_gate = {
+        "status": quality_gate_status,
+        "complete": quality_gate_status == "passed",
+        "summary_sl": (
+            "Program je blokiran in ga ne uporabljaj kot dokončanega."
+            if quality_gate_status == "blocked" else
+            "Program ni potrjen kot dokončan. Pred uporabo preveri navedene omejitve in preglede."
+            if quality_gate_status == "passed_with_limitations" else
+            "Program je uspešno prestal avtomatsko preverjanje kakovosti."
+        ),
+        "issues_sl": [
+            item["label_sl"] for item in quality_checks
+            if item["status"] != "passed"
+        ],
+        "checks": quality_checks,
+    }
+
     canonical_goal = normalize_goal(p["goal"])
     return {
         "program_version": "3.1.0",
         "language": language,
         "canonical_language": "en",
         "camera_coordination_add_on_applied": camera_coordination_exercise is not None,
+        "quality_gate": quality_gate,
         "goal_framework": CANONICAL_GOALS[canonical_goal],
         "nutrition_guidance": list(CANONICAL_GOALS[canonical_goal].get("nutrition_guidance", [])),
         "movement_adaptation": {
