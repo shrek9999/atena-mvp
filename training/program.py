@@ -476,6 +476,12 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
             strength_a = ["squat", "hinge", "lunge", "horizontal_push", "horizontal_pull"]
         strength_b = ["lunge", "hip_extension", "vertical_push", "vertical_pull"]
         strength_c = ["squat", "hinge", "vertical_push", "vertical_pull"]
+        if goal == "strength_hypertrophy" and sessions == 3:
+            # The approved F2 pattern uses horizontal rowing twice weekly:
+            # first session (squat + row + push + hip extension), third session
+            # (hinge + push + lunge + row). Vertical pulling remains equipment-gated.
+            strength_a = ["squat", "horizontal_push", "horizontal_pull", "hip_extension"]
+            strength_c = ["hinge", "horizontal_push", "lunge", "horizontal_pull"]
         templates = {
             2: [strength_a, strength_b],
             3: [strength_a, strength_b, strength_c],
@@ -3346,6 +3352,16 @@ def generate_program(
             work_pattern_count, learning_task_count = (
                 (1, 0) if planning_goal == "fat_loss" and session_index >= 2 else (3, 0)
             )
+            if planning_goal == "functional" and patterns and all(
+                pattern == "conditioning" for pattern in patterns
+            ):
+                # A movement-limited profile may have only two safe MetCon
+                # modalities available. Require at least two distinct options,
+                # but do not force a third unsafe or unrelated movement.
+                safe_metcon_count = sum(
+                    item.get("program_component") == "metcon" for item in selected
+                )
+                work_pattern_count = max(2, min(3, safe_metcon_count))
         # A session containing only explicit learning tasks is valid; it must not
         # invent a work-set exercise merely to satisfy the exercise-count floor.
         minimum_selected_exercises = min(3, max(1, work_pattern_count)) if work_pattern_count else 0
