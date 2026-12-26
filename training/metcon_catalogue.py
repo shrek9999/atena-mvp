@@ -79,7 +79,7 @@ METCON_EXERCISES = {
     "walking_lunge": {
         "modality": "locomotion",
         "required_patterns": ["lunge"],
-        "allowed_regression_variants": {"lunge": ["supported_split_squat", "reverse_lunge", "step_up"]},
+        "allowed_regression_variants": {"lunge": ["supported_split_squat", "reverse_lunge"]},
     },
     "jump_rope": {
         "modality": "jumps",
