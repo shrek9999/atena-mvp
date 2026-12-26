@@ -118,6 +118,10 @@ def get_metcon_candidates(
             raise MetConCatalogueError(
                 f"MetCon readiness dependencies do not match for {exercise_id}."
             )
+        if not exercise.get("regressions") or not exercise.get("progressions"):
+            raise MetConCatalogueError(
+                f"MetCon exercise {exercise_id} is missing a reviewed Scale or progression path."
+            )
         if allowed_ids is not None and exercise_id not in allowed_ids:
             continue
         if metadata.get("requires_landing_readiness") and not include_jumps:
@@ -129,7 +133,11 @@ def get_metcon_candidates(
         candidate["metcon_modality_label_sl"] = METCON_MODALITIES[modality]["label_sl"]
         candidate["metcon_rpe_target_range"] = "7–8"
         candidate["metcon_formats"] = list(_DEFAULT_FORMATS)
+        candidate["metcon_rx_source"] = "canonical_exercise_execution_guidance"
         candidate["metcon_scale_source"] = "canonical_exercise_regressions"
+        candidate["metcon_progression_source"] = "canonical_exercise_progressions"
+        candidate["metcon_scale"] = deepcopy(exercise["regressions"])
+        candidate["metcon_progression"] = deepcopy(exercise["progressions"])
         candidates.append(candidate)
 
     return candidates
