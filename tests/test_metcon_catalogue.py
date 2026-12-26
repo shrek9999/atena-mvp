@@ -25,6 +25,9 @@ def test_metcon_registry_is_separate_and_matches_canonical_exercise_records():
         assert item["metcon_progression_source"] == "canonical_exercise_progressions"
         assert item["metcon_scale"]
         assert item["metcon_progression"]
+        for pattern, variants in item["metcon_allowed_regression_variants"].items():
+            assert pattern in item["metcon_requires_patterns"]
+            assert variants
         assert set(item["metcon_requires_patterns"]) == set(
             METCON_EXERCISES[exercise_id]["required_patterns"]
         )
