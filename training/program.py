@@ -3999,7 +3999,7 @@ def generate_program(
         and (
             item.get("progressions")
             or item.get("manual_progression_notes")
-            or item.get("coaching_logic", {}).get("progression_capabilities")
+            or (item.get("coaching_logic") or {}).get("progression_capabilities")
         )
         for item in all_programme_exercises
     )
