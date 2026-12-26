@@ -2739,7 +2739,7 @@ def generate_program(
                 conditioning_format = p["metcon_format"].upper() if is_easy_metcon else "INTERVALS"
                 prescription["conditioning_format"] = conditioning_format
                 if program_component == "metcon":
-                    prescription["rpe_target_range"] = "7–8"
+                    prescription["rpe_target_range"] = candidate.get("metcon_rpe_target_range", "7–8")
                 if conditioning_format == "EMOM" and prescription.get("work_seconds") is not None:
                     prescription["rest_seconds"] = max(0, 60 - int(prescription["work_seconds"]))
                 elif conditioning_format == "AMRAP":
@@ -3037,6 +3037,11 @@ def generate_program(
                 "metcon_eligible": bool(candidate.get("metcon_eligible")),
                 "metcon_priority": candidate.get("metcon_priority"),
                 "metcon_requires_patterns": candidate.get("metcon_requires_patterns", []),
+                "metcon_modality": candidate.get("metcon_modality"),
+                "metcon_modality_label_sl": candidate.get("metcon_modality_label_sl"),
+                "metcon_rpe_target_range": candidate.get("metcon_rpe_target_range"),
+                "metcon_formats": candidate.get("metcon_formats", []),
+                "metcon_scale_source": candidate.get("metcon_scale_source"),
                 # Canonical product copy is English; Slovenian is a pilot-only
                 # localization. Keep explicit locale fields in the API contract.
                 # Keep the legacy `name` alias Slovenian for existing callers;
