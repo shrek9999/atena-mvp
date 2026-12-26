@@ -418,23 +418,32 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
         # Functional work rotates balanced strength emphases rather than repeating
         # the same four patterns three or four times every week. Each session
         # includes active mobility/full-ROM work and a simple conditioning block.
-        if session_minutes <= 30:
-            # Short sessions retain a lower-body pattern, a balanced upper-body
-            # push/pull pair and a brief conditioning task. Rotate emphasis weekly.
-            functional_a = ["squat", "horizontal_push", "horizontal_pull", "conditioning", "conditioning"]
-            functional_b = ["hinge", "vertical_push", "vertical_pull", "conditioning", "conditioning"]
-            functional_c = ["lunge", "horizontal_push", "horizontal_pull", "conditioning", "conditioning"]
+        if session_minutes <= 30 and sessions == 2:
+            # Confirmed v2.1 structure for two short functional sessions:
+            # one strength-focused day and one separate, scaled MetCon day.
+            # MetCon must not displace the week's required resistance work.
+            templates = {
+                2: [
+                    ["squat", "horizontal_push", "horizontal_pull", "hip_extension"],
+                    ["conditioning", "conditioning", "conditioning"],
+                ]
+            }
         else:
-            # Each functional session pairs two different global movements in its MetCon block.
-            # Active locomotion remains optional preparation; mobility is delivered in its own block.
-            functional_a = ["squat", "hinge", "horizontal_push", "horizontal_pull", "conditioning", "conditioning"]
-            functional_b = ["lunge", "hip_extension", "vertical_push", "vertical_pull", "conditioning", "conditioning"]
-            functional_c = ["squat", "hinge", "horizontal_push", "vertical_pull", "conditioning", "conditioning"]
-        templates = {
-            2: [functional_a, functional_b],
-            3: [functional_a, functional_b, functional_c],
-            4: [functional_a, functional_b, functional_a, functional_b],
-        }
+            if session_minutes <= 30:
+                # For 3–4 short sessions, retain a balanced pattern rotation.
+                functional_a = ["squat", "horizontal_push", "horizontal_pull", "conditioning", "conditioning"]
+                functional_b = ["hinge", "vertical_push", "vertical_pull", "conditioning", "conditioning"]
+                functional_c = ["lunge", "horizontal_push", "horizontal_pull", "conditioning", "conditioning"]
+            else:
+                # Longer sessions can combine strength and a short MetCon block.
+                functional_a = ["squat", "hinge", "horizontal_push", "horizontal_pull", "conditioning", "conditioning"]
+                functional_b = ["lunge", "hip_extension", "vertical_push", "vertical_pull", "conditioning", "conditioning"]
+                functional_c = ["squat", "hinge", "horizontal_push", "vertical_pull", "conditioning", "conditioning"]
+            templates = {
+                2: [functional_a, functional_b],
+                3: [functional_a, functional_b, functional_c],
+                4: [functional_a, functional_b, functional_a, functional_b],
+            }
         patterns = list(templates[sessions][session_index])
         if include_stability:
             patterns.insert(0, "trunk_stability")
@@ -1011,6 +1020,26 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         prescription["rir"] = rir
         if rir_range:
             prescription["rir_range"] = rir_range
+
+    # v2.1: RPE is the user-facing effort measure; RIR remains an internal
+    # reference. The conversion is the agreed practical approximation.
+    if pattern == "conditioning" and goal == "functional":
+        prescription["rpe_target_range"] = "7–8"
+    else:
+        rir_value = prescription.get("rir_range", prescription.get("rir"))
+        if rir_value is not None:
+            rir_parts = [
+                int(part.strip())
+                for part in str(rir_value).replace("-", "–").split("–")
+                if part.strip().isdigit()
+            ]
+            if len(rir_parts) == 1:
+                prescription["rpe_target"] = max(6, min(10, 10 - rir_parts[0]))
+            elif len(rir_parts) >= 2:
+                lower_rpe = max(6, min(10, 10 - max(rir_parts)))
+                upper_rpe = max(6, min(10, 10 - min(rir_parts)))
+                prescription["rpe_target_range"] = f"{lower_rpe}–{upper_rpe}"
+
     if goal == "strength" and level in {"intermediate", "advanced"} and is_advanced_main_lift:
         prescription.update({
             "load_guidance": (
@@ -1025,7 +1054,7 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
             ),
             "load_guidance_en": (
                 "If you have a reliable 1RM or training max for this lift, use approximately 80% or above. "
-                "If not, choose a load that allows all 5 reps with about 2 RIR. "
+                "If not, choose a load that allows all 5 reps at about RPE 8. "
                 "ATENA does not calculate or guess kilograms."
             ),
         })
@@ -2685,6 +2714,8 @@ def generate_program(
                 program_component = "metcon" if is_easy_metcon else "aerobic_intervals"
                 conditioning_format = p["metcon_format"].upper() if is_easy_metcon else "INTERVALS"
                 prescription["conditioning_format"] = conditioning_format
+                if program_component == "metcon":
+                    prescription["rpe_target_range"] = "7–8"
                 if conditioning_format == "EMOM" and prescription.get("work_seconds") is not None:
                     prescription["rest_seconds"] = max(0, 60 - int(prescription["work_seconds"]))
                 elif conditioning_format == "AMRAP":
@@ -3352,6 +3383,42 @@ def generate_program(
             else "full_body" if len(covered_foundational) >= 4
             else "targeted"
         )
+        general_warm_up_minutes = 2 if warm_up_minutes <= 7 else 3
+        mobility_warm_up_minutes = 1 if warm_up_minutes <= 5 else 2 if warm_up_minutes <= 7 else 3
+        specific_warm_up_minutes = warm_up_minutes - general_warm_up_minutes - mobility_warm_up_minutes
+        specific_preparation_exercises = [
+            {"exercise_id": item["exercise_id"], "name": item["name"]}
+            for item in selected[:2]
+        ]
+        warm_up = {
+            "total_minutes": warm_up_minutes,
+            "max_new_patterns": 2,
+            "learning_and_preparation_sets_count_as_work_sets": False,
+            "phases": [
+                {
+                    "name_sl": "Splošna priprava",
+                    "name_en": "General preparation",
+                    "minutes": general_warm_up_minutes,
+                    "instructions_sl": "Lahkotno ciklično gibanje za postopno zvišanje telesne temperature; izberi varno možnost, ki jo imaš na voljo.",
+                    "instructions_en": "Use easy cyclical movement to gradually raise body temperature; choose a safe option available to you."
+                },
+                {
+                    "name_sl": "Dinamična mobilnost in aktivacija",
+                    "name_en": "Dynamic mobility and activation",
+                    "minutes": mobility_warm_up_minutes,
+                    "instructions_sl": "Dinamično pripravi sklepe in mišične skupine, ki bodo obremenjene. Uporabi nadzorovano amplitudo, brez sunkov ali siljenja.",
+                    "instructions_en": "Prepare the joints and muscle groups used in the session with controlled dynamic movement; avoid bouncing or forcing range."
+                },
+                {
+                    "name_sl": "Specifična priprava",
+                    "name_en": "Specific preparation",
+                    "minutes": specific_warm_up_minutes,
+                    "instructions_sl": "Prvih 1–2 vzorcev oziroma vaj se loti z lažjo različico ali manjšim bremenom. Nove vzorce uvajaj največ 1–2 na vadbo. Učne in pripravljalne serije ne štejejo kot delovne.",
+                    "instructions_en": "Rehearse the first one or two patterns or exercises with an easier variation or lighter load. Introduce no more than one or two new patterns per session. Learning and preparation sets do not count as work sets.",
+                    "exercises": specific_preparation_exercises
+                }
+            ]
+        }
         plans.append({
             "session": session_index + 1,
             "session_focus": session_focus,
@@ -3359,7 +3426,8 @@ def generate_program(
             "covered_patterns": covered_patterns,
             "title": (f"Trening {session_index + 1} – vzdržljivost" if planning_goal == "endurance" else f"Trening {session_index + 1} – mobilnost in gibljivost" if planning_goal == "mobility" else f"Trening {session_index + 1} – funkcionalna pripravljenost" if planning_goal == "functional" else f"Trening {session_index + 1} – aerobna in kondicijska priprava" if planning_goal == "fat_loss" and session_index >= 2 else f"Trening {session_index + 1} – celotno telo"),
             "warm_up_minutes": warm_up_minutes,
-            "warm_up_range": "5–7 min" if p["session_minutes"] <= 30 else "5–10 min",
+            "warm_up_range": "5–10 min",
+            "warm_up": warm_up,
             **({"mobility_block": mobility_block} if mobility_block else {}),
             **({"camera_coordination_block": camera_coordination_block} if camera_coordination_block else {}),
             "exercise_count": len(selected),
