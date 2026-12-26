@@ -4,9 +4,11 @@ F1-F5 are product acceptance profiles, not generic training prescriptions.
 F5 remains a conservative test assumption until its exact exercise selection is
 explicitly finalized by the owner.
 """
+import pytest
+
 from coach_routes import CAPACITY_CONTROL_CRITERIA
 from training.movement_coaching import PATTERN_DEFINITIONS, build_movement_decision
-from training.program import generate_program
+from training.program import ProgramValidationError, generate_program
 
 
 FULL_GYM = [
@@ -206,3 +208,13 @@ def test_f5_movement_limited_functional_metcon_never_uses_unready_dependencies()
     assert len(metcon_items) >= 2, "F5 must retain at least two safe scaled MetCon options."
     assert all(item.get("regressions") for item in metcon_items)
     assert "kettlebell_swing" not in {item["exercise_id"] for item in metcon_items}
+
+
+def test_f3_slovenian_metcon_fails_closed_until_reviewed_bodyweight_options_expand():
+    profile = PROFILES["F3"]
+    with pytest.raises(ProgramValidationError):
+        generate_program(
+            profile,
+            movement_decisions=_ready_decisions(profile["equipment"]),
+            language="sl",
+        )
