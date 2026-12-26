@@ -3,6 +3,7 @@ from training.metcon_catalogue import (
     METCON_CATALOGUE_VERSION,
     METCON_EXERCISE_IDS,
     METCON_MODALITIES,
+    METCON_EXERCISES,
     get_metcon_candidates,
 )
 
@@ -20,7 +21,9 @@ def test_metcon_registry_is_separate_and_matches_canonical_exercise_records():
         assert item["metcon_rpe_target_range"] == "7–8"
         assert item["metcon_formats"]
         assert item["metcon_scale_source"] == "canonical_exercise_regressions"
-        assert item["metcon_requires_patterns"] == item.get("metcon_requires_patterns", [])
+        assert set(item["metcon_requires_patterns"]) == set(
+            METCON_EXERCISES[exercise_id]["required_patterns"]
+        )
 
 
 def test_landing_demanding_metcon_options_are_gated_by_default():
