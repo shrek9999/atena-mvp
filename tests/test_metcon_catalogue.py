@@ -20,7 +20,11 @@ def test_metcon_registry_is_separate_and_matches_canonical_exercise_records():
         assert item["metcon_modality"] in METCON_MODALITIES
         assert item["metcon_rpe_target_range"] == "7–8"
         assert item["metcon_formats"]
+        assert item["metcon_rx_source"] == "canonical_exercise_execution_guidance"
         assert item["metcon_scale_source"] == "canonical_exercise_regressions"
+        assert item["metcon_progression_source"] == "canonical_exercise_progressions"
+        assert item["metcon_scale"]
+        assert item["metcon_progression"]
         assert set(item["metcon_requires_patterns"]) == set(
             METCON_EXERCISES[exercise_id]["required_patterns"]
         )
