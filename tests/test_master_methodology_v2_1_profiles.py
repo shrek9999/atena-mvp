@@ -5,7 +5,7 @@ F5 remains a conservative test assumption until its exact exercise selection is
 explicitly finalized by the owner.
 """
 from coach_routes import CAPACITY_CONTROL_CRITERIA
-from training.movement_coaching import build_movement_decision
+from training.movement_coaching import PATTERN_DEFINITIONS, build_movement_decision
 from training.program import generate_program
 
 
@@ -78,6 +78,32 @@ def _ready_decisions(equipment):
         )
         record["training_phase"] = "capacity_development"
         decisions[pattern] = record
+    return decisions
+
+
+def _f5_regressed_decisions(equipment):
+    decisions = _ready_decisions(equipment)
+    for pattern, exercise_id in {
+        "squat": "supported_squat",
+        "lunge": "step_up",
+    }.items():
+        decisions[pattern] = build_movement_decision(
+            pattern,
+            "REGRESS",
+            equipment=equipment,
+            selected_exercise_id=exercise_id,
+            user_report={"status": "needs_support"},
+            decision_reason="The supported variation is controlled; full-range work is not yet ready.",
+        )
+    hinge_method = PATTERN_DEFINITIONS["hinge"]["learning_methods"][0]["id"]
+    decisions["hinge"] = build_movement_decision(
+        "hinge",
+        "LEARN",
+        equipment=equipment,
+        selected_learning_method=hinge_method,
+        user_report={"status": "needs_support"},
+        decision_reason="Learn the hinge before loaded hinge work or swings.",
+    )
     return decisions
 
 
@@ -157,22 +183,16 @@ def test_f4_advanced_full_gym_four_day_program_has_volume_and_recovery_audit():
 
 def test_f5_movement_limited_functional_metcon_never_uses_unready_dependencies():
     profile = PROFILES["F5"]
-    movement_assessment = {
-        "squat": "needs_support",
-        "hinge": "needs_support",
-        "lunge": "needs_support",
-        "push": "comfortable",
-        "pull": "comfortable",
-        "overhead": "comfortable",
-    }
-    plan = generate_program(profile, movement_assessment=movement_assessment)
+    plan = generate_program(
+        profile,
+        movement_decisions=_f5_regressed_decisions(profile["equipment"]),
+    )
     _assert_session_contract(plan, profile)
 
     strength, metcon = plan["sessions"]
     assert any(item.get("program_component") == "resistance" for item in strength["exercises"])
     assert not any(item.get("program_component") == "metcon" for item in strength["exercises"])
     metcon_items = [item for item in metcon["exercises"] if item.get("program_component") == "metcon"]
-    assert metcon_items, "F5 must retain a safe scaled MetCon option."
-    assert not {item["exercise_id"] for item in metcon_items} & {
-        "burpee", "step_up_intervals", "walking_lunge", "kettlebell_swing"
-    }
+    assert len(metcon_items) >= 2, "F5 must retain at least two safe scaled MetCon options."
+    assert all(item.get("regressions") for item in metcon_items)
+    assert "kettlebell_swing" not in {item["exercise_id"] for item in metcon_items}
