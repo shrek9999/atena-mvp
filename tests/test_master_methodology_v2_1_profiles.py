@@ -161,9 +161,9 @@ def test_f5_movement_limited_functional_metcon_never_uses_unready_dependencies()
         "squat": "needs_support",
         "hinge": "needs_support",
         "lunge": "needs_support",
-        "horizontal_push": "comfortable",
-        "horizontal_pull": "comfortable",
-        "vertical_push": "comfortable",
+        "push": "comfortable",
+        "pull": "comfortable",
+        "overhead": "comfortable",
     }
     plan = generate_program(profile, movement_assessment=movement_assessment)
     _assert_session_contract(plan, profile)
