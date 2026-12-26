@@ -113,6 +113,16 @@ def _all_exercises(plan):
 
 def _assert_session_contract(plan, profile):
     assert len(plan["sessions"]) == profile["sessions_per_week"]
+    quality_gate = plan["quality_gate"]
+    assert quality_gate["status"] == "passed_with_limitations"
+    assert quality_gate["complete"] is False
+    assert any(
+        item["id"] == "instruction_consistency" and item["status"] == "review_required"
+        for item in quality_gate["checks"]
+    )
+    assert next(
+        item for item in quality_gate["checks"] if item["id"] == "volume_intensity"
+    )["status"] == "passed"
     for session in plan["sessions"]:
         assert session["estimated_minutes"] <= profile["session_minutes"]
         assert len(session["warm_up"]["phases"]) == 3
