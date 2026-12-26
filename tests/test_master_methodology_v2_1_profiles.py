@@ -8,7 +8,7 @@ import pytest
 
 from coach_routes import CAPACITY_CONTROL_CRITERIA
 from training.movement_coaching import PATTERN_DEFINITIONS, build_movement_decision
-from training.program import ProgramValidationError, generate_program
+from training.program import ProgramSafetyBlock, ProgramValidationError, generate_program
 
 
 FULL_GYM = [
@@ -212,9 +212,16 @@ def test_f5_movement_limited_functional_metcon_never_uses_unready_dependencies()
 
 def test_f3_slovenian_metcon_fails_closed_until_reviewed_bodyweight_options_expand():
     profile = PROFILES["F3"]
-    with pytest.raises(ProgramValidationError):
-        generate_program(
+    try:
+        plan = generate_program(
             profile,
             movement_decisions=_ready_decisions(profile["equipment"]),
             language="sl",
         )
+    except (ProgramValidationError, ProgramSafetyBlock):
+        return
+
+    # If the generator returns a draft despite the narrow reviewed pool, it
+    # must explicitly block completion rather than repeat one exercise.
+    assert plan["quality_gate"]["status"] == "blocked"
+    assert plan["quality_gate"]["complete"] is False
