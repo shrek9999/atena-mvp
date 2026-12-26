@@ -1,4 +1,4 @@
-from training.catalogue import load_catalogue
+from training.catalogue import get_exercises, load_catalogue
 from training.metcon_catalogue import (
     METCON_CATALOGUE_VERSION,
     METCON_EXERCISE_IDS,
@@ -10,7 +10,7 @@ from training.metcon_catalogue import (
 
 def test_metcon_registry_is_separate_and_matches_canonical_exercise_records():
     catalogue = load_catalogue()
-    candidates = get_metcon_candidates(catalogue, include_jumps=True)
+    candidates = get_metcon_candidates(catalogue, include_jumps=True, strict=True)
     by_id = {item["id"]: item for item in candidates}
 
     assert METCON_CATALOGUE_VERSION == "1.0"
@@ -28,7 +28,7 @@ def test_metcon_registry_is_separate_and_matches_canonical_exercise_records():
 
 def test_landing_demanding_metcon_options_are_gated_by_default():
     catalogue = load_catalogue()
-    default_candidates = get_metcon_candidates(catalogue)
+    default_candidates = get_metcon_candidates(catalogue, strict=True)
     default_ids = {item["id"] for item in default_candidates}
 
     assert "box_jump" not in default_ids
@@ -54,5 +54,20 @@ def test_metcon_candidate_filter_respects_allowed_ids():
     candidates = get_metcon_candidates(
         catalogue,
         allowed_ids={"air_squat", "burpee", "sled_push"},
+        strict=True,
     )
     assert {item["id"] for item in candidates} == {"air_squat", "burpee", "sled_push"}
+
+
+def test_language_filtered_metcon_registry_skips_unreviewed_records_without_fallback():
+    sl_catalogue = get_exercises(
+        include_accessories=True,
+        include_learning=True,
+        include_internal=True,
+        language="sl",
+    )
+    candidates = get_metcon_candidates(sl_catalogue)
+    candidate_ids = {item["id"] for item in candidates}
+
+    assert candidate_ids == {"squat_goblet", "farmer_carry", "air_squat"}
+    assert all(item.get("review_status_sl") == "reviewed" for item in candidates)
