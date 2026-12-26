@@ -3041,7 +3041,11 @@ def generate_program(
                 "metcon_modality_label_sl": candidate.get("metcon_modality_label_sl"),
                 "metcon_rpe_target_range": candidate.get("metcon_rpe_target_range"),
                 "metcon_formats": candidate.get("metcon_formats", []),
+                "metcon_rx_source": candidate.get("metcon_rx_source"),
                 "metcon_scale_source": candidate.get("metcon_scale_source"),
+                "metcon_progression_source": candidate.get("metcon_progression_source"),
+                "metcon_scale": candidate.get("metcon_scale", []),
+                "metcon_progression": candidate.get("metcon_progression", []),
                 # Canonical product copy is English; Slovenian is a pilot-only
                 # localization. Keep explicit locale fields in the API contract.
                 # Keep the legacy `name` alias Slovenian for existing callers;
