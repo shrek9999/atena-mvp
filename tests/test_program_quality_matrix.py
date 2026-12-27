@@ -713,6 +713,48 @@ def test_functional_skill_audit_discloses_missing_balance_coordination_and_power
     assert any("Eksplozivna moč" in warning for warning in audit["warnings_sl"])
 
 
+def test_functional_skill_audit_counts_power_only_with_explicit_separate_readiness():
+    audit = _build_functional_skill_audit([
+        {
+            "session": 1,
+            "mobility_block": {
+                "exercises": [{"exercise_id": "single_leg_balance_reach", "pattern": "balance"}]
+            },
+            "exercises": [],
+        },
+        {
+            "session": 2,
+            "mobility_block": {
+                "exercises": [{"exercise_id": "controlled_lateral_step", "pattern": "coordination"}]
+            },
+            "exercises": [],
+        },
+        {
+            "session": 3,
+            "mobility_block": {"exercises": []},
+            "exercises": [{
+                "exercise_id": "approved_power_drill",
+                "training_role": "power",
+                "program_component": "power",
+                "power_readiness": {
+                    "status": "ready",
+                    "source": "separate_power_and_landing_assessment",
+                },
+            }],
+        },
+    ])
+
+    assert audit["status"] == "complete"
+    assert audit["balance"]["sessions"] == [1]
+    assert audit["coordination"]["sessions"] == [2]
+    assert audit["explosive_power"] == {
+        "status": "included",
+        "sessions": [3],
+        "reason": None,
+    }
+    assert audit["warnings_sl"] == []
+
+
 def test_phase4_recovery_audit_exposes_session_profiles_and_adjacent_overlap():
     plan = generate_program({
         "goal": "strength",
