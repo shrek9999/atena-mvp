@@ -2,6 +2,7 @@
 """Run the live ATENA multi-turn conversation benchmark against the Render Preview.
 
 P4 Free Tier execution explicitly confirmed by the project owner on 2026-12-27.
+P4 post-fix validation rerun authorized by project owner on 2026-12-27.
 
 Uses only the Python standard library. The pilot token is supplied by GitHub
 Actions Secrets and is never printed or written to the report.
