@@ -1292,7 +1292,8 @@ def _build_warm_up(minutes: int, selected: list[dict], language: str) -> dict:
 
 def _build_program_quality_gate(
     profile: dict, sessions: list[dict], exercises: list[dict],
-    weekly_volume_audit: dict, missing_patterns: set, planning_goal: str, language: str,
+    weekly_volume_audit: dict, missing_patterns: set, practice_only_patterns: set,
+    planning_goal: str, language: str,
 ) -> dict:
     """Eight-point, fail-closed final check before a generated programme is returned."""
     checks = []
@@ -1340,12 +1341,26 @@ def _build_program_quality_gate(
                  if not unsuitable else ["Neustrezni zapisi: " + ", ".join(unsuitable)]))
 
     # 3. Movement-pattern coverage. Missing patterns are allowed only as explicit limitations.
-    documented_missing = set(missing_patterns)
-    coverage_ok = not (documented_missing - set(missing_patterns))
+    covered = {
+        item.get("pattern")
+        for session in sessions for item in session.get("exercises", [])
+        if isinstance(item.get("pattern"), str)
+        and item.get("program_component") not in {"metcon", "aerobic_intervals", "aerobic_base"}
+    }
+    documented = set(missing_patterns) | set(practice_only_patterns)
+    required_base = {"squat", "hinge", "lunge", "horizontal_push", "vertical_push"}
+    unaccounted = required_base - covered - documented
+    pull_options = {"horizontal_pull", "vertical_pull"}
+    if not (pull_options & (covered | documented)):
+        unaccounted.add("pull")
+    coverage_ok = not unaccounted
     add("pattern_coverage", "Pokritost gibalnih vzorcev", coverage_ok,
-        warning=("Izpuščeni vzorci so izrecno navedeni kot omejitev; niso nadomeščeni z neustreznimi vajami."
-                 if missing_patterns else None),
-        details=["Vzorci se preverjajo iz dejansko izbranih delovnih vaj."])
+        warning=("Omejitve ali učni vzorci so izrecno označeni; niso nadomeščeni z neustreznimi vajami."
+                 if missing_patterns or practice_only_patterns else None),
+        details=(
+            ["Vsi osnovni vzorci so vključeni ali izrecno označeni kot izpuščeni oziroma v učenju."]
+            if coverage_ok else ["Nepojasnjeni vzorci: " + ", ".join(sorted(unaccounted))]
+        ))
 
     # 4. Volume and intensity. v2.1 bands inform the review but are not rigid quotas.
     invalid_doses = []
@@ -4232,7 +4247,8 @@ def generate_program(
         ),
     }
     program["quality_gate"] = _build_program_quality_gate(
-        p, plans, all_selected, weekly_volume_audit, missing_patterns, planning_goal, language
+        p, plans, all_selected, weekly_volume_audit, missing_patterns,
+        practice_only_patterns, planning_goal, language
     )
     if not program["quality_gate"]["can_display"]:
         raise ProgramSafetyBlock(
