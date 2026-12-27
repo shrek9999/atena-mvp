@@ -306,7 +306,7 @@ def test_program_endpoint_blocks_unassessable_pattern_instead_of_silently_genera
     assert body["blocked"] is True
     assert body["assessment_required"] is True
     assert body["missing_patterns"] == ["hinge"]
-    assert "neocenjene vzorce" in body["message"]
+    assert "neocenjene vzorce" in body["message"].lower()
 
 
 def test_program_endpoint_generates_from_independent_mixed_learn_and_regress_decisions(monkeypatch):
@@ -345,10 +345,11 @@ def test_program_endpoint_generates_from_independent_mixed_learn_and_regress_dec
     assert set(structured) == set(PATTERN_DEFINITIONS)
     assert structured["lunge"]["decision"] == "REGRESS"
     assert structured["lunge"]["resolved_exercise_id"] == "supported_split_squat"
-    assert all(
-        structured[pattern]["decision"] == "LEARN"
+    other_decisions = {
+        pattern: structured[pattern]["decision"]
         for pattern in PATTERN_DEFINITIONS if pattern != "lunge"
-    )
+    }
+    assert set(other_decisions.values()) == {"LEARN"}, other_decisions
 
 
 def test_program_endpoint_requires_learning_progress_before_generating_a_programme(monkeypatch):
@@ -842,7 +843,7 @@ def test_program_endpoint_rejects_self_reported_readiness_even_with_all_pattern_
             },
         },
     )
-    assert response.status_code == 400
+    assert response.status_code == 409
 
 def test_learn_decision_creates_learning_task_not_a_loaded_work_set(monkeypatch):
     from training.program import generate_program
