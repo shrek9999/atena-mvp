@@ -70,6 +70,8 @@ def test_functional_goal_prioritizes_fundamental_patterns_without_generic_add_on
     assert skill_audit["metcon_power_exercise_ids"] == []
     assert skill_audit["power_is_separate_from_metcon"] is True
     assert skill_audit["complete"] is False
+    assert plan["quality_gate"]["can_display"] is True
+    assert plan["quality_gate"]["complete"] is False
     suitability = next(
         item for item in plan["quality_gate"]["checks"]
         if item["id"] == "movement_suitability"
