@@ -907,7 +907,7 @@ def test_unanswered_safety_gate_still_blocks_individual_programming():
     reply = _coaching_guardrail_reply(messages)
 
     assert reply is not None
-    assert "preveriti varnost" in reply.casefold()
+    assert "ne bom sestavil individualnega programa" in reply.casefold()
 
 
 def test_nutrition_question_is_not_blocked_by_missing_training_experience():
