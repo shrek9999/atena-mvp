@@ -1001,14 +1001,17 @@ def test_unanswered_safety_gate_still_blocks_individual_program_after_intake():
     ]
     reply = _coaching_guardrail_reply(messages)
     assert reply is not None
-    assert "preveriti varnost" in reply.casefold()
+    assert "ne bom sestavil individualnega programa" in reply.casefold()
 
 
 def test_goal_prompt_never_lists_conditioning_as_a_standalone_goal():
     from coach_routes import _coaching_guardrail_reply
 
     messages = [
-        {"role": "user", "content": "V profilu sem začetnik. Želim zahteven program."},
+        {"role": "user", "content": (
+            "V profilu sem začetnik. Nimam bolečin, poškodb ali zdravstvenih omejitev. "
+            "Pripravi mi zahteven program."
+        )},
         {"role": "model", "content": "Kaj želiš predvsem razvijati?"},
         {"role": "user", "content": "Vseeno bi rad težek trening."},
     ]
