@@ -1033,6 +1033,16 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
                 "ATENA does not calculate or guess kilograms."
             ),
         })
+    if (
+        exercise.get("training_role") == "main"
+        and pattern in STRENGTH_RESISTANCE_PATTERNS
+        and not (isinstance(prescription.get("rir"), int) and 1 <= prescription["rir"] <= 10)
+    ):
+        # Every main resistance exercise needs an explicit, conservative effort
+        # target, including legacy endurance/mobility pathways that also contain
+        # strength work. Beginner defaults to 3 RIR; regular/advanced to 2 RIR.
+        prescription["rir"] = 3 if level == "beginner" else 2
+        prescription["rir_range"] = str(prescription["rir"])
     return prescription
 
 
@@ -1345,33 +1355,31 @@ def _build_program_quality_gate(
                  if not unsuitable else ["Neustrezni zapisi: " + ", ".join(unsuitable)]))
 
     # 3. Movement-pattern coverage. Missing patterns are allowed only as explicit limitations.
-    covered = {
-        item.get("pattern")
-        for session in sessions for item in session.get("exercises", [])
-        if isinstance(item.get("pattern"), str)
-        and item.get("program_component") not in {"metcon", "aerobic_intervals", "aerobic_base"}
-    }
-    documented = set(missing_patterns) | set(practice_only_patterns)
-    required_groups = {
-        "knee_dominant": {"squat", "lunge"},
-        "hinge": {"hinge"},
-        "horizontal_push": {"horizontal_push"},
-        "vertical_push": {"vertical_push"},
-    }
-    unaccounted = {
-        group for group, patterns in required_groups.items()
-        if not (patterns & (covered | documented))
-    }
-    pull_options = {"horizontal_pull", "vertical_pull"}
-    if not (pull_options & (covered | documented)):
-        unaccounted.add("pull")
-    coverage_ok = not unaccounted
+    known_patterns = set(PATTERN_LABELS)
+    unknown_patterns = sorted({
+        item.get("pattern") for item in exercises
+        if isinstance(item.get("pattern"), str) and item.get("pattern") not in known_patterns
+    })
+    session_coverage_ok = bool(sessions) and all(
+        set(session.get("working_patterns", [])).issubset(set(session.get("covered_patterns", [])))
+        and (
+            bool(session.get("working_patterns"))
+            or bool(session.get("learning_tasks"))
+            or bool(session.get("mobility_block"))
+            or bool(session.get("conditioning_block"))
+        )
+        for session in sessions
+    )
+    coverage_ok = session_coverage_ok and not unknown_patterns
     add("pattern_coverage", "Pokritost gibalnih vzorcev", coverage_ok,
-        warning=("Omejitve ali učni vzorci so izrecno označeni; niso nadomeščeni z neustreznimi vajami."
+        warning=("Vzorec je v nekaterih delih programa izpuščen ali ostaja v učenju; omejitev je treba jasno prikazati."
                  if missing_patterns or practice_only_patterns else None),
         details=(
-            ["Vsi osnovni vzorci so vključeni ali izrecno označeni kot izpuščeni oziroma v učenju."]
-            if coverage_ok else ["Nepojasnjeni vzorci: " + ", ".join(sorted(unaccounted))]
+            ["Vsi izbrani vzorci so usklajeni s povzetkom posamezne vadbe; prazne vadbe niso dovoljene."]
+            if coverage_ok else [
+                "Neznani vzorci: " + ", ".join(unknown_patterns)
+                if unknown_patterns else "Vsaj ena vadba nima delovnih vzorcev, učnih nalog ali ločenega kondicijskega/mobilnostnega bloka."
+            ]
         ))
 
     # 4. Volume and intensity. v2.1 bands inform the review but are not rigid quotas.
@@ -1384,17 +1392,36 @@ def _build_program_quality_gate(
         if (
             item.get("training_role") == "main"
             and item.get("program_component") not in {"metcon", "aerobic_intervals", "aerobic_base"}
-            and item.get("pattern") not in {
-                "conditioning", "locomotion", "mobility", "mobility_stretch", "balance", "coordination",
-                "jump", "hinge_power", "trunk_stability", "anti_rotation", "carry",
-            }
+            and item.get("pattern") in STRENGTH_RESISTANCE_PATTERNS
             and not (isinstance(dose.get("rir"), int) and 1 <= dose["rir"] <= 10)
         ):
             invalid_doses.append(f"{exercise_id} (RIR={dose.get('rir')!r})")
+    has_metcon = any(item.get("program_component") == "metcon" for item in exercises)
+    has_resistance_main = any(
+        item.get("training_role") == "main"
+        and item.get("program_component") not in {"metcon", "aerobic_intervals", "aerobic_base"}
+        and item.get("pattern") in STRENGTH_RESISTANCE_PATTERNS
+        for item in exercises
+    )
+    if planning_goal in {"functional", "fat_loss"} and has_metcon and not has_resistance_main:
+        invalid_doses.append("MetCon brez obveznega odporovnega sklopa")
     volume_ok = bool(weekly_volume_audit.get("per_session")) and not invalid_doses
+    volume_reference = weekly_volume_audit.get("methodology_v2_1_reference", {}).get("groups", {})
+    outside_reference = [
+        group for group, item in volume_reference.items()
+        if item.get("status") in {"below_reference", "above_reference"}
+    ]
+    volume_warning = (
+        "Orientacijski razponi v2.1 odstopajo pri skupinah: " + ", ".join(outside_reference)
+        + ". To ni avtomatičen razlog za dodajanje ali odvzemanje serij."
+        if outside_reference else None
+    )
     add("volume_intensity", "Delovni volumen in intenzivnost", volume_ok,
-        details=(["Orientacijski razponi v2.1 so prikazani ločeno in niso toge kvote."]
-                 if not invalid_doses else ["Neveljaven odmerek: " + ", ".join(sorted(set(invalid_doses)))]))
+        warning=volume_warning,
+        details=(
+            ["RIR je določen za glavne odporovne vaje; orientacijski razponi v2.1 so opozorilni, ne toge kvote."]
+            if not invalid_doses else ["Neveljaven odmerek: " + ", ".join(sorted(set(invalid_doses)))]
+        ))
 
     # 5. Recovery overlap audit must reconcile with the actual weekly plan.
     recovery_ok = (
