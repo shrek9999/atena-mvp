@@ -2149,6 +2149,8 @@ def _coaching_guardrail_reply(messages):
     latest_is_profile_intake = safety_gate_acknowledged and bool(re.search(
         r"(treniram|trenirala sem|vadim|sem začetnik|sem začetnica|začetnik\w*|"
         r"doma imam|na voljo imam|imam samo|imam ročke|imam elastiko|imam kettlebell|"
+        r"(predvsem|pomembnejš\w* mi je|pomembno mi je|rad bi|želim).{0,80}"
+        r"(moč|mišic|maščob|vzdržljiv|energij|funkcional|kondic|fit)|"
         r"lahko treniram|lahko vadim|vadil bi|vadila bi|lahko bi vadil|"
         r"dvakrat tedensko|trikrat tedensko|štirikrat tedensko|[2-4]x tedensko|"
         r"na teden lahko|imam na voljo.{0,30}minut)",
