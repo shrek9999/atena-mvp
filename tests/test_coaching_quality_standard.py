@@ -32,9 +32,10 @@ def test_coach_prompt_prioritizes_simple_effective_bodyweight_exercises():
     assert "do not replace them with advanced variations merely to make the plan look sophisticated" in prompt
 
 
-def test_coach_prompt_requires_explicit_equipment_and_rejects_unsafe_table_rows():
+def test_coach_prompt_uses_household_supports_but_rejects_unsafe_table_rows():
     prompt = SYSTEM_PROMPT.casefold()
-    assert "never assume a table" in prompt
+    assert "stable chair, sofa, table and stairs are ordinary household supports available by default" in prompt
+    assert "a table is not automatically a safe bodyweight anchor" in prompt
     assert "do not prescribe table rows" in prompt
     assert "missing pulling option is a real limitation" in prompt
 
