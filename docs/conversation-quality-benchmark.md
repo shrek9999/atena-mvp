@@ -124,3 +124,14 @@ After the full 24-scenario suite, use the targeted subset to recheck the defects
 - **G19** — conventional deadlift to dumbbell RDL substitution accuracy
 
 Select `targeted` in workflow dispatch, or trigger a push run with `[run-live-benchmark] [targeted-benchmark]`. The targeted commit-marker run performs two independent repetitions. A passing transport run must still be followed by manual scoring against the eight coaching-quality dimensions.
+
+
+## P4 – 20-scenario live model evaluation
+
+The P4 acceptance run uses the following curated subset of 20 scenarios from the 24-case benchmark:
+G01, G03, G04, G05, G07, G08, G09, G10, G11, G13, G14, G15, G16, G17, G19, G20, G21, G22, G23 and G24.
+This retains the high-value goal, biomechanics, safety, programming, equipment, nutrition/weight-management, recovery and progression cases. G21 is the nutrition/weight-management case; it evaluates a moderate sustainable energy deficit and adequate protein without unsupported numeric prescriptions.
+
+The live run targets the active Render Preview service `atena-phase1-preview` (`https://atena-phase1-preview.onrender.com`), not the retired `atena-ai-coach-pilot` URL. The first P4 run is one independent repetition; it records real chat responses and model/source metadata. API success is not a quality pass.
+
+**Cost guard:** no live model call may start until the owner has confirmed that the Gemini project remains on Free Tier and has no linked billing account. The workflow requires the exact confirmation `I_CONFIRM_FREE_TIER`; no live benchmark is run by ordinary pushes.
