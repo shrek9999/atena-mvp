@@ -1353,19 +1353,28 @@ def _build_functional_skill_audit(sessions: list[dict]) -> dict:
 
     standalone_power_sessions = set()
     metcon_power_ids = set()
+    unverified_power_ids = set()
     for session in sessions:
         session_number = session.get("session")
         for item in session.get("exercises", []):
-            is_power_role = item.get("training_role") == "power"
-            if (
-                is_power_role
-                and item.get("program_component") not in {"metcon", "aerobic_intervals", "aerobic_base"}
-            ):
-                standalone_power_sessions.add(session_number)
-            if is_power_role and item.get("program_component") == "metcon":
+            if item.get("training_role") != "power":
+                continue
+            if item.get("program_component") == "metcon":
                 metcon_power_ids.add(item.get("exercise_id", "unknown"))
+                continue
+            readiness = item.get("power_readiness")
+            explicitly_ready = (
+                isinstance(readiness, dict)
+                and readiness.get("status") == "ready"
+                and readiness.get("source") == "separate_power_and_landing_assessment"
+            )
+            if item.get("program_component") == "power" and explicitly_ready:
+                standalone_power_sessions.add(session_number)
+            else:
+                unverified_power_ids.add(item.get("exercise_id", "unknown"))
     standalone_power_sessions = sorted(standalone_power_sessions)
     metcon_power_ids = sorted(metcon_power_ids)
+    unverified_power_ids = sorted(unverified_power_ids)
 
     warnings_sl = []
     warnings_en = []
@@ -1401,9 +1410,24 @@ def _build_functional_skill_audit(sessions: list[dict]) -> dict:
             + ". They do not count as standalone power development."
         )
 
+    if unverified_power_ids:
+        warnings_sl.append(
+            "V programu so izbrane vaje z vlogo eksplozivne moči brez ločene potrditve pripravljenosti: "
+            + ", ".join(unverified_power_ids)
+            + ". Te vaje se ne štejejo kot potrjeno eksplozivno delo."
+        )
+        warnings_en.append(
+            "Power-role exercises appear without a separate readiness confirmation: "
+            + ", ".join(unverified_power_ids)
+            + ". They are not counted as approved explosive-power work."
+        )
+
     balance_sessions = sorted(skill_sessions["balance"])
     coordination_sessions = sorted(skill_sessions["coordination"])
-    complete = bool(balance_sessions and coordination_sessions and standalone_power_sessions and not metcon_power_ids)
+    complete = bool(
+        balance_sessions and coordination_sessions and standalone_power_sessions
+        and not metcon_power_ids and not unverified_power_ids
+    )
     return {
         "status": "complete" if complete else "limited",
         "balance": {
@@ -1423,6 +1447,7 @@ def _build_functional_skill_audit(sessions: list[dict]) -> dict:
             ),
         },
         "metcon_power_exercise_ids": metcon_power_ids,
+        "unverified_power_exercise_ids": unverified_power_ids,
         "power_is_separate_from_metcon": True,
         "complete": complete,
         "warnings_sl": warnings_sl,
