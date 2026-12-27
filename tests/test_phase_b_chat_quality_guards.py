@@ -882,16 +882,16 @@ def test_system_prompt_maps_regular_training_to_intermediate_not_automatically_a
 
 
 
-def test_unanswered_safety_gate_does_not_freeze_non_prescriptive_intake():
+def test_unanswered_safety_gate_allows_general_education_without_clearance():
     from coach_routes import _coaching_guardrail_reply
 
     messages = [
         {"role": "user", "content": "Želim moč in mišično maso."},
         {"role": "model", "content": "Ali imaš kakršne koli bolečine, poškodbe ali omejitve?"},
-        {"role": "user", "content": "Doma imam ročke in lahko treniram trikrat tedensko."},
+        {"role": "user", "content": "Kaj pomeni RIR?"},
     ]
 
-    # The safety gate remains closed for prescriptions, but intake can continue.
+    # General education is allowed; individual prescriptions remain gated.
     assert _coaching_guardrail_reply(messages) is None
 
 
@@ -949,3 +949,22 @@ def test_missing_goal_followup_uses_exact_three_public_goal_options():
     assert "funkcionalnost" in reply.casefold()
     assert "zmanjšati maščobno maso" in reply.casefold()
     assert "kondicijo ali funkcionalno pripravljenost" not in reply.casefold()
+
+
+
+def test_progression_gate_does_not_misread_a_recovery_check_as_a_load_recommendation():
+    from coach_routes import _coaching_guardrail_reply
+
+    messages = [
+        {"role": "user", "content": (
+            "KONTEKST: Nimam bolečin, poškodb ali gibalnih omejitev. "
+            "V dveh zaporednih primerljivih treningih sem izvedel vse serije po 10 ponovitev z RIR 3."
+        )},
+        {"role": "model", "content": (
+            "Dve primerljivi uspešni izvedbi sta dober znak, vendar pred povečanjem obremenitve "
+            "preveriva še regeneracijo. Kako si se počutil naslednji dan?"
+        )},
+        {"role": "user", "content": "Tehnika je bila dobra in trening ni bil pretežek."},
+    ]
+
+    assert _coaching_guardrail_reply(messages) is None
