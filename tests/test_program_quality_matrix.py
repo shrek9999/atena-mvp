@@ -833,7 +833,7 @@ PILOT_SLOVENIAN_EXERCISE_IDS = {
     "push_up_incline", "push_up", "dumbbell_floor_press",
     "band_row", "dumbbell_bent_over_row", "trx_row", "barbell_bent_over_row",
     "band_overhead_press", "overhead_press", "plate_overhead_press", "pike_push_up",
-    "glute_bridge", "dead_bug", "farmer_carry", "pull_up",
+    "glute_bridge", "pull_up",
 }
 
 
@@ -848,5 +848,6 @@ def test_slovene_catalogue_exposes_only_explicitly_reviewed_pilot_exercises():
     assert available_ids == PILOT_SLOVENIAN_EXERCISE_IDS
     assert all(has_reviewed_guidance(item, "sl") for item in available)
     assert "front_squat" not in available_ids
+    assert not ({"dead_bug", "farmer_carry"} & available_ids)
     assert "inverted_row_table" not in available_ids
     assert not ({"one_arm_row", "kettlebell_one_arm_row"} & available_ids)
