@@ -3218,6 +3218,7 @@ def coach_program():
             "blocked": True,
             "assessment_required": True,
             "missing_patterns": client_ready_patterns,
+            "invalid_report_patterns": client_ready_patterns,
             "message": "Stanje READY določi ATENA samo na podlagi zgodovine dveh primerljivih, kakovostnih treningov. Začetni stateless zahtevek ga ne more potrditi.",
         }), 409
     valid_report_statuses = {"selected_for_learning", "comfortable", "needs_support", "uncertain", "symptoms_reported", "not_assessed"}
