@@ -659,7 +659,7 @@ def test_functional_training_includes_mobility_and_simple_metcon_every_session()
     for session in plan["sessions"]:
         patterns = {item["pattern"] for item in session["exercises"]}
         assert session.get("mobility_block", {}).get("exercises")
-        assert "conditioning" in patterns
+        assert any(item.get("program_component") == "metcon" for item in session["exercises"])
 
 
 def test_phase4_recovery_audit_exposes_session_profiles_and_adjacent_overlap():
