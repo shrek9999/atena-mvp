@@ -2010,8 +2010,8 @@ def _coaching_guardrail_reply(messages):
     # A recommendation to increase load is not proof that the user tried it.
     # Only count load-exposure evidence reported after the most recent recommendation.
     recommendation_pattern = re.compile(
-        r"(?:povečaj|povečanje|povečati|dvigni|zvišaj).{0,80}(?:obremenit\w*|tež\w*|kg)|"
-        r"(?:obremenit\w*|tež\w*).{0,80}(?:povečaj|povečanje|dvign)",
+        r"\b(?:povečaj|dvigni|zvišaj|dodaj|increase|raise|add)\b.{0,80}(?:obremenit\w*|tež\w*|kg)|"
+        r"(?:obremenit\w*|tež\w*).{0,80}\b(?:povečaj|dvigni|zvišaj|dodaj|increase|raise|add)\b",
         re.IGNORECASE,
     )
     recommendation_indices = [
@@ -2115,9 +2115,31 @@ def _coaching_guardrail_reply(messages):
         latest,
         re.IGNORECASE,
     ))
-    # An unanswered broad safety question must keep individual prescriptions gated,
-    # but it must not freeze ordinary intake or block general educational answers.
-    # The explicit prescription gate below remains authoritative.
+    latest_is_educational = bool(re.search(
+        r"(kaj pomeni|kaj je|razloži|pojasni|kako deluje|what does|what is|explain|define|"
+        r"prehr\w*|beljakovin\w*|energijski primanjkljaj|kalori\w*|"
+        r"nutrition|protein\w*|energy deficit|calorie\w*)",
+        latest,
+        re.IGNORECASE,
+    ))
+    if assistant_asked_safety and not _has_safety_clearance(messages) and not latest_reports_health_issue and not symptom_clarification_active and not latest_is_educational:
+        # Keep individual prescriptions gated when the initial safety question is skipped.
+        # General educational questions can still be answered without clearing that gate.
+        pending = _pending_safety_reply(latest, repeat_question=False)
+        if re.search(r"(vse sem pokvaril|vse pokvaril|pokvaril sem vse)", lowered):
+            return (
+                "Ničesar nisi pokvaril. En izpuščen trening ne izbriše napredka; pomembno je, "
+                "da se vrneš v ritem brez lovljenja zamujenega obsega. "
+                + pending
+            )
+        if re.search(r"(brez energije|utrujen|izčrpan)", lowered):
+            return (
+                "Razumem; utrujenost po službi je pomemben podatek in trening lahko prilagodiva, "
+                "namesto da siliš skozi izčrpanost. "
+                + pending
+            )
+        return pending
+
     balance_clarified = (
         bool(re.search(
             r"(pri spuščanju|pri dvigu|v spodnjem položaju|iz spodnjega položaja)",
@@ -2390,13 +2412,6 @@ def _coaching_guardrail_reply(messages):
 
     # Guided onboarding: ATENA owns the question order and asks only for the next
     # missing fact. Free-text answers and structured profile choices are both valid.
-    latest_is_educational = bool(re.search(
-        r"(kaj pomeni|kaj je|razloži|pojasni|kako deluje|what does|what is|explain|define|"
-        r"prehr\w*|beljakovin\w*|energijski primanjkljaj|kalori\w*|"
-        r"nutrition|protein\w*|energy deficit|calorie\w*)",
-        latest,
-        re.IGNORECASE,
-    ))
     if (
         fitness_intent
         and assistant_asked_safety
