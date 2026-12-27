@@ -663,6 +663,17 @@ def test_functional_training_includes_mobility_and_simple_metcon_every_session()
         assert any(item.get("program_component") == "metcon" for item in session["exercises"])
 
 
+def test_slovenian_functional_balance_and_coordination_options_stay_excluded_until_reviewed():
+    candidates = get_exercises(
+        goal="functional",
+        patterns=["balance", "coordination"],
+        include_learning=True,
+        include_internal=True,
+        language="sl",
+    )
+    assert candidates == []
+
+
 def test_functional_skill_audit_discloses_missing_balance_coordination_and_power():
     audit = _build_functional_skill_audit([
         {
