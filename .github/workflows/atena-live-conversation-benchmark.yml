@@ -15,6 +15,10 @@ on:
       - "tests/test_conversation_state_regressions.py"
   workflow_dispatch:
     inputs:
+      confirm_free_tier:
+        description: "Type I_CONFIRM_FREE_TIER only after confirming Gemini remains on Free Tier with no linked billing account"
+        required: true
+        type: string
       scenario_set:
         description: "Run the full suite, focused subset, or targeted post-review regressions"
         required: true
@@ -43,7 +47,7 @@ permissions:
 jobs:
   live-conversation-benchmark:
     name: Run manually selected multi-turn coaching scenarios
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message || '', '[run-live-benchmark]') || contains(github.event.head_commit.message || '', '[targeted-benchmark]') || contains(github.event.head_commit.message || '', '[full-benchmark]') || contains(github.event.head_commit.message || '', '[p4-benchmark]')
+    if: (github.event_name == 'workflow_dispatch' && inputs.confirm_free_tier == 'I_CONFIRM_FREE_TIER') || (github.event_name == 'push' && contains(github.event.head_commit.message || '', '[free-tier-confirmed]') && (contains(github.event.head_commit.message || '', '[run-live-benchmark]') || contains(github.event.head_commit.message || '', '[targeted-benchmark]') || contains(github.event.head_commit.message || '', '[full-benchmark]') || contains(github.event.head_commit.message || '', '[p4-benchmark]')))
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
