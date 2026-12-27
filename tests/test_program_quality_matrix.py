@@ -12,8 +12,9 @@ from training.catalogue import get_exercise, get_exercises, has_reviewed_guidanc
 from training.movement_assessment import MOVEMENT_TASKS
 from training.movement_coaching import build_movement_decision
 from training.program import (
-    ProgramSafetyBlock, ProgramValidationError, _build_program_quality_gate,
-    _exercise_equipment_is_available, _prescription, generate_program,
+    ProgramSafetyBlock, ProgramValidationError, _build_functional_skill_audit,
+    _build_program_quality_gate, _exercise_equipment_is_available, _prescription,
+    generate_program,
 )
 
 
@@ -660,6 +661,32 @@ def test_functional_training_includes_mobility_and_simple_metcon_every_session()
         patterns = {item["pattern"] for item in session["exercises"]}
         assert session.get("mobility_block", {}).get("exercises")
         assert any(item.get("program_component") == "metcon" for item in session["exercises"])
+
+
+def test_functional_skill_audit_discloses_missing_balance_coordination_and_power():
+    audit = _build_functional_skill_audit([
+        {
+            "session": 1,
+            "mobility_block": {
+                "exercises": [
+                    {"exercise_id": "single_leg_balance_reach", "pattern": "balance"}
+                ]
+            },
+            "exercises": [],
+        },
+        {"session": 2, "mobility_block": {"exercises": []}, "exercises": []},
+    ])
+
+    assert audit["status"] == "limited"
+    assert audit["balance"] == {"status": "included", "sessions": [1]}
+    assert audit["coordination"] == {"status": "not_included", "sessions": []}
+    assert audit["explosive_power"]["status"] == "not_prescribed"
+    assert audit["explosive_power"]["reason"] == (
+        "separate_power_and_landing_readiness_assessment_not_available"
+    )
+    assert audit["power_is_separate_from_metcon"] is True
+    assert any("koordinacijo" in warning for warning in audit["warnings_sl"])
+    assert any("Eksplozivna moč" in warning for warning in audit["warnings_sl"])
 
 
 def test_phase4_recovery_audit_exposes_session_profiles_and_adjacent_overlap():
