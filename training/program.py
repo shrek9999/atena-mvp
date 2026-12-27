@@ -1471,13 +1471,54 @@ def _build_program_quality_gate(
             if not invalid_doses else ["Neveljaven odmerek: " + ", ".join(sorted(set(invalid_doses)))]
         ))
 
-    # 5. Recovery overlap audit must reconcile with the actual weekly plan.
+    # 5. Recovery audit must reconcile with the weekly plan and preserve
+    # the severity of the overlap calculated for each adjacent session pair.
+    recovery_transitions = weekly_volume_audit.get("between_session_recovery", [])
+    valid_overlap_levels = {"low", "moderate", "high"}
     recovery_ok = (
         len(weekly_volume_audit.get("per_session", [])) == len(sessions)
-        and len(weekly_volume_audit.get("between_session_recovery", [])) == max(0, len(sessions) - 1)
+        and len(recovery_transitions) == max(0, len(sessions) - 1)
+        and all(
+            isinstance(item, dict) and item.get("overlap_level") in valid_overlap_levels
+            for item in recovery_transitions
+        )
     )
-    add("recovery", "Regeneracija med treningi", recovery_ok,
-        details=["Prekrivanje mišic in visoko utrujajočih vzorcev je izračunano; koledarski razmik se ne ugiba."])
+    recovery_levels = {
+        item.get("overlap_level")
+        for item in recovery_transitions
+        if isinstance(item, dict)
+    }
+    recovery_warning = None
+    recovery_details = [
+        "Prekrivanje mišic in visoko utrujajočih vzorcev je preverjeno. Dejanski koledarski razmik ni znan in se ne ugiba."
+    ]
+    if recovery_ok and "high" in recovery_levels:
+        recovery_warning = (
+            "Zaznano je veliko prekrivanje med zaporednimi treningi. Pred izvedbo preveri razporeditev; "
+            "po potrebi vstavi dan počitka ali zmanjša volumen oziroma intenzivnost."
+        )
+        recovery_details.append(
+            "Vsaj en par zaporednih treningov ima veliko prekrivanje primarnih mišičnih skupin ali visoko utrujajočih vzorcev."
+        )
+    elif recovery_ok and "moderate" in recovery_levels:
+        recovery_warning = (
+            "Zaznano je zmerno prekrivanje med zaporednimi treningi. Spremljaj počutje in kakovost izvedbe; "
+            "po potrebi prilagodi obremenitev ali razmik."
+        )
+        recovery_details.append(
+            "Vsaj en par zaporednih treningov ima zmerno prekrivanje mišičnih skupin, vzorcev ali kondicijske obremenitve."
+        )
+    add(
+        "recovery",
+        "Regeneracija med treningi",
+        recovery_ok,
+        warning=recovery_warning,
+        details=(
+            recovery_details
+            if recovery_ok else
+            ["Manjka veljaven zapis regeneracije ali stopnja prekrivanja ni prepoznana."]
+        ),
+    )
 
     # 6. Only approved demo URLs are exposed. Missing demos are disclosed, not fabricated.
     invalid_demos = []
