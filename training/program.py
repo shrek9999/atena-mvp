@@ -1340,10 +1340,100 @@ def _build_warm_up(minutes: int, selected: list[dict], language: str) -> dict:
     }
 
 
+def _build_functional_skill_audit(sessions: list[dict], exercises: list[dict]) -> dict:
+    """Report functional skill exposure without treating warm-up drills or MetCon as power work."""
+    skill_sessions = {"balance": set(), "coordination": set()}
+    for session in sessions:
+        session_number = session.get("session")
+        mobility_exercises = (session.get("mobility_block") or {}).get("exercises", [])
+        for item in mobility_exercises:
+            pattern = item.get("pattern")
+            if pattern in skill_sessions:
+                skill_sessions[pattern].add(session_number)
+
+    standalone_power_sessions = sorted({
+        item.get("session")
+        for item in exercises
+        if item.get("training_role") == "power"
+        and item.get("pattern") in {"jump", "hinge_power"}
+        and item.get("program_component") not in {"metcon", "aerobic_intervals", "aerobic_base"}
+        and item.get("session") is not None
+    })
+    metcon_power_ids = sorted({
+        item.get("exercise_id")
+        for item in exercises
+        if item.get("training_role") == "power"
+        and item.get("program_component") == "metcon"
+    })
+
+    warnings_sl = []
+    warnings_en = []
+    for pattern, label_sl, label_en in (
+        ("balance", "ravnotežje", "balance"),
+        ("coordination", "koordinacija", "coordination"),
+    ):
+        if not skill_sessions[pattern]:
+            warnings_sl.append(
+                f"V programu ni vključene potrjene vaje za {label_sl}; ATENA tega ne nadomesti z ugibanjem."
+            )
+            warnings_en.append(
+                f"No reviewed {label_en} exercise is included; ATENA does not invent a substitute."
+            )
+    if not standalone_power_sessions:
+        warnings_sl.append(
+            "Eksplozivna moč ni vključena: ločena ocena pripravljenosti za hitro izvedbo in pristanek še ni vzpostavljena. "
+            "Šest osnovnih gibalnih vzorcev ali MetCon sama po sebi tega ne potrdita."
+        )
+        warnings_en.append(
+            "Explosive power is not prescribed because a separate readiness assessment for rapid force production "
+            "and landing control is not yet available. The six foundational patterns or MetCon alone do not establish it."
+        )
+    if metcon_power_ids:
+        warnings_sl.append(
+            "V kondicijskem sklopu so zaznane vaje z vlogo eksplozivne moči: "
+            + ", ".join(metcon_power_ids)
+            + ". Te ne štejejo kot samostojen razvoj moči."
+        )
+        warnings_en.append(
+            "Power-role exercises appear in the conditioning block: "
+            + ", ".join(metcon_power_ids)
+            + ". They do not count as standalone power development."
+        )
+
+    balance_sessions = sorted(skill_sessions["balance"])
+    coordination_sessions = sorted(skill_sessions["coordination"])
+    complete = bool(balance_sessions and coordination_sessions and standalone_power_sessions and not metcon_power_ids)
+    return {
+        "status": "complete" if complete else "limited",
+        "balance": {
+            "status": "included" if balance_sessions else "not_included",
+            "sessions": balance_sessions,
+        },
+        "coordination": {
+            "status": "included" if coordination_sessions else "not_included",
+            "sessions": coordination_sessions,
+        },
+        "explosive_power": {
+            "status": "included" if standalone_power_sessions else "not_prescribed",
+            "sessions": standalone_power_sessions,
+            "reason": (
+                None if standalone_power_sessions else
+                "separate_power_and_landing_readiness_assessment_not_available"
+            ),
+        },
+        "metcon_power_exercise_ids": metcon_power_ids,
+        "power_is_separate_from_metcon": True,
+        "complete": complete,
+        "warnings_sl": warnings_sl,
+        "warnings_en": warnings_en,
+    }
+
+
 def _build_program_quality_gate(
     profile: dict, sessions: list[dict], exercises: list[dict],
     weekly_volume_audit: dict, missing_patterns: set, practice_only_patterns: set,
     movement_adaptation_events: list, planning_goal: str, language: str,
+    functional_skill_audit: dict | None = None,
 ) -> dict:
     """Eight-point, fail-closed final check before a generated programme is returned."""
     checks = []
@@ -1386,9 +1476,22 @@ def _build_program_quality_gate(
             or not item.get(f"range_of_motion_{locale_key}")
         ):
             unsuitable.append(item.get("exercise_id", "unknown"))
-    add("movement_suitability", "Primernost gibov in pregledana navodila", not unsuitable,
-        details=(["Vse izbrane vaje imajo pregledana navodila, amplitudo in varnostne podatke."]
-                 if not unsuitable else ["Neustrezni zapisi: " + ", ".join(unsuitable)]))
+    functional_skill_warnings = (
+        (functional_skill_audit or {}).get("warnings_sl" if locale_key == "sl" else "warnings_en", [])
+        if planning_goal == "functional" else []
+    )
+    movement_suitability_warning = " ".join(functional_skill_warnings) or None
+    movement_suitability_details = (
+        ["Vse izbrane vaje imajo pregledana navodila, amplitudo in varnostne podatke."]
+        if not unsuitable else ["Neustrezni zapisi: " + ", ".join(unsuitable)]
+    )
+    add(
+        "movement_suitability",
+        "Primernost gibov in pregledana navodila",
+        not unsuitable,
+        warning=movement_suitability_warning,
+        details=movement_suitability_details,
+    )
 
     # 3. Movement-pattern coverage. Missing patterns are allowed only as explicit limitations.
     known_patterns = set(PATTERN_LABELS)
@@ -2575,6 +2678,8 @@ def generate_program(
                 prep_exercises.append({
                     "exercise_id": selected_skill["id"],
                     "name": selected_skill["name"],
+                    "pattern": selected_skill_pattern,
+                    "component_id": selected_skill_pattern,
                     "component": "ravnotežje" if is_balance else "koordinacija",
                     "sets": 1,
                     "reps": 5 if is_balance else f"{work_seconds} s",
@@ -2606,7 +2711,7 @@ def generate_program(
                     "warnings": selected_stability["warnings"],
                 })
             mobility_block = {
-                "purpose": "Gibalna priprava: aktivna mobilnost, nadzor trupa ter kratka vaja ravnotežja ali koordinacije pred glavnimi vzorci.",
+                "purpose": "Gibalna priprava: aktivna mobilnost, nadzor trupa ter kratka, potrjena vaja ravnotežja ali koordinacije, kadar je na voljo.",
                 "estimated_minutes": 2 + int(selected_skill is not None) + int(selected_stability is not None),
                 "amplitude_rule": "Gib izvedi skozi največjo trenutno nadzorovano in tolerirano amplitudo; brez sunkov, izgube ravnotežja ali siljenja.",
                 "exercises": prep_exercises,
@@ -4500,6 +4605,7 @@ def generate_program(
         "canonical_language": "en",
         "camera_coordination_add_on_applied": camera_coordination_exercise is not None,
         "quality_gate": quality_gate,
+        **({"functional_skill_audit": functional_skill_audit} if functional_skill_audit else {}),
         "goal_framework": CANONICAL_GOALS[canonical_goal],
         "nutrition_guidance": list(CANONICAL_GOALS[canonical_goal].get("nutrition_guidance", [])),
         "movement_adaptation": {
@@ -4573,6 +4679,7 @@ def generate_program(
                 if planning_goal in {"hypertrophy", "strength", "strength_hypertrophy", "fat_loss"} else {}
             ),
             "weekly_volume_audit": weekly_volume_audit,
+            **({"functional_skill_audit": functional_skill_audit} if functional_skill_audit else {}),
             "time_based_work_seconds": timed_work_seconds,
             "endurance_type_work_seconds": dict(endurance_work_seconds),
             "pattern_session_frequency": dict(pattern_session_frequency),
@@ -4653,9 +4760,14 @@ def generate_program(
             else []
         ),
     }
+    functional_skill_audit = (
+        _build_functional_skill_audit(plans, all_selected)
+        if planning_goal == "functional" else None
+    )
     program["quality_gate"] = _build_program_quality_gate(
         p, plans, all_selected, weekly_volume_audit, missing_patterns,
-        practice_only_patterns, movement_adaptation_events, planning_goal, language
+        practice_only_patterns, movement_adaptation_events, planning_goal, language,
+        functional_skill_audit,
     )
     if not program["quality_gate"]["can_display"]:
         blocking_details = [
