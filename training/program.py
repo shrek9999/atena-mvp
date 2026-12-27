@@ -4599,6 +4599,10 @@ def generate_program(
         "checks": quality_checks,
     }
 
+    functional_skill_audit = (
+        _build_functional_skill_audit(plans)
+        if planning_goal == "functional" else None
+    )
     canonical_goal = normalize_goal(p["goal"])
     program = {
         "program_version": "3.1.0",
@@ -4761,10 +4765,6 @@ def generate_program(
             else []
         ),
     }
-    functional_skill_audit = (
-        _build_functional_skill_audit(plans)
-        if planning_goal == "functional" else None
-    )
     program["quality_gate"] = _build_program_quality_gate(
         p, plans, all_selected, weekly_volume_audit, missing_patterns,
         practice_only_patterns, movement_adaptation_events, planning_goal, language,
