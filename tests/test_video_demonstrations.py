@@ -271,10 +271,12 @@ def test_core_metcon_demos_are_mapped_to_the_exact_exercises():
 
 
 def test_overhead_press_general_video_is_not_mapped_to_an_unverified_exact_exercise():
-    video = next(
+    matching = [
         item for item in get_video_demonstrations()
         if item["video_id"] == "_J1G7--TRus"
-    )
+    ]
+    assert len(matching) == 1
+    video = matching[0]
     assert video["movement_pattern"] == "vertical_push"
     assert video["exercise_id"] is None
     assert video["content_scope"] == "general_vertical_push_demonstration"
