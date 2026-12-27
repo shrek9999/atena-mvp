@@ -99,6 +99,25 @@ def test_v21_f1_f5_generated_programs_pass_core_safety_and_structure(
     assert plan["program_version"]
     assert plan["weekly_summary"]["weekly_volume_audit"]["per_session"]
     assert len(plan["weekly_summary"]["weekly_volume_audit"]["per_session"]) == profile["sessions_per_week"]
+    gate = plan["quality_gate"]
+    assert gate["version"] == "ATENA_PROGRAM_QUALITY_GATE_V2_1"
+    assert gate["can_display"] is True
+    assert len(gate["checks"]) == 8
+    assert all(not item["blocking"] for item in gate["checks"])
+
+    for session in plan["sessions"]:
+        warm_up = session["warm_up"]
+        assert warm_up["duration_minutes"] == session["warm_up_minutes"]
+        assert [phase["id"] for phase in warm_up["phases"]] == [
+            "general", "dynamic_mobility_activation", "specific_preparation"
+        ]
+        assert sum(phase["minutes"] for phase in warm_up["phases"]) == warm_up["duration_minutes"]
+        assert warm_up["learning_and_preparation_sets_count_as_work_sets"] is False
+        assert warm_up["maximum_new_patterns"] == 2
+
+    volume_reference = plan["weekly_summary"]["weekly_volume_audit"]["methodology_v2_1_reference"]
+    assert volume_reference["reference_version"] == "ATENA_MASTER_METHODOLOGY_V2_1"
+    assert all(item["is_hard_quota"] is False for item in volume_reference["groups"].values())
 
     approved_sl_ids = {
         item["id"] for item in get_exercises(

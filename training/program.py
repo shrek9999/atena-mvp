@@ -1007,6 +1007,10 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         prescription["effort_target"] = (
             "Serijo zaključi, preden izgubiš stabilen položaj ali nadzor nad gibanjem."
         )
+        if exercise.get("training_role") == "main" and pattern in STRENGTH_RESISTANCE_PATTERNS:
+            prescription["rir"] = rir
+            if rir_range:
+                prescription["rir_range"] = rir_range
     else:
         prescription["rir"] = rir
         if rir_range:
@@ -1029,6 +1033,16 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
                 "ATENA does not calculate or guess kilograms."
             ),
         })
+    if (
+        exercise.get("training_role") == "main"
+        and pattern in STRENGTH_RESISTANCE_PATTERNS
+        and not (isinstance(prescription.get("rir"), int) and 1 <= prescription["rir"] <= 10)
+    ):
+        # Every main resistance exercise needs an explicit, conservative effort
+        # target, including legacy endurance/mobility pathways that also contain
+        # strength work. Beginner defaults to 3 RIR; regular/advanced to 2 RIR.
+        prescription["rir"] = 3 if level == "beginner" else 2
+        prescription["rir_range"] = str(prescription["rir"])
     return prescription
 
 
@@ -1151,6 +1165,343 @@ def _estimated_minutes(exercises: list[dict], warm_up_minutes: int = 7) -> int:
 def _display_exercise_reference(value: str, names: dict[str, str]) -> str:
     """Translate catalogue IDs used in regressions/alternatives to user-facing names."""
     return names.get(value, value)
+
+
+
+# Methodology v2.1: indicative weekly working-set references.
+# These are coaching reference bands, not minimum quotas or automatic targets.
+_VOLUME_REFERENCE_BANDS = {
+    "beginner": {
+        "quadriceps": (4, 6), "hamstrings": (4, 6), "glutes": (4, 6),
+        "chest": (4, 6), "back": (4, 6), "shoulders": (2, 4),
+        "trunk": (2, 4), "calves": (2, 4),
+    },
+    "recreational": {
+        "quadriceps": (8, 12), "hamstrings": (6, 10), "glutes": (6, 10),
+        "chest": (8, 12), "back": (8, 12), "shoulders": (4, 8),
+        "trunk": (4, 8), "calves": (4, 8),
+    },
+}
+_VOLUME_MUSCLE_GROUPS = {
+    "quadriceps": {"quadriceps", "rectus_femoris"},
+    "hamstrings": {"hamstrings"},
+    "glutes": {"gluteus_maximus", "gluteus_medius", "gluteus_minimus"},
+    "chest": {"pectoralis_major", "pectorals"},
+    "back": {"latissimus_dorsi", "rhomboids", "trapezius", "erector_spinae", "spinal_erectors"},
+    "shoulders": {"deltoids", "anterior_deltoid", "anterior_deltoids", "lateral_deltoid", "posterior_shoulder", "rear_deltoids", "supraspinatus"},
+    "trunk": {"abdominals", "rectus_abdominis", "obliques", "quadratus_lumborum", "trunk"},
+    "calves": {"calves", "gastrocnemius", "soleus"},
+}
+
+
+def _build_methodology_volume_reference(estimated_exposure: dict, experience: str) -> dict:
+    """Compare estimated direct + weighted indirect exposure with v2.1 reference bands."""
+    reference_level = (
+        "beginner" if experience == "beginner"
+        else "recreational" if experience == "intermediate"
+        else "individualized"
+    )
+    groups = {}
+    for group, muscle_ids in _VOLUME_MUSCLE_GROUPS.items():
+        estimated = round(sum(
+            value for muscle, value in estimated_exposure.items() if muscle in muscle_ids
+        ), 1)
+        band = _VOLUME_REFERENCE_BANDS.get(reference_level, {}).get(group)
+        if band is None:
+            status = "individualized_review"
+            lower = upper = None
+        else:
+            lower, upper = band
+            status = "below_reference" if estimated < lower else "above_reference" if estimated > upper else "within_reference"
+        groups[group] = {
+            "estimated_work_set_exposure": estimated,
+            "reference_min": lower,
+            "reference_max": upper,
+            "status": status,
+            "is_hard_quota": False,
+        }
+    return {
+        "reference_version": "ATENA_MASTER_METHODOLOGY_V2_1",
+        "reference_level": reference_level,
+        "groups": groups,
+        "interpretation": (
+            "Razponi so orientacijski. Upoštevaj posredne učinke večsklepnih vaj, cilj, "
+            "izkušenost, kakovost izvedbe, regeneracijo in odziv posameznika. Odstopanje "
+            "je razlog za razlago in pregled, ne samodejno dodajanje ali odvzemanje serij."
+        ),
+    }
+
+
+def _build_warm_up(minutes: int, selected: list[dict], language: str) -> dict:
+    """Return a structured three-phase warm-up; preparation sets never count as work sets."""
+    if minutes <= 5:
+        phase_minutes = (2, 2, 1)
+    elif minutes <= 7:
+        phase_minutes = (2, 3, 2)
+    else:
+        phase_minutes = (3, 4, 3)
+    is_sl = language == "sl"
+    main_items = [
+        item for item in selected
+        if item.get("training_role") == "main"
+        and item.get("program_component") not in {"metcon", "aerobic_intervals", "aerobic_base"}
+    ][:2]
+    specific = [{
+        "exercise_id": item["exercise_id"],
+        "name": item.get("name_sl") if is_sl else item.get("name_en"),
+        "preparation_sets": 1 if minutes <= 5 else 1,
+        "load": "zelo lahko / brez dodatne obremenitve" if is_sl else "very light / no added load",
+        "instruction": (
+            "Izvedi 1 lažjo pripravljalno serijo; uporabi lažjo različico ali manjše breme, "
+            "ohrani nadzor in končaj daleč od utrujenosti."
+            if is_sl else
+            "Perform one easy preparation set using an easier variation or lighter load; "
+            "keep control and stop well before fatigue."
+        ),
+        "counts_as_work_sets": False,
+    } for item in main_items]
+    phases = [
+        {
+            "id": "general",
+            "minutes": phase_minutes[0],
+            "title": "Splošno ogrevanje" if is_sl else "General warm-up",
+            "instruction": (
+                "Lahkotno neprekinjeno gibanje, ki postopno zviša temperaturo; brez zadihanosti."
+                if is_sl else "Easy continuous movement to gradually raise temperature; do not become breathless."
+            ),
+        },
+        {
+            "id": "dynamic_mobility_activation",
+            "minutes": phase_minutes[1],
+            "title": "Dinamična mobilnost in aktivacija" if is_sl else "Dynamic mobility and activation",
+            "instruction": (
+                "Izberi 2–3 dinamične gibe za sklepe in mišice, ki bodo najbolj obremenjeni. "
+                "Gibaj se v udobni amplitudi; brez dolgotrajnega pasivnega raztezanja."
+                if is_sl else
+                "Choose 2–3 dynamic movements for the joints and muscles used most in the session. "
+                "Stay within a comfortable range; avoid prolonged passive stretching."
+            ),
+        },
+        {
+            "id": "specific_preparation",
+            "minutes": phase_minutes[2],
+            "title": "Specifična priprava" if is_sl else "Specific preparation",
+            "instruction": (
+                "Pripravi največ 1–2 nova vzorca. Pred glavno vajo izvedi lažjo različico in "
+                "postopno pripravljalno serijo; učne in pripravljalne serije niso delovni volumen."
+                if is_sl else
+                "Prepare no more than 1–2 new patterns. Use an easier variation and a gradual "
+                "ramp-up set before the main exercise; learning and preparation sets are not work volume."
+            ),
+            "exercises": specific,
+        },
+    ]
+    return {
+        "duration_minutes": minutes,
+        "phases": phases,
+        "maximum_new_patterns": 2,
+        "learning_and_preparation_sets_count_as_work_sets": False,
+    }
+
+
+def _build_program_quality_gate(
+    profile: dict, sessions: list[dict], exercises: list[dict],
+    weekly_volume_audit: dict, missing_patterns: set, practice_only_patterns: set,
+    movement_adaptation_events: list, planning_goal: str, language: str,
+) -> dict:
+    """Eight-point, fail-closed final check before a generated programme is returned."""
+    checks = []
+
+    def add(check_id, title, passed, *, warning=None, details=None):
+        checks.append({
+            "id": check_id,
+            "title": title,
+            "status": "pass" if passed and not warning else "warning" if passed else "blocked",
+            "blocking": not passed,
+            "details": details or [],
+            **({"warning": warning} if warning else {}),
+        })
+
+    # 1. User goal, frequency, equipment and duration fit.
+    profile_ok = (
+        len(sessions) == profile.get("sessions_per_week")
+        and all(
+            session.get("available_minutes") == profile.get("session_minutes")
+            and session.get("estimated_minutes", profile.get("session_minutes") + 1) <= profile.get("session_minutes")
+            for session in sessions
+        )
+        and bool(exercises)
+    )
+    add("profile_fit", "Cilj, oprema, pogostost in trajanje", profile_ok,
+        details=["Število treningov in ocenjeni čas sta preverjena glede na profil."])
+
+    # 2. Movement suitability and reviewed, language-appropriate exercise guidance.
+    locale_key = "sl" if language == "sl" else "en"
+    unsuitable = []
+    for item in exercises:
+        guidance_status = (item.get("guidance_review") or {}).get(locale_key, {}).get("status")
+        review_status = item.get(f"review_status_{locale_key}") or item.get("review_status")
+        if (
+            review_status not in {"reviewed", "approved"}
+            or item.get("technique_review_status") not in {"reviewed", "approved"}
+            or item.get("safety_review_status") not in {"reviewed", "approved"}
+            or guidance_status not in {"reviewed", "approved"}
+            or not item.get(f"execution_instructions_{locale_key}")
+            or not item.get(f"range_of_motion_{locale_key}")
+        ):
+            unsuitable.append(item.get("exercise_id", "unknown"))
+    add("movement_suitability", "Primernost gibov in pregledana navodila", not unsuitable,
+        details=(["Vse izbrane vaje imajo pregledana navodila, amplitudo in varnostne podatke."]
+                 if not unsuitable else ["Neustrezni zapisi: " + ", ".join(unsuitable)]))
+
+    # 3. Movement-pattern coverage. Missing patterns are allowed only as explicit limitations.
+    known_patterns = set(PATTERN_LABELS)
+    unknown_patterns = sorted({
+        item.get("pattern") for item in exercises
+        if isinstance(item.get("pattern"), str) and item.get("pattern") not in known_patterns
+    })
+    empty_sessions = [
+        session for session in sessions
+        if not (
+            session.get("working_patterns")
+            or session.get("learning_tasks")
+            or session.get("mobility_block")
+            or session.get("conditioning_block")
+        )
+    ]
+    documented_omissions = bool(missing_patterns or practice_only_patterns or movement_adaptation_events)
+    session_coverage_ok = bool(sessions) and all(
+        set(session.get("working_patterns", [])).issubset(set(session.get("covered_patterns", [])))
+        and (
+            session not in empty_sessions
+            or session.get("session_focus") == "movement_learning"
+            or documented_omissions
+        )
+        for session in sessions
+    )
+    coverage_ok = session_coverage_ok and not unknown_patterns
+    coverage_warning = (
+        "Nekateri vzorci ali vadbeni sklopi so izpuščeni oziroma ostajajo v učenju; razlogi so navedeni v prilagoditvah."
+        if missing_patterns or practice_only_patterns or empty_sessions else None
+    )
+    add("pattern_coverage", "Pokritost gibalnih vzorcev", coverage_ok,
+        warning=coverage_warning,
+        details=(
+            ["Izbrani vzorci so usklajeni s povzetkom vadbe; morebitne prazne vadbe imajo izrecno navedeno učno ali prilagoditveno omejitev."]
+            if coverage_ok else [
+                "Neznani vzorci: " + ", ".join(unknown_patterns)
+                if unknown_patterns else "Vsaj ena vadba nima delovnih vzorcev, učnih nalog ali ločenega kondicijskega/mobilnostnega bloka in nima pojasnjene omejitve."
+            ]
+        ))
+
+    # 4. Volume and intensity. v2.1 bands inform the review but are not rigid quotas.
+    invalid_doses = []
+    for item in exercises:
+        dose = item.get("prescription") or {}
+        exercise_id = item.get("exercise_id", "unknown")
+        if not isinstance(dose.get("sets"), int) or isinstance(dose.get("sets"), bool) or dose.get("sets", 0) < 1:
+            invalid_doses.append(f"{exercise_id} (serije)")
+        if (
+            item.get("training_role") == "main"
+            and item.get("program_component") not in {"metcon", "aerobic_intervals", "aerobic_base"}
+            and item.get("pattern") in STRENGTH_RESISTANCE_PATTERNS
+            and not (isinstance(dose.get("rir"), int) and 1 <= dose["rir"] <= 10)
+        ):
+            invalid_doses.append(f"{exercise_id} (RIR={dose.get('rir')!r})")
+    has_metcon = any(item.get("program_component") == "metcon" for item in exercises)
+    has_resistance_main = any(
+        item.get("training_role") == "main"
+        and item.get("program_component") not in {"metcon", "aerobic_intervals", "aerobic_base"}
+        and item.get("pattern") in STRENGTH_RESISTANCE_PATTERNS
+        for item in exercises
+    )
+    if planning_goal in {"functional", "fat_loss"} and has_metcon and not has_resistance_main:
+        invalid_doses.append("MetCon brez obveznega odporovnega sklopa")
+    volume_ok = bool(weekly_volume_audit.get("per_session")) and not invalid_doses
+    volume_reference = weekly_volume_audit.get("methodology_v2_1_reference", {}).get("groups", {})
+    outside_reference = [
+        group for group, item in volume_reference.items()
+        if item.get("status") in {"below_reference", "above_reference"}
+    ]
+    volume_warning = (
+        "Orientacijski razponi v2.1 odstopajo pri skupinah: " + ", ".join(outside_reference)
+        + ". To ni avtomatičen razlog za dodajanje ali odvzemanje serij."
+        if outside_reference else None
+    )
+    add("volume_intensity", "Delovni volumen in intenzivnost", volume_ok,
+        warning=volume_warning,
+        details=(
+            ["RIR je določen za glavne odporovne vaje; orientacijski razponi v2.1 so opozorilni, ne toge kvote."]
+            if not invalid_doses else ["Neveljaven odmerek: " + ", ".join(sorted(set(invalid_doses)))]
+        ))
+
+    # 5. Recovery overlap audit must reconcile with the actual weekly plan.
+    recovery_ok = (
+        len(weekly_volume_audit.get("per_session", [])) == len(sessions)
+        and len(weekly_volume_audit.get("between_session_recovery", [])) == max(0, len(sessions) - 1)
+    )
+    add("recovery", "Regeneracija med treningi", recovery_ok,
+        details=["Prekrivanje mišic in visoko utrujajočih vzorcev je izračunano; koledarski razmik se ne ugiba."])
+
+    # 6. Only approved demo URLs are exposed. Missing demos are disclosed, not fabricated.
+    invalid_demos = []
+    missing_demos = []
+    for item in exercises:
+        demos = item.get("demonstrations") or []
+        if not demos:
+            missing_demos.append(item.get("exercise_id", "unknown"))
+        for demo in demos:
+            if not (
+                isinstance(demo.get("source_url"), str) and demo["source_url"].startswith("https://")
+                and isinstance(demo.get("embed_url"), str) and demo["embed_url"].startswith("https://")
+            ):
+                invalid_demos.append(item.get("exercise_id", "unknown"))
+    demos_ok = not invalid_demos
+    add("demonstrations", "Demonstracije", demos_ok,
+        warning=("Za nekatere vaje demonstracija še ni na voljo; aplikacija je ne sme prikazati kot potrjeno: "
+                 + ", ".join(sorted(set(missing_demos))) if missing_demos else None),
+        details=(["Vse prikazane demonstracije imajo potrjene HTTPS povezave."]
+                 if not invalid_demos else ["Neveljavne demonstracije: " + ", ".join(sorted(set(invalid_demos)))]))
+
+    # 7. Each selected exercise must explain how to regress and progress safely.
+    missing_scaling = [
+        item.get("exercise_id", "unknown") for item in exercises
+        if not (item.get("coaching_logic") or {}).get("regress_when")
+        or not (item.get("coaching_logic") or {}).get("progress_when")
+    ]
+    scaling_ok = not missing_scaling
+    add("regression_progression", "Regresije in progresije", scaling_ok,
+        details=(["Vsaka vaja vsebuje merila za zmanjšanje in stopnjevanje."]
+                 if scaling_ok else ["Manjkajo merila: " + ", ".join(missing_scaling)]))
+
+    # 8. No duplicate exercises within one session or contradictory prescription.
+    duplicate_ids = []
+    for session in sessions:
+        ids = [item.get("exercise_id") for item in session.get("exercises", [])]
+        repeated = sorted({value for value in ids if value and ids.count(value) > 1})
+        if repeated:
+            duplicate_ids.append(f"trening {session.get('session')}: " + ", ".join(repeated))
+    missing_tempo = [
+        item.get("exercise_id", "unknown") for item in exercises
+        if not item.get("prescription", {}).get("tempo_description")
+    ]
+    duplicate_ids.extend("manjka tempo: " + value for value in missing_tempo)
+    duplication_ok = not duplicate_ids
+    add("duplication_conflicts", "Podvajanje in nasprotujoča navodila", duplication_ok,
+        details=(["V posameznem treningu ni podvojenih vaj ali manjkajočih navodil za tempo."]
+                 if duplication_ok else ["Potrebna revizija: " + ", ".join(duplicate_ids)]))
+
+    blocked = [item["id"] for item in checks if item["blocking"]]
+    warnings = [item["id"] for item in checks if item["status"] == "warning"]
+    return {
+        "version": "ATENA_PROGRAM_QUALITY_GATE_V2_1",
+        "status": "blocked" if blocked else "pass_with_warnings" if warnings else "pass",
+        "can_display": not blocked,
+        "checks": checks,
+        "blocking_checks": blocked,
+        "warnings": warnings,
+        "warning_only_volume_references": True,
+    }
 
 
 def generate_program(
@@ -2217,24 +2568,44 @@ def generate_program(
             candidates = by_pattern.get(pattern, [])
             if pattern == "conditioning":
                 all_conditioning_candidates = candidates
-                candidates = [
+                eligible_conditioning = [
                     item for item in candidates
                     if not item.get("metcon_eligible") or metcon_dependencies_ready(item)
                 ]
-                if (
-                    all_conditioning_candidates
-                    and not candidates
-                    and not any(event.get("pattern") == "conditioning" for event in movement_adaptation_events)
-                ):
+                if all_conditioning_candidates and not eligible_conditioning:
+                    missing_patterns.add("conditioning")
+                    if not any(event.get("pattern") == "conditioning" for event in movement_adaptation_events):
+                        movement_adaptation_events.append({
+                            "pattern": "conditioning",
+                            "tasks": [],
+                            "action": "omitted_metcon_dependencies_not_ready",
+                            "message": (
+                                "MetCon je izpuščen, ker eden ali več vzorcev, potrebnih za varno izvedbo izbranih vaj, "
+                                "še ni potrjen kot pripravljen. Najprej dokončaj učenje ali ponovno preverjanje teh vzorcev."
+                            ),
+                        })
+                    continue
+                # A session may have two conditioning slots, but it must not
+                # repeat the same exact exercise within one session or reuse a
+                # main resistance exercise as a MetCon duplicate.
+                already_selected_ids = {item.get("exercise_id") for item in selected}
+                distinct_conditioning = [
+                    item for item in eligible_conditioning
+                    if item.get("id") not in already_selected_ids
+                ]
+                if eligible_conditioning and not distinct_conditioning:
+                    missing_patterns.add("conditioning")
                     movement_adaptation_events.append({
                         "pattern": "conditioning",
                         "tasks": [],
-                        "action": "omitted_metcon_dependencies_not_ready",
+                        "action": "omitted_no_distinct_safe_conditioning_exercise",
                         "message": (
-                            "MetCon je izpuščen, ker eden ali več vzorcev, potrebnih za varno izvedbo izbranih vaj, "
-                            "še ni potrjen kot pripravljen. Najprej dokončaj učenje ali ponovno preverjanje teh vzorcev."
+                            "Dodatni kondicijski interval je izpuščen, ker ni druge ločene, varne in potrjene vaje. "
+                            "ATENA ne bo ponavljala iste vaje ali z njo podvajala glavnega sklopa."
                         ),
                     })
+                    continue
+                candidates = distinct_conditioning
             if pattern == "squat":
                 # Keep heel elevation out of default selection. It is included
                 # only when the user explicitly selects it with a justified purpose.
@@ -3352,6 +3723,7 @@ def generate_program(
             else "full_body" if len(covered_foundational) >= 4
             else "targeted"
         )
+        warm_up = _build_warm_up(warm_up_minutes, selected, language)
         plans.append({
             "session": session_index + 1,
             "session_focus": session_focus,
@@ -3359,6 +3731,7 @@ def generate_program(
             "covered_patterns": covered_patterns,
             "title": (f"Trening {session_index + 1} – vzdržljivost" if planning_goal == "endurance" else f"Trening {session_index + 1} – mobilnost in gibljivost" if planning_goal == "mobility" else f"Trening {session_index + 1} – funkcionalna pripravljenost" if planning_goal == "functional" else f"Trening {session_index + 1} – aerobna in kondicijska priprava" if planning_goal == "fat_loss" and session_index >= 2 else f"Trening {session_index + 1} – celotno telo"),
             "warm_up_minutes": warm_up_minutes,
+            "warm_up": warm_up,
             "warm_up_range": "5–7 min" if p["session_minutes"] <= 30 else "5–10 min",
             **({"mobility_block": mobility_block} if mobility_block else {}),
             **({"camera_coordination_block": camera_coordination_block} if camera_coordination_block else {}),
@@ -3740,6 +4113,9 @@ def generate_program(
             "knee_to_hip_ratio": round(knee_dominant_sets / hip_dominant_sets, 2) if hip_dominant_sets else None,
         },
     }
+    weekly_volume_audit["methodology_v2_1_reference"] = _build_methodology_volume_reference(
+        estimated_muscle_exposure, p["experience"]
+    )
     # Coach-led equipment discovery: do not silently omit pulling from a
     # strength programme when the profile has not yet described a safe setup.
     # A pull-up bar is not treated as a horizontal row, and a band is not safe
@@ -3791,7 +4167,7 @@ def generate_program(
         })
 
     canonical_goal = normalize_goal(p["goal"])
-    return {
+    program = {
         "program_version": "3.1.0",
         "language": language,
         "canonical_language": "en",
@@ -3949,3 +4325,18 @@ def generate_program(
             else []
         ),
     }
+    program["quality_gate"] = _build_program_quality_gate(
+        p, plans, all_selected, weekly_volume_audit, missing_patterns,
+        practice_only_patterns, movement_adaptation_events, planning_goal, language
+    )
+    if not program["quality_gate"]["can_display"]:
+        blocking_details = [
+            check["id"] + ": " + "; ".join(check.get("details", []))
+            for check in program["quality_gate"]["checks"] if check["blocking"]
+        ]
+        raise ProgramSafetyBlock(
+            "Program Quality Gate ni prestal vseh obveznih kontrol: "
+            + ", ".join(program["quality_gate"]["blocking_checks"])
+            + " | " + " | ".join(blocking_details)
+        )
+    return program
