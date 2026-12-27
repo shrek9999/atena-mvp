@@ -91,5 +91,7 @@ def test_language_filtered_metcon_registry_skips_unreviewed_records_without_fall
     candidates = get_metcon_candidates(sl_catalogue)
     candidate_ids = {item["id"] for item in candidates}
 
-    assert candidate_ids == {"squat_goblet", "farmer_carry", "air_squat"}
+    assert candidate_ids == {"squat_goblet", "air_squat"}
+    assert "farmer_carry" not in candidate_ids
+    assert "dead_bug" not in candidate_ids
     assert all(item.get("review_status_sl") == "reviewed" for item in candidates)
