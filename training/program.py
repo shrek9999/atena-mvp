@@ -2315,7 +2315,6 @@ def generate_program(
             else 7 if p["session_minutes"] <= 60
             else 10
         )
-        warm_up = _build_warm_up(warm_up_minutes, selected, language)
         camera_coordination_block = None
         if camera_coordination_exercise is not None:
             camera_coordination_block = {
@@ -3630,6 +3629,7 @@ def generate_program(
             else "full_body" if len(covered_foundational) >= 4
             else "targeted"
         )
+        warm_up = _build_warm_up(warm_up_minutes, selected, language)
         plans.append({
             "session": session_index + 1,
             "session_focus": session_focus,
