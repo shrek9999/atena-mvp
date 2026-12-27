@@ -141,9 +141,15 @@ def get_metcon_candidates(
     *,
     allowed_ids: set[str] | None = None,
     include_jumps: bool = False,
+    include_power: bool = False,
     strict: bool = False,
 ) -> list[dict]:
-    """Return validated MetCon candidates enriched with modality metadata."""
+    """Return validated MetCon candidates enriched with modality metadata.
+
+    Power-role exercises are excluded from conditioning by default. A caller may
+    opt in only after a separate, explicit power-readiness assessment; a READY
+    result for one of the six foundational movement patterns is not sufficient.
+    """
     indexed = {
         item.get("id"): item
         for item in exercise_catalogue
@@ -176,6 +182,8 @@ def get_metcon_candidates(
                 f"MetCon exercise {exercise_id} is missing a reviewed Scale or progression path."
             )
         if allowed_ids is not None and exercise_id not in allowed_ids:
+            continue
+        if exercise.get("training_role") == "power" and not include_power:
             continue
         if metadata.get("requires_landing_readiness") and not include_jumps:
             continue
