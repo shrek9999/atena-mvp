@@ -1351,20 +1351,22 @@ def _build_functional_skill_audit(sessions: list[dict], exercises: list[dict]) -
             if pattern in skill_sessions:
                 skill_sessions[pattern].add(session_number)
 
-    standalone_power_sessions = sorted({
-        item.get("session")
-        for item in exercises
-        if item.get("training_role") == "power"
-        and item.get("pattern") in {"jump", "hinge_power"}
-        and item.get("program_component") not in {"metcon", "aerobic_intervals", "aerobic_base"}
-        and item.get("session") is not None
-    })
-    metcon_power_ids = sorted({
-        item.get("exercise_id")
-        for item in exercises
-        if item.get("training_role") == "power"
-        and item.get("program_component") == "metcon"
-    })
+    standalone_power_sessions = set()
+    metcon_power_ids = set()
+    for session in sessions:
+        session_number = session.get("session")
+        for item in session.get("exercises", []):
+            is_power_role = item.get("training_role") == "power"
+            if (
+                is_power_role
+                and item.get("pattern") in {"jump", "hinge_power"}
+                and item.get("program_component") not in {"metcon", "aerobic_intervals", "aerobic_base"}
+            ):
+                standalone_power_sessions.add(session_number)
+            if is_power_role and item.get("program_component") == "metcon":
+                metcon_power_ids.add(item.get("exercise_id", "unknown"))
+    standalone_power_sessions = sorted(standalone_power_sessions)
+    metcon_power_ids = sorted(metcon_power_ids)
 
     warnings_sl = []
     warnings_en = []
