@@ -2529,16 +2529,32 @@ def generate_program(
             candidates = by_pattern.get(pattern, [])
             if pattern == "conditioning":
                 all_conditioning_candidates = candidates
-                candidates = [
+                eligible_conditioning = [
                     item for item in candidates
                     if not item.get("metcon_eligible") or metcon_dependencies_ready(item)
                 ]
+                if all_conditioning_candidates and not eligible_conditioning:
+                    missing_patterns.add("conditioning")
+                    if not any(event.get("pattern") == "conditioning" for event in movement_adaptation_events):
+                        movement_adaptation_events.append({
+                            "pattern": "conditioning",
+                            "tasks": [],
+                            "action": "omitted_metcon_dependencies_not_ready",
+                            "message": (
+                                "MetCon je izpuščen, ker eden ali več vzorcev, potrebnih za varno izvedbo izbranih vaj, "
+                                "še ni potrjen kot pripravljen. Najprej dokončaj učenje ali ponovno preverjanje teh vzorcev."
+                            ),
+                        })
+                    continue
                 # A session may have two conditioning slots, but it must not
                 # repeat the same exact exercise within one session or reuse a
                 # main resistance exercise as a MetCon duplicate.
                 already_selected_ids = {item.get("exercise_id") for item in selected}
-                candidates = [item for item in candidates if item.get("id") not in already_selected_ids]
-                if all_conditioning_candidates and not candidates:
+                distinct_conditioning = [
+                    item for item in eligible_conditioning
+                    if item.get("id") not in already_selected_ids
+                ]
+                if eligible_conditioning and not distinct_conditioning:
                     missing_patterns.add("conditioning")
                     movement_adaptation_events.append({
                         "pattern": "conditioning",
@@ -2550,20 +2566,7 @@ def generate_program(
                         ),
                     })
                     continue
-                if (
-                    all_conditioning_candidates
-                    and not candidates
-                    and not any(event.get("pattern") == "conditioning" for event in movement_adaptation_events)
-                ):
-                    movement_adaptation_events.append({
-                        "pattern": "conditioning",
-                        "tasks": [],
-                        "action": "omitted_metcon_dependencies_not_ready",
-                        "message": (
-                            "MetCon je izpuščen, ker eden ali več vzorcev, potrebnih za varno izvedbo izbranih vaj, "
-                            "še ni potrjen kot pripravljen. Najprej dokončaj učenje ali ponovno preverjanje teh vzorcev."
-                        ),
-                    })
+                candidates = distinct_conditioning
             if pattern == "squat":
                 # Keep heel elevation out of default selection. It is included
                 # only when the user explicitly selects it with a justified purpose.
