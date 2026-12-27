@@ -908,8 +908,15 @@ def _sanitize_onboarding_questions(answer, messages):
         return "Hvala, to sem upošteval. Nadaljujeva z naslednjim korakom priprave tvojega profila."
 
     if fitness_intent and not safety_clear:
+        safety_gate_acknowledged = any(
+            "varnostnega vprašanja še nisi odgovoril" in item.casefold()
+            for item in messages
+            if isinstance(item, dict) and item.get("role") == "model"
+            and isinstance(item.get("content"), str)
+        )
         non_prescriptive_intake_question = bool(
-            answer.count("?") == 1
+            safety_gate_acknowledged
+            and answer.count("?") == 1
             and re.search(
                 r"(izkušnj\w* z vadb|kakšno opremo|katero opremo|oprema.{0,30}na voljo|"
                 r"kolikokrat.{0,30}(teden|tedensko)|koliko časa.{0,30}(trening|vadb)|"
@@ -2135,7 +2142,11 @@ def _coaching_guardrail_reply(messages):
         latest,
         re.IGNORECASE,
     ))
-    latest_is_profile_intake = bool(re.search(
+    safety_gate_acknowledged = any(
+        "varnostnega vprašanja še nisi odgovoril" in item.casefold()
+        for item in assistant_texts
+    )
+    latest_is_profile_intake = safety_gate_acknowledged and bool(re.search(
         r"(treniram|trenirala sem|vadim|sem začetnik|sem začetnica|začetnik\w*|"
         r"doma imam|na voljo imam|imam samo|imam ročke|imam elastiko|imam kettlebell|"
         r"lahko treniram|lahko vadim|vadil bi|vadila bi|lahko bi vadil|"
