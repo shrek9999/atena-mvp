@@ -310,6 +310,7 @@ def test_program_endpoint_blocks_unassessable_pattern_instead_of_silently_genera
 
 
 def test_program_endpoint_generates_from_independent_mixed_learn_and_regress_decisions(monkeypatch):
+    from training.movement_coaching import PATTERN_DEFINITIONS
     from training.movement_coaching import build_movement_decision
 
     decisions = _six_pattern_decisions()
