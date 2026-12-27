@@ -2135,6 +2135,20 @@ def _coaching_guardrail_reply(messages):
         latest,
         re.IGNORECASE,
     ))
+    latest_is_profile_intake = bool(re.search(
+        r"(treniram|trenirala sem|vadim|sem začetnik|sem začetnica|začetnik\w*|"
+        r"doma imam|na voljo imam|imam samo|imam ročke|imam elastiko|imam kettlebell|"
+        r"lahko treniram|lahko vadim|vadil bi|vadila bi|lahko bi vadil|"
+        r"dvakrat tedensko|trikrat tedensko|štirikrat tedensko|[2-4]x tedensko|"
+        r"na teden lahko|imam na voljo.{0,30}minut)",
+        latest,
+        re.IGNORECASE,
+    )) and not bool(re.search(
+        r"(pripravi|sestavi|naredi|ustvari).{0,60}(program|trening|vadb)|"
+        r"(program|trening|vadb).{0,40}(pripravi|sestavi)",
+        latest,
+        re.IGNORECASE,
+    ))
     # General nutrition education is safe without training clearance or a complete
     # exercise profile. Keep it separate from individualized diet calculations.
     if re.search(r"(praktič\w*.{0,50}(nasvet|priporočil).{0,50}(prehr\w*|hrana)|"
@@ -2151,7 +2165,7 @@ def _coaching_guardrail_reply(messages):
             "ali energija izrazito upadejo, je primanjkljaj verjetno prevelik. To so splošne "
             "usmeritve, ne individualno izračunan jedilnik ali kalorični cilj."
         )
-    if assistant_asked_safety and not _has_safety_clearance(messages) and not latest_reports_health_issue and not symptom_clarification_active and not latest_is_educational:
+    if assistant_asked_safety and not _has_safety_clearance(messages) and not latest_reports_health_issue and not symptom_clarification_active and not latest_is_educational and not latest_is_profile_intake:
         # Keep individual prescriptions gated when the initial safety question is skipped.
         # General educational questions can still be answered without clearing that gate.
         pending = _pending_safety_reply(latest, repeat_question=False)
