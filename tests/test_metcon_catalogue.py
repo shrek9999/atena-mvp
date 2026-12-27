@@ -15,7 +15,7 @@ def test_metcon_registry_is_separate_and_matches_canonical_exercise_records():
     )
     by_id = {item["id"]: item for item in candidates}
 
-    assert METCON_CATALOGUE_VERSION == "1.0"
+    assert METCON_CATALOGUE_VERSION == "1.1"
     assert set(by_id) == set(METCON_EXERCISE_IDS)
     for exercise_id, item in by_id.items():
         assert item["metcon_eligible"] is True
@@ -46,8 +46,15 @@ def test_modality_registry_has_no_ghost_or_unimplemented_selectable_entries():
         for modality in METCON_MODALITIES.values()
         for exercise_id in modality["planned"]
     }
+    gated = {
+        exercise_id
+        for modality in METCON_MODALITIES.values()
+        for exercise_id in modality.get("gated_ids", [])
+    }
     assert implemented.issubset(METCON_EXERCISE_IDS)
     assert planned.isdisjoint(METCON_EXERCISE_IDS)
+    assert gated.issubset(METCON_EXERCISE_IDS)
+    assert {"kettlebell_swing", "barbell_thruster"}.issubset(gated)
 
 
 def test_power_role_exercises_are_separate_from_metcon_by_default():
