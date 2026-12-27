@@ -2754,9 +2754,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
+        "status": "needs_review",
         "reviewed_at": "2026-12-23",
-        "review_method": "manual_slovenian_editorial_review"
+        "review_method": "manual_slovenian_editorial_review_pending_range_of_motion"
       }
     },
     "execution_steps_en": [
@@ -2784,8 +2784,8 @@
       "Use a matched pair of dumbbells or kettlebells and a clear, level walking lane."
     ],
     "review_status_en": "reviewed",
-    "review_status_sl": "reviewed",
-    "localization_status": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review",
     "metcon_eligible": true,
     "metcon_priority": "additional",
     "endurance_type": "muscular",
@@ -3042,9 +3042,9 @@
         "review_method": "existing_reviewed_english_copy_reconciled_with_current_catalogue"
       },
       "sl": {
-        "status": "reviewed",
+        "status": "needs_review",
         "reviewed_at": "2026-12-23",
-        "review_method": "manual_slovenian_editorial_review"
+        "review_method": "manual_slovenian_editorial_review_pending_range_of_motion"
       }
     },
     "execution_steps_en": [
@@ -3068,8 +3068,8 @@
       "Reduce the range of motion if you lose control."
     ],
     "review_status_en": "reviewed",
-    "review_status_sl": "reviewed",
-    "localization_status": "reviewed",
+    "review_status_sl": "needs_review",
+    "localization_status": "needs_review",
     "catalogue_status": "active",
     "unilateral": false,
     "range_of_motion_en": "Lower the opposite arm and leg only as far as the lower back and pelvis remain controlled; return before the back arches or the ribs flare.",
