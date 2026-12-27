@@ -1067,7 +1067,7 @@ def test_stateless_program_rejects_checklist_as_proof_of_movement_mastery(monkey
         },
     )
 
-    assert response.status_code == 400
+    assert response.status_code == 409
     assert "squat" in response.get_json()["invalid_report_patterns"]
 
 
