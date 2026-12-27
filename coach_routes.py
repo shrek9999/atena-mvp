@@ -2115,24 +2115,9 @@ def _coaching_guardrail_reply(messages):
         latest,
         re.IGNORECASE,
     ))
-    if assistant_asked_safety and not _has_safety_clearance(messages) and not latest_reports_health_issue and not symptom_clarification_active:
-        # The acute/major-restriction safety intake is a one-time question. If the user skips it,
-        # acknowledge new information and keep the programme gate closed without asking again.
-        pending = _pending_safety_reply(latest, repeat_question=False)
-        if re.search(r"(vse sem pokvaril|vse pokvaril|pokvaril sem vse)", lowered):
-            return (
-                "Ničesar nisi pokvaril. En izpuščen trening ne izbriše napredka; pomembno je, "
-                "da se vrneš v ritem brez lovljenja zamujenega obsega. "
-                + pending
-            )
-        if re.search(r"(brez energije|utrujen|izčrpan)", lowered):
-            return (
-                "Razumem; utrujenost po službi je pomemben podatek in trening lahko prilagodiva, "
-                "namesto da siliš skozi izčrpanost. "
-                + pending
-            )
-        return pending
-
+    # An unanswered broad safety question must keep individual prescriptions gated,
+    # but it must not freeze ordinary intake or block general educational answers.
+    # The explicit prescription gate below remains authoritative.
     balance_clarified = (
         bool(re.search(
             r"(pri spuščanju|pri dvigu|v spodnjem položaju|iz spodnjega položaja)",
@@ -2406,7 +2391,9 @@ def _coaching_guardrail_reply(messages):
     # Guided onboarding: ATENA owns the question order and asks only for the next
     # missing fact. Free-text answers and structured profile choices are both valid.
     latest_is_educational = bool(re.search(
-        r"(kaj pomeni|kaj je|razloži|pojasni|kako deluje|what does|what is|explain|define)",
+        r"(kaj pomeni|kaj je|razloži|pojasni|kako deluje|what does|what is|explain|define|"
+        r"prehr\w*|beljakovin\w*|energijski primanjkljaj|kalori\w*|"
+        r"nutrition|protein\w*|energy deficit|calorie\w*)",
         latest,
         re.IGNORECASE,
     ))
@@ -2467,14 +2454,16 @@ def _coaching_guardrail_reply(messages):
                         "Razumem, da želiš zahteven trening. Zahtevnost opisuje, kako "
                         "intenzivno boš treniral, ne pove pa še, kaj želiš predvsem razvijati. "
                         "Glavnega cilja še nimam, zato programa ne bom ugibal. "
-                        "Ko določiš, ali želiš razvijati moč, mišično maso, kondicijo "
-                        "ali funkcionalno pripravljenost, lahko nadaljujeva."
+                        "Ko določiš, ali želiš razvijati moč in mišično maso, "
+                        "funkcionalnost (ki vključuje tudi kondicijo, mobilnost in koordinacijo) "
+                        "ali zmanjšati maščobno maso, lahko nadaljujeva."
                     )
                 return (
                     "Zabeležil sem dodatne podatke o tvojih izkušnjah in opremi. "
                     "Glavnega cilja še nimam, zato programa ne bom ugibal. "
-                    "Ko določiš, ali želiš razvijati moč, mišično maso, kondicijo "
-                    "ali funkcionalno pripravljenost, lahko nadaljujeva."
+                    "Ko določiš, ali želiš razvijati moč in mišično maso, "
+                    "funkcionalnost (ki vključuje tudi kondicijo, mobilnost in koordinacijo) "
+                    "ali zmanjšati maščobno maso, lahko nadaljujeva."
                 )
             return (
                 "Preden sestavim program, morava najprej določiti glavni cilj. "
@@ -2498,7 +2487,12 @@ def _coaching_guardrail_reply(messages):
                     "načrtujem vadbo samo z lastno težo."
                 )
 
-    if fitness_intent and _has_safety_clearance(messages) and schedule_known:
+    if (
+        fitness_intent
+        and _has_safety_clearance(messages)
+        and schedule_known
+        and not latest_is_educational
+    ):
         if not experience_known:
             experience_question_already_asked = any(
                 "izkušnje z vadbo moči" in item.casefold()
