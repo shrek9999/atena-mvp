@@ -909,7 +909,7 @@ def _sanitize_onboarding_questions(answer, messages):
 
     if fitness_intent and not safety_clear:
         safety_gate_acknowledged = any(
-            "varnostnega vprašanja še nisi odgovoril" in item.casefold()
+            "varnostnega vprašanja še nisi odgovoril" in item.get("content", "").casefold()
             for item in messages
             if isinstance(item, dict) and item.get("role") == "model"
             and isinstance(item.get("content"), str)
