@@ -1158,7 +1158,7 @@ def test_c2_set_by_set_logging_is_preserved_and_drives_stateless_progression(mon
             json=session_payload,
         )
         assert saved.status_code == 201, saved.get_json()
-        stored = saved.get_json()["session"]["exercises"][0]
+        stored = saved.get_json()["session"]["session"]["exercises"][0]
         assert stored["set_results"] == exercise_record["set_results"]
         assert stored["execution_quality"] == "controlled"
         assert stored["tempo_control"] == "followed"
