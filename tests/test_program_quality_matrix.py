@@ -12,8 +12,8 @@ from training.catalogue import get_exercise, get_exercises, has_reviewed_guidanc
 from training.movement_assessment import MOVEMENT_TASKS
 from training.movement_coaching import build_movement_decision
 from training.program import (
-    ProgramSafetyBlock, ProgramValidationError, _exercise_equipment_is_available,
-    _prescription, generate_program,
+    ProgramSafetyBlock, ProgramValidationError, _build_program_quality_gate,
+    _exercise_equipment_is_available, _prescription, generate_program,
 )
 
 
@@ -692,6 +692,77 @@ def test_phase4_recovery_audit_exposes_session_profiles_and_adjacent_overlap():
         ) & set(sessions[index]["recovery_profile"]["primary_muscles"]))
         assert transition["calendar_gap_known"] is False
         assert transition["guidance"]
+
+
+def _quality_gate_with_forced_recovery_overlap(overlap_level):
+    profile = {
+        "goal": "strength",
+        "experience": "intermediate",
+        "equipment": _complete_equipment_set(),
+        "sessions_per_week": 2,
+        "session_minutes": 60,
+    }
+    plan = generate_program(profile, language="sl")
+    audit = plan["weekly_summary"]["weekly_volume_audit"]
+    assert audit["between_session_recovery"]
+    for transition in audit["between_session_recovery"]:
+        transition["overlap_level"] = overlap_level
+    exercises = [
+        exercise
+        for session in plan["sessions"]
+        for exercise in session["exercises"]
+    ]
+    return _build_program_quality_gate(
+        profile,
+        plan["sessions"],
+        exercises,
+        audit,
+        set(),
+        set(),
+        [],
+        "strength",
+        "sl",
+    )
+
+
+@pytest.mark.parametrize(
+    "overlap_level,expected_phrase",
+    [
+        ("moderate", "zmerno prekrivanje"),
+        ("high", "veliko prekrivanje"),
+    ],
+)
+def test_final_quality_gate_preserves_moderate_and_high_recovery_warnings(
+    overlap_level, expected_phrase
+):
+    gate = _quality_gate_with_forced_recovery_overlap(overlap_level)
+    recovery = next(item for item in gate["checks"] if item["id"] == "recovery")
+
+    assert recovery["status"] == "warning"
+    assert recovery["blocking"] is False
+    assert expected_phrase in recovery["warning"].lower()
+    assert recovery["warning"] in gate["issues_sl"]
+    assert gate["can_display"] is True
+    assert gate["complete"] is False
+
+
+def test_final_quality_gate_does_not_warn_for_low_recovery_overlap():
+    gate = _quality_gate_with_forced_recovery_overlap("low")
+    recovery = next(item for item in gate["checks"] if item["id"] == "recovery")
+
+    assert recovery["status"] == "pass"
+    assert recovery.get("warning") is None
+    assert "Regeneracija med treningi" not in gate["issues_sl"]
+
+
+def test_final_quality_gate_blocks_an_invalid_recovery_overlap_level():
+    gate = _quality_gate_with_forced_recovery_overlap("unknown")
+    recovery = next(item for item in gate["checks"] if item["id"] == "recovery")
+
+    assert recovery["status"] == "blocked"
+    assert recovery["blocking"] is True
+    assert "recovery" in gate["blocking_checks"]
+    assert gate["can_display"] is False
 
 
 def test_phase4_recovery_audit_does_not_invent_calendar_spacing():
