@@ -63,6 +63,10 @@ jobs:
         env:
           PYTHONPATH: .
         run: pytest -q --tb=short tests/test_methodology_v21_f1_f5.py
+      - name: Run C2 set logging and progression integration
+        env:
+          PYTHONPATH: .
+        run: pytest -q --tb=short tests/test_coach_profile_storage.py -k c2_set_by_set_logging
       - name: Run offline regression tests
         env:
           PYTHONPATH: .
