@@ -2371,12 +2371,11 @@ def generate_program(
     elif planning_goal == "fat_loss" and p["fat_loss_conditioning"] == "easy_metcon":
         easy_metcon_ids = {
             "air_squat", "step_up_intervals", "walking_lunge",
-            "farmer_carry", "mountain_climber", "jumping_jacks",
+            "farmer_carry", "mountain_climber",
         }
         by_pattern["conditioning"] = get_metcon_candidates(
             catalogue,
             allowed_ids=easy_metcon_ids,
-            include_jumps=False,
         )
     elif planning_goal == "fat_loss" and p["fat_loss_conditioning"] == "intervals":
         # Aerobic intervals are not MetCon. Keep this pool modality-specific and
