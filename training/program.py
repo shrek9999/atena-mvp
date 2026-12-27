@@ -1529,10 +1529,36 @@ def _build_program_quality_gate(
 
     blocked = [item["id"] for item in checks if item["blocking"]]
     warnings = [item["id"] for item in checks if item["status"] == "warning"]
+    issue_checks = [item for item in checks if item["status"] in {"warning", "blocked"}]
+    english_titles = {
+        "profile_fit": "Goal, equipment, frequency and duration",
+        "movement_suitability": "Movement suitability and reviewed guidance",
+        "pattern_coverage": "Movement-pattern coverage",
+        "volume_intensity": "Working volume and intensity",
+        "recovery": "Recovery between sessions",
+        "demonstrations": "Demonstrations",
+        "regression_progression": "Regressions and progressions",
+        "duplication_conflicts": "Duplication and conflicting instructions",
+    }
+    complete = not blocked and not warnings
+    if blocked:
+        summary_sl = "Program ni prestal vseh obveznih preverjanj in ni potrjen kot dokončan."
+        summary_en = "The programme did not pass all required checks and is not approved as complete."
+    elif warnings:
+        summary_sl = "Program vsebuje omejitve ali opozorila, ki jih preglej pred izvedbo."
+        summary_en = "The programme includes limitations or warnings to review before use."
+    else:
+        summary_sl = "Program je prestal vsa preverjanja kakovosti."
+        summary_en = "The programme passed all quality checks."
     return {
         "version": "ATENA_PROGRAM_QUALITY_GATE_V2_1",
         "status": "blocked" if blocked else "pass_with_warnings" if warnings else "pass",
+        "complete": complete,
         "can_display": not blocked,
+        "summary_sl": summary_sl,
+        "summary_en": summary_en,
+        "issues_sl": [item.get("warning") or item["title"] for item in issue_checks],
+        "issues_en": [english_titles.get(item["id"], item["id"].replace("_", " ").title()) for item in issue_checks],
         "checks": checks,
         "blocking_checks": blocked,
         "warnings": warnings,
