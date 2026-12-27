@@ -1115,3 +1115,72 @@ def test_withdrawing_health_consent_erases_symptom_details_and_heart_rate(monkey
     assert "average_heart_rate" not in session["conditioning"][0]
     assert session["exercises"][0]["exercise_id"] == exercise_id
     assert session["completed"] is True
+
+
+def test_c2_set_by_set_logging_is_preserved_and_drives_stateless_progression(monkeypatch, tmp_path):
+    client = _client(monkeypatch, tmp_path, health_consent=False)
+    created = _create(client, health_consent=False)
+    profile_id = created["profile"]["profile_id"]
+    token = created["profile_access_token"]
+
+    def logged_exercise():
+        return {
+            "exercise_id": "squat_goblet",
+            "planned_sets": 3,
+            "target_reps_min": 8,
+            "target_reps_max": 12,
+            "target_rir": 3,
+            "execution_quality": "controlled",
+            "tempo_control": "followed",
+            "tempo_target": "2–1–1–0",
+            "range_control": "maintained",
+            "set_results": [
+                {"reps": 12, "load_kg": 20, "rir": 4},
+                {"reps": 12, "load_kg": 20, "rir": 3},
+                {"reps": 12, "load_kg": 20, "rir": 3},
+            ],
+        }
+
+    history = []
+    for session_date in ("2026-12-01", "2026-12-04"):
+        exercise_record = logged_exercise()
+        session_payload = {
+            "session_date": session_date,
+            "duration_minutes": 45,
+            "difficulty": "moderate",
+            "recovery": "good",
+            "completed": True,
+            "exercises": [exercise_record],
+        }
+        saved = client.post(
+            f"/coach/profile/{profile_id}/sessions",
+            headers={"X-Profile-Token": token},
+            json=session_payload,
+        )
+        assert saved.status_code == 201, saved.get_json()
+        stored = saved.get_json()["session"]["exercises"][0]
+        assert stored["set_results"] == exercise_record["set_results"]
+        assert stored["execution_quality"] == "controlled"
+        assert stored["tempo_control"] == "followed"
+        assert stored["range_control"] == "maintained"
+        history.append({"session_date": session_date, "session": {
+            "completed": True,
+            "difficulty": "moderate",
+            "recovery": "good",
+            "exercises": [exercise_record],
+        }})
+
+    analysis = client.post(
+        "/coach/adaptive-decision",
+        headers={"X-Pilot-Token": "pilot-test-secret"},
+        json={"sessions": history},
+    )
+    assert analysis.status_code == 200, analysis.get_json()
+    result = next(
+        item for item in analysis.get_json()["exercise_progressions"]
+        if item["exercise_id"] == "squat_goblet"
+    )
+    assert result["decision"] == "increase_load"
+    assert result["exposures_recorded"] == 2
+    assert result["recent_load_kg"] == 20
+    assert analysis.get_json()["automatic_program_changes"] is False
