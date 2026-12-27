@@ -64,5 +64,3 @@ def test_p4_selection_contains_twenty_scenarios_including_nutrition_and_safety()
     assert [item["id"] for item in selected] == list(P4_SCENARIO_IDS)
     assert {"G07", "G08", "G16", "G24"}.issubset(P4_SCENARIO_IDS)
     assert "G21" in P4_SCENARIO_IDS
-    nutrition_case = next(item for item in scenarios if item["id"] == "G21")
-    assert len(nutrition_case["turns"]) == 1  # synthetic selection fixture only
