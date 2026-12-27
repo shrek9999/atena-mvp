@@ -118,6 +118,11 @@ def _assert_session_contract(plan, profile):
     quality_gate = plan["quality_gate"]
     assert quality_gate["status"] == "pass_with_warnings"
     assert quality_gate["can_display"] is True
+    assert quality_gate["complete"] is False
+    assert quality_gate["summary_sl"]
+    assert quality_gate["summary_en"]
+    assert isinstance(quality_gate["issues_sl"], list)
+    assert isinstance(quality_gate["issues_en"], list)
     assert quality_gate["blocking_checks"] == []
     assert any(
         item["id"] == "duplication_conflicts" and item["status"] != "blocked"
