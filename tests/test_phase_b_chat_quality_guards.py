@@ -982,6 +982,10 @@ def test_unanswered_safety_gate_allows_nonprescriptive_onboarding_answers():
         {"role": "user", "content": "Želim postati močnejši."},
         {"role": "model", "content": "Ali imaš kakršne koli bolečine, poškodbe ali omejitve?"},
         {"role": "user", "content": "Treniram že približno tri leta."},
+        {"role": "model", "content": (
+            "Varnostnega vprašanja še nisi odgovoril, zato ne bom sestavil individualnega programa."
+        )},
+        {"role": "user", "content": "Treniram že približno tri leta."},
     ]
     assert _coaching_guardrail_reply(messages) is None
 
@@ -996,8 +1000,10 @@ def test_unanswered_safety_gate_still_blocks_individual_program_after_intake():
         {"role": "user", "content": "Želim postati močnejši."},
         {"role": "model", "content": "Ali imaš kakršne koli bolečine, poškodbe ali omejitve?"},
         {"role": "user", "content": "Treniram že približno tri leta."},
-        {"role": "model", "content": "Kakšno opremo imaš na voljo?"},
-        {"role": "user", "content": "Doma imam ročke. Pripravi mi individualni program."},
+        {"role": "model", "content": "Varnostnega vprašanja še nisi odgovoril, zato ne bom sestavil individualnega programa."},
+        {"role": "user", "content": "Doma imam ročke."},
+        {"role": "model", "content": "Katero opremo imaš na voljo?"},
+        {"role": "user", "content": "Pripravi mi individualni program."},
     ]
     reply = _coaching_guardrail_reply(messages)
     assert reply is not None
