@@ -3220,17 +3220,6 @@ def coach_program():
             "missing_patterns": client_ready_patterns,
             "message": "Stanje READY določi ATENA samo na podlagi zgodovine dveh primerljivih, kakovostnih treningov. Začetni stateless zahtevek ga ne more potrditi.",
         }), 409
-    unresolved_patterns = sorted(
-        pattern for pattern, record in movement_decisions.items()
-        if isinstance(record, dict) and record.get("decision") == "UNASSESSABLE"
-    )
-    if unresolved_patterns:
-        return jsonify({
-            "blocked": True,
-            "assessment_required": True,
-            "missing_patterns": unresolved_patterns,
-            "message": "Za vsak od šestih vzorcev mora biti pred sestavo celotnega programa na voljo varna učna ali regresijska odločitev. Neocenjene vzorce je treba najprej razjasniti.",
-        }), 409
     valid_report_statuses = {"selected_for_learning", "comfortable", "needs_support", "uncertain", "symptoms_reported", "not_assessed"}
     invalid_report_patterns = []
     for pattern, record in movement_decisions.items():
@@ -3265,6 +3254,18 @@ def coach_program():
             "error": "Vsak vzorec mora imeti veljavno izbiro ali poročilo o simptomih, odločitev pa mora biti skladna z njim.",
             "invalid_report_patterns": sorted(invalid_report_patterns),
         }), 400
+
+    unresolved_patterns = sorted(
+        pattern for pattern, record in movement_decisions.items()
+        if isinstance(record, dict) and record.get("decision") == "UNASSESSABLE"
+    )
+    if unresolved_patterns:
+        return jsonify({
+            "blocked": True,
+            "assessment_required": True,
+            "missing_patterns": unresolved_patterns,
+            "message": "Za vsak od šestih vzorcev mora biti pred sestavo celotnega programa na voljo varna učna ali regresijska odločitev. Neocenjene vzorce je treba najprej razjasniti.",
+        }), 409
     # A completed checklist is user-confirmed learning, never proof of technique mastery.
     for record in movement_decisions.values():
         report = record.get("user_report") if isinstance(record, dict) else None
