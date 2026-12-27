@@ -198,3 +198,40 @@ Spodnji seznam uporablja strogo merilo: aktivna glavna vaja mora imeti svoj odob
 4. Šest C1 učnih modulov ostaja ATENA-only; zunanje demonstracije se lahko uporabijo le kot dodatna demonstracija delovne vaje, kjer je preslikava natančna.
 
 **Kontrola števila:** 10 zunanje obremenjenih + 25 ostalih = 35 aktivnih glavnih vaj brez natančnega delovnega videa. Po dodajanju FZS dopolnilnih posnetkov se štetje ne sme spreminjati, dokler nov posnetek ni potrjen kot natančna demonstracija konkretnega aktivnega ID-ja.
+
+
+## Programska uskladitev registrov – 27. 12. 2026
+
+Pregledano na vejah `feat/c1-demo-registry-ui-20261203` (frontend) in `feat/strict-six-pattern-program-gate-20261203` (backend), pred popravkom podvojene splošne demonstracije potiska nad glavo.
+
+### Preverjeno stanje po odpravi podvojitve
+
+- Katalog vaj: **128** zapisov; **51** aktivnih glavnih vaj.
+- Frontend knjižnica: **27** zapisov in 27 različnih video ID-jev.
+- Backend register po odstranitvi podvojene splošne demonstracije: **41** zapisov, **39** različnih video ID-jev in en zunanji referenčni zapis brez video ID-ja.
+- Backend statusi: **38 owner_approved**, **2 pending**, **1 reference_only**.
+- Vseh 27 frontend video ID-jev ima ustrezen backend zapis. Dodatnih 12 backend video ID-jev je namernih: 10 dopolnilnih FZS posnetkov in 2 čakajoča zunanja posnetka zgibov. Zunanji referenčni zapis za podprti zgib nima video ID-ja in ni vdelan.
+- Isti posnetek STEP UP (`UdzT3ilGn5U`) se namerno uporablja za `step_up` in `step_up_intervals`; odmerjanje intervalne različice določa program, ne drug video.
+- Natančno demonstracijo ima **16 od 51** aktivnih glavnih vaj. To je 16 različnih kataloških ID-jev in 19 odobrenih zapisov demonstracij; podvojene možnosti za isto vajo se ne štejejo kot dodatna pokritost.
+- **35 aktivnih glavnih vaj** še nima lastne natančne, odobrene delovne demonstracije. Seznam ostaja v zgornjem razdelku tega dokumenta. Dve čakajoči demonstraciji zgibov in splošni posnetki se ne štejejo kot potrjena pokritost.
+
+### Šest obveznih C1 učnih demonstracij
+
+V obeh registrih so potrjene enake povezave, vse z `owner_approved` in `embed_allowed=true`:
+
+| Gibalni vzorec | Učna metoda | Video ID |
+|---|---|---|
+| Počep | `bodyweight_squat` | `vGu9T3FFjmc` |
+| Predklon | `dowel_four_point` | `8KhEVCDOkRk` |
+| Vzvratni izpadni korak | `reverse_lunge` | `MYg8xEdmTGk` |
+| Skleca na povišani opori | `incline_push_up` | `86n5otUHfMQ` |
+| Veslanje s palico/metlo | `dowel_bent_over_row` | `MSV-lzGszlA` |
+| Potisk nad glavo z lahkim bremenom | `light_overhead_press` | `TNiOG70LdxI` |
+
+### Popravek registra
+
+Backend je vseboval dva zapisa istega videa `_J1G7--TRus` z različnima obsegoma (`general_vertical_push_demonstration` in `general_multi_pattern_demonstration`). Odstranjen je bil odvečni drugi zapis; ohranjen je en splošni prikaz navpičnega potiska. Dodan je regresijski test, ki zahteva natanko en zapis za ta video ID. Posnetek ostaja splošen in ne nadomešča natančne učne demonstracije `light_overhead_press`.
+
+### Omejitev in preostalo delo
+
+To je programska revizija metapodatkov, ID-jev, statusov in preslikav. **Ni** dokaz, da so bili pregledani vsi video kadri ali da se vsi predvajalniki dejansko predvajajo v prijavljenem Preview okolju. Za to so še vedno potrebni praktični preizkus predvajanja in ročni vsebinski pregled. Do takrat ne spreminjamo statusov `pending`, ne izmišljamo nadomestnih videov in ne označujemo manjkajočih demonstracij kot potrjenih.
