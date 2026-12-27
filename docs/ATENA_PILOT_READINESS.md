@@ -10,7 +10,7 @@ The subset is not a new training methodology and does not replace the canonical 
 
 ## Slovenian exercise guidance approved for the pilot
 
-The following 22 IDs have had their Slovenian cues, common errors, warnings, execution steps and available range-of-motion guidance checked for editorial consistency:
+The following 20 IDs have had their Slovenian cues, common errors, warnings, execution steps and available range-of-motion guidance checked for editorial consistency:
 
 - Squat: `air_squat`, `squat_goblet`, `supported_squat`
 - Lunge: `supported_split_squat`, `reverse_lunge`
@@ -18,10 +18,10 @@ The following 22 IDs have had their Slovenian cues, common errors, warnings, exe
 - Horizontal push: `push_up_incline`, `push_up`, `dumbbell_floor_press`
 - Horizontal pull: `band_row`, `dumbbell_bent_over_row`, `trx_row`, `barbell_bent_over_row`
 - Vertical push: `band_overhead_press`, `overhead_press`, `plate_overhead_press`, `pike_push_up`
-- Supporting work: `glute_bridge`, `dead_bug`, `farmer_carry`
+- Supporting work: `glute_bridge`
 - Vertical pull: `pull_up`
 
-The English technique and safety review fields remain unchanged. This Slovenian review is an editorial language review; it is not a new clinical assessment or a claim of independent medical certification. Any future change to exercise technique, contraindications or loading requires a separate content review.
+`dead_bug` and `farmer_carry` remain in the canonical catalogue but are returned to `needs_review` for Slovenian use until exercise-specific range-of-motion guidance is added and reviewed. They are excluded from Slovenian generation. The English technique and safety review fields remain unchanged. This Slovenian review is an editorial language review; it is not a new clinical assessment or a claim of independent medical certification. Any future change to exercise technique, contraindications or loading requires a separate content review.
 
 ## Equipment and pulling safeguards
 

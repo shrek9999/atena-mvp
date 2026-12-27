@@ -301,7 +301,11 @@ def has_reviewed_guidance(exercise: dict, language: str) -> bool:
             isinstance(exercise.get(field), list) and bool(exercise[field])
             for field in ("cues_en", "common_errors_en", "warnings_en")
         )
-    return all(
+    range_guidance = exercise.get("range_of_motion_guidance_sl")
+    has_range_guidance = bool(exercise.get("range_of_motion")) or (
+        isinstance(range_guidance, dict) and bool(range_guidance.get("target_range"))
+    )
+    return has_range_guidance and all(
         isinstance(exercise.get(field), list) and bool(exercise[field])
         for field in ("cues", "common_errors", "warnings")
     )

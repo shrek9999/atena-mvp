@@ -21,7 +21,7 @@ PILOT_SLOVENIAN_EXERCISE_IDS = {
     "push_up_incline", "push_up", "dumbbell_floor_press",
     "band_row", "dumbbell_bent_over_row", "trx_row", "barbell_bent_over_row",
     "band_overhead_press", "overhead_press", "plate_overhead_press", "pike_push_up",
-    "glute_bridge", "dead_bug", "farmer_carry", "pull_up",
+    "glute_bridge", "pull_up",
 }
 
 
@@ -67,6 +67,18 @@ def test_every_exercise_has_required_coaching_and_progression_metadata():
         assert item["regressions"], item["id"]
         assert item["progressions"], item["id"]
         assert item["warnings"], item["id"]
+
+
+def test_approved_slovenian_guidance_always_includes_range_of_motion():
+    for item in load_catalogue():
+        if item["review_status_sl"] in {"reviewed", "approved"}:
+            guidance = item.get("range_of_motion_guidance_sl")
+            assert item.get("range_of_motion") or (
+                isinstance(guidance, dict) and guidance.get("target_range")
+            ), item["id"]
+            assert has_reviewed_guidance(item, "sl"), item["id"]
+    for exercise_id in ("farmer_carry", "dead_bug"):
+        assert not has_reviewed_guidance(get_exercise(exercise_id), "sl")
 
 def test_air_squat_has_distinct_range_guidance_and_a_real_safety_warning():
     item = get_exercise("air_squat")
