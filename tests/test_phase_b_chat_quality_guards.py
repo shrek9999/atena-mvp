@@ -933,7 +933,7 @@ def test_missing_goal_followup_uses_exact_three_public_goal_options():
 
     messages = [
         {"role": "user", "content": (
-            "V profilu sem začetnik. Želim zahteven trening, vendar še nisem določil cilja. "
+            "V profilu sem začetnik. Pripravi mi program za zahteven trening, vendar še nisem določil cilja. "
             "Nimam bolečin, poškodb ali zdravstvenih omejitev."
         )},
         {"role": "model", "content": (
