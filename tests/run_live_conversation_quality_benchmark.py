@@ -23,8 +23,16 @@ OUT_MD = OUT_DIR / "live-conversation-benchmark.md"
 REPEATS = int(os.environ.get("ATENA_BENCHMARK_REPEATS", "2"))
 BACKEND = os.environ.get(
     "ATENA_BENCHMARK_BACKEND",
-    "https://atena-ai-coach-pilot.onrender.com",
+    "https://atena-phase1-preview.onrender.com",
 ).rstrip("/")
+
+# P4: 20 selected scenarios covering goal understanding, biomechanics, safety,
+# programme design, equipment, nutrition, recovery, and progression.
+P4_SCENARIO_IDS = (
+    "G01", "G03", "G04", "G05", "G07", "G08", "G09", "G10", "G11",
+    "G13", "G14", "G15", "G16", "G17", "G19", "G20", "G21", "G22",
+    "G23", "G24",
+)
 TOKEN = os.environ.get("AI_COACH_TEST_TOKEN", "").strip()
 
 
@@ -33,7 +41,9 @@ def select_scenarios(scenarios: list[dict], selection: str) -> list[dict]:
     normalized = selection.strip()
     if not normalized or normalized.upper() in {"ALL", "FULL"}:
         return list(scenarios)
-    requested = [item.strip() for item in normalized.split(",") if item.strip()]
+    requested = list(P4_SCENARIO_IDS) if normalized.upper() == "P4" else [
+        item.strip() for item in normalized.split(",") if item.strip()
+    ]
     duplicates = sorted({item for item in requested if requested.count(item) > 1})
     if duplicates:
         raise ValueError("Duplicate scenario ID(s) would cause repeated model calls: " + ", ".join(duplicates))
