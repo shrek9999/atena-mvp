@@ -10,13 +10,16 @@ from training.metcon_catalogue import (
 
 def test_metcon_registry_is_separate_and_matches_canonical_exercise_records():
     catalogue = load_catalogue()
-    candidates = get_metcon_candidates(
-        catalogue, include_jumps=True, include_power=True, strict=True
-    )
+    candidates = get_metcon_candidates(catalogue, strict=True)
     by_id = {item["id"]: item for item in candidates}
 
     assert METCON_CATALOGUE_VERSION == "1.1"
-    assert set(by_id) == set(METCON_EXERCISE_IDS)
+    gated_ids = {
+        exercise_id
+        for modality in METCON_MODALITIES.values()
+        for exercise_id in modality.get("gated_ids", [])
+    }
+    assert set(by_id) == set(METCON_EXERCISE_IDS) - gated_ids
     for exercise_id, item in by_id.items():
         assert item["metcon_eligible"] is True
         assert item["metcon_modality"] in METCON_MODALITIES
@@ -59,9 +62,7 @@ def test_modality_registry_has_no_ghost_or_unimplemented_selectable_entries():
 
 def test_power_role_exercises_are_separate_from_metcon_by_default():
     catalogue = load_catalogue()
-    default_candidates = get_metcon_candidates(
-        catalogue, include_jumps=True, strict=True
-    )
+    default_candidates = get_metcon_candidates(catalogue, strict=True)
     default_ids = {item["id"] for item in default_candidates}
 
     assert "kettlebell_swing" not in default_ids
@@ -69,15 +70,7 @@ def test_power_role_exercises_are_separate_from_metcon_by_default():
     assert "box_jump" not in default_ids
     assert "squat_jump" not in default_ids
 
-    # The explicit override exists for future callers that implement a separate
-    # power-readiness assessment; it is not used by the current programme engine.
-    assessed_candidates = get_metcon_candidates(
-        catalogue, include_jumps=False, include_power=True, strict=True
-    )
-    assessed_ids = {item["id"] for item in assessed_candidates}
-    assert {"kettlebell_swing", "barbell_thruster"}.issubset(assessed_ids)
-    assert "box_jump" not in assessed_ids
-    assert "squat_jump" not in assessed_ids
+    assert all(item.get("training_role") != "power" for item in default_candidates)
 
 
 def test_landing_demanding_metcon_options_are_gated_by_default():
@@ -88,6 +81,7 @@ def test_landing_demanding_metcon_options_are_gated_by_default():
     assert "box_jump" not in default_ids
     assert "squat_jump" not in default_ids
     assert "jump_rope" not in default_ids
+    assert "jumping_jacks" not in default_ids
     assert "kettlebell_swing" not in default_ids
     assert "barbell_thruster" not in default_ids
     assert {"burpee", "step_up_intervals", "mountain_climber"}.issubset(default_ids)
