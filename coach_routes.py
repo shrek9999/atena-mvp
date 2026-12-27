@@ -908,6 +908,19 @@ def _sanitize_onboarding_questions(answer, messages):
         return "Hvala, to sem upošteval. Nadaljujeva z naslednjim korakom priprave tvojega profila."
 
     if fitness_intent and not safety_clear:
+        non_prescriptive_intake_question = bool(
+            answer.count("?") == 1
+            and re.search(
+                r"(izkušnj\w* z vadb|kakšno opremo|katero opremo|oprema.{0,30}na voljo|"
+                r"kolikokrat.{0,30}(teden|tedensko)|koliko časa.{0,30}(trening|vadb)|"
+                r"glavni cilj|kaj želiš predvsem|how much experience|what equipment|"
+                r"how many days|how long|main goal)",
+                answer,
+                re.IGNORECASE,
+            )
+        )
+        if non_prescriptive_intake_question:
+            return answer
         if safety_question_present and answer.count("?") == 1:
             return answer
         if "?" in answer or re.search(
@@ -2117,11 +2130,27 @@ def _coaching_guardrail_reply(messages):
     ))
     latest_is_educational = bool(re.search(
         r"(kaj pomeni|kaj je|razloži|pojasni|kako deluje|what does|what is|explain|define|"
-        r"prehr\w*|beljakovin\w*|energijski primanjkljaj|kalori\w*|"
+        r"prehr\w*|hrana|živila|beljakovin\w*|energijski primanjkljaj|kalori\w*|"
         r"nutrition|protein\w*|energy deficit|calorie\w*)",
         latest,
         re.IGNORECASE,
     ))
+    # General nutrition education is safe without training clearance or a complete
+    # exercise profile. Keep it separate from individualized diet calculations.
+    if re.search(r"(praktič\w*.{0,50}(nasvet|priporočil).{0,50}(prehr\w*|hrana)|"
+                 r"(nasvet|priporočil).{0,50}(prehr\w*|hrana)|"
+                 r"(nutrition|diet).{0,50}(advice|tips))", latest, re.IGNORECASE):
+        return (
+            "Za postopno izgubljanje maščobe začni z majhnim, vzdržnim energijskim "
+            "primanjkljajem – približno 10–20 % pod ocenjeno porabo, ne z drastičnim "
+            "omejevanjem. V vsak obrok vključi vir beljakovin, jej dovolj zelenjave, "
+            "sadja in drugih živil z veliko vlakninami ter ohrani redno vadbo za moč. "
+            "Za ohranjanje mišic je uporaben splošen cilj vsaj približno 1,5 g beljakovin "
+            "na kg telesne mase dnevno, če zate ni zdravstvenih razlogov za drugačen vnos. "
+            "Spremljaj povprečje telesne mase in počutje več tednov; če moč, regeneracija "
+            "ali energija izrazito upadejo, je primanjkljaj verjetno prevelik. To so splošne "
+            "usmeritve, ne individualno izračunan jedilnik ali kalorični cilj."
+        )
     if assistant_asked_safety and not _has_safety_clearance(messages) and not latest_reports_health_issue and not symptom_clarification_active and not latest_is_educational:
         # Keep individual prescriptions gated when the initial safety question is skipped.
         # General educational questions can still be answered without clearing that gate.
@@ -2482,8 +2511,8 @@ def _coaching_guardrail_reply(messages):
                 )
             return (
                 "Preden sestavim program, morava najprej določiti glavni cilj. "
-                "Kaj želiš predvsem razvijati: moč in mišično maso, funkcionalno pripravljenost "
-                "(tudi kondicijo, mobilnost in koordinacijo) ali zmanjšati maščobno maso?"
+                "Kaj želiš predvsem razvijati: moč in mišično maso, funkcionalnost "
+                "(ki vključuje tudi kondicijo, mobilnost in koordinacijo) ali zmanjšati maščobno maso?"
             )
         if weekly_program_intent:
             if not experience_known:
