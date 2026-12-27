@@ -59,6 +59,10 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt pytest
+      - name: Run methodology v2.1 generated-profile smoke tests
+        env:
+          PYTHONPATH: .
+        run: pytest -q --tb=short tests/test_methodology_v21_f1_f5.py
       - name: Run offline regression tests
         env:
           PYTHONPATH: .
