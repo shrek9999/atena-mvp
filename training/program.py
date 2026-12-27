@@ -2342,10 +2342,7 @@ def generate_program(
         # MetCon uses its own modality/selection registry. Exercise cues,
         # regressions and exact demonstrations remain linked to the canonical
         # exercise records. Landing-demanding options stay gated by readiness.
-        by_pattern["conditioning"] = get_metcon_candidates(
-            catalogue,
-            include_jumps=False,
-        )
+        by_pattern["conditioning"] = get_metcon_candidates(catalogue)
     elif planning_goal == "fat_loss" and p["fat_loss_conditioning"] == "easy_metcon":
         easy_metcon_ids = {
             "air_squat", "step_up_intervals", "walking_lunge",
