@@ -193,6 +193,54 @@ def test_horizontal_pull_and_overhead_press_learning_use_real_catalogue_exercise
     )
 
 
+def test_programme_generation_applies_each_of_six_pattern_phases_independently():
+    ready_criteria = {
+        "squat": {"tempo", "balance", "knee_hip_foot_control", "lumbopelvic_control", "tolerated_rom"},
+        "hinge": {"tempo", "hip_hinge_coordination", "spine_control", "balance", "tolerated_rom"},
+    }
+    methods = {
+        "horizontal_push": "incline_push_up",
+        "horizontal_pull": "dowel_bent_over_row",
+        "vertical_push": "light_overhead_press",
+        "lunge": "reverse_lunge",
+    }
+    decisions = {}
+    for pattern, criteria in ready_criteria.items():
+        decisions[pattern] = build_movement_decision(
+            pattern, "READY",
+            user_report={"status": "movement_controlled", "movement_control": {
+                "confirmed_by_user": True,
+                "repeatable": True,
+                "criteria": {key: True for key in criteria},
+            }},
+            decision_reason="Synthetic integration evidence: this pattern alone has passed the capacity gate.",
+        )
+        decisions[pattern]["training_phase"] = "capacity_development"
+    for pattern, method in methods.items():
+        decisions[pattern] = build_movement_decision(
+            pattern, "LEARN",
+            selected_learning_method=method,
+            user_report={"status": "learning_completed_by_user"},
+            decision_reason="The checklist is complete, but this pattern has not yet earned capacity-development status.",
+        )
+        decisions[pattern]["training_phase"] = "movement_learning"
+
+    plan = generate_program(BASE, movement_decisions=decisions)
+    structured = plan["movement_adaptation"]["structured_decisions"]
+    assert set(structured) == {"squat", "hinge", "horizontal_push", "horizontal_pull", "vertical_push", "lunge"}
+    assert {pattern for pattern, record in structured.items() if record["decision"] == "READY"} == {"squat", "hinge"}
+    assert {pattern for pattern, record in structured.items() if record["decision"] == "LEARN"} == set(methods)
+    assert all(structured[pattern]["training_phase"] == "capacity_development" for pattern in ready_criteria)
+    assert all(structured[pattern]["training_phase"] == "movement_learning" for pattern in methods)
+    assert _pattern_exercises(plan, "squat")
+    assert _pattern_exercises(plan, "hinge")
+    learning_patterns = {
+        task["movement_pattern"]
+        for session in plan["sessions"] for task in session["learning_tasks"]
+    }
+    assert set(methods).issubset(learning_patterns)
+
+
 def test_unassessable_omits_pattern_until_assessment_is_available():
     unassessable = build_movement_decision(
         "squat", "UNASSESSABLE",
