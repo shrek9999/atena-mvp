@@ -1340,7 +1340,7 @@ def _build_warm_up(minutes: int, selected: list[dict], language: str) -> dict:
     }
 
 
-def _build_functional_skill_audit(sessions: list[dict], exercises: list[dict]) -> dict:
+def _build_functional_skill_audit(sessions: list[dict]) -> dict:
     """Report functional skill exposure without treating warm-up drills or MetCon as power work."""
     skill_sessions = {"balance": set(), "coordination": set()}
     for session in sessions:
@@ -4763,7 +4763,7 @@ def generate_program(
         ),
     }
     functional_skill_audit = (
-        _build_functional_skill_audit(plans, all_selected)
+        _build_functional_skill_audit(plans)
         if planning_goal == "functional" else None
     )
     program["quality_gate"] = _build_program_quality_gate(
