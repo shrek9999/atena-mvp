@@ -1370,7 +1370,7 @@ def _build_program_quality_gate(
             invalid_doses.append(item.get("exercise_id", "unknown"))
         if item.get("training_role") == "main" and item.get("pattern") not in {
             "conditioning", "locomotion", "mobility", "mobility_stretch", "balance", "coordination",
-            "jump", "hinge_power", "trunk_stability", "anti_rotation",
+            "jump", "hinge_power", "trunk_stability", "anti_rotation", "carry",
         } and not (isinstance(dose.get("rir"), int) and 1 <= dose["rir"] <= 10):
             invalid_doses.append(item.get("exercise_id", "unknown"))
     volume_ok = bool(weekly_volume_audit.get("per_session")) and not invalid_doses
@@ -4251,8 +4251,13 @@ def generate_program(
         practice_only_patterns, planning_goal, language
     )
     if not program["quality_gate"]["can_display"]:
+        blocking_details = [
+            check["id"] + ": " + "; ".join(check.get("details", []))
+            for check in program["quality_gate"]["checks"] if check["blocking"]
+        ]
         raise ProgramSafetyBlock(
             "Program Quality Gate ni prestal vseh obveznih kontrol: "
             + ", ".join(program["quality_gate"]["blocking_checks"])
+            + " | " + " | ".join(blocking_details)
         )
     return program
