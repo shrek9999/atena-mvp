@@ -69,6 +69,15 @@ Privzeta predpostavka je splošna populacija z malo ali nekaj izkušnjami s fitn
 - Vadba po postajah je privzeta za jakost in hipertrofijo; krožna organizacija je namenjena predvsem mišični/kardiorespiratorni vzdržljivosti in MetConu.
 - Pri kombiniranem funkcionalnem treningu naj bo osnovna moč ločena od kondicijskega dela, da MetCon ne poslabša tehnike glavnih vaj.
 
+## Funkcionalnost: ravnotežje, koordinacija in eksplozivna moč
+
+- Ravnotežje in koordinacija sta kratki, kakovostni gibalni spretnosti v pripravljalnem sklopu. Njuna izpostavljenost se spremlja ločeno od odporovnih delovnih serij.
+- Tedenski načrt naj, kadar obstajajo jezikovno pregledane in opremi primerne vaje, izpostavi oba elementa. Če ustrezne vaje niso potrjene v izbranem jeziku, ju ATENA ne sme nadomestiti z nepreverjeno vajo; omejitev mora biti vidna v Quality Gate.
+- Eksplozivna moč je ločena vadbena kakovost, ne sinonim za MetCon ali hitro izvajanje pod utrujenostjo. Eksplozivne vaje se ne štejejo kot kondicijske postaje in jih ne dodajamo samodejno v EMOM/AMRAP.
+- Pripravljenost za eksplozivno delo zahteva ločeno preverjanje sposobnosti hitrega ustvarjanja sile ter nadzora zaviranja/pristanka. READY za počep, izpadni korak ali predklon, izkušenost in kamera za koordinacijo sami po sebi niso dokaz te pripravljenosti.
+- Skoki in dinamične vaje z bremenom ostanejo izključeni iz privzetega MetCon izbora, dokler ni na voljo ustrezna ločena ocena. Pomanjkanje preverjene pripravljenosti se prikaže kot omejitev, ne kot razlog za ugibanje ali avtomatično regresijo.
+- Tedenski funkcionalni pregled mora ločeno prikazati: izpostavitve ravnotežju, izpostavitve koordinaciji, samostojne eksplozivne delovne sklope in morebitne vaje z vlogo moči v kondicijskem delu.
+
 ## Uporabniški prikaz
 - Prikaži ime vaje, serije/ponovitve, RIR ali drugo ustrezno merilo, odmor in tempo z razlago.
 - Prikaži največ tri kratka, konkretna tehnična namiga.

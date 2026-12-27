@@ -7,7 +7,7 @@ Scale source so the conditioning engine is not inferred from strength patterns.
 from copy import deepcopy
 
 
-METCON_CATALOGUE_VERSION = "1.0"
+METCON_CATALOGUE_VERSION = "1.1"
 
 METCON_MODALITIES = {
     "cyclic_cardio": {
@@ -30,22 +30,23 @@ METCON_MODALITIES = {
     },
     "bodyweight": {
         "label_sl": "Lastna teža",
-        "status": "implemented",
-        "implemented_ids": [
-            "air_squat", "burpee", "mountain_climber", "jumping_jacks",
-        ],
+        "status": "partial",
+        "implemented_ids": ["air_squat", "burpee", "mountain_climber"],
+        "gated_ids": ["jumping_jacks"],
         "planned": [],
     },
     "jumps": {
         "label_sl": "Skoki",
         "status": "gated",
-        "implemented_ids": ["box_jump", "squat_jump", "jump_rope"],
+        "implemented_ids": [],
+        "gated_ids": ["box_jump", "squat_jump", "jump_rope"],
         "planned": [],
     },
     "loaded_dynamic": {
         "label_sl": "Dinamično z bremeni",
-        "status": "implemented",
-        "implemented_ids": ["squat_goblet", "kettlebell_swing", "barbell_thruster"],
+        "status": "partial",
+        "implemented_ids": ["squat_goblet"],
+        "gated_ids": ["kettlebell_swing", "barbell_thruster"],
         "planned": ["push_press", "wall_ball"],
     },
     "loaded_carry": {
@@ -126,6 +127,7 @@ METCON_EXERCISES = {
         "modality": "bodyweight",
         "required_patterns": ["squat"],
         "allowed_regression_variants": {"squat": ["supported_squat", "air_squat"]},
+        "requires_landing_readiness": True,
     },
 }
 
@@ -140,10 +142,14 @@ def get_metcon_candidates(
     exercise_catalogue: list[dict],
     *,
     allowed_ids: set[str] | None = None,
-    include_jumps: bool = False,
     strict: bool = False,
 ) -> list[dict]:
-    """Return validated MetCon candidates enriched with modality metadata."""
+    """Return validated, non-power MetCon candidates.
+
+    Power-role and landing-demanding exercises remain gated until the product has
+    a separate, explicit power/landing readiness assessment. This function has
+    no boolean override: six-pattern READY or general experience is not enough.
+    """
     indexed = {
         item.get("id"): item
         for item in exercise_catalogue
@@ -177,7 +183,9 @@ def get_metcon_candidates(
             )
         if allowed_ids is not None and exercise_id not in allowed_ids:
             continue
-        if metadata.get("requires_landing_readiness") and not include_jumps:
+        if exercise.get("training_role") == "power":
+            continue
+        if metadata.get("requires_landing_readiness"):
             continue
 
         candidate = deepcopy(exercise)
