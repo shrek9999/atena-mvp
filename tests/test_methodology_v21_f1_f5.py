@@ -111,7 +111,8 @@ def test_v21_f1_f5_generated_programs_pass_core_safety_and_structure(
     assert all("one_arm_row" not in item["exercise_id"] for item in all_exercises)
     assert all(item["prescription"]["sets"] >= 1 for item in all_exercises)
     assert all(item["prescription"].get("tempo") for item in all_exercises)
-    assert all(item.get("range_of_motion") for item in all_exercises)
+    missing_rom = [item["exercise_id"] for item in all_exercises if not item.get("range_of_motion")]
+    assert not missing_rom, f"Missing range-of-motion guidance: {missing_rom}"
 
     available = set(profile["equipment"]) | {"bodyweight"}
     for session in plan["sessions"]:
