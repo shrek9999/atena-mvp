@@ -1007,6 +1007,10 @@ def _prescription(goal: str, level: str, pattern: str, exercise: dict, session_m
         prescription["effort_target"] = (
             "Serijo zaključi, preden izgubiš stabilen položaj ali nadzor nad gibanjem."
         )
+        if exercise.get("training_role") == "main" and pattern in STRENGTH_RESISTANCE_PATTERNS:
+            prescription["rir"] = rir
+            if rir_range:
+                prescription["rir_range"] = rir_range
     else:
         prescription["rir"] = rir
         if rir_range:
@@ -1348,8 +1352,16 @@ def _build_program_quality_gate(
         and item.get("program_component") not in {"metcon", "aerobic_intervals", "aerobic_base"}
     }
     documented = set(missing_patterns) | set(practice_only_patterns)
-    required_base = {"squat", "hinge", "lunge", "horizontal_push", "vertical_push"}
-    unaccounted = required_base - covered - documented
+    required_groups = {
+        "knee_dominant": {"squat", "lunge"},
+        "hinge": {"hinge"},
+        "horizontal_push": {"horizontal_push"},
+        "vertical_push": {"vertical_push"},
+    }
+    unaccounted = {
+        group for group, patterns in required_groups.items()
+        if not (patterns & (covered | documented))
+    }
     pull_options = {"horizontal_pull", "vertical_pull"}
     if not (pull_options & (covered | documented)):
         unaccounted.add("pull")
@@ -1421,12 +1433,14 @@ def _build_program_quality_gate(
     duplicate_ids = []
     for session in sessions:
         ids = [item.get("exercise_id") for item in session.get("exercises", [])]
-        if len(ids) != len(set(ids)):
-            duplicate_ids.append(str(session.get("session")))
-    duplicate_ids.extend(
+        repeated = sorted({value for value in ids if value and ids.count(value) > 1})
+        if repeated:
+            duplicate_ids.append(f"trening {session.get('session')}: " + ", ".join(repeated))
+    missing_tempo = [
         item.get("exercise_id", "unknown") for item in exercises
         if not item.get("prescription", {}).get("tempo_description")
-    )
+    ]
+    duplicate_ids.extend("manjka tempo: " + value for value in missing_tempo)
     duplication_ok = not duplicate_ids
     add("duplication_conflicts", "Podvajanje in nasprotujoča navodila", duplication_ok,
         details=(["V posameznem treningu ni podvojenih vaj ali manjkajočih navodil za tempo."]
