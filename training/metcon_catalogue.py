@@ -7,7 +7,7 @@ Scale source so the conditioning engine is not inferred from strength patterns.
 from copy import deepcopy
 
 
-METCON_CATALOGUE_VERSION = "1.0"
+METCON_CATALOGUE_VERSION = "1.1"
 
 METCON_MODALITIES = {
     "cyclic_cardio": {
@@ -44,8 +44,9 @@ METCON_MODALITIES = {
     },
     "loaded_dynamic": {
         "label_sl": "Dinamično z bremeni",
-        "status": "implemented",
-        "implemented_ids": ["squat_goblet", "kettlebell_swing", "barbell_thruster"],
+        "status": "partial",
+        "implemented_ids": ["squat_goblet"],
+        "gated_ids": ["kettlebell_swing", "barbell_thruster"],
         "planned": ["push_press", "wall_ball"],
     },
     "loaded_carry": {
