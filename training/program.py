@@ -1378,13 +1378,19 @@ def _build_program_quality_gate(
     invalid_doses = []
     for item in exercises:
         dose = item.get("prescription") or {}
+        exercise_id = item.get("exercise_id", "unknown")
         if not isinstance(dose.get("sets"), int) or isinstance(dose.get("sets"), bool) or dose.get("sets", 0) < 1:
-            invalid_doses.append(item.get("exercise_id", "unknown"))
-        if item.get("training_role") == "main" and item.get("pattern") not in {
-            "conditioning", "locomotion", "mobility", "mobility_stretch", "balance", "coordination",
-            "jump", "hinge_power", "trunk_stability", "anti_rotation", "carry",
-        } and not (isinstance(dose.get("rir"), int) and 1 <= dose["rir"] <= 10):
-            invalid_doses.append(item.get("exercise_id", "unknown"))
+            invalid_doses.append(f"{exercise_id} (serije)")
+        if (
+            item.get("training_role") == "main"
+            and item.get("program_component") not in {"metcon", "aerobic_intervals", "aerobic_base"}
+            and item.get("pattern") not in {
+                "conditioning", "locomotion", "mobility", "mobility_stretch", "balance", "coordination",
+                "jump", "hinge_power", "trunk_stability", "anti_rotation", "carry",
+            }
+            and not (isinstance(dose.get("rir"), int) and 1 <= dose["rir"] <= 10)
+        ):
+            invalid_doses.append(f"{exercise_id} (RIR={dose.get('rir')!r})")
     volume_ok = bool(weekly_volume_audit.get("per_session")) and not invalid_doses
     add("volume_intensity", "Delovni volumen in intenzivnost", volume_ok,
         details=(["Orientacijski razponi v2.1 so prikazani ločeno in niso toge kvote."]
@@ -2527,6 +2533,23 @@ def generate_program(
                     item for item in candidates
                     if not item.get("metcon_eligible") or metcon_dependencies_ready(item)
                 ]
+                # A session may have two conditioning slots, but it must not
+                # repeat the same exact exercise within one session or reuse a
+                # main resistance exercise as a MetCon duplicate.
+                already_selected_ids = {item.get("exercise_id") for item in selected}
+                candidates = [item for item in candidates if item.get("id") not in already_selected_ids]
+                if all_conditioning_candidates and not candidates:
+                    missing_patterns.add("conditioning")
+                    movement_adaptation_events.append({
+                        "pattern": "conditioning",
+                        "tasks": [],
+                        "action": "omitted_no_distinct_safe_conditioning_exercise",
+                        "message": (
+                            "Dodatni kondicijski interval je izpuščen, ker ni druge ločene, varne in potrjene vaje. "
+                            "ATENA ne bo ponavljala iste vaje ali z njo podvajala glavnega sklopa."
+                        ),
+                    })
+                    continue
                 if (
                     all_conditioning_candidates
                     and not candidates
