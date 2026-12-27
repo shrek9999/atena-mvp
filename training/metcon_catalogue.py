@@ -39,7 +39,8 @@ METCON_MODALITIES = {
     "jumps": {
         "label_sl": "Skoki",
         "status": "gated",
-        "implemented_ids": ["box_jump", "squat_jump", "jump_rope"],
+        "implemented_ids": [],
+        "gated_ids": ["box_jump", "squat_jump", "jump_rope", "jumping_jacks"],
         "planned": [],
     },
     "loaded_dynamic": {
@@ -127,6 +128,7 @@ METCON_EXERCISES = {
         "modality": "bodyweight",
         "required_patterns": ["squat"],
         "allowed_regression_variants": {"squat": ["supported_squat", "air_squat"]},
+        "requires_landing_readiness": True,
     },
 }
 
@@ -141,15 +143,13 @@ def get_metcon_candidates(
     exercise_catalogue: list[dict],
     *,
     allowed_ids: set[str] | None = None,
-    include_jumps: bool = False,
-    include_power: bool = False,
     strict: bool = False,
 ) -> list[dict]:
-    """Return validated MetCon candidates enriched with modality metadata.
+    """Return validated, non-power MetCon candidates.
 
-    Power-role exercises are excluded from conditioning by default. A caller may
-    opt in only after a separate, explicit power-readiness assessment; a READY
-    result for one of the six foundational movement patterns is not sufficient.
+    Power-role and landing-demanding exercises remain gated until the product has
+    a separate, explicit power/landing readiness assessment. This function has
+    no boolean override: six-pattern READY or general experience is not enough.
     """
     indexed = {
         item.get("id"): item
@@ -184,9 +184,9 @@ def get_metcon_candidates(
             )
         if allowed_ids is not None and exercise_id not in allowed_ids:
             continue
-        if exercise.get("training_role") == "power" and not include_power:
+        if exercise.get("training_role") == "power":
             continue
-        if metadata.get("requires_landing_readiness") and not include_jumps:
+        if metadata.get("requires_landing_readiness"):
             continue
 
         candidate = deepcopy(exercise)
