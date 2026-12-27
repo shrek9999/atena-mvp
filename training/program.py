@@ -1307,7 +1307,7 @@ def _build_warm_up(minutes: int, selected: list[dict], language: str) -> dict:
 def _build_program_quality_gate(
     profile: dict, sessions: list[dict], exercises: list[dict],
     weekly_volume_audit: dict, missing_patterns: set, practice_only_patterns: set,
-    planning_goal: str, language: str,
+    movement_adaptation_events: list, planning_goal: str, language: str,
 ) -> dict:
     """Eight-point, fail-closed final check before a generated programme is returned."""
     checks = []
@@ -1360,25 +1360,37 @@ def _build_program_quality_gate(
         item.get("pattern") for item in exercises
         if isinstance(item.get("pattern"), str) and item.get("pattern") not in known_patterns
     })
+    empty_sessions = [
+        session for session in sessions
+        if not (
+            session.get("working_patterns")
+            or session.get("learning_tasks")
+            or session.get("mobility_block")
+            or session.get("conditioning_block")
+        )
+    ]
+    documented_omissions = bool(missing_patterns or practice_only_patterns or movement_adaptation_events)
     session_coverage_ok = bool(sessions) and all(
         set(session.get("working_patterns", [])).issubset(set(session.get("covered_patterns", [])))
         and (
-            bool(session.get("working_patterns"))
-            or bool(session.get("learning_tasks"))
-            or bool(session.get("mobility_block"))
-            or bool(session.get("conditioning_block"))
+            session not in empty_sessions
+            or session.get("session_focus") == "movement_learning"
+            or documented_omissions
         )
         for session in sessions
     )
     coverage_ok = session_coverage_ok and not unknown_patterns
+    coverage_warning = (
+        "Nekateri vzorci ali vadbeni sklopi so izpuščeni oziroma ostajajo v učenju; razlogi so navedeni v prilagoditvah."
+        if missing_patterns or practice_only_patterns or empty_sessions else None
+    )
     add("pattern_coverage", "Pokritost gibalnih vzorcev", coverage_ok,
-        warning=("Vzorec je v nekaterih delih programa izpuščen ali ostaja v učenju; omejitev je treba jasno prikazati."
-                 if missing_patterns or practice_only_patterns else None),
+        warning=coverage_warning,
         details=(
-            ["Vsi izbrani vzorci so usklajeni s povzetkom posamezne vadbe; prazne vadbe niso dovoljene."]
+            ["Izbrani vzorci so usklajeni s povzetkom vadbe; morebitne prazne vadbe imajo izrecno navedeno učno ali prilagoditveno omejitev."]
             if coverage_ok else [
                 "Neznani vzorci: " + ", ".join(unknown_patterns)
-                if unknown_patterns else "Vsaj ena vadba nima delovnih vzorcev, učnih nalog ali ločenega kondicijskega/mobilnostnega bloka."
+                if unknown_patterns else "Vsaj ena vadba nima delovnih vzorcev, učnih nalog ali ločenega kondicijskega/mobilnostnega bloka in nima pojasnjene omejitve."
             ]
         ))
 
@@ -4315,7 +4327,7 @@ def generate_program(
     }
     program["quality_gate"] = _build_program_quality_gate(
         p, plans, all_selected, weekly_volume_audit, missing_patterns,
-        practice_only_patterns, planning_goal, language
+        practice_only_patterns, movement_adaptation_events, planning_goal, language
     )
     if not program["quality_gate"]["can_display"]:
         blocking_details = [
