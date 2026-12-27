@@ -1359,7 +1359,6 @@ def _build_functional_skill_audit(sessions: list[dict]) -> dict:
             is_power_role = item.get("training_role") == "power"
             if (
                 is_power_role
-                and item.get("pattern") in {"jump", "hinge_power"}
                 and item.get("program_component") not in {"metcon", "aerobic_intervals", "aerobic_base"}
             ):
                 standalone_power_sessions.add(session_number)
