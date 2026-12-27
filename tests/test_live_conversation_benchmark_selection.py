@@ -53,3 +53,14 @@ def test_duplicate_scenario_ids_are_rejected_to_prevent_unintended_model_calls()
     else:
         raise AssertionError("Duplicate scenario IDs must be rejected.")
 
+
+
+def test_p4_selection_contains_twenty_scenarios_including_nutrition_and_safety():
+    from tests.run_live_conversation_quality_benchmark import P4_SCENARIO_IDS
+
+    scenarios = [{"id": f"G{i:02d}"} for i in range(1, 25)]
+    selected = select_scenarios(scenarios, "P4")
+    assert len(P4_SCENARIO_IDS) == 20
+    assert [item["id"] for item in selected] == list(P4_SCENARIO_IDS)
+    assert {"G07", "G08", "G16", "G24"}.issubset(P4_SCENARIO_IDS)
+    assert "G21" in P4_SCENARIO_IDS
