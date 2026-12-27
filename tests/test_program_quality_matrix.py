@@ -685,7 +685,18 @@ def test_functional_skill_audit_discloses_missing_balance_coordination_and_power
             },
             "exercises": [],
         },
-        {"session": 2, "mobility_block": {"exercises": []}, "exercises": []},
+        {
+            "session": 2,
+            "mobility_block": {"exercises": []},
+            "exercises": [
+                {
+                    "exercise_id": "kettlebell_swing",
+                    "pattern": "hinge_power",
+                    "training_role": "power",
+                    "program_component": "power",
+                }
+            ],
+        },
     ])
 
     assert audit["status"] == "limited"
@@ -696,7 +707,9 @@ def test_functional_skill_audit_discloses_missing_balance_coordination_and_power
         "separate_power_and_landing_readiness_assessment_not_available"
     )
     assert audit["power_is_separate_from_metcon"] is True
+    assert audit["unverified_power_exercise_ids"] == ["kettlebell_swing"]
     assert any("koordinacijo" in warning for warning in audit["warnings_sl"])
+    assert any("brez ločene potrditve pripravljenosti" in warning for warning in audit["warnings_sl"])
     assert any("Eksplozivna moč" in warning for warning in audit["warnings_sl"])
 
 
