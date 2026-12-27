@@ -315,12 +315,18 @@ def test_safety_gate_asks_once_and_never_repeats_after_skipped_answer():
         {"role": "model", "content": first_followup},
         {"role": "user", "content": "Lahko treniram trikrat tedensko."},
     ])
-    second_followup = _coaching_guardrail_reply(messages)
-    assert second_followup is not None
-    assert "ne bom sestavil individualnega programa" in second_followup
-    assert "varnostnega vprašanja še nisi odgovoril" in second_followup.casefold()
-    assert "Ali imaš" not in second_followup
-    assert second_followup.count("?") == 0
+    # Once the safety reminder has been given, ordinary profile intake may resume.
+    # This does not clear safety or permit an individualized programme.
+    assert _coaching_guardrail_reply(messages) is None
+
+    messages.extend([
+        {"role": "model", "content": "Kakšno opremo imaš na voljo?"},
+        {"role": "user", "content": "Doma imam ročke. Pripravi mi individualni program."},
+    ])
+    blocked_program = _coaching_guardrail_reply(messages)
+    assert blocked_program is not None
+    assert "ne bom sestavil individualnega programa" in blocked_program
+    assert "varnostnega vprašanja še nisi odgovoril" in blocked_program.casefold()
 
 
 def test_progression_prompt_returns_to_lower_end_of_rep_range_after_two_exposures():
