@@ -6,6 +6,7 @@ on:
     branches:
       - pilot/website-ai-coach
       - feature/six-pattern-learning-engine
+      - feat/p4-live-benchmark-preview-20261227
     paths:
       - "tests/fixtures/conversation_quality_benchmark_v1.json"
       - "tests/run_live_conversation_quality_benchmark.py"
@@ -42,14 +43,14 @@ permissions:
 jobs:
   live-conversation-benchmark:
     name: Run manually selected multi-turn coaching scenarios
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message || '', '[run-live-benchmark]') || contains(github.event.head_commit.message || '', '[targeted-benchmark]') || contains(github.event.head_commit.message || '', '[full-benchmark]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message || '', '[run-live-benchmark]') || contains(github.event.head_commit.message || '', '[targeted-benchmark]') || contains(github.event.head_commit.message || '', '[full-benchmark]') || contains(github.event.head_commit.message || '', '[p4-benchmark]')
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
       AI_COACH_TEST_TOKEN: ${{ secrets.AI_COACH_TEST_TOKEN }}
-      ATENA_BENCHMARK_BACKEND: https://atena-ai-coach-pilot.onrender.com
-      ATENA_BENCHMARK_SCENARIOS: ${{ (inputs.scenario_set == 'full' || contains(github.event.head_commit.message || '', '[full-benchmark]')) && 'ALL' || (inputs.scenario_set == 'targeted' || contains(github.event.head_commit.message || '', '[targeted-benchmark]')) && 'G04,G10,G12,G17,G19' || 'G01,G02,G03,G04,G05,G06,G10,G11,G13,G14,G19,G20,G21,G23' }}
-      ATENA_BENCHMARK_REPEATS: ${{ inputs.repeat_count || (contains(github.event.head_commit.message || '', '[full-benchmark]') && '1' || contains(github.event.head_commit.message || '', '[targeted-benchmark]') && '1' || '2') }}
+      ATENA_BENCHMARK_BACKEND: https://atena-phase1-preview.onrender.com
+      ATENA_BENCHMARK_SCENARIOS: ${{ (contains(github.event.head_commit.message || '', '[p4-benchmark]')) && 'P4' || (inputs.scenario_set == 'full' || contains(github.event.head_commit.message || '', '[full-benchmark]')) && 'ALL' || (inputs.scenario_set == 'targeted' || contains(github.event.head_commit.message || '', '[targeted-benchmark]')) && 'G04,G10,G12,G17,G19' || 'G01,G02,G03,G04,G05,G06,G10,G11,G13,G14,G19,G20,G21,G23' }}
+      ATENA_BENCHMARK_REPEATS: ${{ inputs.repeat_count || (contains(github.event.head_commit.message || '', '[p4-benchmark]') && '1' || contains(github.event.head_commit.message || '', '[full-benchmark]') && '1' || contains(github.event.head_commit.message || '', '[targeted-benchmark]') && '1' || '2') }}
     steps:
       - name: Check out backend
         uses: actions/checkout@v4
@@ -75,7 +76,7 @@ jobs:
           if len(token) < 16:
               sys.exit("GitHub Actions secret AI_COACH_TEST_TOKEN is missing or too short.")
           request = urllib.request.Request(
-              "https://atena-ai-coach-pilot.onrender.com/coach/status",
+              "https://atena-phase1-preview.onrender.com/coach/status",
               headers={"X-Pilot-Token": token},
           )
           with urllib.request.urlopen(request, timeout=90) as response:
