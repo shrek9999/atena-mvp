@@ -1448,7 +1448,7 @@ def _build_functional_skill_audit(sessions: list[dict]) -> dict:
         },
         "metcon_power_exercise_ids": metcon_power_ids,
         "unverified_power_exercise_ids": unverified_power_ids,
-        "power_is_separate_from_metcon": True,
+        "power_is_separate_from_metcon": not metcon_power_ids,
         "complete": complete,
         "warnings_sl": warnings_sl,
         "warnings_en": warnings_en,
