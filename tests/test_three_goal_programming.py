@@ -60,8 +60,26 @@ def test_functional_goal_prioritizes_fundamental_patterns_without_generic_add_on
     assert all(item["exercise_category"] == "conditioning" for item in metcon)
     assert all(item["prescription"]["conditioning_format"] == "EMOM" for item in metcon)
 
-    # Carries and jumps can appear inside MetCon, but are not standalone power slots.
+    # Balance and coordination are short skill exposures in the preparation block,
+    # not resistance work sets. Explosive power is not inferred from MetCon.
     assert not {"balance", "coordination"} & main_patterns
+    skill_audit = plan["functional_skill_audit"]
+    assert skill_audit["balance"]["status"] == "included"
+    assert skill_audit["coordination"]["status"] == "included"
+    assert skill_audit["explosive_power"]["status"] == "not_prescribed"
+    assert skill_audit["metcon_power_exercise_ids"] == []
+    assert skill_audit["power_is_separate_from_metcon"] is True
+    assert skill_audit["complete"] is False
+    suitability = next(
+        item for item in plan["quality_gate"]["checks"]
+        if item["id"] == "movement_suitability"
+    )
+    assert suitability["status"] == "warning"
+    assert "Explosive power is not prescribed" in suitability["warning"]
+    assert all(
+        item.get("training_role") != "power"
+        for item in metcon
+    )
 
     assert all(session.get("mobility_block", {}).get("exercises") for session in plan["sessions"])
     assert all(session["exercise_count"] <= 6 for session in plan["sessions"])
