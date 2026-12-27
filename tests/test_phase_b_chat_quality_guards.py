@@ -879,3 +879,73 @@ def test_system_prompt_maps_regular_training_to_intermediate_not_automatically_a
     assert "Map regular training to intermediate by default" in prompt
     assert "Never infer advanced ability" in prompt
 
+
+
+
+def test_unanswered_safety_gate_does_not_freeze_non_prescriptive_intake():
+    from coach_routes import _coaching_guardrail_reply
+
+    messages = [
+        {"role": "user", "content": "Želim moč in mišično maso."},
+        {"role": "model", "content": "Ali imaš kakršne koli bolečine, poškodbe ali omejitve?"},
+        {"role": "user", "content": "Doma imam ročke in lahko treniram trikrat tedensko."},
+    ]
+
+    # The safety gate remains closed for prescriptions, but intake can continue.
+    assert _coaching_guardrail_reply(messages) is None
+
+
+def test_unanswered_safety_gate_still_blocks_individual_programming():
+    from coach_routes import _coaching_guardrail_reply
+
+    messages = [
+        {"role": "user", "content": "Želim moč in mišično maso."},
+        {"role": "model", "content": "Ali imaš kakršne koli bolečine, poškodbe ali omejitve?"},
+        {"role": "user", "content": "Pripravi mi individualni program za moč."},
+    ]
+
+    reply = _coaching_guardrail_reply(messages)
+
+    assert reply is not None
+    assert "preveriti varnost" in reply.casefold()
+
+
+def test_nutrition_question_is_not_blocked_by_missing_training_experience():
+    from coach_routes import _coaching_guardrail_reply
+
+    messages = [
+        {"role": "user", "content": (
+            "Rad bi izgubil nekaj telesne maščobe, vendar želim ohraniti mišice in moč. "
+            "Nimam bolečin, poškodb ali gibalnih omejitev. Doma imam ročke in lahko treniram trikrat tedensko."
+        )},
+        {"role": "model", "content": "Kakšne so tvoje dosedanje izkušnje z vadbo moči?"},
+        {"role": "user", "content": (
+            "Mi lahko podaš praktičen nasvet glede prehrane, da bom maščobo izgubljal "
+            "postopno in ohranil mišice?"
+        )},
+    ]
+
+    assert _coaching_guardrail_reply(messages) is None
+
+
+def test_missing_goal_followup_uses_exact_three_public_goal_options():
+    from coach_routes import _coaching_guardrail_reply
+
+    messages = [
+        {"role": "user", "content": (
+            "V profilu sem začetnik. Želim zahteven trening, vendar še nisem določil cilja. "
+            "Nimam bolečin, poškodb ali zdravstvenih omejitev."
+        )},
+        {"role": "model", "content": (
+            "Kaj želiš predvsem razvijati: moč in mišično maso, funkcionalnost ali izgubo maščobe?"
+        )},
+        {"role": "user", "content": "Vseeno bi rad težek trening."},
+    ]
+
+    reply = _coaching_guardrail_reply(messages)
+
+    assert reply is not None
+    assert "moč in mišično maso" in reply.casefold()
+    assert "funkcionalnost" in reply.casefold()
+    assert "zmanjšati maščobno maso" in reply.casefold()
+    assert "kondicijo ali funkcionalno pripravljenost" not in reply.casefold()
