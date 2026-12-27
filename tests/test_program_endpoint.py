@@ -22,7 +22,7 @@ def _six_pattern_decisions():
         "squat": "air_squat_counterweight",
         "hinge": "dowel_four_point",
         "horizontal_push": "incline_push_up",
-        "horizontal_pull": "scapular_coordination",
+        "horizontal_pull": "dowel_bent_over_row",
         "vertical_push": "light_overhead_press",
         "lunge": "supported_split_squat",
     }
