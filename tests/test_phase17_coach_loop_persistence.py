@@ -113,13 +113,22 @@ def test_saved_profile_programme_advances_only_patterns_with_two_quality_exposur
     monkeypatch.setattr(
         coach_routes,
         "recommend_exercise_progression",
-        lambda _sessions: [{
-            "exercise_id": "squat_goblet",
-            "pattern": "squat",
-            "decision": "add_repetitions",
-            "exposures_recorded": 2,
-            "reason": "Two controlled exposures.",
-        }],
+        lambda _sessions: [
+            {
+                "exercise_id": "squat_goblet",
+                "pattern": "squat",
+                "decision": "add_repetitions",
+                "exposures_recorded": 2,
+                "reason": "Two controlled squat exposures.",
+            },
+            {
+                "exercise_id": "romanian_deadlift",
+                "pattern": "hinge",
+                "decision": "increase_load",
+                "exposures_recorded": 2,
+                "reason": "Two controlled hinge exposures.",
+            },
+        ],
     )
     called = {}
 
@@ -135,14 +144,22 @@ def test_saved_profile_programme_advances_only_patterns_with_two_quality_exposur
     )
     assert response.status_code == 200, response.get_json()
     decisions = called["movement_decisions"]
-    assert decisions["squat"]["decision"] == "READY"
-    assert decisions["squat"]["training_phase"] == "capacity_development"
-    assert decisions["squat"]["user_report"]["status"] == "movement_controlled"
-    assert decisions["squat"]["user_report"]["movement_control"]["repeatable"] is True
-    assert set(response.get_json()["capacity_development_patterns"]) == {"squat"}
+    assert set(decisions) == set(PATTERN_DEFINITIONS)
+    ready_patterns = {
+        pattern for pattern, record in decisions.items()
+        if record["decision"] == "READY"
+    }
+    assert ready_patterns == {"squat", "hinge"}
     assert all(
-        record["training_phase"] == "movement_learning"
-        for pattern, record in decisions.items() if pattern != "squat"
+        decisions[pattern]["training_phase"] == "capacity_development"
+        and decisions[pattern]["user_report"]["status"] == "movement_controlled"
+        and decisions[pattern]["user_report"]["movement_control"]["repeatable"] is True
+        for pattern in ready_patterns
+    )
+    assert set(response.get_json()["capacity_development_patterns"]) == ready_patterns
+    assert all(
+        record["decision"] == "LEARN" and record["training_phase"] == "movement_learning"
+        for pattern, record in decisions.items() if pattern not in ready_patterns
     )
 
 

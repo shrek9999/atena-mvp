@@ -3206,6 +3206,21 @@ def coach_program():
             "unknown_patterns": unknown_patterns,
             "message": "Odločitve morajo ustrezati izbranim vzorcem v učnem napredku. Neizbrani vzorci ostanejo neocenjeni in niso vključeni v program.",
         }), 409
+    # The stateless onboarding endpoint must never accept client-asserted readiness.
+    # READY is derived server-side by the authenticated profile route only after
+    # two comparable, quality-controlled training exposures for that pattern.
+    client_ready_patterns = sorted(
+        pattern for pattern, record in movement_decisions.items()
+        if isinstance(record, dict) and record.get("decision") == "READY"
+    )
+    if client_ready_patterns:
+        return jsonify({
+            "blocked": True,
+            "assessment_required": True,
+            "missing_patterns": client_ready_patterns,
+            "invalid_report_patterns": client_ready_patterns,
+            "message": "Stanje READY določi ATENA samo na podlagi zgodovine dveh primerljivih, kakovostnih treningov. Začetni stateless zahtevek ga ne more potrditi.",
+        }), 409
     valid_report_statuses = {"selected_for_learning", "comfortable", "needs_support", "uncertain", "symptoms_reported", "not_assessed"}
     invalid_report_patterns = []
     for pattern, record in movement_decisions.items():
@@ -3240,6 +3255,18 @@ def coach_program():
             "error": "Vsak vzorec mora imeti veljavno izbiro ali poročilo o simptomih, odločitev pa mora biti skladna z njim.",
             "invalid_report_patterns": sorted(invalid_report_patterns),
         }), 400
+
+    unresolved_patterns = sorted(
+        pattern for pattern, record in movement_decisions.items()
+        if isinstance(record, dict) and record.get("decision") == "UNASSESSABLE"
+    )
+    if unresolved_patterns:
+        return jsonify({
+            "blocked": True,
+            "assessment_required": True,
+            "missing_patterns": unresolved_patterns,
+            "message": "Za vsak od šestih vzorcev mora biti pred sestavo celotnega programa na voljo varna učna ali regresijska odločitev. Neocenjene vzorce je treba najprej razjasniti.",
+        }), 409
     # A completed checklist is user-confirmed learning, never proof of technique mastery.
     for record in movement_decisions.values():
         report = record.get("user_report") if isinstance(record, dict) else None
@@ -3307,7 +3334,15 @@ def coach_program():
     except (OSError, ValueError):
         logger.exception("ATENA catalogue/program generation failed")
         return jsonify({"error": "Programa trenutno ni mogoče sestaviti iz kataloga."}), 500
-    response = {"program": result, "source": "curated_exercise_catalogue", "pilot": True}
+    response = {
+        "program": result,
+        "source": "curated_exercise_catalogue",
+        "pilot": True,
+        "movement_training_phases": {
+            pattern: record.get("training_phase")
+            for pattern, record in movement_decisions.items()
+        },
+    }
     if test_mode:
         response["test_mode"] = True
         response["test_mode_notice"] = "Synthetic movement-learning data was used for Preview programme testing only; it is not a real movement assessment and is not stored."

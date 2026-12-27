@@ -22,7 +22,7 @@ def _six_pattern_decisions():
         "squat": "air_squat_counterweight",
         "hinge": "dowel_four_point",
         "horizontal_push": "incline_push_up",
-        "horizontal_pull": "scapular_coordination",
+        "horizontal_pull": "dowel_bent_over_row",
         "vertical_push": "light_overhead_press",
         "lunge": "supported_split_squat",
     }
@@ -253,6 +253,103 @@ def test_slovene_pilot_program_endpoint_returns_two_reviewed_sessions_without_st
             assert exercise["review_status_sl"] == "reviewed", exercise["exercise_id"]
             assert exercise["cues_sl"] and exercise["warnings_sl"], exercise["exercise_id"]
             assert exercise["exercise_id"] not in {"one_arm_row", "kettlebell_one_arm_row"}
+
+
+def test_program_endpoint_rejects_client_claimed_ready_in_stateless_route(monkeypatch):
+    decisions = _six_pattern_decisions()
+    decisions["squat"]["decision"] = "READY"
+    decisions["squat"]["training_phase"] = "capacity_development"
+    response = _client(monkeypatch).post(
+        "/coach/program",
+        headers={"X-Pilot-Token": "test-only-secret"},
+        json={
+            "movement_assessment_consent": True,
+            "learning_progress": _complete_learning_progress(),
+            "movement_decisions": decisions,
+            "profile": {
+                "goal": "hypertrophy", "experience": "intermediate",
+                "equipment": ["dumbbell", "bench"], "sessions_per_week": 2,
+                "session_minutes": 60,
+            },
+        },
+    )
+    assert response.status_code == 409
+    body = response.get_json()
+    assert body["blocked"] is True
+    assert body["assessment_required"] is True
+    assert body["missing_patterns"] == ["squat"]
+    assert "two" not in body["message"].lower()  # The Slovenian explanation is returned by this endpoint.
+    assert "dveh primerljivih" in body["message"]
+
+
+def test_program_endpoint_blocks_unassessable_pattern_instead_of_silently_generating_a_partial_plan(monkeypatch):
+    decisions = _six_pattern_decisions()
+    decisions["hinge"]["decision"] = "UNASSESSABLE"
+    decisions["hinge"]["training_phase"] = "excluded"
+    decisions["hinge"]["user_report"] = {"status": "not_assessed"}
+    response = _client(monkeypatch).post(
+        "/coach/program",
+        headers={"X-Pilot-Token": "test-only-secret"},
+        json={
+            "movement_assessment_consent": True,
+            "learning_progress": _complete_learning_progress(),
+            "movement_decisions": decisions,
+            "profile": {
+                "goal": "hypertrophy", "experience": "intermediate",
+                "equipment": ["dumbbell", "bench"], "sessions_per_week": 2,
+                "session_minutes": 60,
+            },
+        },
+    )
+    assert response.status_code == 409
+    body = response.get_json()
+    assert body["blocked"] is True
+    assert body["assessment_required"] is True
+    assert body["missing_patterns"] == ["hinge"]
+    assert "neocenjene vzorce" in body["message"].lower()
+
+
+def test_program_endpoint_generates_from_independent_mixed_learn_and_regress_decisions(monkeypatch):
+    from training.movement_coaching import PATTERN_DEFINITIONS
+    from training.movement_coaching import build_movement_decision
+
+    decisions = _six_pattern_decisions()
+    decisions["lunge"] = build_movement_decision(
+        "lunge", "REGRESS",
+        equipment=["household_support", "bodyweight"],
+        selected_learning_method="supported_split_squat",
+        selected_exercise_id="supported_split_squat",
+        user_report={"status": "needs_support"},
+        decision_reason="Izpadni korak potrebuje ločeno stabilno oporo in lažjo delovno različico.",
+    )
+    decisions["lunge"]["training_phase"] = "movement_learning"
+    response = _client(monkeypatch).post(
+        "/coach/program",
+        headers={"X-Pilot-Token": "test-only-secret"},
+        json={
+            "movement_assessment_consent": True,
+            "learning_progress": _complete_learning_progress(),
+            "movement_decisions": decisions,
+            "profile": {
+                "goal": "hypertrophy", "experience": "intermediate",
+                "equipment": ["dumbbell", "bench", "household_support", "bodyweight"],
+                "sessions_per_week": 2, "session_minutes": 60,
+            },
+        },
+    )
+    assert response.status_code == 200, response.get_json()
+    body = response.get_json()
+    assert set(body["movement_training_phases"]) == set(PATTERN_DEFINITIONS)
+    assert set(body["movement_training_phases"].values()) == {"movement_learning"}
+    structured = body["program"]["movement_adaptation"]["structured_decisions"]
+    assert set(structured) == set(PATTERN_DEFINITIONS)
+    assert structured["lunge"]["decision"] == "REGRESS"
+    assert structured["lunge"]["resolved_exercise_id"] == "supported_split_squat"
+    other_decisions = {
+        pattern: structured[pattern]["decision"]
+        for pattern in PATTERN_DEFINITIONS if pattern != "lunge"
+    }
+    assert set(other_decisions.values()) == {"LEARN"}, other_decisions
 
 
 def test_program_endpoint_requires_learning_progress_before_generating_a_programme(monkeypatch):
@@ -746,7 +843,7 @@ def test_program_endpoint_rejects_self_reported_readiness_even_with_all_pattern_
             },
         },
     )
-    assert response.status_code == 400
+    assert response.status_code == 409
 
 def test_learn_decision_creates_learning_task_not_a_loaded_work_set(monkeypatch):
     from training.program import generate_program

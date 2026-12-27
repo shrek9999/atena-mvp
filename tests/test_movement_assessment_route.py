@@ -230,7 +230,7 @@ def test_program_route_never_promotes_user_checklist_to_ready(client, monkeypatc
         headers={"X-Pilot-Token": "test-only-token"},
         json=payload,
     )
-    assert response.status_code == 400
+    assert response.status_code == 409
     assert response.get_json()["invalid_report_patterns"] == ["squat"]
 
 
