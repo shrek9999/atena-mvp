@@ -1380,7 +1380,7 @@ def _build_functional_skill_audit(sessions: list[dict]) -> dict:
     warnings_en = []
     for pattern, label_sl, label_en in (
         ("balance", "ravnotežje", "balance"),
-        ("coordination", "koordinacija", "coordination"),
+        ("coordination", "koordinacijo", "coordination"),
     ):
         if not skill_sessions[pattern]:
             warnings_sl.append(
