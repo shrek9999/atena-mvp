@@ -925,7 +925,11 @@ def test_nutrition_question_is_not_blocked_by_missing_training_experience():
         )},
     ]
 
-    assert _coaching_guardrail_reply(messages) is None
+    reply = _coaching_guardrail_reply(messages)
+    assert reply is not None
+    assert "energijskim primanjkljajem" in reply
+    assert "1,5 g beljakovin" in reply
+    assert "ne individualno izračunan jedilnik" in reply
 
 
 def test_missing_goal_followup_uses_exact_three_public_goal_options():
@@ -968,3 +972,49 @@ def test_progression_gate_does_not_misread_a_recovery_check_as_a_load_recommenda
     ]
 
     assert _coaching_guardrail_reply(messages) is None
+
+
+
+def test_unanswered_safety_gate_allows_nonprescriptive_onboarding_answers():
+    from coach_routes import _coaching_guardrail_reply, _sanitize_onboarding_questions
+
+    messages = [
+        {"role": "user", "content": "Želim postati močnejši."},
+        {"role": "model", "content": "Ali imaš kakršne koli bolečine, poškodbe ali omejitve?"},
+        {"role": "user", "content": "Treniram že približno tri leta."},
+    ]
+    assert _coaching_guardrail_reply(messages) is None
+
+    next_question = "Kakšne so tvoje izkušnje z vadbo moči – si začetnik ali že redno treniraš?"
+    assert _sanitize_onboarding_questions(next_question, messages) == next_question
+
+
+def test_unanswered_safety_gate_still_blocks_individual_program_after_intake():
+    from coach_routes import _coaching_guardrail_reply
+
+    messages = [
+        {"role": "user", "content": "Želim postati močnejši."},
+        {"role": "model", "content": "Ali imaš kakršne koli bolečine, poškodbe ali omejitve?"},
+        {"role": "user", "content": "Treniram že približno tri leta."},
+        {"role": "model", "content": "Kakšno opremo imaš na voljo?"},
+        {"role": "user", "content": "Doma imam ročke. Pripravi mi individualni program."},
+    ]
+    reply = _coaching_guardrail_reply(messages)
+    assert reply is not None
+    assert "preveriti varnost" in reply.casefold()
+
+
+def test_goal_prompt_never_lists_conditioning_as_a_standalone_goal():
+    from coach_routes import _coaching_guardrail_reply
+
+    messages = [
+        {"role": "user", "content": "V profilu sem začetnik. Želim zahteven program."},
+        {"role": "model", "content": "Kaj želiš predvsem razvijati?"},
+        {"role": "user", "content": "Vseeno bi rad težek trening."},
+    ]
+    reply = _coaching_guardrail_reply(messages)
+    assert reply is not None
+    assert "moč in mišično maso" in reply.casefold()
+    assert "funkcionalnost" in reply.casefold()
+    assert "zmanjšati maščobno maso" in reply.casefold()
+    assert "kondicijo ali funkcionalno pripravljenost" not in reply.casefold()
