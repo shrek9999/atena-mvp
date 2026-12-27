@@ -30,17 +30,16 @@ METCON_MODALITIES = {
     },
     "bodyweight": {
         "label_sl": "Lastna teža",
-        "status": "implemented",
-        "implemented_ids": [
-            "air_squat", "burpee", "mountain_climber", "jumping_jacks",
-        ],
+        "status": "partial",
+        "implemented_ids": ["air_squat", "burpee", "mountain_climber"],
+        "gated_ids": ["jumping_jacks"],
         "planned": [],
     },
     "jumps": {
         "label_sl": "Skoki",
         "status": "gated",
         "implemented_ids": [],
-        "gated_ids": ["box_jump", "squat_jump", "jump_rope", "jumping_jacks"],
+        "gated_ids": ["box_jump", "squat_jump", "jump_rope"],
         "planned": [],
     },
     "loaded_dynamic": {
