@@ -3314,7 +3314,7 @@ def generate_program(
             # demonstration in the reviewed registry. Keep the rest of the
             # generator catalogue intact while refusing these specific unsafe
             # display cases until their demonstrations are confirmed.
-            unconfirmed_demo_ids = {"glute_bridge", "dumbbell_bent_over_row"}
+            unconfirmed_demo_ids = {"glute_bridge"}
             explicitly_selected_id = (
                 structured_decision.get("selected_exercise_id")
                 if structured_decision and structured_decision.get("decision") == "READY"
