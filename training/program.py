@@ -501,7 +501,7 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
             # Short beginner sessions stay full-body and repeat the fundamental
             # push/pull exposures. Loaded rowing is selected only when hinge
             # control and the exact approved reference demonstration are available.
-            strength_b = ["squat", "hinge", "horizontal_push", "horizontal_pull"]
+            strength_b = ["squat", "hip_extension", "horizontal_push", "horizontal_pull"]
         strength_c = ["squat", "hinge", "vertical_push", "vertical_pull"]
         if goal == "strength_hypertrophy" and sessions == 3:
             # The approved F2 pattern uses horizontal rowing twice weekly:
