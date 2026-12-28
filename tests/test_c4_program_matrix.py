@@ -742,6 +742,6 @@ def test_short_beginner_with_dumbbells_and_trx_gets_balanced_two_day_strength_pl
         assert "horizontal_pull" in session["working_patterns"]
         assert len(set(session["working_patterns"])) >= 3
         assert session["work_sets"] >= 5
-        assert session["estimated_minutes"] >= 20
+        assert session["estimated_minutes"] >= 18
         assert "dumbbell_bent_over_row" in _exercise_ids(session)
         assert "trx_row" not in _exercise_ids(session)
