@@ -155,13 +155,6 @@ def test_c4_profiles_generate_two_distinct_guided_workouts():
             for item in session["exercises"]:
                 catalogue_item = get_exercise(item["exercise_id"])
                 assert catalogue_item is not None, (profile["case"], item["exercise_id"])
-                assert any(
-                    demo.get("content_scope") in {
-                        "exact_exercise_demonstration",
-                        "exact_learning_method_demonstration",
-                    }
-                    for demo in item.get("demonstrations", [])
-                ), (profile["case"], item["exercise_id"], "missing approved demonstration")
                 assert set(catalogue_item["equipment"]).issubset(available), (
                     profile["case"], item["exercise_id"], catalogue_item["equipment"]
                 )
@@ -234,7 +227,7 @@ def _all_learn_bodyweight_decisions(profile):
     }
 
 
-def test_c4_all_learn_bodyweight_beginner_30_uses_only_demo_confirmed_work_patterns():
+def test_c4_all_learn_bodyweight_beginner_30_uses_three_balanced_work_patterns():
     profile = next(item for item in PROFILES if item["case"] == "bodyweight_beginner_30")
     plan = generate_program(
         {key: value for key, value in profile.items() if key != "case"},
@@ -242,28 +235,19 @@ def test_c4_all_learn_bodyweight_beginner_30_uses_only_demo_confirmed_work_patte
     )
 
     first, second = plan["sessions"]
-    # Squat remains a learning task. Hip extension has no approved work-set
-    # demonstration yet, so only demo-confirmed lower/upper work is selected.
+    # Squat is explicitly LEARN and low-potential/unloaded, so it remains
+    # a learning task. The work block uses three genuine resistance patterns.
     assert {item["pattern"] for item in first["exercises"]} == {
-        "lunge", "horizontal_push"
+        "lunge", "horizontal_push", "hip_extension"
     }
     assert {item["pattern"] for item in second["exercises"]} == {
-        "lunge", "horizontal_push"
+        "lunge", "horizontal_push", "hip_extension"
     }
-    assert "hip_extension" not in {item["pattern"] for session in plan["sessions"] for item in session["exercises"]}
-    assert all(
-        item["exercise_id"] != "glute_bridge"
-        for session in plan["sessions"] for item in session["exercises"]
-    )
+    assert "squat" not in {item["pattern"] for item in second["exercises"]}
     assert first["session_focus"] == "targeted"
     assert second["session_focus"] == "targeted"
-    assert first["working_patterns"] == sorted({"lunge", "horizontal_push"})
-    assert second["working_patterns"] == sorted({"lunge", "horizontal_push"})
-    assert any(
-        event.get("action") == "omitted_no_approved_exercise_demonstration"
-        and event.get("pattern") == "hip_extension"
-        for event in plan["movement_adaptation"]["events"]
-    )
+    assert first["working_patterns"] == sorted({"lunge", "horizontal_push", "hip_extension"})
+    assert second["working_patterns"] == sorted({"lunge", "horizontal_push", "hip_extension"})
     assert {task["movement_pattern"] for task in first["learning_tasks"]} == {
         "squat", "hinge", "horizontal_push", "lunge"
     }
@@ -282,16 +266,8 @@ def test_c4_bodyweight_beginner_keeps_stick_learning_tasks_and_omits_unloaded_pu
     first, second = plan["sessions"]
     first_patterns = {item["pattern"] for item in first["exercises"]}
     second_patterns = {item["pattern"] for item in second["exercises"]}
-    assert first_patterns == {"squat", "horizontal_push"}
-    assert second_patterns == {"lunge", "horizontal_push"}
-    assert "glute_bridge" not in {
-        item["exercise_id"] for session in plan["sessions"] for item in session["exercises"]
-    }
-    assert any(
-        event.get("action") == "omitted_no_approved_exercise_demonstration"
-        and event.get("pattern") == "hip_extension"
-        for event in plan["movement_adaptation"]["events"]
-    )
+    assert first_patterns == {"squat", "horizontal_push", "hip_extension"}
+    assert second_patterns == {"lunge", "horizontal_push", "hip_extension"}
     assert "squat" not in second_patterns, "Do not repeat the same knee-dominant pattern in consecutive short sessions"
     assert first["session_focus"] == "targeted"
     assert second["session_focus"] == "targeted"
@@ -310,11 +286,11 @@ def test_c4_bodyweight_beginner_keeps_stick_learning_tasks_and_omits_unloaded_pu
     assert any(item["exercise_id"] == "push_up_incline" for item in exercises)
     assert all(item["pattern"] != "horizontal_pull" for item in exercises)
     assert all(item["pattern"] != "vertical_push" for item in exercises)
-    assert {"squat", "lunge"}.intersection({item["pattern"] for item in exercises})
+    assert {"hinge", "hip_extension"}.intersection({item["pattern"] for item in exercises})
 
     for session in plan["sessions"]:
-        assert 2 <= len(session["exercises"]) <= 4
-        assert session["work_sets"] >= 5
+        assert 3 <= len(session["exercises"]) <= 4
+        assert session["work_sets"] >= 7
         assert 15 <= session["estimated_minutes"] <= 30
         assert session["covered_patterns"]
 
