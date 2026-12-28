@@ -708,9 +708,9 @@ def test_functional_skill_audit_discloses_missing_balance_coordination_and_power
     )
     assert audit["power_is_separate_from_metcon"] is True
     assert audit["unverified_power_exercise_ids"] == ["kettlebell_swing"]
-    assert any("koordinacija" in warning for warning in audit["warnings_sl"])
+    assert any("koordinacijo" in warning for warning in audit["warnings_sl"])
     assert any("brez ločene potrditve pripravljenosti" in warning for warning in audit["warnings_sl"])
-    assert any("eksplozivna moč" in warning for warning in audit["warnings_sl"])
+    assert any("Eksplozivna moč" in warning for warning in audit["warnings_sl"])
 
 
 def test_functional_skill_audit_counts_power_only_with_explicit_separate_readiness():
