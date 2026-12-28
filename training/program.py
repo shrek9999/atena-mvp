@@ -1637,6 +1637,12 @@ def _build_program_quality_gate(
             problems = []
             minimum_patterns = 3 if safe_horizontal_pull else 2
             minimum_sets = 5 if safe_horizontal_pull else 4
+            minimum_estimated_minutes = max(15, profile.get("session_minutes", 30) - 10)
+            if session.get("estimated_minutes", 0) < minimum_estimated_minutes:
+                problems.append(
+                    f"vadba je ocenjena na {session.get('estimated_minutes', 0)} min; za izbranih "
+                    f"{profile.get('session_minutes')} min mora smiselno uporabiti najmanj {minimum_estimated_minutes} min"
+                )
             if len(work_patterns) < minimum_patterns or work_sets < minimum_sets:
                 problems.append(
                     f"premalo glavnega dela ({len(work_patterns)} vzorci, {work_sets} serij; cilj najmanj {minimum_patterns} vzorcev in {minimum_sets} serij)"
