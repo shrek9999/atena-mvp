@@ -11,6 +11,7 @@ from training.program import (
     _is_strength_work_candidate,
     generate_program,
     ProgramValidationError,
+    _build_program_quality_gate,
 )
 
 
@@ -154,6 +155,10 @@ def test_c4_profiles_generate_two_distinct_guided_workouts():
             for item in session["exercises"]:
                 catalogue_item = get_exercise(item["exercise_id"])
                 assert catalogue_item is not None, (profile["case"], item["exercise_id"])
+                assert any(
+                    demo.get("content_scope") == "exact_exercise_demonstration"
+                    for demo in item.get("demonstrations", [])
+                ), (profile["case"], item["exercise_id"], "missing approved demonstration")
                 assert set(catalogue_item["equipment"]).issubset(available), (
                     profile["case"], item["exercise_id"], catalogue_item["equipment"]
                 )
@@ -226,7 +231,7 @@ def _all_learn_bodyweight_decisions(profile):
     }
 
 
-def test_c4_all_learn_bodyweight_beginner_30_uses_three_balanced_work_patterns():
+def test_c4_all_learn_bodyweight_beginner_30_uses_only_demo_confirmed_work_patterns():
     profile = next(item for item in PROFILES if item["case"] == "bodyweight_beginner_30")
     plan = generate_program(
         {key: value for key, value in profile.items() if key != "case"},
@@ -237,16 +242,21 @@ def test_c4_all_learn_bodyweight_beginner_30_uses_three_balanced_work_patterns()
     # Squat is explicitly LEARN and low-potential/unloaded, so it remains
     # a learning task. The work block uses three genuine resistance patterns.
     assert {item["pattern"] for item in first["exercises"]} == {
-        "lunge", "horizontal_push", "hip_extension"
+        "lunge", "horizontal_push"
     }
     assert {item["pattern"] for item in second["exercises"]} == {
-        "lunge", "horizontal_push", "hip_extension"
+        "lunge", "horizontal_push"
     }
-    assert "squat" not in {item["pattern"] for item in second["exercises"]}
+    assert "hip_extension" not in {item["pattern"] for session in plan["sessions"] for item in session["exercises"]}
     assert first["session_focus"] == "targeted"
     assert second["session_focus"] == "targeted"
-    assert first["working_patterns"] == sorted({"lunge", "horizontal_push", "hip_extension"})
-    assert second["working_patterns"] == sorted({"lunge", "horizontal_push", "hip_extension"})
+    assert first["working_patterns"] == sorted({"lunge", "horizontal_push"})
+    assert second["working_patterns"] == sorted({"lunge", "horizontal_push"})
+    assert any(
+        event.get("action") == "omitted_no_approved_exercise_demonstration"
+        and event.get("pattern") == "hip_extension"
+        for event in plan["movement_adaptation"]["events"]
+    )
     assert {task["movement_pattern"] for task in first["learning_tasks"]} == {
         "squat", "hinge", "horizontal_push", "lunge"
     }
@@ -265,8 +275,16 @@ def test_c4_bodyweight_beginner_keeps_stick_learning_tasks_and_omits_unloaded_pu
     first, second = plan["sessions"]
     first_patterns = {item["pattern"] for item in first["exercises"]}
     second_patterns = {item["pattern"] for item in second["exercises"]}
-    assert first_patterns == {"squat", "horizontal_push", "hip_extension"}
-    assert second_patterns == {"lunge", "horizontal_push", "hip_extension"}
+    assert first_patterns == {"squat", "horizontal_push"}
+    assert second_patterns == {"lunge", "horizontal_push"}
+    assert "glute_bridge" not in {
+        item["exercise_id"] for session in plan["sessions"] for item in session["exercises"]
+    }
+    assert any(
+        event.get("action") == "omitted_no_approved_exercise_demonstration"
+        and event.get("pattern") == "hip_extension"
+        for event in plan["movement_adaptation"]["events"]
+    )
     assert "squat" not in second_patterns, "Do not repeat the same knee-dominant pattern in consecutive short sessions"
     assert first["session_focus"] == "targeted"
     assert second["session_focus"] == "targeted"
@@ -285,11 +303,11 @@ def test_c4_bodyweight_beginner_keeps_stick_learning_tasks_and_omits_unloaded_pu
     assert any(item["exercise_id"] == "push_up_incline" for item in exercises)
     assert all(item["pattern"] != "horizontal_pull" for item in exercises)
     assert all(item["pattern"] != "vertical_push" for item in exercises)
-    assert {"hinge", "hip_extension"}.intersection({item["pattern"] for item in exercises})
+    assert {"squat", "lunge"}.intersection({item["pattern"] for item in exercises})
 
     for session in plan["sessions"]:
-        assert 3 <= len(session["exercises"]) <= 4
-        assert session["work_sets"] >= 7
+        assert 2 <= len(session["exercises"]) <= 4
+        assert session["work_sets"] >= 5
         assert 15 <= session["estimated_minutes"] <= 30
         assert session["covered_patterns"]
 
@@ -650,3 +668,53 @@ def test_c4_bodyweight_beginner_45_uses_band_row_and_assisted_pullup_when_user_c
         event.get("action") == "coach_prompt_pull_options"
         for event in plan["movement_adaptation"]["events"]
     )
+
+
+def test_c4_quality_gate_blocks_a_single_pattern_resistance_session():
+    def exercise(exercise_id, pattern):
+        return {
+            "exercise_id": exercise_id,
+            "pattern": pattern,
+            "program_component": "resistance",
+            "training_role": "main",
+            "prescription": {"sets": 2, "rir": 3, "tempo_description": "Nadzorovan tempo."},
+            "review_status_sl": "reviewed",
+            "technique_review_status": "reviewed",
+            "safety_review_status": "reviewed",
+            "guidance_review": {"sl": {"status": "reviewed"}},
+            "execution_instructions_sl": "Izvedi nadzorovano.",
+            "range_of_motion_sl": "Uporabi nadzorovano amplitudo.",
+            "demonstrations": [{
+                "content_scope": "exact_exercise_demonstration",
+                "source_url": "https://example.com/demo",
+                "embed_url": "https://example.com/embed",
+            }],
+            "coaching_logic": {"regress_when": "Ob izgubi nadzora.", "progress_when": "Po dveh uspešnih izpostavitvah."},
+        }
+
+    push_only = exercise("push_up_incline", "horizontal_push")
+    lunge = exercise("reverse_lunge", "lunge")
+    second_push = exercise("push_up", "horizontal_push")
+    sessions = [
+        {
+            "session": 1, "available_minutes": 30, "estimated_minutes": 15,
+            "working_patterns": ["horizontal_push"], "covered_patterns": ["horizontal_push"],
+            "exercises": [push_only],
+        },
+        {
+            "session": 2, "available_minutes": 30, "estimated_minutes": 20,
+            "working_patterns": ["lunge", "horizontal_push"],
+            "covered_patterns": ["lunge", "horizontal_push"],
+            "exercises": [lunge, second_push],
+        },
+    ]
+    result = _build_program_quality_gate(
+        {"sessions_per_week": 2, "session_minutes": 30},
+        sessions,
+        [push_only, lunge, second_push],
+        {"per_session": [{}, {}], "between_session_recovery": [{"overlap_level": "low"}]},
+        set(), set(), [], "strength_hypertrophy", "sl",
+    )
+    assert result["can_display"] is False
+    assert "pattern_coverage" in result["blocking_checks"]
+    assert any("vsaj en spodnji in en zgornji vzorec" in detail for check in result["checks"] if check["id"] == "pattern_coverage" for detail in check["details"])
