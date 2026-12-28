@@ -180,11 +180,22 @@ def _exercise_demonstrations(
         }
         if uses_reference:
             demonstration["reference_exercise_id"] = demonstration_reference_id
-            demonstration["reference_note_en"] = (
-                "This video shows the base split squat. Use light hand support as described for this variation."
+            reference_notes = {
+                "supported_split_squat": {
+                    "en": "This video shows the base split squat. Use light hand support as described for this variation.",
+                    "sl": "Videoposnetek prikazuje osnovni izpadni počep na mestu. Pri tej različici se rahlo oprimi stabilne opore.",
+                },
+                "dumbbell_bent_over_row": {
+                    "en": "This video shows the bent-over row with a barbell. The prescribed variation uses a matched pair of dumbbells; keep the same hip hinge, neutral spine and controlled elbow path.",
+                    "sl": "Videoposnetek prikazuje veslanje z drogom v predklonu. Predpisana različica uporablja par ročk; ohrani enak predklon, nevtralno hrbtenico in nadzorovano pot komolcev.",
+                },
+            }
+            note = reference_notes.get(exercise_id, {})
+            demonstration["reference_note_en"] = note.get(
+                "en", "This video shows the base movement variation; follow the exercise-specific instructions for the prescribed variation."
             )
-            demonstration["reference_note_sl"] = (
-                "Videoposnetek prikazuje osnovni izpadni počep na mestu. Pri tej različici se rahlo oprimi stabilne opore."
+            demonstration["reference_note_sl"] = note.get(
+                "sl", "Videoposnetek prikazuje osnovno različico giba; za predpisano različico upoštevaj navodila za vajo."
             )
         demonstrations.append(demonstration)
     return demonstrations
@@ -486,6 +497,11 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
             # longer sessions distribute squat and lunge work across the week.
             strength_a = ["squat", "hinge", "lunge", "horizontal_push", "horizontal_pull"]
         strength_b = ["lunge", "hip_extension", "vertical_push", "vertical_pull"]
+        if goal == "strength_hypertrophy" and experience == "beginner" and session_minutes <= 30 and sessions == 2:
+            # Short beginner sessions stay full-body and repeat the fundamental
+            # push/pull exposures. Loaded rowing is selected only when hinge
+            # control and the exact approved reference demonstration are available.
+            strength_b = ["lunge", "hinge", "horizontal_push", "horizontal_pull"]
         strength_c = ["squat", "hinge", "vertical_push", "vertical_pull"]
         if goal == "strength_hypertrophy" and sessions == 3:
             # The approved F2 pattern uses horizontal rowing twice weekly:
@@ -1619,9 +1635,11 @@ def _build_program_quality_gate(
             work_patterns = {item.get("pattern") for item in main_items}
             work_sets = sum((item.get("prescription") or {}).get("sets", 0) for item in main_items)
             problems = []
-            if len(work_patterns) < 3 or work_sets < 5:
+            minimum_patterns = 3 if safe_horizontal_pull else 2
+            minimum_sets = 5 if safe_horizontal_pull else 4
+            if len(work_patterns) < minimum_patterns or work_sets < minimum_sets:
                 problems.append(
-                    f"premalo glavnega dela ({len(work_patterns)} vzorci, {work_sets} serij; cilj najmanj 3 vzorci in 5 serij)"
+                    f"premalo glavnega dela ({len(work_patterns)} vzorci, {work_sets} serij; cilj najmanj {minimum_patterns} vzorcev in {minimum_sets} serij)"
                 )
             if safe_horizontal_pull and "horizontal_pull" not in work_patterns:
                 problems.append("manjka horizontalni priteg kljub potrjeni varni opremi")
@@ -3151,20 +3169,6 @@ def generate_program(
                     continue
 
             if planning_goal in STRENGTH_RESISTANCE_GOALS and pattern in STRENGTH_RESISTANCE_PATTERNS:
-                explicitly_selected_id = (
-                    structured_decision.get("selected_exercise_id")
-                    if structured_decision and structured_decision.get("decision") == "READY"
-                    else None
-                )
-                if explicitly_selected_id:
-                    selected_reference = next(
-                        (item for item in candidates if item.get("id") == explicitly_selected_id),
-                        None,
-                    )
-                    if selected_reference is not None and not _has_approved_exercise_demonstration(selected_reference):
-                        raise ProgramValidationError(
-                            f"Za izbrano vajo {explicitly_selected_id} še ni potrjene natančne demonstracije."
-                        )
                 candidates_before_demo = list(candidates)
                 candidates = [
                     item for item in candidates
@@ -3177,9 +3181,15 @@ def generate_program(
                         "tasks": affected_tasks,
                         "action": "omitted_no_approved_exercise_demonstration",
                         "message": (
-                            f"Vzorec {pattern} je izpuščen, ker zanj trenutno ni potrjene natančne "
-                            "demonstracije izbrane delovne vaje. ATENA ne bo prikazala nepreverjenega videa "
-                            "ali ga nadomestila z drugo vajo."
+                            "TRX je potrjen, vendar za veslanje na TRX-u še ni potrjene natančne demonstracije. "
+                            "Veslanja z ročkama ATENA ne bo predpisala, dokler predklon ni obvladan in je "
+                            "ustrezna različica potrjena; nepreverjenega videa ne bo uporabila."
+                            if pattern == "horizontal_pull" and "suspension_trainer" in p["equipment"]
+                            else (
+                                f"Vzorec {pattern} je izpuščen, ker zanj trenutno ni potrjene natančne "
+                                "demonstracije izbrane delovne vaje. ATENA ne bo prikazala nepreverjenega videa "
+                                "ali ga nadomestila z drugo vajo."
+                            )
                         ),
                     })
                     continue
