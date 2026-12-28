@@ -737,7 +737,7 @@ def test_short_beginner_with_dumbbells_and_trx_gets_balanced_two_day_strength_pl
 
     plan = generate_program(profile, movement_decisions=decisions, language="sl")
     assert plan["quality_gate"]["can_display"] is True
-    assert plan["quality_gate"]["complete"] is True
+    assert plan["quality_gate"]["complete"] is True, plan["quality_gate"]
     for session in plan["sessions"]:
         assert "horizontal_pull" in session["working_patterns"]
         assert len(set(session["working_patterns"])) >= 3
