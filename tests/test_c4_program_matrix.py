@@ -11,6 +11,7 @@ from training.program import (
     _is_strength_work_candidate,
     generate_program,
     ProgramValidationError,
+    ProgramSafetyBlock,
     _build_program_quality_gate,
     _has_approved_exercise_demonstration,
 )
@@ -711,3 +712,28 @@ def test_c4_glute_bridge_is_not_a_work_candidate_without_approved_demo():
     bridge = get_exercise("glute_bridge")
     assert bridge is not None
     assert _has_approved_exercise_demonstration(bridge) is False
+
+
+def test_short_beginner_with_confirmed_trx_is_blocked_if_no_exact_work_demo_exists():
+    profile = {
+        "goal": "strength_hypertrophy",
+        "experience": "beginner",
+        "equipment": [
+            "bodyweight", "household_support", "dumbbell", "two_implements",
+            "suspension_trainer",
+        ],
+        "sessions_per_week": 2,
+        "session_minutes": 30,
+    }
+    decisions = _movement_decisions({
+        **profile,
+        "case": "equipped_trx_beginner_30",
+    })
+
+    trx_row = get_exercise("trx_row")
+    assert trx_row is not None
+    assert not _has_approved_exercise_demonstration(trx_row), (
+        "TRX row must not be prescribed until its exact demonstration is approved."
+    )
+    with pytest.raises(ProgramSafetyBlock, match="short_session_workload"):
+        generate_program(profile, movement_decisions=decisions)
