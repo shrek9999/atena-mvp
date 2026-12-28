@@ -1595,6 +1595,50 @@ def _build_program_quality_gate(
             )
         ))
 
+    # Short beginner strength sessions must be real, balanced resistance sessions.
+    # A two-exercise / 10–15 minute output is not presented as a completed 30-minute plan.
+    short_beginner_strength = (
+        profile.get("experience") == "beginner"
+        and profile.get("session_minutes", 0) <= 30
+        and planning_goal in STRENGTH_RESISTANCE_GOALS
+    )
+    if short_beginner_strength:
+        short_session_issues = []
+        available = set(profile.get("equipment", []))
+        safe_horizontal_pull = bool(
+            {"barbell", "suspension_trainer", "gymnastic_rings"} & available
+            or ("two_implements" in available and bool({"dumbbell", "kettlebell"} & available))
+            or {"resistance_band", "anchor_point"}.issubset(available)
+        )
+        for session in sessions:
+            main_items = [
+                item for item in session.get("exercises", [])
+                if item.get("program_component") == "resistance"
+                and item.get("training_role") == "main"
+            ]
+            work_patterns = {item.get("pattern") for item in main_items}
+            work_sets = sum((item.get("prescription") or {}).get("sets", 0) for item in main_items)
+            problems = []
+            if len(work_patterns) < 3 or work_sets < 5:
+                problems.append(
+                    f"premalo glavnega dela ({len(work_patterns)} vzorci, {work_sets} serij; cilj najmanj 3 vzorci in 5 serij)"
+                )
+            if safe_horizontal_pull and "horizontal_pull" not in work_patterns:
+                problems.append("manjka horizontalni priteg kljub potrjeni varni opremi")
+            if problems:
+                short_session_issues.append(
+                    f"vadba {session.get('session')}: " + "; ".join(problems)
+                )
+        add(
+            "short_session_workload",
+            "Polnovrednost 30-minutne vadbe za začetnika",
+            not short_session_issues,
+            details=(
+                ["Vsaka kratka vadba vsebuje najmanj tri glavne gibalne vzorce in pet delovnih serij; varna možnost pritega je vključena, kadar je potrjena."]
+                if not short_session_issues else short_session_issues
+            ),
+        )
+
     # 4. Volume and intensity. v2.1 bands inform the review but are not rigid quotas.
     invalid_doses = []
     for item in exercises:
@@ -3102,6 +3146,40 @@ def generate_program(
                             "ustrezen potencial obremenitve in bila izvedljiva z razpoložljivo opremo. "
                             "ATENA sklopa ne bo zapolnila z učno, ravnotežno, stabilizacijsko, "
                             "mobilnostno ali drugo neustrezno vajo."
+                        ),
+                    })
+                    continue
+
+            if planning_goal in STRENGTH_RESISTANCE_GOALS and pattern in STRENGTH_RESISTANCE_PATTERNS:
+                explicitly_selected_id = (
+                    structured_decision.get("selected_exercise_id")
+                    if structured_decision and structured_decision.get("decision") == "READY"
+                    else None
+                )
+                if explicitly_selected_id:
+                    selected_reference = next(
+                        (item for item in candidates if item.get("id") == explicitly_selected_id),
+                        None,
+                    )
+                    if selected_reference is not None and not _has_approved_exercise_demonstration(selected_reference):
+                        raise ProgramValidationError(
+                            f"Za izbrano vajo {explicitly_selected_id} še ni potrjene natančne demonstracije."
+                        )
+                candidates_before_demo = list(candidates)
+                candidates = [
+                    item for item in candidates
+                    if _has_approved_exercise_demonstration(item)
+                ]
+                if candidates_before_demo and not candidates:
+                    missing_patterns.add(pattern)
+                    movement_adaptation_events.append({
+                        "pattern": pattern,
+                        "tasks": affected_tasks,
+                        "action": "omitted_no_approved_exercise_demonstration",
+                        "message": (
+                            f"Vzorec {pattern} je izpuščen, ker zanj trenutno ni potrjene natančne "
+                            "demonstracije izbrane delovne vaje. ATENA ne bo prikazala nepreverjenega videa "
+                            "ali ga nadomestila z drugo vajo."
                         ),
                     })
                     continue
