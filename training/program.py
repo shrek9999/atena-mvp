@@ -497,11 +497,6 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
             # longer sessions distribute squat and lunge work across the week.
             strength_a = ["squat", "hinge", "lunge", "horizontal_push", "horizontal_pull"]
         strength_b = ["lunge", "hip_extension", "vertical_push", "vertical_pull"]
-        if goal == "strength_hypertrophy" and experience == "beginner" and session_minutes <= 30 and sessions == 2:
-            # Short beginner sessions stay full-body and repeat the fundamental
-            # push/pull exposures. Loaded rowing is selected only when hinge
-            # control and the exact approved reference demonstration are available.
-            strength_b = ["squat", "lunge", "horizontal_push", "horizontal_pull"]
         strength_c = ["squat", "hinge", "vertical_push", "vertical_pull"]
         if goal == "strength_hypertrophy" and sessions == 3:
             # The approved F2 pattern uses horizontal rowing twice weekly:
@@ -2643,6 +2638,20 @@ def generate_program(
             or ("two_implements" in equipment_set and bool({"dumbbell", "kettlebell"} & equipment_set))
             or {"resistance_band", "anchor_point"}.issubset(equipment_set)
         )
+        if (
+            planning_goal == "strength_hypertrophy"
+            and p["experience"] == "beginner"
+            and p["session_minutes"] <= 30
+            and p["sessions_per_week"] == 2
+            and session_index == 1
+            and has_safe_horizontal_pull_setup
+            and movement_decisions_by_pattern.get("hinge", {}).get("decision") == "READY"
+            and movement_decisions_by_pattern.get("horizontal_pull", {}).get("decision") == "READY"
+        ):
+            # For the confirmed dumbbell-pair + TRX profile, keep the second
+            # session full-body and repeat the approved row. Do not apply this
+            # override to bodyweight-only or learning-only profiles.
+            patterns = ["squat", "lunge", "horizontal_push", "horizontal_pull"]
         if (
             planning_goal in {"strength", "hypertrophy", "strength_hypertrophy", "fat_loss"}
             and no_external_hinge_load
