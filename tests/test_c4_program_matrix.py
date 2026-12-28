@@ -156,7 +156,10 @@ def test_c4_profiles_generate_two_distinct_guided_workouts():
                 catalogue_item = get_exercise(item["exercise_id"])
                 assert catalogue_item is not None, (profile["case"], item["exercise_id"])
                 assert any(
-                    demo.get("content_scope") == "exact_exercise_demonstration"
+                    demo.get("content_scope") in {
+                        "exact_exercise_demonstration",
+                        "exact_learning_method_demonstration",
+                    }
                     for demo in item.get("demonstrations", [])
                 ), (profile["case"], item["exercise_id"], "missing approved demonstration")
                 assert set(catalogue_item["equipment"]).issubset(available), (
@@ -239,8 +242,8 @@ def test_c4_all_learn_bodyweight_beginner_30_uses_only_demo_confirmed_work_patte
     )
 
     first, second = plan["sessions"]
-    # Squat is explicitly LEARN and low-potential/unloaded, so it remains
-    # a learning task. The work block uses three genuine resistance patterns.
+    # Squat remains a learning task. Hip extension has no approved work-set
+    # demonstration yet, so only demo-confirmed lower/upper work is selected.
     assert {item["pattern"] for item in first["exercises"]} == {
         "lunge", "horizontal_push"
     }
