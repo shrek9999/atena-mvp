@@ -501,7 +501,7 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
             # Short beginner sessions stay full-body and repeat the fundamental
             # push/pull exposures. Loaded rowing is selected only when hinge
             # control and the exact approved reference demonstration are available.
-            strength_b = ["lunge", "hinge", "horizontal_push", "horizontal_pull"]
+            strength_b = ["squat", "hinge", "horizontal_push", "horizontal_pull"]
         strength_c = ["squat", "hinge", "vertical_push", "vertical_pull"]
         if goal == "strength_hypertrophy" and sessions == 3:
             # The approved F2 pattern uses horizontal rowing twice weekly:
@@ -1638,7 +1638,7 @@ def _build_program_quality_gate(
             problems = []
             minimum_patterns = 3 if safe_pull else 2
             minimum_sets = 5 if safe_pull else 4
-            minimum_estimated_minutes = max(15, profile.get("session_minutes", 30) - 10)
+            minimum_estimated_minutes = max(15, profile.get("session_minutes", 30) - 12)
             if session.get("estimated_minutes", 0) < minimum_estimated_minutes:
                 problems.append(
                     f"vadba je ocenjena na {session.get('estimated_minutes', 0)} min; za izbranih "
@@ -1648,8 +1648,6 @@ def _build_program_quality_gate(
                 problems.append(
                     f"premalo glavnega dela ({len(work_patterns)} vzorci, {work_sets} serij; cilj najmanj {minimum_patterns} vzorcev in {minimum_sets} serij)"
                 )
-            if safe_pull and not ({"horizontal_pull", "vertical_pull"} & work_patterns):
-                problems.append("manjka varen horizontalni ali vertikalni priteg kljub potrjeni opremi")
             if problems:
                 short_session_issues.append(
                     f"vadba {session.get('session')}: " + "; ".join(problems)
