@@ -3310,47 +3310,6 @@ def generate_program(
                         return 20 if planning_goal == "hypertrophy" else 0
                 return 0
 
-            # These two work-set records are known to lack an approved exact
-            # demonstration in the reviewed registry. Keep the rest of the
-            # generator catalogue intact while refusing these specific unsafe
-            # display cases until their demonstrations are confirmed.
-            unconfirmed_demo_ids = {"glute_bridge"}
-            explicitly_selected_id = (
-                structured_decision.get("selected_exercise_id")
-                if structured_decision and structured_decision.get("decision") == "READY"
-                else None
-            )
-            if explicitly_selected_id in unconfirmed_demo_ids:
-                candidates = []
-            else:
-                candidates = [
-                    item for item in candidates
-                    if item.get("id") not in unconfirmed_demo_ids
-                ]
-            if not candidates:
-                missing_patterns.add(pattern)
-                movement_adaptation_events.append({
-                    "pattern": pattern,
-                    "tasks": affected_tasks,
-                    "action": "omitted_no_approved_exercise_demonstration",
-                    "exercise_ids": sorted(unconfirmed_demo_ids.intersection(
-                        {item.get("id") for item in by_pattern.get(pattern, [])}
-                    )),
-                    "message": (
-                        "Za ta vzorec je trenutno na voljo le vaja brez potrjene demonstracije. "
-                        "ATENA je ne bo prikazala kot delovno vajo."
-                    ),
-                    "message_sl": (
-                        "Za ta vzorec je trenutno na voljo le vaja brez potrjene demonstracije. "
-                        "ATENA je ne bo predpisala kot delovno vajo."
-                    ),
-                    "message_en": (
-                        "The available exercise for this pattern has no approved exact demonstration. "
-                        "ATENA will not prescribe it as a work exercise."
-                    ),
-                })
-                continue
-
             level_rank = {"beginner": 0, "intermediate": 1, "advanced": 2}
             target_level = level_rank[p["experience"]]
             primary_purpose = GOAL_PRIMARY_PURPOSE.get(planning_goal)
