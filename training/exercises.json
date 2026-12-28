@@ -4518,7 +4518,8 @@
       "Uporabi par ročk ali kettlebellov; uteži naj visita pod rameni.",
       "Komolce potegni nazaj ob trupu, nato uteži nadzorovano spusti.",
       "Trup in medenica naj ostaneta stabilna; zagona ne ustvarjaj z ledvenim delom."
-    ]
+    ],
+    "demonstration_reference_id": "barbell_bent_over_row"
   },
   {
     "id": "band_lat_pulldown",
