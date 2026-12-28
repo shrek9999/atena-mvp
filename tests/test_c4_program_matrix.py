@@ -370,7 +370,8 @@ def test_two_kettlebell_beginner_without_approved_row_demo_gets_safe_pull_prompt
     ]
     assert horizontal_pull_work == []
     assert any(
-        event["action"] == "coach_prompt_pull_options"
+        event["action"] == "omitted_no_approved_exercise_demonstration"
+        and event.get("pattern") == "horizontal_pull"
         for event in plan["movement_adaptation"]["events"]
     )
 
@@ -709,3 +710,9 @@ def test_c4_quality_gate_warns_on_a_single_pattern_resistance_session():
         assert check["blocking"] is False, goal
         assert check["status"] == "warning", goal
         assert "samo en glavni delovni vzorec" in check["warning"], goal
+
+
+def test_c4_glute_bridge_is_not_a_work_candidate_without_approved_demo():
+    bridge = get_exercise("glute_bridge")
+    assert bridge is not None
+    assert _has_approved_exercise_demonstration(bridge) is False
