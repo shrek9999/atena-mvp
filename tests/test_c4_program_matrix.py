@@ -727,7 +727,7 @@ def test_short_beginner_with_confirmed_trx_is_blocked_if_no_exact_work_demo_exis
     }
     decisions = _movement_decisions({
         **profile,
-        "case": "equipped_trx_beginner_30",
+        "case": "kettlebell_beginner_45",
     })
 
     trx_row = get_exercise("trx_row")
