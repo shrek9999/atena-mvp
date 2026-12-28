@@ -1388,25 +1388,28 @@ def _build_functional_skill_audit(sessions: list[dict]) -> dict:
 
     warnings_sl = []
     warnings_en = []
-    for pattern, label_sl, label_en in (
-        ("balance", "ravnotežje", "balance"),
-        ("coordination", "koordinacijo", "coordination"),
-    ):
-        if not skill_sessions[pattern]:
-            warnings_sl.append(
-                f"V programu ni vključene potrjene vaje za {label_sl}; ATENA tega ne nadomesti z ugibanjem."
-            )
-            warnings_en.append(
-                f"No reviewed {label_en} exercise is included; ATENA does not invent a substitute."
-            )
-    if not standalone_power_sessions:
+    missing_skills_sl = [
+        label for pattern, label in (("balance", "ravnotežje"), ("coordination", "koordinacija"))
+        if not skill_sessions[pattern]
+    ]
+    missing_skills_en = [
+        label for pattern, label in (("balance", "balance"), ("coordination", "coordination"))
+        if not skill_sessions[pattern]
+    ]
+    if missing_skills_sl or not standalone_power_sessions:
+        parts_sl = []
+        parts_en = []
+        if missing_skills_sl:
+            parts_sl.append("ni vključeno potrjeno " + " in ".join(missing_skills_sl))
+            parts_en.append("no approved " + " and ".join(missing_skills_en) + " work is included")
+        if not standalone_power_sessions:
+            parts_sl.append("eksplozivna moč čaka na ločeno oceno pripravljenosti za hitro izvedbo in pristanek")
+            parts_en.append("explosive power awaits a separate rapid-force and landing-readiness assessment")
         warnings_sl.append(
-            "Eksplozivna moč ni vključena: ločena ocena pripravljenosti za hitro izvedbo in pristanek še ni vzpostavljena. "
-            "Šest osnovnih gibalnih vzorcev ali MetCon sama po sebi tega ne potrdita."
+            "Omejitve funkcionalnega razvoja: " + "; ".join(parts_sl) + "."
         )
         warnings_en.append(
-            "Explosive power is not prescribed because a separate readiness assessment for rapid force production "
-            "and landing control is not yet available. The six foundational patterns or MetCon alone do not establish it."
+            "Functional-development limitations: " + "; ".join(parts_en) + "."
         )
     if metcon_power_ids:
         warnings_sl.append(
