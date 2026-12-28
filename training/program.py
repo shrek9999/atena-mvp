@@ -134,6 +134,16 @@ def _learning_task_videos(pattern: str, method_id: str | None, exercise_id: str 
     ]
     return generic
 
+def _has_approved_exercise_demonstration(exercise: dict) -> bool:
+    """A work-set exercise is eligible only with its own approved, exact demo."""
+    if not isinstance(exercise, dict) or not isinstance(exercise.get("id"), str):
+        return False
+    return bool(_exercise_demonstrations(
+        exercise["id"],
+        exercise.get("demonstration_reference_id"),
+    ))
+
+
 def _exercise_demonstrations(
     exercise_id: str,
     demonstration_reference_id: str | None = None,
@@ -2689,6 +2699,54 @@ def generate_program(
                 mobility_candidates[(start + offset) % len(mobility_candidates)]
                 for offset in range(min(2 if p["session_minutes"] > 30 else 1, len(mobility_candidates)))
             ]
+            # Do not prescribe an exercise as work unless its exact video is
+            # approved and publishable. A missing video is a catalogue gap, not
+            # permission to improvise or show a generic demonstration.
+            explicitly_selected_id = (
+                structured_decision.get("selected_exercise_id")
+                if structured_decision and structured_decision.get("decision") == "READY"
+                else None
+            )
+            approved_demo_candidates = [
+                item for item in candidates
+                if _has_approved_exercise_demonstration(item)
+            ]
+            if explicitly_selected_id and not any(
+                item.get("id") == explicitly_selected_id for item in approved_demo_candidates
+            ):
+                raise ProgramValidationError(
+                    f"Za izbrano vajo {explicitly_selected_id} še ni potrjene natančne demonstracije. "
+                    "ATENA je ne bo predpisala kot delovno vajo."
+                )
+            if len(approved_demo_candidates) != len(candidates):
+                unavailable_demo_ids = sorted({
+                    item.get("id", "unknown")
+                    for item in candidates
+                    if not _has_approved_exercise_demonstration(item)
+                })
+                if not approved_demo_candidates:
+                    missing_patterns.add(pattern)
+                    movement_adaptation_events.append({
+                        "pattern": pattern,
+                        "tasks": affected_tasks,
+                        "action": "omitted_no_approved_exercise_demonstration",
+                        "exercise_ids": unavailable_demo_ids,
+                        "message": (
+                            "Za ta vzorec trenutno ni ustrezne delovne vaje s potrjeno demonstracijo. "
+                            "ATENA vzorca ne bo zapolnila z nepotrjenim videom."
+                        ),
+                        "message_sl": (
+                            "Za ta vzorec trenutno ni delovne vaje s potrjeno demonstracijo. "
+                            "ATENA ga ne bo zapolnila z nepotrjenim videom."
+                        ),
+                        "message_en": (
+                            "No suitable work-set exercise with an approved exact demonstration is available for this pattern. "
+                            "ATENA will not fill the slot with an unapproved video."
+                        ),
+                    })
+                    continue
+            candidates = approved_demo_candidates
+
             level_rank = {"beginner": 0, "intermediate": 1, "advanced": 2}
             target_level = level_rank[p["experience"]]
             preferred_skill_pattern = "balance" if session_index % 2 == 0 else "coordination"
