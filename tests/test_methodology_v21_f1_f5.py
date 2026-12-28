@@ -5,9 +5,9 @@ generator. They do not call a model, external service, database, or paid API.
 """
 import pytest
 
-from training.catalogue import get_exercises, load_catalogue
+from training.catalogue import get_exercise, get_exercises, load_catalogue
 from training.movement_coaching import build_movement_decision
-from training.program import generate_program
+from training.program import _has_approved_exercise_demonstration, generate_program
 
 
 def _ready_decisions(equipment, horizontal_pull_exercise_id):
@@ -93,6 +93,11 @@ def test_v21_f1_f5_generated_programs_pass_core_safety_and_structure(
         _ready_decisions(profile["equipment"], horizontal_pull_id)
         if has_ready_screen else None
     )
+    if horizontal_pull_id == "dumbbell_bent_over_row":
+        row = get_exercise("dumbbell_bent_over_row")
+        assert row is not None
+        assert row.get("demonstration_reference_id") == "barbell_bent_over_row"
+        assert _has_approved_exercise_demonstration(row) is True
     plan = generate_program(profile, movement_decisions=movement_decisions, language="sl")
 
     assert len(plan["sessions"]) == profile["sessions_per_week"]
