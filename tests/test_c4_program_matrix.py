@@ -251,6 +251,10 @@ def test_c4_all_learn_bodyweight_beginner_30_uses_only_demo_confirmed_work_patte
         "lunge", "horizontal_push"
     }
     assert "hip_extension" not in {item["pattern"] for session in plan["sessions"] for item in session["exercises"]}
+    assert all(
+        item["exercise_id"] != "glute_bridge"
+        for session in plan["sessions"] for item in session["exercises"]
+    )
     assert first["session_focus"] == "targeted"
     assert second["session_focus"] == "targeted"
     assert first["working_patterns"] == sorted({"lunge", "horizontal_push"})
