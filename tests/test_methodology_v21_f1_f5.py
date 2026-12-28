@@ -48,14 +48,14 @@ PROFILES = [
             "goal": "functional", "experience": "beginner", "sessions_per_week": 2,
             "session_minutes": 30, "equipment": ["bodyweight", "dumbbell", "two_implements"],
         },
-        "dumbbell_bent_over_row", True, id="F1-beginner-functional-pair-dumbbells",
+        None, True, id="F1-beginner-functional-pair-dumbbells-no-approved-row-demo",
     ),
     pytest.param(
         {
             "goal": "strength_hypertrophy", "experience": "intermediate", "sessions_per_week": 3,
             "session_minutes": 45, "equipment": ["bodyweight", "dumbbell", "kettlebell", "two_implements"],
         },
-        "dumbbell_bent_over_row", True, id="F2-regular-strength-mass-dumbbell-kettlebell",
+        None, True, id="F2-regular-strength-mass-dumbbell-kettlebell-no-approved-row-demo",
     ),
     pytest.param(
         {
@@ -150,7 +150,14 @@ def test_v21_f1_f5_generated_programs_pass_core_safety_and_structure(
     else:
         assert all(item["pattern"] != "horizontal_pull" for item in all_exercises)
         events = (plan.get("movement_adaptation") or {}).get("events", [])
-        assert any(event.get("action") == "coach_prompt_pull_options" for event in events)
+        assert any(
+            event.get("action") in {
+                "coach_prompt_pull_options",
+                "omitted_no_approved_exercise_demonstration",
+            }
+            and event.get("pattern", "horizontal_pull") == "horizontal_pull"
+            for event in events
+        )
 
     if profile["goal"] == "functional":
         assert any(
