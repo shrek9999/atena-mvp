@@ -189,6 +189,10 @@ def _exercise_demonstrations(
                     "en": "This video shows the bent-over row with a barbell. The prescribed variation uses a matched pair of dumbbells; keep the same hip hinge, neutral spine and controlled elbow path.",
                     "sl": "Videoposnetek prikazuje veslanje z drogom v predklonu. Predpisana različica uporablja par ročk; ohrani enak predklon, nevtralno hrbtenico in nadzorovano pot komolcev.",
                 },
+                "trx_row": {
+                    "en": "This is the shared inverted-row demonstration. The movement may be performed with a properly installed suspension trainer, gymnastic rings or a securely fixed low bar. Follow the setup-specific safety instructions and keep the body aligned.",
+                    "sl": "To je skupna demonstracija inverted row. Gib lahko izvajaš na pravilno nameščenem TRX-u, gimnastičnih krogih ali varno pritrjenem nizkem drogu. Upoštevaj navodila za konkretno postavitev in ohrani telo v enotni liniji.",
+                },
             }
             note = reference_notes.get(exercise_id, {})
             demonstration["reference_note_en"] = note.get(
@@ -1616,11 +1620,13 @@ def _build_program_quality_gate(
     if short_beginner_strength:
         short_session_issues = []
         available = set(profile.get("equipment", []))
-        safe_pull = bool(
-            {"barbell", "suspension_trainer", "gymnastic_rings"} & available
-            or ("two_implements" in available and bool({"dumbbell", "kettlebell"} & available))
+        # A suspension trainer/rings or an anchored band provides a horizontal
+        # row independent of hinge readiness. A barbell or dumbbell row is only
+        # available after its own hinge-readiness checks and is counted below
+        # when it is actually selected as main work.
+        pull_setup_available = bool(
+            {"suspension_trainer", "gymnastic_rings"} & available
             or {"resistance_band", "anchor_point"}.issubset(available)
-            or "pull_up_bar" in available
         )
         for session in sessions:
             main_items = [
@@ -1630,9 +1636,15 @@ def _build_program_quality_gate(
             ]
             work_patterns = {item.get("pattern") for item in main_items}
             work_sets = sum((item.get("prescription") or {}).get("sets", 0) for item in main_items)
+            safe_pull = "horizontal_pull" in work_patterns
             problems = []
-            minimum_patterns = 3 if safe_pull else 2
-            minimum_sets = 5 if safe_pull else 4
+            pull_required = pull_setup_available or safe_pull
+            minimum_patterns = 3 if pull_required else 2
+            minimum_sets = 5 if pull_required else 4
+            if pull_setup_available and not safe_pull:
+                problems.append(
+                    "oprema omogoča horizontalni priteg, vendar v glavnem delu ni vključena potrjena vaja za priteg"
+                )
             minimum_estimated_minutes = max(15, profile.get("session_minutes", 30) - 12)
             if session.get("estimated_minutes", 0) < minimum_estimated_minutes:
                 problems.append(
@@ -2566,6 +2578,22 @@ def generate_program(
             ) and not include_stability, include_stability,
             p["experience"], p["session_minutes"], p["fat_loss_conditioning"]
         )
+        short_beginner_suspension_strength = (
+            planning_goal == "strength_hypertrophy"
+            and p["experience"] == "beginner"
+            and p["session_minutes"] <= 30
+            and p["sessions_per_week"] == 2
+            and "suspension_trainer" in set(p["equipment"])
+        )
+        if short_beginner_suspension_strength:
+            # Masterplan 2.0: two distinct short sessions. TRX inverted row is
+            # independent of hinge readiness; only the loaded hinge itself is
+            # gated by its own movement decision.
+            patterns = (
+                ["squat", "horizontal_push", "horizontal_pull"]
+                if session_index == 0
+                else ["hinge", "lunge", "horizontal_pull"]
+            )
         if bodyweight_45_beginner:
             vertical_push_decision = movement_decisions_by_pattern.get("vertical_push", {}).get("decision")
             if vertical_push_decision in {"LEARN", "REGRESS", "UNASSESSABLE"} and "horizontal_push" not in patterns:
@@ -2648,10 +2676,9 @@ def generate_program(
             and movement_decisions_by_pattern.get("hinge", {}).get("decision") == "READY"
             and movement_decisions_by_pattern.get("horizontal_pull", {}).get("decision") == "READY"
         ):
-            # For the confirmed dumbbell-pair + TRX profile, keep the second
-            # session full-body and repeat the approved row. Do not apply this
-            # override to bodyweight-only or learning-only profiles.
-            patterns = ["squat", "lunge", "horizontal_push", "horizontal_pull"]
+            # Keep the second short beginner session aligned with Masterplan 2.0:
+            # hinge + unilateral knee-dominant strength + the same approved row.
+            patterns = ["hinge", "lunge", "horizontal_pull"]
         if (
             planning_goal in {"strength", "hypertrophy", "strength_hypertrophy", "fat_loss"}
             and no_external_hinge_load

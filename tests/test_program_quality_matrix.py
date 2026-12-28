@@ -990,6 +990,43 @@ def test_phase5_four_realistic_profiles_receive_two_distinct_equipment_safe_work
 
 
 
+def test_short_beginner_dumbbell_trx_plan_uses_shared_inverted_row_in_both_sessions():
+    equipment = [
+        "bodyweight", "dumbbell", "two_implements",
+        "suspension_trainer", "household_support",
+    ]
+    decisions = _ready_movement_decisions(
+        equipment, horizontal_pull_exercise_id="trx_row"
+    )
+    plan = generate_program({
+        "goal": "strength_hypertrophy",
+        "experience": "beginner",
+        "sessions_per_week": 2,
+        "session_minutes": 30,
+        "equipment": equipment,
+        "include_accessories": False,
+    }, movement_decisions=decisions, language="sl")
+
+    expected_patterns = [
+        {"squat", "horizontal_push", "horizontal_pull"},
+        {"hinge", "lunge", "horizontal_pull"},
+    ]
+    assert len(plan["sessions"]) == 2
+    for session, expected in zip(plan["sessions"], expected_patterns):
+        main_items = [
+            item for item in session["exercises"]
+            if item.get("program_component") == "resistance"
+            and item.get("training_role") == "main"
+        ]
+        assert expected.issubset({item["pattern"] for item in main_items})
+        assert any(item["exercise_id"] == "trx_row" for item in main_items)
+        assert len({item["pattern"] for item in main_items}) >= 3
+        assert sum(item["prescription"]["sets"] for item in main_items) >= 5
+        assert 18 <= session["estimated_minutes"] <= 30
+    assert plan["quality_gate"]["can_display"] is True
+    assert get_exercise("trx_row")["demonstration_reference_id"] == "ring_row"
+
+
 PILOT_SLOVENIAN_EXERCISE_IDS = {
     "air_squat", "squat_goblet", "supported_squat",
     "supported_split_squat", "reverse_lunge",
