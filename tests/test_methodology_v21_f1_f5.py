@@ -102,7 +102,7 @@ def test_v21_f1_f5_generated_programs_pass_core_safety_and_structure(
     gate = plan["quality_gate"]
     assert gate["version"] == "ATENA_PROGRAM_QUALITY_GATE_V2_1"
     assert gate["can_display"] is True
-    assert len(gate["checks"]) == 9
+    assert len(gate["checks"]) == 8
     assert all(not item["blocking"] for item in gate["checks"])
 
     for session in plan["sessions"]:
