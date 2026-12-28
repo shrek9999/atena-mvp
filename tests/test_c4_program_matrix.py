@@ -365,12 +365,15 @@ def test_two_kettlebell_beginner_without_approved_row_demo_gets_safe_pull_prompt
         for exercise in session["exercises"]
         if exercise["pattern"] == "horizontal_pull"
     ]
-    assert horizontal_pull_work == []
-    assert any(
-        event["action"] == "omitted_no_approved_exercise_demonstration"
-        and event.get("pattern") == "horizontal_pull"
-        for event in plan["movement_adaptation"]["events"]
-    )
+    assert horizontal_pull_work, "The kettlebell profile must retain horizontal-pull work."
+    for exercise in horizontal_pull_work:
+        assert exercise["training_role"] == "main"
+        assert exercise["loading_mode"] == "external_load"
+        assert "kettlebell" in exercise["equipment"]
+        assert exercise["exercise_id"] == "dumbbell_bent_over_row"
+        assert exercise["reps_per_side"] is False
+        catalogue_item = get_exercise(exercise["exercise_id"])
+        assert "kettlebell" in catalogue_item["equipment_any"]
 
 def test_two_kettlebell_beginner_without_ready_hinge_does_not_get_a_row_work_set():
     profile = next(item for item in PROFILES if item["case"] == "two_kettlebell_beginner_45")
