@@ -1573,7 +1573,7 @@ def _build_program_quality_gate(
         )
         for session in sessions
     )
-    coverage_ok = session_coverage_ok and not unknown_patterns
+    coverage_ok = session_coverage_ok and not unknown_patterns and not underfilled_resistance_sessions
     coverage_warnings = []
     if missing_patterns or practice_only_patterns or empty_sessions:
         coverage_warnings.append(
