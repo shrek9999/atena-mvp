@@ -6401,7 +6401,7 @@
   },
   {
     "id": "trx_row",
-    "demonstration_reference_id": "inverted_row",
+    "demonstration_reference_id": "ring_row",
     "name": "Veslanje na TRX-u",
     "name_en": "Suspension trainer row",
     "pattern": "horizontal_pull",
