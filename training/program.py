@@ -180,23 +180,6 @@ def _exercise_demonstrations(
     return demonstrations
 
 
-def _has_approved_exercise_demonstration(exercise: dict) -> bool:
-    """Only allow a work-set exercise with an approved exact or approved base-variation demo."""
-    if not isinstance(exercise, dict):
-        return False
-    demonstrations = _exercise_demonstrations(
-        exercise.get("id", ""),
-        exercise.get("demonstration_reference_id"),
-    )
-    return any(
-        item.get("content_scope") in {
-            "exact_exercise_demonstration",
-            "exact_learning_method_demonstration",
-        }
-        for item in demonstrations
-    )
-
-
 SUPPORTED_GOALS = {"hypertrophy", "strength", "strength_hypertrophy", "fat_loss", "general_fitness", "functional", "power", "endurance", "mobility"}
 SUPPORTED_LEVELS = {"beginner", "intermediate", "advanced"}
 SUPPORTED_SESSIONS = {2, 3, 4}
@@ -1705,30 +1688,12 @@ def _build_program_quality_gate(
                 and isinstance(demo.get("embed_url"), str) and demo["embed_url"].startswith("https://")
             ):
                 invalid_demos.append(item.get("exercise_id", "unknown"))
-    required_demo_missing = sorted({
-        item.get("exercise_id", "unknown")
-        for item in exercises
-        if item.get("program_component") == "resistance"
-        and item.get("training_role") == "main"
-        and not (item.get("demonstrations") or [])
-    })
-    demos_ok = not invalid_demos and not required_demo_missing
-    demo_warning = (
-        "Za nekatere neobvezne sklope demonstracija še ni na voljo; aplikacija je ne sme prikazati kot potrjeno: "
-        + ", ".join(sorted(set(missing_demos)))
-        if missing_demos and not required_demo_missing else None
-    )
-    demo_details = (
-        ["Vse glavne delovne vaje imajo potrjeno demonstracijo."]
-        if demos_ok else
-        (["Manjkajo potrjene demonstracije za glavne delovne vaje: " + ", ".join(required_demo_missing)]
-         if required_demo_missing else [])
-        + (["Neveljavne demonstracije: " + ", ".join(sorted(set(invalid_demos)))]
-           if invalid_demos else [])
-    )
+    demos_ok = not invalid_demos
     add("demonstrations", "Demonstracije", demos_ok,
-        warning=demo_warning,
-        details=demo_details)
+        warning=("Za nekatere vaje demonstracija še ni na voljo; aplikacija je ne sme prikazati kot potrjeno: "
+                 + ", ".join(sorted(set(missing_demos))) if missing_demos else None),
+        details=(["Vse prikazane demonstracije imajo potrjene HTTPS povezave."]
+                 if not invalid_demos else ["Neveljavne demonstracije: " + ", ".join(sorted(set(invalid_demos)))]))
 
     # 7. Each selected exercise must explain how to regress and progress safely.
     missing_scaling = [
@@ -3129,40 +3094,6 @@ def generate_program(
                         ),
                     })
                     continue
-
-            if planning_goal in STRENGTH_RESISTANCE_GOALS and pattern in STRENGTH_RESISTANCE_PATTERNS:
-                candidates_without_demo = [
-                    item for item in candidates
-                    if not _has_approved_exercise_demonstration(item)
-                ]
-                if candidates_without_demo:
-                    explicit_exercise_id = (
-                        structured_decision.get("selected_exercise_id")
-                        if structured_decision else None
-                    )
-                    unavailable_demo_ids = {item["id"] for item in candidates_without_demo}
-                    if explicit_exercise_id in unavailable_demo_ids:
-                        raise ProgramValidationError(
-                            f"Za izbrano vajo {explicit_exercise_id} še ni potrjene demonstracije. "
-                            "Izberi drugo potrjeno različico; ATENA ne bo prikazala nepotrjenega videa."
-                        )
-                    candidates = [
-                        item for item in candidates
-                        if _has_approved_exercise_demonstration(item)
-                    ]
-                    if not candidates:
-                        missing_patterns.add(pattern)
-                        movement_adaptation_events.append({
-                            "pattern": pattern,
-                            "tasks": affected_tasks,
-                            "action": "omitted_no_approved_exercise_demonstration",
-                            "exercise_ids": sorted(unavailable_demo_ids),
-                            "message": (
-                                f"Vzorec {pattern} je izpuščen, ker zanj trenutno ni ustrezne delovne vaje "
-                                "s potrjeno demonstracijo. ATENA ne bo prikazala ali predpisala nepotrjene vaje."
-                            ),
-                        })
-                        continue
 
             if not candidates:
                 missing_patterns.add(pattern)
