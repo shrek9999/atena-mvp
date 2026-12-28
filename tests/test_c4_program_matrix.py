@@ -691,15 +691,16 @@ def test_c4_quality_gate_warns_on_a_single_pattern_resistance_session():
             "exercises": [lunge, second_push],
         },
     ]
-    result = _build_program_quality_gate(
-        {"sessions_per_week": 2, "session_minutes": 30},
-        sessions,
-        [push_only, lunge, second_push],
-        {"per_session": [{}, {}], "between_session_recovery": [{"overlap_level": "low"}]},
-        set(), set(), [], "strength_hypertrophy", "sl",
-    )
-    assert result["can_display"] is True
-    check = next(item for item in result["checks"] if item["id"] == "pattern_coverage")
-    assert check["blocking"] is False
-    assert check["status"] == "warning"
-    assert "samo en glavni delovni vzorec" in check["warning"]
+    for goal in ("strength_hypertrophy", "functional", "fat_loss"):
+        result = _build_program_quality_gate(
+            {"sessions_per_week": 2, "session_minutes": 30},
+            sessions,
+            [push_only, lunge, second_push],
+            {"per_session": [{}, {}], "between_session_recovery": [{"overlap_level": "low"}]},
+            set(), set(), [], goal, "sl",
+        )
+        assert result["can_display"] is True, goal
+        check = next(item for item in result["checks"] if item["id"] == "pattern_coverage")
+        assert check["blocking"] is False, goal
+        assert check["status"] == "warning", goal
+        assert "samo en glavni delovni vzorec" in check["warning"], goal
