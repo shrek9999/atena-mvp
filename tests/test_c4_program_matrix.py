@@ -732,7 +732,7 @@ def test_short_beginner_with_dumbbells_and_trx_gets_balanced_two_day_strength_pl
 
     trx_row = get_exercise("trx_row")
     dumbbell_row = get_exercise("dumbbell_bent_over_row")
-    assert trx_row is not None and not _has_approved_exercise_demonstration(trx_row)
+    assert trx_row is not None and _has_approved_exercise_demonstration(trx_row)
     assert dumbbell_row is not None and _has_approved_exercise_demonstration(dumbbell_row)
 
     plan = generate_program(profile, movement_decisions=decisions, language="sl")
@@ -745,5 +745,5 @@ def test_short_beginner_with_dumbbells_and_trx_gets_balanced_two_day_strength_pl
         assert len(set(session["working_patterns"])) >= 3
         assert session["work_sets"] >= 5
         assert session["estimated_minutes"] >= 18
-        assert "dumbbell_bent_over_row" in _exercise_ids(session)
-        assert "trx_row" not in _exercise_ids(session)
+    assert "dumbbell_bent_over_row" in _exercise_ids(plan["sessions"][0])
+    assert "trx_row" in _exercise_ids(plan["sessions"][1])
