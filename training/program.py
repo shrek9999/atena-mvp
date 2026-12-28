@@ -134,6 +134,16 @@ def _learning_task_videos(pattern: str, method_id: str | None, exercise_id: str 
     ]
     return generic
 
+def _has_approved_exercise_demonstration(exercise: dict) -> bool:
+    """A work-set exercise is eligible only with its own approved, exact demo."""
+    if not isinstance(exercise, dict) or not isinstance(exercise.get("id"), str):
+        return False
+    return bool(_exercise_demonstrations(
+        exercise["id"],
+        exercise.get("demonstration_reference_id"),
+    ))
+
+
 def _exercise_demonstrations(
     exercise_id: str,
     demonstration_reference_id: str | None = None,
@@ -1302,7 +1312,7 @@ def _build_warm_up(minutes: int, selected: list[dict], language: str) -> dict:
             "minutes": phase_minutes[0],
             "title": "Splošno ogrevanje" if is_sl else "General warm-up",
             "instruction": (
-                "Lahkotno neprekinjeno gibanje, ki postopno zviša temperaturo; brez zadihanosti."
+                "2 min lahkotnega gibanja; postopno zvišaj temperaturo."
                 if is_sl else "Easy continuous movement to gradually raise temperature; do not become breathless."
             ),
         },
@@ -1311,8 +1321,7 @@ def _build_warm_up(minutes: int, selected: list[dict], language: str) -> dict:
             "minutes": phase_minutes[1],
             "title": "Dinamična mobilnost in aktivacija" if is_sl else "Dynamic mobility and activation",
             "instruction": (
-                "Izberi 2–3 dinamične gibe za sklepe in mišice, ki bodo najbolj obremenjeni. "
-                "Gibaj se v udobni amplitudi; brez dolgotrajnega pasivnega raztezanja."
+                "2 min dinamične mobilnosti in aktivacije za današnje vaje; gibaj se v udobni amplitudi."
                 if is_sl else
                 "Choose 2–3 dynamic movements for the joints and muscles used most in the session. "
                 "Stay within a comfortable range; avoid prolonged passive stretching."
@@ -1323,8 +1332,7 @@ def _build_warm_up(minutes: int, selected: list[dict], language: str) -> dict:
             "minutes": phase_minutes[2],
             "title": "Specifična priprava" if is_sl else "Specific preparation",
             "instruction": (
-                "Pripravi največ 1–2 nova vzorca. Pred glavno vajo izvedi lažjo različico in "
-                "postopno pripravljalno serijo; učne in pripravljalne serije niso delovni volumen."
+                "Pripravi največ 1–2 nova vzorca; pred prvo vajo izvedi 1 lažjo pripravljalno serijo."
                 if is_sl else
                 "Prepare no more than 1–2 new patterns. Use an easier variation and a gradual "
                 "ramp-up set before the main exercise; learning and preparation sets are not work volume."
@@ -2594,7 +2602,8 @@ def generate_program(
                 if fallback_pattern not in patterns and len(patterns) < 6:
                     patterns.append(fallback_pattern)
         if (
-            movement_decisions_by_pattern.get("horizontal_push", {}).get("decision") == "READY"
+            "conditioning" not in patterns
+            and movement_decisions_by_pattern.get("horizontal_push", {}).get("decision") == "READY"
             and "horizontal_push" not in patterns
             and "horizontal_push" not in p["excluded_patterns"]
         ):

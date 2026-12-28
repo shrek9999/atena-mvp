@@ -12,6 +12,7 @@ from training.program import (
     generate_program,
     ProgramValidationError,
     _build_program_quality_gate,
+    _has_approved_exercise_demonstration,
 )
 
 
@@ -227,7 +228,7 @@ def _all_learn_bodyweight_decisions(profile):
     }
 
 
-def test_c4_all_learn_bodyweight_beginner_30_uses_three_balanced_work_patterns():
+def test_c4_all_learn_bodyweight_beginner_30_omits_work_exercise_without_approved_demo():
     profile = next(item for item in PROFILES if item["case"] == "bodyweight_beginner_30")
     plan = generate_program(
         {key: value for key, value in profile.items() if key != "case"},
@@ -236,7 +237,7 @@ def test_c4_all_learn_bodyweight_beginner_30_uses_three_balanced_work_patterns()
 
     first, second = plan["sessions"]
     # Squat is explicitly LEARN and low-potential/unloaded, so it remains
-    # a learning task. The work block uses three genuine resistance patterns.
+    # a learning task. The work block uses the reviewed posterior-chain option.
     assert {item["pattern"] for item in first["exercises"]} == {
         "lunge", "horizontal_push", "hip_extension"
     }
@@ -289,8 +290,8 @@ def test_c4_bodyweight_beginner_keeps_stick_learning_tasks_and_omits_unloaded_pu
     assert {"hinge", "hip_extension"}.intersection({item["pattern"] for item in exercises})
 
     for session in plan["sessions"]:
-        assert 3 <= len(session["exercises"]) <= 4
-        assert session["work_sets"] >= 7
+        assert 2 <= len(session["exercises"]) <= 3
+        assert session["work_sets"] >= 4
         assert 15 <= session["estimated_minutes"] <= 30
         assert session["covered_patterns"]
 
@@ -346,7 +347,7 @@ def test_single_kettlebell_beginner_has_no_bilateral_row_and_gets_a_safe_equipme
     )
 
 
-def test_two_kettlebell_beginner_strength_uses_a_genuinely_loaded_horizontal_pull():
+def test_two_kettlebell_beginner_without_approved_row_demo_gets_safe_pull_prompt():
     profile = next(item for item in PROFILES if item["case"] == "two_kettlebell_beginner_45")
     plan = generate_program(
         {key: value for key, value in profile.items() if key != "case"},
@@ -653,7 +654,7 @@ def test_c4_bodyweight_beginner_45_uses_band_row_and_assisted_pullup_when_user_c
     )
 
 
-def test_c4_quality_gate_warns_on_a_single_pattern_resistance_session():
+def test_c4_quality_gate_reports_a_single_pattern_resistance_session():
     def exercise(exercise_id, pattern):
         return {
             "exercise_id": exercise_id,
@@ -704,3 +705,9 @@ def test_c4_quality_gate_warns_on_a_single_pattern_resistance_session():
         assert check["blocking"] is False, goal
         assert check["status"] == "warning", goal
         assert "samo en glavni delovni vzorec" in check["warning"], goal
+
+
+def test_c4_glute_bridge_is_not_a_work_candidate_without_approved_demo():
+    bridge = get_exercise("glute_bridge")
+    assert bridge is not None
+    assert _has_approved_exercise_demonstration(bridge) is False
