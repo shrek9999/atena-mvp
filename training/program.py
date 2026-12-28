@@ -1549,7 +1549,10 @@ def _build_program_quality_gate(
             if len(work_patterns) < 2:
                 underfilled_resistance_sessions.append(
                     f"trening {session.get('session')}: "
-                    + (", ".join(sorted(work_patterns)) if work_patterns else "brez delovnih vzorcev")
+                    + (
+                        ", ".join(sorted(PATTERN_LABELS.get(pattern, pattern) for pattern in work_patterns))
+                        if work_patterns else "brez delovnih vzorcev"
+                    )
                 )
     session_coverage_ok = bool(sessions) and all(
         set(session.get("working_patterns", [])).issubset(set(session.get("covered_patterns", [])))
