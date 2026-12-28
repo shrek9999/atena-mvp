@@ -1616,15 +1616,16 @@ def _build_program_quality_gate(
     short_beginner_strength = (
         profile.get("experience") == "beginner"
         and profile.get("session_minutes", 0) <= 30
-        and planning_goal in STRENGTH_RESISTANCE_GOALS
+        and profile.get("goal") == "strength_hypertrophy"
     )
     if short_beginner_strength:
         short_session_issues = []
         available = set(profile.get("equipment", []))
-        safe_horizontal_pull = bool(
+        safe_pull = bool(
             {"barbell", "suspension_trainer", "gymnastic_rings"} & available
             or ("two_implements" in available and bool({"dumbbell", "kettlebell"} & available))
             or {"resistance_band", "anchor_point"}.issubset(available)
+            or "pull_up_bar" in available
         )
         for session in sessions:
             main_items = [
@@ -1635,8 +1636,8 @@ def _build_program_quality_gate(
             work_patterns = {item.get("pattern") for item in main_items}
             work_sets = sum((item.get("prescription") or {}).get("sets", 0) for item in main_items)
             problems = []
-            minimum_patterns = 3 if safe_horizontal_pull else 2
-            minimum_sets = 5 if safe_horizontal_pull else 4
+            minimum_patterns = 3 if safe_pull else 2
+            minimum_sets = 5 if safe_pull else 4
             minimum_estimated_minutes = max(15, profile.get("session_minutes", 30) - 10)
             if session.get("estimated_minutes", 0) < minimum_estimated_minutes:
                 problems.append(
@@ -1647,8 +1648,8 @@ def _build_program_quality_gate(
                 problems.append(
                     f"premalo glavnega dela ({len(work_patterns)} vzorci, {work_sets} serij; cilj najmanj {minimum_patterns} vzorcev in {minimum_sets} serij)"
                 )
-            if safe_horizontal_pull and "horizontal_pull" not in work_patterns:
-                problems.append("manjka horizontalni priteg kljub potrjeni varni opremi")
+            if safe_pull and not ({"horizontal_pull", "vertical_pull"} & work_patterns):
+                problems.append("manjka varen horizontalni ali vertikalni priteg kljub potrjeni opremi")
             if problems:
                 short_session_issues.append(
                     f"vadba {session.get('session')}: " + "; ".join(problems)
@@ -3130,6 +3131,26 @@ def generate_program(
                     })
                     continue
 
+            # The TRX row currently has no exact approved work-set demonstration.
+            # Do not prescribe it; use an eligible, demonstrated alternative when hinge
+            # control and equipment requirements are met.
+            if pattern == "horizontal_pull":
+                explicitly_selected_pull = (
+                    structured_decision.get("selected_exercise_id")
+                    if structured_decision and structured_decision.get("decision") == "READY"
+                    else None
+                )
+                selected_trx = next(
+                    (item for item in candidates if item.get("id") == "trx_row"),
+                    None,
+                )
+                if selected_trx is not None and not _has_approved_exercise_demonstration(selected_trx):
+                    if explicitly_selected_pull == "trx_row":
+                        raise ProgramValidationError(
+                            "Veslanje na TRX-u še nima potrjene natančne demonstracije. Izberi potrjeno različico pritega."
+                        )
+                    candidates = [item for item in candidates if item.get("id") != "trx_row"]
+
             # Universal work-set gate: the main resistance block may contain
             # only genuine main-role strength/hypertrophy exercises. Learning,
             # balance, stability, mobility, power and accessory roles never
@@ -3170,32 +3191,6 @@ def generate_program(
                             "ustrezen potencial obremenitve in bila izvedljiva z razpoložljivo opremo. "
                             "ATENA sklopa ne bo zapolnila z učno, ravnotežno, stabilizacijsko, "
                             "mobilnostno ali drugo neustrezno vajo."
-                        ),
-                    })
-                    continue
-
-            if planning_goal in STRENGTH_RESISTANCE_GOALS and pattern in STRENGTH_RESISTANCE_PATTERNS:
-                candidates_before_demo = list(candidates)
-                candidates = [
-                    item for item in candidates
-                    if _has_approved_exercise_demonstration(item)
-                ]
-                if candidates_before_demo and not candidates:
-                    missing_patterns.add(pattern)
-                    movement_adaptation_events.append({
-                        "pattern": pattern,
-                        "tasks": affected_tasks,
-                        "action": "omitted_no_approved_exercise_demonstration",
-                        "message": (
-                            "TRX je potrjen, vendar za veslanje na TRX-u še ni potrjene natančne demonstracije. "
-                            "Veslanja z ročkama ATENA ne bo predpisala, dokler predklon ni obvladan in je "
-                            "ustrezna različica potrjena; nepreverjenega videa ne bo uporabila."
-                            if pattern == "horizontal_pull" and "suspension_trainer" in p["equipment"]
-                            else (
-                                f"Vzorec {pattern} je izpuščen, ker zanj trenutno ni potrjene natančne "
-                                "demonstracije izbrane delovne vaje. ATENA ne bo prikazala nepreverjenega videa "
-                                "ali ga nadomestila z drugo vajo."
-                            )
                         ),
                     })
                     continue
