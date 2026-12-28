@@ -180,11 +180,22 @@ def _exercise_demonstrations(
         }
         if uses_reference:
             demonstration["reference_exercise_id"] = demonstration_reference_id
-            demonstration["reference_note_en"] = (
-                "This video shows the base split squat. Use light hand support as described for this variation."
+            reference_notes = {
+                "supported_split_squat": {
+                    "en": "This video shows the base split squat. Use light hand support as described for this variation.",
+                    "sl": "Videoposnetek prikazuje osnovni izpadni počep na mestu. Pri tej različici se rahlo oprimi stabilne opore.",
+                },
+                "dumbbell_bent_over_row": {
+                    "en": "This video shows the bent-over row with a barbell. The prescribed variation uses a matched pair of dumbbells; keep the same hip hinge, neutral spine and controlled elbow path.",
+                    "sl": "Videoposnetek prikazuje veslanje z drogom v predklonu. Predpisana različica uporablja par ročk; ohrani enak predklon, nevtralno hrbtenico in nadzorovano pot komolcev.",
+                },
+            }
+            note = reference_notes.get(exercise_id, {})
+            demonstration["reference_note_en"] = note.get(
+                "en", "This video shows the base movement variation; follow the exercise-specific instructions for the prescribed variation."
             )
-            demonstration["reference_note_sl"] = (
-                "Videoposnetek prikazuje osnovni izpadni počep na mestu. Pri tej različici se rahlo oprimi stabilne opore."
+            demonstration["reference_note_sl"] = note.get(
+                "sl", "Videoposnetek prikazuje osnovno različico giba; za predpisano različico upoštevaj navodila za vajo."
             )
         demonstrations.append(demonstration)
     return demonstrations
@@ -486,6 +497,11 @@ def _session_patterns(session_index: int, sessions: int, goal: str, include_acce
             # longer sessions distribute squat and lunge work across the week.
             strength_a = ["squat", "hinge", "lunge", "horizontal_push", "horizontal_pull"]
         strength_b = ["lunge", "hip_extension", "vertical_push", "vertical_pull"]
+        if goal == "strength_hypertrophy" and experience == "beginner" and session_minutes <= 30 and sessions == 2:
+            # Short beginner sessions stay full-body and repeat the fundamental
+            # push/pull exposures. Loaded rowing is selected only when hinge
+            # control and the exact approved reference demonstration are available.
+            strength_b = ["squat", "lunge", "horizontal_push", "horizontal_pull"]
         strength_c = ["squat", "hinge", "vertical_push", "vertical_pull"]
         if goal == "strength_hypertrophy" and sessions == 3:
             # The approved F2 pattern uses horizontal rowing twice weekly:
@@ -1594,6 +1610,57 @@ def _build_program_quality_gate(
                 ]
             )
         ))
+
+    # Short beginner strength sessions must be real, balanced resistance sessions.
+    # A two-exercise / 10–15 minute output is not presented as a completed 30-minute plan.
+    short_beginner_strength = (
+        profile.get("experience") == "beginner"
+        and profile.get("session_minutes", 0) <= 30
+        and profile.get("goal") == "strength_hypertrophy"
+    )
+    if short_beginner_strength:
+        short_session_issues = []
+        available = set(profile.get("equipment", []))
+        safe_pull = bool(
+            {"barbell", "suspension_trainer", "gymnastic_rings"} & available
+            or ("two_implements" in available and bool({"dumbbell", "kettlebell"} & available))
+            or {"resistance_band", "anchor_point"}.issubset(available)
+            or "pull_up_bar" in available
+        )
+        for session in sessions:
+            main_items = [
+                item for item in session.get("exercises", [])
+                if item.get("program_component") == "resistance"
+                and item.get("training_role") == "main"
+            ]
+            work_patterns = {item.get("pattern") for item in main_items}
+            work_sets = sum((item.get("prescription") or {}).get("sets", 0) for item in main_items)
+            problems = []
+            minimum_patterns = 3 if safe_pull else 2
+            minimum_sets = 5 if safe_pull else 4
+            minimum_estimated_minutes = max(15, profile.get("session_minutes", 30) - 12)
+            if session.get("estimated_minutes", 0) < minimum_estimated_minutes:
+                problems.append(
+                    f"vadba je ocenjena na {session.get('estimated_minutes', 0)} min; za izbranih "
+                    f"{profile.get('session_minutes')} min mora smiselno uporabiti najmanj {minimum_estimated_minutes} min"
+                )
+            if len(work_patterns) < minimum_patterns or work_sets < minimum_sets:
+                problems.append(
+                    f"premalo glavnega dela ({len(work_patterns)} vzorci, {work_sets} serij; cilj najmanj {minimum_patterns} vzorcev in {minimum_sets} serij)"
+                )
+            if problems:
+                short_session_issues.append(
+                    f"vadba {session.get('session')}: " + "; ".join(problems)
+                )
+        add(
+            "short_session_workload",
+            "Polnovrednost 30-minutne vadbe za začetnika",
+            not short_session_issues,
+            details=(
+                ["Vsaka kratka vadba vsebuje najmanj tri glavne gibalne vzorce in pet delovnih serij; varna možnost pritega je vključena, kadar je potrjena."]
+                if not short_session_issues else short_session_issues
+            ),
+        )
 
     # 4. Volume and intensity. v2.1 bands inform the review but are not rigid quotas.
     invalid_doses = []
@@ -3061,6 +3128,26 @@ def generate_program(
                         ),
                     })
                     continue
+
+            # The TRX row currently has no exact approved work-set demonstration.
+            # Do not prescribe it; use an eligible, demonstrated alternative when hinge
+            # control and equipment requirements are met.
+            if pattern == "horizontal_pull":
+                explicitly_selected_pull = (
+                    structured_decision.get("selected_exercise_id")
+                    if structured_decision and structured_decision.get("decision") == "READY"
+                    else None
+                )
+                selected_trx = next(
+                    (item for item in candidates if item.get("id") == "trx_row"),
+                    None,
+                )
+                if selected_trx is not None and not _has_approved_exercise_demonstration(selected_trx):
+                    if explicitly_selected_pull == "trx_row":
+                        raise ProgramValidationError(
+                            "Veslanje na TRX-u še nima potrjene natančne demonstracije. Izberi potrjeno različico pritega."
+                        )
+                    candidates = [item for item in candidates if item.get("id") != "trx_row"]
 
             # Universal work-set gate: the main resistance block may contain
             # only genuine main-role strength/hypertrophy exercises. Learning,

@@ -11,6 +11,7 @@ from training.program import (
     _is_strength_work_candidate,
     generate_program,
     ProgramValidationError,
+    ProgramSafetyBlock,
     _build_program_quality_gate,
     _has_approved_exercise_demonstration,
 )
@@ -711,3 +712,38 @@ def test_c4_glute_bridge_is_not_a_work_candidate_without_approved_demo():
     bridge = get_exercise("glute_bridge")
     assert bridge is not None
     assert _has_approved_exercise_demonstration(bridge) is False
+
+
+def test_short_beginner_with_dumbbells_and_trx_gets_balanced_two_day_strength_plan():
+    profile = {
+        "goal": "strength_hypertrophy",
+        "experience": "beginner",
+        "equipment": [
+            "bodyweight", "household_support", "dumbbell", "two_implements",
+            "suspension_trainer",
+        ],
+        "sessions_per_week": 2,
+        "session_minutes": 30,
+    }
+    decisions = _movement_decisions({
+        **profile,
+        "case": "kettlebell_beginner_45",
+    })
+
+    trx_row = get_exercise("trx_row")
+    dumbbell_row = get_exercise("dumbbell_bent_over_row")
+    assert trx_row is not None and not _has_approved_exercise_demonstration(trx_row)
+    assert dumbbell_row is not None and _has_approved_exercise_demonstration(dumbbell_row)
+
+    plan = generate_program(profile, movement_decisions=decisions, language="sl")
+    assert plan["quality_gate"]["can_display"] is True
+    assert plan["quality_gate"]["can_display"] is True, plan["quality_gate"]
+    assert plan["quality_gate"]["status"] == "pass_with_warnings", plan["quality_gate"]
+    assert plan["quality_gate"]["warnings"], plan["quality_gate"]
+    for session in plan["sessions"]:
+        assert "horizontal_pull" in session["working_patterns"]
+        assert len(set(session["working_patterns"])) >= 3
+        assert session["work_sets"] >= 5
+        assert session["estimated_minutes"] >= 18
+        assert "dumbbell_bent_over_row" in _exercise_ids(session)
+        assert "trx_row" not in _exercise_ids(session)
