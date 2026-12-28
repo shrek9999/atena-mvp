@@ -189,7 +189,10 @@ def _has_approved_exercise_demonstration(exercise: dict) -> bool:
         exercise.get("demonstration_reference_id"),
     )
     return any(
-        item.get("content_scope") == "exact_exercise_demonstration"
+        item.get("content_scope") in {
+            "exact_exercise_demonstration",
+            "exact_learning_method_demonstration",
+        }
         for item in demonstrations
     )
 
@@ -1550,7 +1553,7 @@ def _build_program_quality_gate(
     ]
     documented_omissions = bool(missing_patterns or practice_only_patterns or movement_adaptation_events)
     underfilled_resistance_sessions = []
-    if planning_goal in STRENGTH_RESISTANCE_GOALS:
+    if planning_goal in {"strength", "hypertrophy", "strength_hypertrophy"}:
         lower_body_patterns = {"squat", "lunge", "hinge", "hip_extension", "knee_flexion"}
         upper_body_patterns = {"horizontal_push", "horizontal_pull", "vertical_push", "vertical_pull"}
         for session in sessions:
@@ -4613,7 +4616,10 @@ def generate_program(
 
     demonstrations_ok = all(
         any(
-            demo.get("content_scope") == "exact_exercise_demonstration"
+            demo.get("content_scope") in {
+                "exact_exercise_demonstration",
+                "exact_learning_method_demonstration",
+            }
             for demo in item.get("demonstrations", [])
         )
         for item in all_programme_exercises
