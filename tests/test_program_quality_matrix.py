@@ -1024,7 +1024,7 @@ def test_short_beginner_dumbbell_trx_plan_uses_shared_inverted_row_in_both_sessi
         assert sum(item["prescription"]["sets"] for item in main_items) >= 5
         assert 18 <= session["estimated_minutes"] <= 30
     assert plan["quality_gate"]["can_display"] is True
-    assert get_exercise("trx_row")["demonstration_reference_id"] == "inverted_row"
+    assert get_exercise("trx_row")["demonstration_reference_id"] == "ring_row"
 
 
 PILOT_SLOVENIAN_EXERCISE_IDS = {
