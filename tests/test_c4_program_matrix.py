@@ -714,7 +714,7 @@ def test_c4_glute_bridge_is_not_a_work_candidate_without_approved_demo():
     assert _has_approved_exercise_demonstration(bridge) is False
 
 
-def test_short_beginner_with_confirmed_trx_is_blocked_if_no_exact_work_demo_exists():
+def test_short_beginner_with_dumbbells_and_trx_gets_balanced_two_day_strength_plan():
     profile = {
         "goal": "strength_hypertrophy",
         "experience": "beginner",
@@ -731,9 +731,16 @@ def test_short_beginner_with_confirmed_trx_is_blocked_if_no_exact_work_demo_exis
     })
 
     trx_row = get_exercise("trx_row")
-    assert trx_row is not None
-    assert not _has_approved_exercise_demonstration(trx_row), (
-        "TRX row must not be prescribed until its exact demonstration is approved."
-    )
-    with pytest.raises(ProgramSafetyBlock, match="short_session_workload"):
-        generate_program(profile, movement_decisions=decisions)
+    dumbbell_row = get_exercise("dumbbell_bent_over_row")
+    assert trx_row is not None and not _has_approved_exercise_demonstration(trx_row)
+    assert dumbbell_row is not None and _has_approved_exercise_demonstration(dumbbell_row)
+
+    plan = generate_program(profile, movement_decisions=decisions, language="sl")
+    assert plan["quality_gate"]["can_display"] is True
+    assert plan["quality_gate"]["complete"] is True
+    for session in plan["sessions"]:
+        assert "horizontal_pull" in session["working_patterns"]
+        assert len(set(session["working_patterns"])) >= 3
+        assert session["work_sets"] >= 5
+        assert "dumbbell_bent_over_row" in _exercise_ids(session)
+        assert "trx_row" not in _exercise_ids(session)
