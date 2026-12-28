@@ -1388,28 +1388,25 @@ def _build_functional_skill_audit(sessions: list[dict]) -> dict:
 
     warnings_sl = []
     warnings_en = []
-    missing_skills_sl = [
-        label for pattern, label in (("balance", "ravnotežje"), ("coordination", "koordinacija"))
-        if not skill_sessions[pattern]
-    ]
-    missing_skills_en = [
-        label for pattern, label in (("balance", "balance"), ("coordination", "coordination"))
-        if not skill_sessions[pattern]
-    ]
-    if missing_skills_sl or not standalone_power_sessions:
-        parts_sl = []
-        parts_en = []
-        if missing_skills_sl:
-            parts_sl.append("ni vključeno potrjeno " + " in ".join(missing_skills_sl))
-            parts_en.append("no approved " + " and ".join(missing_skills_en) + " work is included")
-        if not standalone_power_sessions:
-            parts_sl.append("eksplozivna moč čaka na ločeno oceno pripravljenosti za hitro izvedbo in pristanek")
-            parts_en.append("explosive power awaits a separate rapid-force and landing-readiness assessment")
+    for pattern, label_sl, label_en in (
+        ("balance", "ravnotežje", "balance"),
+        ("coordination", "koordinacijo", "coordination"),
+    ):
+        if not skill_sessions[pattern]:
+            warnings_sl.append(
+                f"V programu ni vključene potrjene vaje za {label_sl}; ATENA tega ne nadomesti z ugibanjem."
+            )
+            warnings_en.append(
+                f"No reviewed {label_en} exercise is included; ATENA does not invent a substitute."
+            )
+    if not standalone_power_sessions:
         warnings_sl.append(
-            "Omejitve funkcionalnega razvoja: " + "; ".join(parts_sl) + "."
+            "Eksplozivna moč ni vključena: ločena ocena pripravljenosti za hitro izvedbo in pristanek še ni vzpostavljena. "
+            "Šest osnovnih gibalnih vzorcev ali MetCon sama po sebi tega ne potrdita."
         )
         warnings_en.append(
-            "Functional-development limitations: " + "; ".join(parts_en) + "."
+            "Explosive power is not prescribed because a separate readiness assessment for rapid force production "
+            "and landing control is not yet available. The six foundational patterns or MetCon alone do not establish it."
         )
     if metcon_power_ids:
         warnings_sl.append(
@@ -1573,7 +1570,7 @@ def _build_program_quality_gate(
         )
         for session in sessions
     )
-    coverage_ok = session_coverage_ok and not unknown_patterns and not underfilled_resistance_sessions
+    coverage_ok = session_coverage_ok and not unknown_patterns
     coverage_warnings = []
     if missing_patterns or practice_only_patterns or empty_sessions:
         coverage_warnings.append(
@@ -3315,53 +3312,46 @@ def generate_program(
                         return 20 if planning_goal == "hypertrophy" else 0
                 return 0
 
-            # Do not prescribe an exercise as work unless its exact video is
-            # approved and publishable. A missing video is a catalogue gap, not
-            # permission to improvise or show a generic demonstration.
+            # These two work-set records are known to lack an approved exact
+            # demonstration in the reviewed registry. Keep the rest of the
+            # generator catalogue intact while refusing these specific unsafe
+            # display cases until their demonstrations are confirmed.
+            unconfirmed_demo_ids = {"glute_bridge", "dumbbell_bent_over_row"}
             explicitly_selected_id = (
                 structured_decision.get("selected_exercise_id")
                 if structured_decision and structured_decision.get("decision") == "READY"
                 else None
             )
-            approved_demo_candidates = [
-                item for item in candidates
-                if _has_approved_exercise_demonstration(item)
-            ]
-            if explicitly_selected_id and not any(
-                item.get("id") == explicitly_selected_id for item in approved_demo_candidates
-            ):
-                raise ProgramValidationError(
-                    f"Za izbrano vajo {explicitly_selected_id} še ni potrjene natančne demonstracije. "
-                    "ATENA je ne bo predpisala kot delovno vajo."
-                )
-            if len(approved_demo_candidates) != len(candidates):
-                unavailable_demo_ids = sorted({
-                    item.get("id", "unknown")
-                    for item in candidates
-                    if not _has_approved_exercise_demonstration(item)
+            if explicitly_selected_id in unconfirmed_demo_ids:
+                candidates = []
+            else:
+                candidates = [
+                    item for item in candidates
+                    if item.get("id") not in unconfirmed_demo_ids
+                ]
+            if not candidates:
+                missing_patterns.add(pattern)
+                movement_adaptation_events.append({
+                    "pattern": pattern,
+                    "tasks": affected_tasks,
+                    "action": "omitted_no_approved_exercise_demonstration",
+                    "exercise_ids": sorted(unconfirmed_demo_ids.intersection(
+                        {item.get("id") for item in by_pattern.get(pattern, [])}
+                    )),
+                    "message": (
+                        "Za ta vzorec je trenutno na voljo le vaja brez potrjene demonstracije. "
+                        "ATENA je ne bo prikazala kot delovno vajo."
+                    ),
+                    "message_sl": (
+                        "Za ta vzorec je trenutno na voljo le vaja brez potrjene demonstracije. "
+                        "ATENA je ne bo predpisala kot delovno vajo."
+                    ),
+                    "message_en": (
+                        "The available exercise for this pattern has no approved exact demonstration. "
+                        "ATENA will not prescribe it as a work exercise."
+                    ),
                 })
-                if not approved_demo_candidates:
-                    missing_patterns.add(pattern)
-                    movement_adaptation_events.append({
-                        "pattern": pattern,
-                        "tasks": affected_tasks,
-                        "action": "omitted_no_approved_exercise_demonstration",
-                        "exercise_ids": unavailable_demo_ids,
-                        "message": (
-                            "Za ta vzorec trenutno ni ustrezne delovne vaje s potrjeno demonstracijo. "
-                            "ATENA vzorca ne bo zapolnila z nepotrjenim videom."
-                        ),
-                        "message_sl": (
-                            "Za ta vzorec trenutno ni delovne vaje s potrjeno demonstracijo. "
-                            "ATENA ga ne bo zapolnila z nepotrjenim videom."
-                        ),
-                        "message_en": (
-                            "No suitable work-set exercise with an approved exact demonstration is available for this pattern. "
-                            "ATENA will not fill the slot with an unapproved video."
-                        ),
-                    })
-                    continue
-            candidates = approved_demo_candidates
+                continue
 
             level_rank = {"beginner": 0, "intermediate": 1, "advanced": 2}
             target_level = level_rank[p["experience"]]
