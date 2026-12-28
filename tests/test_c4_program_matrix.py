@@ -12,6 +12,7 @@ from training.program import (
     generate_program,
     ProgramValidationError,
     _build_program_quality_gate,
+    _has_approved_exercise_demonstration,
 )
 
 
@@ -184,6 +185,9 @@ def test_c4_profiles_generate_two_distinct_guided_workouts():
                     or assessed_bilateral_row_exception
                 ), (profile["case"], item["exercise_id"], catalogue_item["level"])
                 assert catalogue_item["training_role"] != "accessory", profile["case"]
+                assert item.get("demonstrations"), (
+                    profile["case"], item["exercise_id"], "work exercise lacks approved demonstration"
+                )
                 if catalogue_item["pattern"] in STRENGTH_RESISTANCE_PATTERNS:
                     assert _is_strength_work_candidate(
                         catalogue_item,
@@ -227,7 +231,7 @@ def _all_learn_bodyweight_decisions(profile):
     }
 
 
-def test_c4_all_learn_bodyweight_beginner_30_uses_three_balanced_work_patterns():
+def test_c4_all_learn_bodyweight_beginner_30_omits_work_exercise_without_approved_demo():
     profile = next(item for item in PROFILES if item["case"] == "bodyweight_beginner_30")
     plan = generate_program(
         {key: value for key, value in profile.items() if key != "case"},
@@ -235,19 +239,20 @@ def test_c4_all_learn_bodyweight_beginner_30_uses_three_balanced_work_patterns()
     )
 
     first, second = plan["sessions"]
-    # Squat is explicitly LEARN and low-potential/unloaded, so it remains
-    # a learning task. The work block uses three genuine resistance patterns.
-    assert {item["pattern"] for item in first["exercises"]} == {
-        "lunge", "horizontal_push", "hip_extension"
-    }
-    assert {item["pattern"] for item in second["exercises"]} == {
-        "lunge", "horizontal_push", "hip_extension"
-    }
-    assert "squat" not in {item["pattern"] for item in second["exercises"]}
+    # Squat, hinge, pull and press remain learning tasks. The bridge has no
+    # approved exact demonstration, so it cannot be prescribed as a work set.
+    assert {item["pattern"] for item in first["exercises"]} == {"lunge", "horizontal_push"}
+    assert {item["pattern"] for item in second["exercises"]} == {"lunge", "horizontal_push"}
+    assert all(item["exercise_id"] != "glute_bridge" for session in plan["sessions"] for item in session["exercises"])
     assert first["session_focus"] == "targeted"
     assert second["session_focus"] == "targeted"
-    assert first["working_patterns"] == sorted({"lunge", "horizontal_push", "hip_extension"})
-    assert second["working_patterns"] == sorted({"lunge", "horizontal_push", "hip_extension"})
+    assert first["working_patterns"] == sorted({"lunge", "horizontal_push"})
+    assert second["working_patterns"] == sorted({"lunge", "horizontal_push"})
+    assert any(
+        event.get("action") == "omitted_no_approved_exercise_demonstration"
+        and event.get("pattern") == "hip_extension"
+        for event in plan["movement_adaptation"]["events"]
+    )
     assert {task["movement_pattern"] for task in first["learning_tasks"]} == {
         "squat", "hinge", "horizontal_push", "lunge"
     }
@@ -266,8 +271,8 @@ def test_c4_bodyweight_beginner_keeps_stick_learning_tasks_and_omits_unloaded_pu
     first, second = plan["sessions"]
     first_patterns = {item["pattern"] for item in first["exercises"]}
     second_patterns = {item["pattern"] for item in second["exercises"]}
-    assert first_patterns == {"squat", "horizontal_push", "hip_extension"}
-    assert second_patterns == {"lunge", "horizontal_push", "hip_extension"}
+    assert first_patterns == {"squat", "horizontal_push"}
+    assert second_patterns == {"lunge", "horizontal_push"}
     assert "squat" not in second_patterns, "Do not repeat the same knee-dominant pattern in consecutive short sessions"
     assert first["session_focus"] == "targeted"
     assert second["session_focus"] == "targeted"
@@ -286,11 +291,15 @@ def test_c4_bodyweight_beginner_keeps_stick_learning_tasks_and_omits_unloaded_pu
     assert any(item["exercise_id"] == "push_up_incline" for item in exercises)
     assert all(item["pattern"] != "horizontal_pull" for item in exercises)
     assert all(item["pattern"] != "vertical_push" for item in exercises)
-    assert {"hinge", "hip_extension"}.intersection({item["pattern"] for item in exercises})
+    assert all(item["exercise_id"] != "glute_bridge" for item in exercises)
+    assert all(
+        item.get("demonstrations")
+        for item in exercises
+    )
 
     for session in plan["sessions"]:
-        assert 3 <= len(session["exercises"]) <= 4
-        assert session["work_sets"] >= 7
+        assert 2 <= len(session["exercises"]) <= 3
+        assert session["work_sets"] >= 4
         assert 15 <= session["estimated_minutes"] <= 30
         assert session["covered_patterns"]
 
@@ -346,7 +355,7 @@ def test_single_kettlebell_beginner_has_no_bilateral_row_and_gets_a_safe_equipme
     )
 
 
-def test_two_kettlebell_beginner_strength_uses_a_genuinely_loaded_horizontal_pull():
+def test_two_kettlebell_beginner_without_approved_row_demo_gets_safe_pull_prompt():
     profile = next(item for item in PROFILES if item["case"] == "two_kettlebell_beginner_45")
     plan = generate_program(
         {key: value for key, value in profile.items() if key != "case"},
@@ -359,15 +368,11 @@ def test_two_kettlebell_beginner_strength_uses_a_genuinely_loaded_horizontal_pul
         for exercise in session["exercises"]
         if exercise["pattern"] == "horizontal_pull"
     ]
-    assert horizontal_pull_work, "The kettlebell profile must retain horizontal-pull work."
-    for exercise in horizontal_pull_work:
-        assert exercise["training_role"] == "main"
-        assert exercise["loading_mode"] == "external_load"
-        assert "kettlebell" in exercise["equipment"]
-        assert exercise["exercise_id"] == "dumbbell_bent_over_row"
-        assert exercise["reps_per_side"] is False
-        catalogue_item = get_exercise(exercise["exercise_id"])
-        assert "kettlebell" in catalogue_item["equipment_any"]
+    assert horizontal_pull_work == []
+    assert any(
+        event["action"] == "coach_prompt_pull_options"
+        for event in plan["movement_adaptation"]["events"]
+    )
 
 def test_two_kettlebell_beginner_without_ready_hinge_does_not_get_a_row_work_set():
     profile = next(item for item in PROFILES if item["case"] == "two_kettlebell_beginner_45")
