@@ -705,10 +705,11 @@ def test_c4_quality_gate_warns_on_a_single_pattern_resistance_session():
             {"per_session": [{}, {}], "between_session_recovery": [{"overlap_level": "low"}]},
             set(), set(), [], goal, "sl",
         )
-        assert result["can_display"] is True, goal
+        assert result["can_display"] is False, goal
+        assert "pattern_coverage" in result["blocking_checks"], goal
         check = next(item for item in result["checks"] if item["id"] == "pattern_coverage")
-        assert check["blocking"] is False, goal
-        assert check["status"] == "warning", goal
+        assert check["blocking"] is True, goal
+        assert check["status"] == "blocked", goal
         assert "samo en glavni delovni vzorec" in check["warning"], goal
 
 
