@@ -48,14 +48,14 @@ PROFILES = [
             "goal": "functional", "experience": "beginner", "sessions_per_week": 2,
             "session_minutes": 30, "equipment": ["bodyweight", "dumbbell", "two_implements"],
         },
-        None, True, id="F1-beginner-functional-pair-dumbbells-no-approved-row-demo",
+        "dumbbell_bent_over_row", True, id="F1-beginner-functional-pair-dumbbells",
     ),
     pytest.param(
         {
             "goal": "strength_hypertrophy", "experience": "intermediate", "sessions_per_week": 3,
             "session_minutes": 45, "equipment": ["bodyweight", "dumbbell", "kettlebell", "two_implements"],
         },
-        None, True, id="F2-regular-strength-mass-dumbbell-kettlebell-no-approved-row-demo",
+        "dumbbell_bent_over_row", True, id="F2-regular-strength-mass-dumbbell-kettlebell",
     ),
     pytest.param(
         {
