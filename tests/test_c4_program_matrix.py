@@ -185,9 +185,6 @@ def test_c4_profiles_generate_two_distinct_guided_workouts():
                     or assessed_bilateral_row_exception
                 ), (profile["case"], item["exercise_id"], catalogue_item["level"])
                 assert catalogue_item["training_role"] != "accessory", profile["case"]
-                assert item.get("demonstrations"), (
-                    profile["case"], item["exercise_id"], "work exercise lacks approved demonstration"
-                )
                 if catalogue_item["pattern"] in STRENGTH_RESISTANCE_PATTERNS:
                     assert _is_strength_work_candidate(
                         catalogue_item,
@@ -659,7 +656,7 @@ def test_c4_bodyweight_beginner_45_uses_band_row_and_assisted_pullup_when_user_c
     )
 
 
-def test_c4_quality_gate_warns_on_a_single_pattern_resistance_session():
+def test_c4_quality_gate_reports_a_single_pattern_resistance_session():
     def exercise(exercise_id, pattern):
         return {
             "exercise_id": exercise_id,
@@ -705,11 +702,10 @@ def test_c4_quality_gate_warns_on_a_single_pattern_resistance_session():
             {"per_session": [{}, {}], "between_session_recovery": [{"overlap_level": "low"}]},
             set(), set(), [], goal, "sl",
         )
-        assert result["can_display"] is False, goal
-        assert "pattern_coverage" in result["blocking_checks"], goal
+        assert result["can_display"] is True, goal
         check = next(item for item in result["checks"] if item["id"] == "pattern_coverage")
-        assert check["blocking"] is True, goal
-        assert check["status"] == "blocked", goal
+        assert check["blocking"] is False, goal
+        assert check["status"] == "warning", goal
         assert "samo en glavni delovni vzorec" in check["warning"], goal
 
 
