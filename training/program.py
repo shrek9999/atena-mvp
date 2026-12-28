@@ -180,6 +180,20 @@ def _exercise_demonstrations(
     return demonstrations
 
 
+def _has_approved_exercise_demonstration(exercise: dict) -> bool:
+    """Only allow a work-set exercise with an approved exact or approved base-variation demo."""
+    if not isinstance(exercise, dict):
+        return False
+    demonstrations = _exercise_demonstrations(
+        exercise.get("id", ""),
+        exercise.get("demonstration_reference_id"),
+    )
+    return any(
+        item.get("content_scope") == "exact_exercise_demonstration"
+        for item in demonstrations
+    )
+
+
 SUPPORTED_GOALS = {"hypertrophy", "strength", "strength_hypertrophy", "fat_loss", "general_fitness", "functional", "power", "endurance", "mobility"}
 SUPPORTED_LEVELS = {"beginner", "intermediate", "advanced"}
 SUPPORTED_SESSIONS = {2, 3, 4}
@@ -1535,6 +1549,28 @@ def _build_program_quality_gate(
         )
     ]
     documented_omissions = bool(missing_patterns or practice_only_patterns or movement_adaptation_events)
+    underfilled_resistance_sessions = []
+    if planning_goal in STRENGTH_RESISTANCE_GOALS:
+        lower_body_patterns = {"squat", "lunge", "hinge", "hip_extension", "knee_flexion"}
+        upper_body_patterns = {"horizontal_push", "horizontal_pull", "vertical_push", "vertical_pull"}
+        for session in sessions:
+            work_patterns = {
+                item.get("pattern")
+                for item in session.get("exercises", [])
+                if item.get("program_component") == "resistance"
+                and item.get("training_role") == "main"
+            }
+            if not work_patterns and session.get("session_focus") == "movement_learning":
+                continue
+            if (
+                len(work_patterns) < 2
+                or not (work_patterns & lower_body_patterns)
+                or not (work_patterns & upper_body_patterns)
+            ):
+                underfilled_resistance_sessions.append(
+                    f"trening {session.get('session')}: "
+                    + (", ".join(sorted(work_patterns)) if work_patterns else "brez delovnih vzorcev")
+                )
     session_coverage_ok = bool(sessions) and all(
         set(session.get("working_patterns", [])).issubset(set(session.get("covered_patterns", [])))
         and (
@@ -1543,7 +1579,7 @@ def _build_program_quality_gate(
             or documented_omissions
         )
         for session in sessions
-    )
+    ) and not underfilled_resistance_sessions
     coverage_ok = session_coverage_ok and not unknown_patterns
     coverage_warning = (
         "Nekateri vzorci ali vadbeni sklopi so izpuščeni oziroma ostajajo v učenju; razlogi so navedeni v prilagoditvah."
@@ -1553,10 +1589,14 @@ def _build_program_quality_gate(
         warning=coverage_warning,
         details=(
             ["Izbrani vzorci so usklajeni s povzetkom vadbe; morebitne prazne vadbe imajo izrecno navedeno učno ali prilagoditveno omejitev."]
-            if coverage_ok else [
-                "Neznani vzorci: " + ", ".join(unknown_patterns)
-                if unknown_patterns else "Vsaj ena vadba nima delovnih vzorcev, učnih nalog ali ločenega kondicijskega/mobilnostnega bloka in nima pojasnjene omejitve."
-            ]
+            if coverage_ok else (
+                ["Vadba za moč/mišično maso nima uravnoteženih delovnih vzorcev (potrebna sta vsaj en spodnji in en zgornji vzorec): "
+                 + "; ".join(underfilled_resistance_sessions)]
+                if underfilled_resistance_sessions else [
+                    "Neznani vzorci: " + ", ".join(unknown_patterns)
+                    if unknown_patterns else "Vsaj ena vadba nima delovnih vzorcev, učnih nalog ali ločenega kondicijskega/mobilnostnega bloka in nima pojasnjene omejitve."
+                ]
+            )
         ))
 
     # 4. Volume and intensity. v2.1 bands inform the review but are not rigid quotas.
@@ -1662,12 +1702,30 @@ def _build_program_quality_gate(
                 and isinstance(demo.get("embed_url"), str) and demo["embed_url"].startswith("https://")
             ):
                 invalid_demos.append(item.get("exercise_id", "unknown"))
-    demos_ok = not invalid_demos
+    required_demo_missing = sorted({
+        item.get("exercise_id", "unknown")
+        for item in exercises
+        if item.get("program_component") == "resistance"
+        and item.get("training_role") == "main"
+        and not (item.get("demonstrations") or [])
+    })
+    demos_ok = not invalid_demos and not required_demo_missing
+    demo_warning = (
+        "Za nekatere neobvezne sklope demonstracija še ni na voljo; aplikacija je ne sme prikazati kot potrjeno: "
+        + ", ".join(sorted(set(missing_demos)))
+        if missing_demos and not required_demo_missing else None
+    )
+    demo_details = (
+        ["Vse glavne delovne vaje imajo potrjeno demonstracijo."]
+        if demos_ok else
+        (["Manjkajo potrjene demonstracije za glavne delovne vaje: " + ", ".join(required_demo_missing)]
+         if required_demo_missing else [])
+        + (["Neveljavne demonstracije: " + ", ".join(sorted(set(invalid_demos)))]
+           if invalid_demos else [])
+    )
     add("demonstrations", "Demonstracije", demos_ok,
-        warning=("Za nekatere vaje demonstracija še ni na voljo; aplikacija je ne sme prikazati kot potrjeno: "
-                 + ", ".join(sorted(set(missing_demos))) if missing_demos else None),
-        details=(["Vse prikazane demonstracije imajo potrjene HTTPS povezave."]
-                 if not invalid_demos else ["Neveljavne demonstracije: " + ", ".join(sorted(set(invalid_demos)))]))
+        warning=demo_warning,
+        details=demo_details)
 
     # 7. Each selected exercise must explain how to regress and progress safely.
     missing_scaling = [
@@ -3068,6 +3126,40 @@ def generate_program(
                         ),
                     })
                     continue
+
+            if planning_goal in STRENGTH_RESISTANCE_GOALS and pattern in STRENGTH_RESISTANCE_PATTERNS:
+                candidates_without_demo = [
+                    item for item in candidates
+                    if not _has_approved_exercise_demonstration(item)
+                ]
+                if candidates_without_demo:
+                    explicit_exercise_id = (
+                        structured_decision.get("selected_exercise_id")
+                        if structured_decision else None
+                    )
+                    unavailable_demo_ids = {item["id"] for item in candidates_without_demo}
+                    if explicit_exercise_id in unavailable_demo_ids:
+                        raise ProgramValidationError(
+                            f"Za izbrano vajo {explicit_exercise_id} še ni potrjene demonstracije. "
+                            "Izberi drugo potrjeno različico; ATENA ne bo prikazala nepotrjenega videa."
+                        )
+                    candidates = [
+                        item for item in candidates
+                        if _has_approved_exercise_demonstration(item)
+                    ]
+                    if not candidates:
+                        missing_patterns.add(pattern)
+                        movement_adaptation_events.append({
+                            "pattern": pattern,
+                            "tasks": affected_tasks,
+                            "action": "omitted_no_approved_exercise_demonstration",
+                            "exercise_ids": sorted(unavailable_demo_ids),
+                            "message": (
+                                f"Vzorec {pattern} je izpuščen, ker zanj trenutno ni ustrezne delovne vaje "
+                                "s potrjeno demonstracijo. ATENA ne bo prikazala ali predpisala nepotrjene vaje."
+                            ),
+                        })
+                        continue
 
             if not candidates:
                 missing_patterns.add(pattern)
