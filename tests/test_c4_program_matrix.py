@@ -653,7 +653,7 @@ def test_c4_bodyweight_beginner_45_uses_band_row_and_assisted_pullup_when_user_c
     )
 
 
-def test_c4_quality_gate_blocks_a_single_pattern_resistance_session():
+def test_c4_quality_gate_warns_on_a_single_pattern_resistance_session():
     def exercise(exercise_id, pattern):
         return {
             "exercise_id": exercise_id,
@@ -698,6 +698,8 @@ def test_c4_quality_gate_blocks_a_single_pattern_resistance_session():
         {"per_session": [{}, {}], "between_session_recovery": [{"overlap_level": "low"}]},
         set(), set(), [], "strength_hypertrophy", "sl",
     )
-    assert result["can_display"] is False
-    assert "pattern_coverage" in result["blocking_checks"]
-    assert any("vsaj en spodnji in en zgornji vzorec" in detail for check in result["checks"] if check["id"] == "pattern_coverage" for detail in check["details"])
+    assert result["can_display"] is True
+    check = next(item for item in result["checks"] if item["id"] == "pattern_coverage")
+    assert check["blocking"] is False
+    assert check["status"] == "warning"
+    assert "samo en glavni delovni vzorec" in check["warning"]
