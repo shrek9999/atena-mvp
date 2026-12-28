@@ -1536,7 +1536,7 @@ def _build_program_quality_gate(
     ]
     documented_omissions = bool(missing_patterns or practice_only_patterns or movement_adaptation_events)
     underfilled_resistance_sessions = []
-    if planning_goal in {"strength", "hypertrophy", "strength_hypertrophy"}:
+    if planning_goal in {"strength", "hypertrophy", "strength_hypertrophy", "functional", "fat_loss"}:
         for session in sessions:
             work_patterns = {
                 item.get("pattern")
@@ -1544,15 +1544,12 @@ def _build_program_quality_gate(
                 if item.get("program_component") == "resistance"
                 and item.get("training_role") == "main"
             }
-            if not work_patterns and session.get("session_focus") == "movement_learning":
-                continue
-            if len(work_patterns) < 2:
+            # Conditioning-only or movement-learning sessions are not treated as
+            # resistance workouts and therefore do not trigger this warning.
+            if len(work_patterns) == 1:
                 underfilled_resistance_sessions.append(
                     f"trening {session.get('session')}: "
-                    + (
-                        ", ".join(sorted(PATTERN_LABELS.get(pattern, pattern) for pattern in work_patterns))
-                        if work_patterns else "brez delovnih vzorcev"
-                    )
+                    + ", ".join(sorted(PATTERN_LABELS.get(pattern, pattern) for pattern in work_patterns))
                 )
     session_coverage_ok = bool(sessions) and all(
         set(session.get("working_patterns", [])).issubset(set(session.get("covered_patterns", [])))
