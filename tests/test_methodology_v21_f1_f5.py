@@ -154,6 +154,7 @@ def test_v21_f1_f5_generated_programs_pass_core_safety_and_structure(
             event.get("action") in {
                 "coach_prompt_pull_options",
                 "omitted_no_approved_exercise_demonstration",
+                "omitted_no_equipment_compatible_exercise",
             }
             and event.get("pattern", "horizontal_pull") == "horizontal_pull"
             for event in events
