@@ -1537,8 +1537,6 @@ def _build_program_quality_gate(
     documented_omissions = bool(missing_patterns or practice_only_patterns or movement_adaptation_events)
     underfilled_resistance_sessions = []
     if planning_goal in {"strength", "hypertrophy", "strength_hypertrophy"}:
-        lower_body_patterns = {"squat", "lunge", "hinge", "hip_extension", "knee_flexion"}
-        upper_body_patterns = {"horizontal_push", "horizontal_pull", "vertical_push", "vertical_pull"}
         for session in sessions:
             work_patterns = {
                 item.get("pattern")
@@ -1548,11 +1546,7 @@ def _build_program_quality_gate(
             }
             if not work_patterns and session.get("session_focus") == "movement_learning":
                 continue
-            if (
-                len(work_patterns) < 2
-                or not (work_patterns & lower_body_patterns)
-                or not (work_patterns & upper_body_patterns)
-            ):
+            if len(work_patterns) < 2:
                 underfilled_resistance_sessions.append(
                     f"trening {session.get('session')}: "
                     + (", ".join(sorted(work_patterns)) if work_patterns else "brez delovnih vzorcev")
@@ -1565,12 +1559,20 @@ def _build_program_quality_gate(
             or documented_omissions
         )
         for session in sessions
-    ) and not underfilled_resistance_sessions
-    coverage_ok = session_coverage_ok and not unknown_patterns
-    coverage_warning = (
-        "Nekateri vzorci ali vadbeni sklopi so izpuščeni oziroma ostajajo v učenju; razlogi so navedeni v prilagoditvah."
-        if missing_patterns or practice_only_patterns or empty_sessions else None
     )
+    coverage_ok = session_coverage_ok and not unknown_patterns
+    coverage_warnings = []
+    if missing_patterns or practice_only_patterns or empty_sessions:
+        coverage_warnings.append(
+            "Nekateri vzorci ali vadbeni sklopi so izpuščeni oziroma ostajajo v učenju; razlogi so navedeni v prilagoditvah."
+        )
+    if underfilled_resistance_sessions:
+        coverage_warnings.append(
+            "Vsaj ena vadba vsebuje samo en glavni delovni vzorec. To je omejena vadba, ne polnovreden trening moči; "
+            "pred izvedbo dokončaj učenje dodatnega vzorca ali preveri varno razpoložljivo opremo. "
+            + "; ".join(underfilled_resistance_sessions)
+        )
+    coverage_warning = " ".join(coverage_warnings) or None
     add("pattern_coverage", "Pokritost gibalnih vzorcev", coverage_ok,
         warning=coverage_warning,
         details=(
