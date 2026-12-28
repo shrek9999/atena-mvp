@@ -1620,9 +1620,12 @@ def _build_program_quality_gate(
     if short_beginner_strength:
         short_session_issues = []
         available = set(profile.get("equipment", []))
+        # A suspension trainer/rings or an anchored band provides a horizontal
+        # row independent of hinge readiness. A barbell or dumbbell row is only
+        # available after its own hinge-readiness checks and is counted below
+        # when it is actually selected as main work.
         pull_setup_available = bool(
-            {"barbell", "suspension_trainer", "gymnastic_rings"} & available
-            or ("two_implements" in available and bool({"dumbbell", "kettlebell"} & available))
+            {"suspension_trainer", "gymnastic_rings"} & available
             or {"resistance_band", "anchor_point"}.issubset(available)
         )
         for session in sessions:
@@ -1635,8 +1638,9 @@ def _build_program_quality_gate(
             work_sets = sum((item.get("prescription") or {}).get("sets", 0) for item in main_items)
             safe_pull = "horizontal_pull" in work_patterns
             problems = []
-            minimum_patterns = 3 if pull_setup_available else 2
-            minimum_sets = 5 if pull_setup_available else 4
+            pull_required = pull_setup_available or safe_pull
+            minimum_patterns = 3 if pull_required else 2
+            minimum_sets = 5 if pull_required else 4
             if pull_setup_available and not safe_pull:
                 problems.append(
                     "oprema omogoča horizontalni priteg, vendar v glavnem delu ni vključena potrjena vaja za priteg"
