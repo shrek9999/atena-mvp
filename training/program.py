@@ -2607,7 +2607,8 @@ def generate_program(
                 if fallback_pattern not in patterns and len(patterns) < 6:
                     patterns.append(fallback_pattern)
         if (
-            movement_decisions_by_pattern.get("horizontal_push", {}).get("decision") == "READY"
+            "conditioning" not in patterns
+            and movement_decisions_by_pattern.get("horizontal_push", {}).get("decision") == "READY"
             and "horizontal_push" not in patterns
             and "horizontal_push" not in p["excluded_patterns"]
         ):
