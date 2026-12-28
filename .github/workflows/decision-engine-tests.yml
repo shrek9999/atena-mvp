@@ -6,6 +6,7 @@ on:
     branches:
       - "main"
       - "feat/strict-six-pattern-program-gate-20261203"
+      - "feat/p4-live-benchmark-preview-20261227"
     paths:
       - "app.py"
       - "coach_routes.py"
